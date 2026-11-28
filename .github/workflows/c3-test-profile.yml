@@ -306,53 +306,179 @@ jobs:
               p = Path(f"/proc/self/task/{os.getpid()}/children")
               return [int(x) for x in p.read_text().split()]
 
-          def reap():
-              while True:
-                  try:
-                      pid, _ = os.waitpid(-1, os.WNOHANG)
-                      if not pid:
-                          return
-                  except ChildProcessError:
-                      return
-
-          def group(pid, sig):
+          def kernel_empty():
+              # None from waitid means a live child exists; only ECHILD proves absence.
               try:
-                  os.killpg(pid, sig)
+                  os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+              except ChildProcessError:
+                  return True
+              return False
+
+
+          def group_exists(pid):
+              # Probe only; never send a numeric process-group signal.
+              try:
+                  os.killpg(pid, 0)
                   return True
               except ProcessLookupError:
                   return False
 
-          def cleanup(p):
-              residue = (
-                  p.poll() is None
-                  or bool(children())
-                  or group(p.pid, 0)
-              )
 
+          def owned_fd(pid):
+              fd = os.pidfd_open(pid)
+              try:
+                  os.waitid(os.P_PIDFD, fd, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                  return fd
+              except BaseException:
+                  os.close(fd)
+                  raise
+
+
+          def signal_child(pid, sig, expected=None):
+              fd = owned_fd(pid)
+              try:
+                  if expected is not None:
+                      current = process_info(pid)
+                      require(all(current[k] == expected[k] for k in ("pid", "ppid", "startTime")),
+                              "Process identity changed")
+                  signal.pidfd_send_signal(fd, sig)
+              finally:
+                  os.close(fd)
+
+
+          def process_info(pid):
+              data = Path(f"/proc/{pid}/stat").read_text()
+              head, sep, tail = data.rpartition(")")
+              fields = tail.split()
+              require(sep and head.startswith(f"{pid} ("), "Invalid proc stat")
+              require(len(fields) > 19, "Incomplete proc stat")
+              info = {
+                  "pid": pid,
+                  "ppid": int(fields[1]),
+                  "pgid": int(fields[2]),
+                  "sid": int(fields[3]),
+                  "state": fields[0],
+                  "startTime": int(fields[19])
+              }
+              require(info["ppid"] == os.getpid(), "Not a direct child")
+              return info
+
+
+          def snapshot(p, evidence, phase):
+              result = {"mainPid": p.pid, "mainExit": None, "groupExists": None,
+                        "children": [], "kernelEmpty": None, "verified": True}
+              errors = []
+              try:
+                  result["mainExit"] = p.poll()
+              except Exception as exc:
+                  errors.append(f"main poll: {exc}")
+              try:
+                  result["groupExists"] = group_exists(p.pid)
+              except Exception as exc:
+                  errors.append(f"group probe: {exc}")
+              try:
+                  pids = children()
+              except Exception as exc:
+                  pids = []
+                  errors.append(f"children: {exc}")
+              for pid in pids:
+                  try:
+                      result["children"].append(process_info(pid))
+                  except Exception as exc:
+                      result["children"].append({"pid": pid, "state": "UNKNOWN"})
+                      errors.append(f"pid {pid}: {exc}")
+              try:
+                  result["kernelEmpty"] = kernel_empty()
+                  if not pids and not result["kernelEmpty"]:
+                      errors.append("Kernel reports unlisted child")
+                  if pids and result["kernelEmpty"]:
+                      errors.append("Inconsistent child snapshot")
+              except Exception as exc:
+                  errors.append(f"kernel probe: {exc}")
+              result["verified"] = not errors
+              evidence["inspectionErrors"].extend(f"{phase}: {x}" for x in errors)
+              return result
+
+
+          def empty_snapshot(s):
+              return (s["verified"] and s["mainExit"] is not None
+                      and not s["children"] and s["groupExists"] is False
+                      and s["kernelEmpty"] is True)
+
+
+          def cleanup(p, evidence):
               end = time.monotonic() + 5
+              before = snapshot(p, evidence, "before")
+              evidence["beforeCleanup"] = before
+              evidence["residueDetected"] = not empty_snapshot(before)
+              # Live, unknown and inconsistent observations are sticky failures.
+              residue = (not before["verified"] or before["mainExit"] is None
+                         or any(c["state"] != "Z" for c in before["children"]))
+              if before["groupExists"] and not any(
+                  c.get("pgid") == p.pid for c in before["children"]
+              ):
+                  residue = True
 
-              while time.monotonic() < end:
-                  group(p.pid, signal.SIGKILL)
+              for child in before["children"]:
+                  if child["pid"] == p.pid or child["state"] != "Z":
+                      continue
+                  try:
+                      require(time.monotonic() < end, "Cleanup deadline reached")
+                      require(process_info(child["pid"]) == child, "Zombie identity changed")
+                      pid, status = os.waitpid(child["pid"], os.WNOHANG)
+                      require(pid == child["pid"] and (os.WIFEXITED(status) or os.WIFSIGNALED(status)),
+                              "Zombie exit not verified")
+                      exit_code = os.waitstatus_to_exitcode(status)
+                      evidence["reapedZombies"].append({**child, "exit": exit_code})
+                      residue = residue or exit_code != 0
+                  except Exception as exc:
+                      evidence["inspectionErrors"].append(f"zombie {child['pid']}: {exc}")
+                      residue = True
 
-                  if p.poll() is not None:
-                      reap()
-
-                  for pid in children():
+              after = snapshot(p, evidence, "afterReap")
+              evidence["afterReap"] = after
+              residue = residue or not empty_snapshot(after)
+              # No grace period: signal only kernel-verified direct children via pidfd.
+              # Killing a parent exposes adopted descendants to subsequent iterations.
+              while not empty_snapshot(after) and time.monotonic() < end:
+                  targets = {c["pid"]: c for c in after["children"]}
+                  if after["mainExit"] is None:
+                      targets.setdefault(p.pid, None)
+                  for pid, child in targets.items():
+                      if time.monotonic() >= end:
+                          break
                       try:
-                          os.kill(pid, signal.SIGKILL)
-                      except ProcessLookupError:
-                          pass
+                          if pid != p.pid and child and child["state"] == "Z":
+                              require(process_info(pid) == child, "Zombie identity changed")
+                              got, status = os.waitpid(pid, os.WNOHANG)
+                              require(got == pid, "Zombie reap not verified")
+                              evidence["forcedReaps"].append({**child, "exit": os.waitstatus_to_exitcode(status)})
+                          else:
+                              expected = child if child and child["state"] != "UNKNOWN" else None
+                              signal_child(pid, signal.SIGKILL, expected)
+                      except Exception as exc:
+                          evidence["inspectionErrors"].append(f"cleanup child {pid}: {exc}")
+                  # Reap only after collecting the main exit status; waitpid(-1) must
+                  # never consume the Popen child's status. Forced reaps cannot clear
+                  # a failure already recorded in the evidence.
+                  try:
+                      if p.poll() is not None:
+                          while time.monotonic() < end:
+                              try:
+                                  pid, status = os.waitpid(-1, os.WNOHANG)
+                              except ChildProcessError:
+                                  break
+                              if not pid:
+                                  break
+                              evidence["forcedReaps"].append({"pid": pid, "exit": os.waitstatus_to_exitcode(status)})
+                  except Exception as exc:
+                      evidence["inspectionErrors"].append(f"forced reap: {exc}")
+                  after = snapshot(p, evidence, "forcedCleanup")
+                  if not empty_snapshot(after):
+                      time.sleep(min(0.1, max(0, end - time.monotonic())))
 
-                  if (
-                      p.poll() is not None
-                      and not children()
-                      and not group(p.pid, 0)
-                  ):
-                      return residue, True
-
-                  time.sleep(0.1)
-
-              return residue, False
+              evidence["afterCleanup"] = after
+              return residue, empty_snapshot(after) and time.monotonic() <= end
 
           def execute(args, folder, limit, extra=None):
               require(not stopped, "Cancellation requested")
@@ -360,7 +486,7 @@ jobs:
                   time.monotonic() + limit + 10 < deadline,
                   "Session deadline reached"
               )
-              require(not children(), "Previous process residue")
+              require(kernel_empty() and not children(), "Previous process residue")
 
               folder.mkdir(parents=True, exist_ok=True)
 
@@ -370,6 +496,11 @@ jobs:
               residue = False
               clean = True
               error = None
+              evidence = {
+                  "beforeCleanup": None, "afterReap": None, "afterCleanup": None,
+                  "residueDetected": False, "reapedZombies": [], "forcedReaps": [],
+                  "inspectionErrors": []
+              }
 
               try:
                   with (
@@ -396,7 +527,7 @@ jobs:
                           time.sleep(0.05)
 
                       if reason:
-                          group(p.pid, signal.SIGTERM)
+                          signal_child(p.pid, signal.SIGTERM)
                           end = time.monotonic() + 2
 
                           while (
@@ -411,11 +542,13 @@ jobs:
               finally:
                   if p is not None:
                       try:
-                          residue, clean = cleanup(p)
+                          residue, clean = cleanup(p, evidence)
                       except Exception as exc:
                           clean = False
                           error = f"Cleanup error: {exc}"
 
+                  if stopped:
+                      reason = "CANCELLED"
                   result = {
                       "args": args,
                       "exit": p.returncode if p else None,
@@ -423,17 +556,19 @@ jobs:
                       "error": error,
                       "seconds": time.monotonic() - start,
                       "residue": residue,
-                      "cleanup": clean
+                      "cleanup": clean,
+                      **evidence
                   }
-
                   save(folder / "execution.json", result)
 
               require(clean, "CLEANUP_NOT_VERIFIED")
               require(not error, "Process execution error")
-
+              require(not evidence["inspectionErrors"], "Process inspection failed")
+              require(not any(z["exit"] != 0 for z in evidence["reapedZombies"]),
+                      "Nonzero zombie exit")
+              require(not stopped and reason != "CANCELLED", "Cancellation requested")
               if residue and not reason:
                   raise RuntimeError("Unexpected process residue")
-
               return result
 
           def green(result):
@@ -598,28 +733,134 @@ jobs:
               require(result["reason"] == "TIMEOUT", "Timeout control")
               require(result["cleanup"], "Timeout cleanup control")
 
-              # Một descendant tách session phải bị phát hiện.
-              code = (
-                  "import subprocess,sys;"
-                  "subprocess.Popen([sys.executable,'-c',"
-                  "'import time;time.sleep(20)'],start_new_session=True)"
-              )
+              # CT01-CT07: use real child processes, with a pipe for live readiness
+              # and waitid(WNOWAIT) for deterministic adopted zombies.
+              code = "\n".join([
+                  "import os,sys,time",
+                  "zombie,live=sys.argv[1:]",
+                  "if live != 'none':",
+                  "    r,w=os.pipe()",
+                  "    if os.fork() == 0:",
+                  "        os.close(r)",
+                  "        if live == 'detached': os.setsid()",
+                  "        os.write(w,b'1')",
+                  "        os.close(w)",
+                  "        time.sleep(20)",
+                  "        os._exit(0)",
+                  "    os.close(w)",
+                  "    assert os.read(r,1) == b'1'",
+                  "    os.close(r)",
+                  "if zombie != 'none':",
+                  "    pid=os.fork()",
+                  "    if pid == 0:",
+                  "        if zombie == 'signal': os.kill(os.getpid(),15)",
+                  "        os._exit(int(zombie))",
+                  "    info=os.waitid(os.P_PID,pid,os.WEXITED|os.WNOWAIT)",
+                  "    if zombie == 'signal': assert info.si_code == os.CLD_KILLED and info.si_status == 15",
+                  "    else: assert info.si_code == os.CLD_EXITED and info.si_status == int(zombie)",
+                  "os._exit(0)"
+              ])
+              def case(name, zombie="none", live="none", expected=None):
+                  folder = raw / "controls" / name
+                  args = [sys.executable, "-c", code, zombie, live]
+                  if expected is None:
+                      green(execute(args, folder, 5))
+                  else:
+                      reject(lambda: execute(args, folder, 5), expected)
+                  row = json.loads((folder / "execution.json").read_text())
+                  require(row["exit"] == 0 and row["reason"] is None, "Control parent exit")
+                  require(row["cleanup"] and empty_snapshot(row["afterCleanup"]), "Control cleanup")
+                  require(row["residue"] == (expected is not None), "Control residue mismatch")
+                  require(row["residueDetected"] == (zombie != "none" or live != "none"),
+                          "Control detection mismatch")
+                  if zombie != "none":
+                      require(len(row["reapedZombies"]) == 1, "Zombie reap missing")
+                      require(row["reapedZombies"][0]["exit"] == (-15 if zombie == "signal" else int(zombie)),
+                              "Zombie exit mismatch")
+                  if live != "none" and expected != "Process inspection failed":
+                      live_rows = [c for c in row["beforeCleanup"]["children"] if c["state"] != "Z"]
+                      require(len(live_rows) == 1, "Live child not recorded")
+                      require((live_rows[0]["pgid"] == row["beforeCleanup"]["mainPid"])
+                              == (live == "same"), "Live group mismatch")
+                      if live == "detached":
+                          require(live_rows[0]["sid"] == live_rows[0]["pid"], "Detached session mismatch")
+                  return row
 
-              reject(lambda: execute(
-                  [sys.executable, "-c", code],
-                  raw / "controls/descendant",
-                  5
-              ), "Unexpected process residue")
+              case("clean")
+              case("zombie-zero", zombie="0")
+              case("zombie-nonzero", zombie="7", expected="Nonzero zombie exit")
+              case("live-group", live="same", expected="Unexpected process residue")
+              case("descendant", live="detached", expected="Unexpected process residue")
+              case("mixed", zombie="0", live="same", expected="Unexpected process residue")
+              from unittest.mock import patch
+              with patch(__name__ + ".process_info", side_effect=PermissionError("CT07")):
+                  row = case("unknown", live="same", expected="Process inspection failed")
+              require(any("CT07" in x for x in row["inspectionErrors"]), "Inspection control evidence")
+              require(any(c["state"] == "UNKNOWN" for c in row["beforeCleanup"]["children"]),
+                      "Unknown state not recorded")
 
-              control = json.loads(
-                  (raw / "controls/descendant/execution.json").read_text()
-              )
+              # CT10: hide a live detached child from the first snapshot only.
+              # Kernel must contradict the empty list; forced cleanup must still work.
+              real_children = children
+              calls = 0
+              def omit_child():
+                  nonlocal calls
+                  calls += 1
+                  return [] if calls == 2 else real_children()
+              with patch(__name__ + ".children", side_effect=omit_child):
+                  row = case("omitted-child", live="detached", expected="Process inspection failed")
+              require(not row["beforeCleanup"]["children"] and row["beforeCleanup"]["kernelEmpty"] is False,
+                      "Omitted child control not exercised")
+              require(any("Kernel reports unlisted child" in x for x in row["inspectionErrors"]),
+                      "Omitted child evidence missing")
 
-              require(control["residue"], "Residue was not detected")
-              require(control["cleanup"], "Descendant cleanup failed")
+              # CT11: a signal-terminated adopted zombie is not successful.
+              case("zombie-signal", zombie="signal", expected="Nonzero zombie exit")
 
-              require(not children(), "Control residue")
-              save(summary / "controls.json", {"status": "PASS"})
+              # CT13: force one identity mismatch inside the real signal path. Verify
+              # no signal was sent for that identity, then allow a fresh verified retry.
+              real_signal_child = signal_child
+              injected = False
+              def mismatch_once(pid, sig, expected=None):
+                  nonlocal injected
+                  if expected is not None and not injected:
+                      injected = True
+                      wrong = {**expected, "startTime": expected["startTime"] + 1}
+                      with patch("signal.pidfd_send_signal", wraps=signal.pidfd_send_signal) as sent:
+                          try:
+                              real_signal_child(pid, sig, wrong)
+                          finally:
+                              require(sent.call_count == 0, "Signal sent despite identity mismatch")
+                  else:
+                      real_signal_child(pid, sig, expected)
+              with patch(__name__ + ".signal_child", side_effect=mismatch_once):
+                  row = case("identity-mismatch", live="same", expected="Process inspection failed")
+              require(injected and any("Process identity changed" in x for x in row["inspectionErrors"]),
+                      "Identity mismatch control not exercised")
+              require(not any("Signal sent despite" in x for x in row["inspectionErrors"]),
+                      "Identity signal safety control failed")
+
+              # CT09 runs a separate supervisor so a real cancellation of this
+              # supervisor is never reset or treated as a successful control.
+              green(execute([sys.executable, __file__, "control-cancel"],
+                            raw / "controls/cancel-supervisor", 10,
+                            {k: os.environ[k] for k in ("SUMMARY", "RAW", "WORK", "DEADLINE")}))
+              row = json.loads((raw / "controls/cancel/execution.json").read_text())
+              require(row["reason"] == "CANCELLED" and row["cleanup"], "Cancellation control")
+              require(empty_snapshot(row["afterCleanup"]), "Cancellation residue")
+              # CT12: cancellation delivered during cleanup after a timeout, in a
+              # separate supervisor; never clear the actual supervisor's stop flag.
+              green(execute([sys.executable, __file__, "control-cancel-cleanup"],
+                            raw / "controls/cancel-cleanup-supervisor", 10,
+                            {k: os.environ[k] for k in ("SUMMARY", "RAW", "WORK", "DEADLINE")}))
+              row = json.loads((raw / "controls/cancel-cleanup/execution.json").read_text())
+              require(row["reason"] == "CANCELLED" and row["cleanup"], "Cleanup cancellation control")
+              require(empty_snapshot(row["afterCleanup"]), "Cleanup cancellation residue")
+              require(kernel_empty() and not children() and not stopped, "Control residue or cancellation")
+              save(summary / "controls.json", {"status": "PASS", "processControls": [
+                  "CT01", "CT02", "CT03", "CT04", "CT05", "CT06", "CT07", "CT08", "CT09",
+                  "CT10", "CT11", "CT12", "CT13"
+              ]})
 
           def raw_budget():
               size = sum(
@@ -747,6 +988,28 @@ jobs:
                   "maxRssKiB": rss,
                   "peakHeap": "NOT_VERIFIED"
               }
+
+          if len(sys.argv) == 2 and sys.argv[1] == "control-cancel":
+              reject(lambda: execute([
+                  sys.executable, "-c",
+                  "import os,signal,sys,time;os.kill(int(sys.argv[1]),signal.SIGTERM);time.sleep(20)",
+                  str(os.getpid())
+              ], raw / "controls/cancel", 5), "Cancellation requested")
+              require(stopped and kernel_empty() and not children(), "Cancellation control cleanup")
+              sys.exit(0)
+
+          if len(sys.argv) == 2 and sys.argv[1] == "control-cancel-cleanup":
+              from unittest.mock import patch
+              real_snapshot = snapshot
+              def interrupt_cleanup(p, evidence, phase):
+                  if phase == "before":
+                      signal.raise_signal(signal.SIGTERM)
+                  return real_snapshot(p, evidence, phase)
+              with patch(__name__ + ".snapshot", side_effect=interrupt_cleanup):
+                  reject(lambda: execute([sys.executable, "-c", "import time; time.sleep(20)"],
+                                         raw / "controls/cancel-cleanup", 0.25), "Cancellation requested")
+              require(stopped and kernel_empty() and not children(), "Cleanup cancellation residue")
+              sys.exit(0)
 
           outcome = {
               "status": "PARTIAL",
@@ -889,7 +1152,7 @@ jobs:
                   "files": 119
               })
 
-              require(not children(), "Final process residue")
+              require(kernel_empty() and not children(), "Final process residue")
               require(not stopped, "Cancellation requested")
 
               require(not stress_failures, "Heap stress requires review")
@@ -902,7 +1165,13 @@ jobs:
               raise
 
           finally:
-              outcome["remainingChildren"] = children()
+              try:
+                  outcome["remainingChildren"] = children()
+                  outcome["kernelEmpty"] = kernel_empty()
+                  if outcome["remainingChildren"] or not outcome["kernelEmpty"] or stopped:
+                      outcome.update(status="PARTIAL", reason=outcome["reason"] or "Final process residue or cancellation")
+              except Exception as exc:
+                  outcome.update(status="PARTIAL", finalInspectionError=str(exc))
               save(summary / "measurement-result.json", outcome)
           PY
 
