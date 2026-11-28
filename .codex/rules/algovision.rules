@@ -1,0 +1,40 @@
+# AlgoVision M0-P3-C1: command-prefix policy for Codex CLI 0.172.0.
+# Keep plan -> approve -> implement -> verify and workspace/branch/HEAD
+# preflight in AGENTS.md. Prefix rules cannot inspect repository state.
+# No blanket allow: unmatched read-only commands retain the surrounding policy.
+# Global options before the subcommand and shell wrappers require separate
+# evaluation; these rules do not claim to parse arbitrary shell scripts.
+
+prefix_rule(
+    pattern = [
+        ["git", "git.exe", "C:\\Program Files\\Git\\cmd\\git.exe"],
+        ["push", "merge", "reset", "clean", "stash", "restore"],
+    ],
+    decision = "forbidden",
+    justification = "AlgoVision: thao tac Git nay bi cam; dung va bao owner, khong ne rule.",
+    match = [["git", "push"], ["C:\\Program Files\\Git\\cmd\\git.exe", "reset", "--hard"]],
+    not_match = [["git", "status"], ["git", "commit"]],
+)
+
+prefix_rule(
+    pattern = [
+        ["git", "git.exe", "C:\\Program Files\\Git\\cmd\\git.exe"],
+        ["add", "commit", "fetch", "pull", "worktree", "checkout", "switch", "rebase"],
+    ],
+    decision = "prompt",
+    justification = "AlgoVision: can owner phe duyet thao tac Git cu the sau khi kiem tra workspace, branch, HEAD va du lieu hien co.",
+    match = [["git", "add", "AGENTS.md"], ["git.exe", "worktree", "list"]],
+    not_match = [["git", "diff"], ["git", "push"]],
+)
+
+prefix_rule(
+    pattern = [
+        ["git", "git.exe", "C:\\Program Files\\Git\\cmd\\git.exe"],
+        "branch",
+        "-D",
+    ],
+    decision = "prompt",
+    justification = "AlgoVision: can owner phe duyet xoa branch; bao toan branch va worktree khac.",
+    match = [["git", "branch", "-D", "example"]],
+    not_match = [["git", "branch", "--show-current"], ["git", "branch", "--list"]],
+)
