@@ -2,6 +2,28 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## C2-P5 — Evidence tổng hợp
+
+Baseline sản phẩm: merge `50ed5207519bad044775f4787f16ebf23c21263e`, tree `a76a8ee597aedbf6d13e3ed3684aa6a0ac1982a2`; P5 là review hồ sơ remote, không chạy lại local QA. C2-P4 CLOSED; quyết định P5.2 và điều kiện đóng C2 ở [roadmap](roadmap.md#c2-p5--closeout-remote-only).
+
+| Checkpoint | Local tests PASS | JS raw B | CSS raw B | CI hậu merge |
+|---|---:|---:|---:|---|
+| P1a / #94 | 1.825 | 153.440 | 58.016 | [46109087446](https://github.com/Nggvanchi/AlgoVision/actions/runs/46109087446) SUCCESS |
+| P2.1 / #95 | 1.829 | 153.523 | 58.016 | [46111481967](https://github.com/Nggvanchi/AlgoVision/actions/runs/46111481967) SUCCESS |
+| P2.2 / #96 | 1.830 | 153.523 | 58.065 | [46114072966](https://github.com/Nggvanchi/AlgoVision/actions/runs/46114072966) SUCCESS |
+| P3.1 / #97 | 1.830 | 153.523 | 58.065 | [46116476990](https://github.com/Nggvanchi/AlgoVision/actions/runs/46116476990) SUCCESS |
+| P3.2 / #98 | 1.830 | 153.547 | 58.065 | [46119677070](https://github.com/Nggvanchi/AlgoVision/actions/runs/46119677070) SUCCESS |
+| P4 / #99 trước M0 | 1.835 | 153.673 | 58.065 | Xem CI tích hợp và hậu merge bên dưới |
+
+- C2 tăng 10 test (1.825 → 1.835); M0 đóng góp 615 test vào baseline tích hợp 2.450. Không giảm test. P4 local gzip mức 9 JS/CSS 44.942/10.578 B, raw headroom 327/435 B. Không so trực tiếp gzip mức 9 với gzip hiển thị Vite.
+- P2.1: targeted 49/49, 375 trace khớp BASE; median Insertion mảng giảm 100 là 22,313 → 23,385 ms (+4,8%), CPU affinity/power mode/tải nền NOT VERIFIED, không kết luận nhân quả. P2.2: 13/13 targeted, 313 browser assertions, 19 PNG review tại 360/699/768/1280×900 DPR 1. P3.1: 9/9 targeted, bundle khớp byte. P3.2: 109/109 targeted, 728 browser assertions, 8 cặp ảnh khớp SHA-256.
+- B-010 [#99](https://github.com/Nggvanchi/AlgoVision/pull/99): buildGraph dùng bản nháp nội bộ, giữ API snapshot, ID/slot/thứ tự kề và lỗi. Contracts 26/26 BASE/WIP, regression 324/324; 5 test mới. Benchmark Windows x64 Node 24.21.0, seed 0xC2, heap 512 MiB, timeout 30 s, 5 cặp process/workload cân bằng thứ tự, 5 warmup + 20 mẫu/process; 65 cặp, 2.600 mẫu, 13/13 workload đạt median/p95/memory. Heap đo quanh thao tác, MaxRSS cả vòng đời process; không suy toàn website nhanh tương ứng.
+- Median BASE → WIP (ms), trung vị mức giảm theo cặp: sparse 300 vô hướng 50,437 → 0,588 (98,83%); có hướng 49,051 → 0,379 (99,23%); dense 64 vô hướng 25,479 → 3,342 (86,95%); có hướng 21,847 → 1,447 (93,43%). Chi phí dò cạnh trùng/chèn thứ tự còn phụ thuộc bậc đỉnh.
+- Browser B-010: Chrome 152.0.7977.83 localhost, 360/1280×900 DPR 1, 5.532 assertions, 24 preset, 48 lượt BFS/DFS, 4 cặp ảnh khớp byte; không lỗi console/request trong phạm vi đo. Reuse theo báo cáo 13 hash khớp, không chạy mới; không suy thành cross-browser hoặc production smoke.
+- M0 #100 đã CLOSED; #101 đồng bộ đúng 6 file M0, giữ 2 file Graph. Candidate PR #99 `f0c1bbb71868375c25ce56e73730e89c41da471e` và merge #99 khớp tree đã duyệt; 259 file ngoài phạm vi Graph nguyên vẹn. [CI tích hợp 46176598510](https://github.com/Nggvanchi/AlgoVision/actions/runs/46176598510) và [CI hậu merge 46176993561](https://github.com/Nggvanchi/AlgoVision/actions/runs/46176993561) SUCCESS đúng SHA, Ubuntu/Windows 2.450/2.450 mỗi OS, fail/skip/todo/cancelled=0, build/encoding 261 file PASS. CI hậu merge: Ubuntu 76,82 s, Windows 75,06 s (test duration).
+- CI build hiển thị JS 153,67 kB (`index-BrQKDAlC.js`), CSS 58,06 kB (`index-Ce-bQ5Ju.css`) trên cả hai OS; PASS ngân sách raw 154.000/58.500 B. Số CI làm tròn, exact byte chưa đo lại trên merge SHA. [Vercel production](https://vercel.com/nggvanchi-4548/algo-vision/7JYLi4ckSpbC6rLiDkHJ1dfZQDVR) READY đúng merge SHA, alias algo-vision-gamma.vercel.app, không alias error; production interaction NOT VERIFIED.
+- Evidence lịch sử và các giới hạn giữ nguyên; không suy đã kiểm artifact local hoặc runtime isolation/process cleanup. Xem [residual](backlog.md#c2-p5--residual-hiện-hành).
+
 ## C2-P1a — Baseline đo trên runtime hiện hữu
 
 - BASE `fc9ef744d0991738058297ece069b68f8e659cbe`, tree `3e34bfbca9c0cc622fa73d889e5899eb4aac1eb5`. Local Windows 11 x64, Node 24.21.0. **1.825/1.825 test PASS**, 0 fail, skip, todo và cancelled.
