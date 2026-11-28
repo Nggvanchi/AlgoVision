@@ -82,6 +82,30 @@ Test giao diện chạy trên happy-dom với template thật. Ngoài kiểm tra
 
 CI chạy `pnpm test`, `pnpm build` và kiểm mã hóa file trên Ubuntu và Windows cho mỗi pull request.
 
+## Git policy và checkpoint M0
+
+Từ gốc workspace, parser nhận một JSON array chứa argv; chỉ phân loại, không chạy lệnh đầu vào:
+
+```powershell
+node .agents/scripts/git-policy-check.mjs '["git","status"]'
+node .agents/scripts/m0-workspace-guard.mjs
+```
+
+Parser hỗ trợ các Git executable đã liệt kê trong script, global options đã định nghĩa và một tập lệnh đọc giới hạn.
+PowerShell, CMD, Bash, Zsh, Sh và `env` chỉ được hạ thành argv khi khớp cú pháp literal được hỗ trợ.
+Expansion, assignment, pipeline, redirect, alias, option lạ hoặc thiếu operand trả `{"decision":"stop","reason":"…"}`.
+Các decision còn lại là `forbidden`, `prompt`, `no-rule` kèm `command`; `no-rule` **không phải ALLOW**.
+Parser exit 1 khi STOP, exit 0 khi phân loại thành công; exit 0 không phải cấp quyền thực thi.
+
+Guard đọc Git với `--no-optional-locks --no-lazy-fetch`, trả JSON `pass` (exit 0, `runtimeEnforcement: false`)
+hoặc `stop` (exit 1). Guard chỉ áp dụng checkpoint đã pin của `D:\Code\Projects\algovision-m0`, branch
+`chore/migrate-to-codex`, HEAD `54ce06f970ddffdff4144f4d34941f620a57a77d`, index/rules hash và allowlist năm file M0.
+Sau staging/commit, hoặc có tracked diff như bản cập nhật README này, guard STOP là expected.
+Guard không tự cập nhật baseline và không phải công cụ dùng chung cho checkpoint khác.
+
+Đây là Git Policy + Procedural Guard + Workspace Safety, không phải mandatory runtime enforcement.
+**STRICT Runtime Enforcement: NOT VERIFIED — owner accepted.** Không có kết luận sandbox hoặc rules đã được runtime-verified.
+
 ## Kiến trúc
 
 Mỗi module mới đi qua các lớp: cấu trúc thuần → sinh bước → bố cục vẽ → view → controller → template.
