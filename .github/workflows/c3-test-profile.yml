@@ -1,4 +1,3 @@
-
 name: C3 Test Profile
 
 on:
@@ -39,7 +38,7 @@ jobs:
             echo "SUMMARY=$RUNNER_TEMP/c3-summary"
             echo "RAW=$RUNNER_TEMP/c3-raw"
             echo "WORK=$RUNNER_TEMP/c3-work"
-            echo "DEADLINE=$(python3 -c 'import time; print(time.monotonic()+3000)')"
+            echo "DEADLINE=$(python3 -c 'import time; print(time.monotonic()+2700)')"
           } >> "$GITHUB_ENV"
 
       - name: Checkout baseline
@@ -411,7 +410,11 @@ jobs:
 
               finally:
                   if p is not None:
-                      residue, clean = cleanup(p)
+                      try:
+                          residue, clean = cleanup(p)
+                      except Exception as exc:
+                          clean = False
+                          error = f"Cleanup error: {exc}"
 
                   result = {
                       "args": args,
@@ -440,6 +443,7 @@ jobs:
           def tap_counts(text):
               pattern = (
                   r"(?m)^1\.\.\d+\n"
+                  r"(?:# (?!tests \d+$)[^\n]*\n)*"
                   r"# tests (\d+)\n"
                   r"# suites \d+\n"
                   r"# pass (\d+)\n"
@@ -522,10 +526,14 @@ jobs:
               require(child["signal"] is None, "Child signal")
               require(child["error"] is None, "Child execution error")
 
-          def reject(fn):
+          def reject(fn, expected=None):
               try:
                   fn()
-              except RuntimeError:
+              except RuntimeError as exc:
+                  require(
+                      expected is None or expected == str(exc),
+                      f"Unexpected control error: {exc}"
+                  )
                   return
               raise RuntimeError("Negative control accepted")
 
@@ -601,7 +609,14 @@ jobs:
                   [sys.executable, "-c", code],
                   raw / "controls/descendant",
                   5
-              ))
+              ), "Unexpected process residue")
+
+              control = json.loads(
+                  (raw / "controls/descendant/execution.json").read_text()
+              )
+
+              require(control["residue"], "Residue was not detected")
+              require(control["cleanup"], "Descendant cleanup failed")
 
               require(not children(), "Control residue")
               save(summary / "controls.json", {"status": "PASS"})
@@ -646,6 +661,11 @@ jobs:
               stdout = (
                   stdout_file.read_text()
                   if stdout_file.exists() else ""
+              )
+
+              require(
+                  result["reason"] != "CANCELLED" and not stopped,
+                  "Cancellation requested"
               )
 
               classification = None
@@ -888,7 +908,7 @@ jobs:
 
       - name: Baseline và profiling
         id: measure
-        timeout-minutes: 52
+        timeout-minutes: 47
         shell: bash
         run: |
           set -euo pipefail
