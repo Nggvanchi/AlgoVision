@@ -1,5 +1,30 @@
 # Backlog AlgoVision
 
+## C2-P5 — Residual hiện hành
+
+[Checkpoint C2-P5](roadmap.md#c2-p5--closeout-remote-only) là nguồn kế hoạch duy nhất. Bảng dưới phản ánh owner approval P5.2; không xóa findings, evidence hoặc trạng thái FAIL lịch sử. Các mục cũ bên dưới được đọc theo thời điểm ghi.
+
+| Hạng mục | Trạng thái | Xử lý/evidence |
+|---|---|---|
+| Insertion step-limit | CLOSED | [#95](https://github.com/Nggvanchi/AlgoVision/pull/95); negative control/mutation vẫn OPEN ở C3 |
+| VIS-01 | CLOSED | [#96](https://github.com/Nggvanchi/AlgoVision/pull/96); targeted browser và CI hậu merge PASS; giữ visual FAIL A2 lịch sử |
+| B-045 / B-099 / B-010 | CLOSED | [#97](https://github.com/Nggvanchi/AlgoVision/pull/97), [#98](https://github.com/Nggvanchi/AlgoVision/pull/98), [#99](https://github.com/Nggvanchi/AlgoVision/pull/99) |
+| CSS optimization / B-114 | KEEP | Không tối ưu mù |
+| Knip / jscpd | DEFERRED — ENV_BLOCKED | Runtime trial chưa chạy; không có findings/PASS; giữ 205 mục artifact P1a, 181 mục readiness P1b, review static 22 package |
+| Insertion negative control / mutation testing | OPEN | C3; bắt buộc trước release, không miễn G-STRUCT |
+| Header che một phần tiêu đề phụ tại 360/699 | NOT VERIFIED | Quan sát #96, chưa xác định regression; review C4 |
+| Graph arithmetic / ID / resource / caller mutation / 8 slot render | OPEN | Giữ residual; không suy B-010 đã giải quyết |
+| Screen reader / zoom 200% / cross-browser / thiết bị thật / production smoke | NOT VERIFIED | C4; Vercel READY không thay smoke |
+| G-EDU / G-STRUCT / G-RELEASE / C4 | OPEN | Giữ mọi release gate |
+| Quyền bên thứ ba | RIGHTS_NOT_VERIFIED | Giữ academic 40/40 trong phạm vi đã duyệt, source_status, 8 source ID, 40 OP/80 mapping ID, routing lịch sử 2 READY/38 DEFER |
+| EX-03 / EX-04 | RETAINED | Không mở rộng acceptance hoặc trust |
+| Historical config drift | UNKNOWN | Giữ nguyên |
+| Attribution / IPC / runtime overrides | NOT VERIFIED | Giữ nguyên |
+| ARTIFACT_PERSISTENCE_NOT_VERIFIED | NOT VERIFIED | Lịch sử; không suy thành artifact còn tồn tại |
+| Runtime isolation / process cleanup | NOT VERIFIED | Giữ nguyên |
+| Local config gate / Git status local | BLOCKED | LIMITED ACCEPTANCE NOT GRANTED; approved pin không đổi, exact delta NOT VERIFIED; remote-only closeout đã được owner duyệt, khôi phục local DEFERRED |
+| Residue chưa dọn | DEFERRED | C5 sau release; từng xóa/di chuyển cần duyệt riêng |
+
 ## Residual hiện hành — Unified Sync, 26/11/2026
 
 > EDU-3A CLOSED, academic docs PUBLISHED qua #82; acceptance 20/40. [Checkpoint/plan duy nhất](roadmap.md#unified-roadmap--checkpoint-hiện-hành-26112026) giữ evidence và dependency; EDU-3 toàn giai đoạn chưa CLOSED. Các checkpoint “chưa commit/merge”, 5/40 hoặc NOT STARTED phía dưới là lịch sử tại thời điểm ghi. Bản docs Unified Sync này chưa commit/PR/merge.

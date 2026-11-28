@@ -1,5 +1,15 @@
 # Lộ trình AlgoVision
 
+## C2-P5 — Closeout remote-only
+
+- **C2-P1 đến P4 đã CLOSED; P5.1 evidence review và P5.2 quyết định owner đã hoàn tất.** C2 chuyển CLOSED khi PR docs-only P5.3 được merge và hậu kiểm đạt; trước đó là CLOSEOUT PENDING. C3 chỉ READY FOR PLANNING sau C2 CLOSED, chưa cấp quyền triển khai.
+- **Baseline sản phẩm:** [merge PR #99](https://github.com/Nggvanchi/AlgoVision/commit/50ed5207519bad044775f4787f16ebf23c21263e), tree `a76a8ee597aedbf6d13e3ed3684aa6a0ac1982a2`. PR #94–#99 đã merge, #101 đồng bộ M0 vào nhánh C2; M0 CLOSED qua #100, không lặp audit.
+- **Kết quả:** [CI tích hợp](https://github.com/Nggvanchi/AlgoVision/actions/runs/46176598510) và [CI hậu merge](https://github.com/Nggvanchi/AlgoVision/actions/runs/46176993561) đều SUCCESS, Ubuntu/Windows mỗi OS 2.450/2.450, fail/skip/todo/cancelled=0, build/encoding 261 file PASS. Vercel production READY đúng merge SHA; không suy thành production smoke. Xem [baseline C2](development-baseline.md#c2-p5--evidence-tổng-hợp) và [residual C2](backlog.md#c2-p5--residual-hiện-hành).
+- **Quyết định owner P5.2:** cho phép closeout remote-only, không cấp config acceptance. Local config gate BLOCKED, LIMITED ACCEPTANCE NOT GRANTED; approved SHA-256 `0fea0bb95430acc922706ffd39e714241be5cd241b2c9c5cfa077fcddbacf91f` không đổi. Candidate lịch sử `c4443ce489c93f41b982fcf084bf6bdb6bda37d222353b3140ae7845a39b8d29` không được chấp nhận; exact byte/semantic delta NOT VERIFIED, Git status local BLOCKED. Khôi phục local DEFERRED, cần quyết định riêng; không rebaseline, bypass hoặc mở trust, không cấp quyền thao tác local ở C3.
+- **Bàn giao C3:** baseline remote 2.450 tests; giữ test count, assertions, cách ly và tính quyết định; negative control Insertion và mutation bắt buộc. Dùng test-profile/mutation-test hiện hữu theo kế hoạch riêng; không install hoặc trial tự động. C4 release v1.0.0 → C5 → UI3-0…10 → GH → FC giữ nguyên thứ tự và gate.
+- **Giữ nguyên:** academic acceptance 40/40 trong phạm vi đã duyệt, 8 source ID, 40 OP/80 mapping ID, source_status và routing lịch sử 2 READY/38 DEFER; RIGHTS_NOT_VERIFIED, G-EDU/G-STRUCT/G-RELEASE, mọi residual và gate C4. Ngân sách JS/CSS raw 154.000/58.500 B không đổi.
+- **Cách đọc:** checkpoint này và residual C2 mới là trạng thái hiện hành; các checkpoint cũ, kể cả chữ “hiện hành”, các trạng thái OPEN/NOT STARTED và số đo trước đó, là lịch sử tại thời điểm ghi. Giữ heading/anchor và hồ sơ gốc.
+
 ## C2-P1 — Checkpoint baseline và closeout tài liệu
 
 - **EDU-4 đã đóng academic acceptance.** [Hồ sơ Graph](education/edu4-graph-source-evidence.md) và [mapping](education/knowledge-mapping.md) đã công bố qua PR #93 tại `fc9ef744d0991738058297ece069b68f8e659cbe`. Owner đã chấp nhận **40/40 OP** theo hợp đồng thuật toán, giả định và mô hình chi phí đã duyệt. Giữ 8 source ID, 40 OP/80 mapping ID, `source_status`, routing lịch sử 2 READY/38 DEFER và `RIGHTS_NOT_VERIFIED` cho tài liệu bên thứ ba.
@@ -351,7 +361,7 @@ Bằng chứng: [PR #67](https://github.com/Nggvanchi/AlgoVision/pull/67), merge
   giới hạn bước, Big-O/nội dung đã duyệt; full test/build/CI và browser cho đường chạy ảnh hưởng.
 - **Rủi ro/exit gate:** clone có thể là nguồn chi phí chính; đo từng phần, không tăng quy mô test mù.
   Nghiệm thu diff nhỏ, benchmark chứng minh mục tiêu đã duyệt và không vượt bundle/giảm số test;
-  lỗi nền hoặc kết quả lệch thì dừng báo. **Trạng thái: ĐANG TRIỂN KHAI.** [Checkpoint C2-P1](#c2-p1--checkpoint-baseline-và-closeout-tài-liệu) ghi baseline đã đo, trial đã hoãn và thứ tự hai bản sửa P2 chờ duyệt.
+  lỗi nền hoặc kết quả lệch thì dừng báo. **Trạng thái hiện hành:** xem [Checkpoint C2-P5](#c2-p5--closeout-remote-only); giữ điều kiện closeout và mọi gate ở đó.
 
 ### C3 — Chuẩn hóa test
 
