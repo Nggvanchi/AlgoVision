@@ -143,9 +143,13 @@ jobs:
         if: ${{ always() && env.C4_EVIDENCE != '' }}
         run: |
           $root = $env:C4_EVIDENCE
-          $names = @('dispatch.json','provenance.json','runner.json','browser.json','cleanup.json','360x800.png','1280x900.png')
+          $names = @('dispatch.json','provenance.json','runner.json','browser.json','cleanup.json','360x800.png','1280x900.png',
+            'chrome-tree-source-1.tsv','chrome-tree-source-2.tsv')
           $items = @(Get-ChildItem -LiteralPath $root -File | Where-Object Name -cin $names | Sort-Object Name)
-          $oversize = ($items | Measure-Object Length -Sum).Sum -gt 9MB
+          $oversize = (($items | Measure-Object Length -Sum).Sum -gt 9MB) -or
+            (@($items | Where-Object {
+              $_.Extension -ceq '.tsv' -and $_.Length -gt 1MB
+            }).Count -gt 0)
           if ($oversize) {
             $items = @($items | Where-Object { $_.Extension -ceq '.json' -and $_.Length -le 256KB })
             '{"status":"FAIL","reason":"PF-07 payload budget exceeded"}' |
