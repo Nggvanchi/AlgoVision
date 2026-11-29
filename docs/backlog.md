@@ -1,5 +1,24 @@
 # Backlog AlgoVision
 
+## C3 Residual
+
+[Checkpoint C3-P2.4](roadmap.md#c3-p24-closeout) và [evidence C3](development-baseline.md#c3-evidence-p1-p2) bổ sung trạng thái hiện hành cho bảng C2-P5 bên dưới; mọi mục C2 không được cập nhật tại đây vẫn giữ nguyên.
+
+| Hạng mục | Trạng thái | Giới hạn / xử lý |
+|---|---|---|
+| Insertion negative control / mutation; MUT-02 coverage gap | CLOSED | F1.6 5/5 KILLED, official test GREEN → RED → GREEN; giữ sức bắt lỗi khi tối ưu C3. G-STRUCT vẫn OPEN. |
+| C3 runner process cleanup | PASS | Chỉ trong hai lượt profiling/mutation thành công đã đo; không xác nhận toàn bộ Chrome process/profile hoặc Windows local. |
+| Peak heap / chi phí thực tế | NOT VERIFIED | MaxRSS không phải peak heap; không suy chi phí từ thời gian runner. |
+| C3-P3–P6 | PENDING | Chờ kế hoạch riêng; không giảm test, assertion, cách ly hoặc tính quyết định. |
+| Knip / jscpd | DEFERRED — ENV_BLOCKED | Không có runtime trial hoặc findings/PASS mới. CSS/B-114 KEEP. |
+| Graph arithmetic / ID / resource / caller mutation / 8 slot render | OPEN | Giữ nguyên residual. |
+| Header 360/699; screen reader / zoom 200% / cross-browser / thiết bị thật / production smoke | NOT VERIFIED | C4; Vercel SUCCESS không thay smoke. |
+| G-EDU / G-STRUCT / G-RELEASE / C4 | OPEN | Không tự đóng release gate. |
+| Quyền bên thứ ba / EX-03 / EX-04 | RIGHTS_NOT_VERIFIED / RETAINED | Academic 40/40 trong phạm vi đã duyệt; giữ 8 source ID, 40 OP/80 mapping ID và routing lịch sử. |
+| Historical config drift; attribution / IPC / runtime overrides | UNKNOWN / NOT VERIFIED | Không mở rộng acceptance hoặc trust. |
+| ARTIFACT_PERSISTENCE_NOT_VERIFIED | NOT VERIFIED | Giữ hồ sơ lịch sử; hash của ZIP mới không chứng minh lưu trữ vĩnh viễn. |
+| Local config / Git status local | BLOCKED | LIMITED ACCEPTANCE NOT GRANTED; approved pin và candidate chưa được chấp nhận giữ nguyên theo C2-P5; exact delta NOT VERIFIED, recovery DEFERRED. |
+
 ## C2-P5 — Residual hiện hành
 
 [Checkpoint C2-P5](roadmap.md#c2-p5--closeout-remote-only) là nguồn kế hoạch duy nhất. Bảng dưới phản ánh owner approval P5.2; không xóa findings, evidence hoặc trạng thái FAIL lịch sử. Các mục cũ bên dưới được đọc theo thời điểm ghi.

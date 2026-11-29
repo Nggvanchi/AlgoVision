@@ -1,6 +1,35 @@
 # Baseline phát triển AlgoVision
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
+## C3 Evidence P1 P2
+
+Evidence remote-only, không phải local QA. Xem [checkpoint](roadmap.md#c3-p24-closeout) và [residual](backlog.md#c3-residual).
+
+| Pin | SHA |
+|---|---|
+| P1 BASE | `6728f0aebd4e635d3595ba1110fa34641935af11` |
+| P1 BASE_TREE | `8b790a119d3156ad0d1128bbb8d5ff24acd5d787` |
+| P1 workflow SHA / blob | `9d4d5aa1c1de54ffd2fad0aaf8dec8223f0f9444` / `0bb9db8960a9b243a10481d4baac1d105d3a5408` |
+| P2 BASE | `b7977dad2f270b8b3d9e333ab9af3d3ea9039e91` |
+| P2 BASE_TREE | `4b60517f6b973c2d2733002e7c1f24505178702b` |
+| P2 workflow SHA / blob | `72bc1207b6631db4b0e4172ad59048a1271712ab` / `0211a9ec8aa45a7228196d03675a15b4403e3df7` |
+| Sorting test blob | `f4aa6fdbaf919acded959d9a43bc6939088a7c52` |
+
+- P1 [run #46221955834](https://github.com/Nggvanchi/AlgoVision/actions/runs/46221955834) attempt 1 PASS: Ubuntu 24.04, Node 24.22.3, pnpm 12.16.1; 2.450/2.450 tests, 119 files × 2 chế độ = 238/238 profile, CT01–13 PASS, không timeout/OOM hoặc residue, integrity 261/261. Default tổng thời gian từng file 109,393 s, peak MaxRSS 1.098,34 MiB; old-space 512 MiB: 115,097 s, 631,32 MiB. Đây không phải thời gian full suite hay peak heap.
+- P1 ứng viên theo default: `tests/graph-controller.test.js` 14,273 s / 1.098,34 MiB; `tests/sidebar-navigation.test.js` 9,466 s / 848,52 MiB; `tests/sidebar-collapse-drawer.test.js` 9,219 s / 787,26 MiB. Chưa có benchmark tối ưu A/B.
+- Giữ FAIL lịch sử [#46183756316](https://github.com/Nggvanchi/AlgoVision/actions/runs/46183756316) (process residue; nguyên nhân cũ NOT VERIFIED) và [#46226275785](https://github.com/Nggvanchi/AlgoVision/actions/runs/46226275785) (MUT-02/03 INVALID). Replay lịch sử 4/5 KILLED, MUT-02 SURVIVED; không đổi verdict runtime gốc. PR #104 sửa supervisor; PR #105 thêm workflow mutation; PR #106 thêm đúng một regression test; PR #107 sửa classifier và pin BASE mới.
+- P2 F1.6 [run #46230414018](https://github.com/Nggvanchi/AlgoVision/actions/runs/46230414018) attempt 1: measurementStatus và mutationAcceptance PASS, MUT01–05 KILLED (5/5, chỉ matrix đã duyệt). MUT-01 guard 7 > 5; MUT-02 official suite 49 PASS/1 RED (actual 1, expected 0) và probe RED; MUT-03 missing expected exception; MUT-04/05 actual 5, expected 4/6. Không kết hợp MUT-01/03; probe không tính coverage. Sorting baseline và restore 50/50.
+- F1.6 CT01–13, NC01–04, cancellation restore PASS; 6/6 restore, 14/14 targeted GREEN, 7/7 expected RED, 50/50 normal execution sạch, kernel-empty, remaining children = 0; 263/263 tracked hashes trước/sau khớp. Final suite 2.451/2.451, fail/cancelled/skipped/todo=0; exact JS/CSS 153.673/58.065 B, headroom 327/435 B; encoding 263 PASS. [CI main #46230069574](https://github.com/Nggvanchi/AlgoVision/actions/runs/46230069574) Ubuntu/Windows 2.451/2.451 mỗi OS, build/encoding PASS, Vercel SUCCESS (không thay production smoke).
+- F1.6 ngân sách: Ubuntu 24.04, Node 24.22.3, pnpm 12.16.1, targeted old-space 512 MiB, job 15 phút, internal deadline 12 phút, raw/summary 23/2 MiB, retention 7 ngày. Tổng 4 dispatch lịch sử, F1.6 đúng 1 dispatch, không rerun. Peak heap và billing NOT VERIFIED.
+
+| Artifact | ZIP bytes | Manifest | SHA-256 |
+|---|---:|---:|---|
+| P1 raw 15294710822 | 897107 | 1723/1723 | `f4d9d30acd5b86d5ba6e1cc09205ba0566fae694424281a866aeac6610e55055` |
+| P1 summary 15293914955 | 36172 | 11/11 | `a455972003bdc1af9b22e8c79eca9a367772f770a76cd7a8b3d5d31f7589a426` |
+| F1.6 raw 15297298693 | 219392 | 314/314 | `e73c4b6dd30681e2417b8fe87257ee83a2b7b865f7590ea8cf501c1452671620` |
+| F1.6 summary 15298100066 | 31102 | 16/16 | `37d3194af968ec8a7f08580c375bb86e34eb39ef18489fd6bbdd4be2f82238bc` |
+
+ZIP CRC, SHA-256 và SHA256SUMS đã đối chiếu trong sandbox; artifact F1.6 hết hạn 06/12/2026. Hash không chứng minh persistence; không commit ZIP/log, không suy local QA hoặc chạy lại mutation.
 
 ## C2-P5 — Evidence tổng hợp
 
