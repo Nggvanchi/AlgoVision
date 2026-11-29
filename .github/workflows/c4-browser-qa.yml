@@ -1,0 +1,160 @@
+name: C4 Browser QA Windows Preflight
+on:
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: Independently approved workflow and harness commit SHA
+        required: true
+        type: string
+      browser_zip_sha256:
+        description: Expected SHA-256 from an independently trusted Chrome for Testing distribution
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: algovision-c4-windows-preflight
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: >-
+      github.repository == 'Nggvanchi/AlgoVision' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.run_attempt == 1
+    runs-on: windows-2025
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      APPROVED_SHA: ${{ inputs.approved_sha }}
+      WORKFLOW_SHA: ${{ github.workflow_sha }}
+      BROWSER_ZIP_SHA256: ${{ inputs.browser_zip_sha256 }}
+      BASE_SHA: 85d6851b4e8d89d407d703f067bdf020dbe5a8be
+      BASE_TREE: cb68640352f3ade76e0bc032c90b4af1d36bc66b
+      DEPLOYMENT_ID: dpl_6mEAtcjTymeAEJGT3LiZTsXiAtiA
+      QA_URL: https://algo-vision-pi4zu40t4-nggvanchi-4548.vercel.app/
+    steps:
+      - name: Set evidence destination and verify dispatch
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "c4-evidence-$env:GITHUB_RUN_ID"
+          New-Item -ItemType Directory -Path $root | Out-Null
+          "C4_EVIDENCE=$root" >> $env:GITHUB_ENV
+          function Test-Pin($approved, $workflow, $event) {
+            return $approved -cmatch '^[a-f0-9]{40}$' -and
+              $approved -ceq $workflow -and $approved -ceq $event
+          }
+          $negative = -not (Test-Pin ('b' * 40) ('a' * 40) ('a' * 40))
+          $pin = Test-Pin $env:APPROVED_SHA $env:WORKFLOW_SHA $env:GITHUB_SHA
+          $digest = $env:BROWSER_ZIP_SHA256 -cmatch '^[a-f0-9]{64}$'
+          @{
+            id = 'C4-P2.0g-R1-WIN-PF'; runId = $env:GITHUB_RUN_ID
+            workflow = $env:WORKFLOW_SHA; event = $env:GITHUB_SHA
+            negativeProvenance = $negative; pinMatches = $pin; digestSupplied = $digest
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $root 'dispatch.json') -Encoding utf8
+          if (-not ($negative -and $pin -and $digest)) { throw 'Dispatch provenance or digest format rejected' }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.approved_sha }}
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 85d6851b4e8d89d407d703f067bdf020dbe5a8be
+          path: base
+          persist-credentials: false
+
+      - name: Verify independent checkouts and preservation
+        working-directory: harness
+        run: |
+          function Read-Git([string]$root, [string[]]$arguments) {
+            $result = & git -C $root @arguments
+            if ($LASTEXITCODE -ne 0) { throw 'Git read failed' }
+            $result
+          }
+          $base = Join-Path $env:GITHUB_WORKSPACE 'base'
+          $allowed = @(
+            '.github/workflows/c4-browser-qa.yml'
+            'qa/c4/package.json'
+            'qa/c4/package-lock.json'
+            'qa/c4/Run-Preflight.ps1'
+            'qa/c4/Test-RendererToken.ps1'
+            'qa/c4/preflight.mjs'
+          )
+          $old = @(Read-Git $base @('ls-tree','-r','HEAD'))
+          $new = @(Read-Git '.' @('ls-tree','-r','HEAD'))
+          $retained = @($new | Where-Object { ($_ -split "`t",2)[1] -cnotin $allowed })
+          $added = @($new | Where-Object { ($_ -split "`t",2)[1] -cin $allowed })
+          $actualPaths = @($added | ForEach-Object { ($_ -split "`t",2)[1] })
+          $pass = (Read-Git '.' @('rev-parse','HEAD')) -ceq $env:APPROVED_SHA -and
+            (Read-Git $base @('rev-parse','HEAD')) -ceq $env:BASE_SHA -and
+            (Read-Git $base @('rev-parse','HEAD^{tree}')) -ceq $env:BASE_TREE -and
+            @(Read-Git '.' @('status','--porcelain','--untracked-files=all')).Count -eq 0 -and
+            @(Read-Git $base @('status','--porcelain','--untracked-files=all')).Count -eq 0 -and
+            $old.Count -eq 264 -and $retained.Count -eq 264 -and $added.Count -eq 6 -and
+            @(Compare-Object $old $retained -CaseSensitive).Count -eq 0 -and
+            @(Compare-Object $allowed $actualPaths -CaseSensitive).Count -eq 0 -and
+            @($added | Where-Object { $_ -cnotmatch '^100644 blob ' }).Count -eq 0
+          @{
+            id = 'C4-P2.0g-R1-WIN-PF'
+            status = if ($pass) { 'PASS' } else { 'FAIL' }
+            workflow = $env:WORKFLOW_SHA; base = $env:BASE_SHA; tree = $env:BASE_TREE
+            harnessTree = Read-Git '.' @('rev-parse','HEAD^{tree}')
+            deployment = $env:DEPLOYMENT_ID; qa = $env:QA_URL; runId = $env:GITHUB_RUN_ID
+            retained = $retained.Count; added = $added
+          } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $env:C4_EVIDENCE 'provenance.json') -Encoding utf8
+          if (-not $pass) { throw 'PF-01 checkout provenance rejected' }
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24.22.3
+          architecture: x64
+          package-manager-cache: false
+      - name: Run preflight
+        working-directory: harness
+        timeout-minutes: 6
+        run: ./qa/c4/Run-Preflight.ps1
+
+      - name: Build and read back bounded evidence
+        if: ${{ always() && env.C4_EVIDENCE != '' }}
+        run: |
+          $root = $env:C4_EVIDENCE
+          $names = @('dispatch.json','provenance.json','runner.json','browser.json','cleanup.json','360x800.png','1280x900.png')
+          $items = @(Get-ChildItem -LiteralPath $root -File | Where-Object Name -cin $names | Sort-Object Name)
+          $oversize = ($items | Measure-Object Length -Sum).Sum -gt 9MB
+          if ($oversize) {
+            $items = @($items | Where-Object { $_.Extension -ceq '.json' -and $_.Length -le 256KB })
+            '{"status":"FAIL","reason":"PF-07 payload budget exceeded"}' |
+              Set-Content -LiteralPath (Join-Path $root 'budget.json') -Encoding utf8
+            $items += Get-Item -LiteralPath (Join-Path $root 'budget.json')
+          }
+          $manifest = Join-Path $root 'SHA256SUMS'
+          $items | ForEach-Object {
+            '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant(), $_.Name
+          } | Set-Content -LiteralPath $manifest -Encoding ascii
+          $zip = "$root.zip"
+          Compress-Archive -LiteralPath (@($items.FullName) + @($manifest)) -DestinationPath $zip
+          if ((Get-Item -LiteralPath $zip).Length -gt 10MB) { throw 'Evidence ZIP exceeds 10 MiB' }
+          $readback = "$root-readback"
+          Expand-Archive -LiteralPath $zip -DestinationPath $readback
+          foreach ($item in @($items.FullName) + @($manifest)) {
+            $copy = Join-Path $readback (Split-Path $item -Leaf)
+            if ((Get-FileHash -LiteralPath $copy).Hash -cne (Get-FileHash -LiteralPath $item).Hash) {
+              throw 'ZIP readback failed'
+            }
+          }
+          "C4_ZIP=$zip" >> $env:GITHUB_ENV
+          if ($oversize) { throw 'Evidence budget exceeded' }
+
+      - name: Upload evidence even on check failure
+        if: ${{ always() && env.C4_ZIP != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ env.C4_ZIP }}
+          archive: false
+          retention-days: 3
+          if-no-files-found: error
