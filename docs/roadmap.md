@@ -1,5 +1,14 @@
 # Lộ trình AlgoVision
 
+## C3-P2.4 Closeout
+
+- **Trạng thái:** C2 CLOSED qua PR #102; C3-P0/P1 và P2.0–P2.3 CLOSED. P2.4 chỉ CLOSED sau khi PR tài liệu này được merge và hậu kiểm đạt; C3-P3 khi đó READY FOR PLANNING, chưa cấp quyền triển khai. C3 toàn dự án vẫn OPEN.
+- **Evidence:** [profiling #46221955834](https://github.com/Nggvanchi/AlgoVision/actions/runs/46221955834) PASS; [mutation #46230414018](https://github.com/Nggvanchi/AlgoVision/actions/runs/46230414018) attempt 1 PASS, 5/5 KILLED trong matrix đã duyệt, CT01–13 và NC01–04 PASS. PR #106 bổ sung regression test MUT-02; PR #107 sửa classifier. Insertion negative control/mutation đã đạt; không miễn G-STRUCT.
+- **Baseline bàn giao:** 119 test files, 2.451/2.451 tests; exact JS/CSS 153.673/58.065 B, trần 154.000/58.500 B. BASE profiling và mutation khác nhau, giữ pin riêng tại [evidence C3](development-baseline.md#c3-evidence-p1-p2). Xem [residual hiện hành](backlog.md#c3-residual).
+- **C3-P3–P6:** P3 helper/fixture DOM, P4 rà chi phí test trùng, P5 regression và đo A/B, P6 closeout. Ưu tiên audit graph-controller, sidebar-navigation, sidebar-collapse-drawer; đo lại baseline từng ứng viên, tối đa ba ứng viên, 5 cặp A/B xen kẽ theo kế hoạch duyệt riêng. Không giảm số test dưới 2.451, bỏ assertion/skip, nới heap/timeout hoặc đổi hành vi sản phẩm. Chưa pin ngưỡng hiệu năng cuối cho P3.
+- **Giới hạn:** remote-only; local config BLOCKED, LIMITED ACCEPTANCE NOT GRANTED; không cài dependency, rebaseline config hoặc mở trust. G-EDU/G-STRUCT/G-RELEASE và C4 vẫn OPEN. Giữ thứ tự C4 v1.0.0 → C5 → UI3-0…10 → GH → FC.
+- **Cách đọc:** checkpoint này cập nhật trạng thái C3; các checkpoint C2/EDU/M0 cũ, số đo và verdict FAIL lịch sử giữ nguyên. Không coi profiling lịch sử là kết quả tối ưu mới.
+
 ## C2-P5 — Closeout remote-only
 
 - **C2-P1 đến P4 đã CLOSED; P5.1 evidence review và P5.2 quyết định owner đã hoàn tất.** C2 chuyển CLOSED khi PR docs-only P5.3 được merge và hậu kiểm đạt; trước đó là CLOSEOUT PENDING. C3 chỉ READY FOR PLANNING sau C2 CLOSED, chưa cấp quyền triển khai.
@@ -377,7 +386,7 @@ Bằng chứng: [PR #67](https://github.com/Nggvanchi/AlgoVision/pull/67), merge
   Scheduler giả cho timer; kiểm chạy riêng và cả suite để phát hiện rò trạng thái; full build/CI.
 - **Rủi ro/exit gate:** dùng chung DOM có thể làm test phụ thuộc thứ tự hoặc lọt lỗi.
   Chỉ đóng gate khi số test không giảm, không thêm skip/todo, sức bắt lỗi được chứng minh và cải thiện
-  hiệu năng đạt mục tiêu duyệt trước; nếu chưa đạt thì giữ phương án cũ. **Trạng thái: CHƯA BẮT ĐẦU.**
+  hiệu năng đạt mục tiêu duyệt trước; nếu chưa đạt thì giữ phương án cũ. **Trạng thái:** xem [checkpoint C3-P2.4](#c3-p24-closeout).
 
 ### C4 — Release v1.0.0
 
