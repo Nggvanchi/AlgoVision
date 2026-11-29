@@ -77,10 +77,43 @@ function Test-All($verdicts) {
   return $verdicts.Count -gt 0 -and $verdicts.Values -notcontains $false
 }
 function Assert-PlainPath([string]$filePath) {
-  $entry = Get-Item -LiteralPath $filePath -Force
-  while ($null -ne $entry) {
-    if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Chrome path contains a reparse point' }
-    $entry = if ($entry.PSIsContainer) { $entry.Parent } else { $entry.Directory }
+  $depth = 0
+  $reason = 'lookup'
+  try {
+    $entry = Get-Item -LiteralPath $filePath -Force -ErrorAction Stop
+    while ($true) {
+      $reason = 'unexpected-type'
+      if ($entry -isnot [IO.DirectoryInfo] -and $entry -isnot [IO.FileInfo]) {
+        throw 'Chrome path entry has an unexpected type'
+      }
+      $reason = 'inspect'
+      $entry.Refresh()
+      if (-not $entry.Exists) {
+        $reason = 'missing-or-inaccessible'
+        throw 'Chrome path entry is missing or inaccessible'
+      }
+      if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        $reason = 'reparse-point'
+        throw 'Chrome path contains a reparse point'
+      }
+      $reason = 'parent'
+      if ($entry -is [IO.DirectoryInfo]) {
+        $parent = $entry.Parent
+        if ($null -eq $parent -and $entry.FullName -ieq $entry.Root.FullName) { return }
+      } else {
+        $parent = $entry.Directory
+      }
+      if ($null -eq $parent) { throw 'Chrome path ancestor is unavailable' }
+      $entry = $parent
+      $depth++
+    }
+  } catch {
+    $runner.pathFailure = @{
+      reason = $reason; depth = $depth
+      errorType = $_.Exception.GetType().Name
+      category = [string]$_.CategoryInfo.Category
+    }
+    throw
   }
 }
 function Get-ApplicationTree([string]$application) {
