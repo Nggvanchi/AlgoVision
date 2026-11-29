@@ -209,7 +209,6 @@ function Assert-TreeStability($source) {
   }
   $runner.treeStability.status = 'PASS'
 }
-
 function Read-Chrome([string]$executable, [string]$sourcePath) {
   Assert-PlainPath $executable
   $facts = @{
