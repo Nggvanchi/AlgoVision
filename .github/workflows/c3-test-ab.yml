@@ -322,7 +322,7 @@ jobs:
           })
           test('LC06: omitted await is detected by order oracle', async () => {
             const ctx = controlled({ blocked:true, mutant:true })
-            await assert.rejects(orderCheck(ctx), e => e instanceof assert.AssertionError && e.message === 'LC06: fixture resolved before close completed' && e.actual === true && e.expected === false)
+            await assert.rejects(orderCheck(ctx), e => e instanceof assert.AssertionError && e.code === 'ERR_ASSERTION' && e.operator === 'strictEqual' && e.message.replace(/\n$/, '') === 'LC06: fixture resolved before close completed\n\ntrue !== false' && e.actual === true && e.expected === false)
             assert.deepEqual(ctx.trace, ['setup','callback','pause','close:start','close:end'])
             console.log('LC06_EXPECTED_RED: fixture resolved before close completed')
           })
