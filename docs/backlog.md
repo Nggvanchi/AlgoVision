@@ -1,25 +1,24 @@
+# Backlog AlgoVision
 
- # Backlog AlgoVision
+## C3-P6 — Residual hiện hành
 
-+## C3-P6 — Residual hiện hành
-+
-+[Checkpoint closeout C3](roadmap.md#c3-p6--closeout-remote-only) và [evidence P3–P5](development-baseline.md#c3-evidence-p3p5) cập nhật trạng thái; các residual lịch sử phía dưới không bị xóa.
-+
-+| ID | Trạng thái | Xử lý |
-+|---|---|---|
-+| C01 | REJECTED | Time median 14,2636906% < 15%; giữ Graph test BASE, không tích hợp candidate. |
-+| C02 Graph / Sidebar | DEFERRED | Không đủ căn cứ hiệu năng để triển khai thêm; không hạ gate hoặc rerun tìm PASS. |
-+| SB-01/02/03 | RETAINED | Shared fixture chưa await close, cleanup có thể bỏ qua restore globals, setup trước try; runtime failure NOT VERIFIED. |
-+| SB-04/05/06/07 | RETAINED | Scheduler postcondition, media listeners, close riêng Navigation, chi phí full-app fixture; không tái sử dụng Window giữa test. |
-+| P4-D01 | DEFERRED | Hai cặp contrast lặp trong design-tokens.test.js; giữ test count, xem lại khi UI3 đổi tokens. |
-+| P4-D02 | DEFERRED | Chi phí các full-app fixture khác; chưa có benchmark ứng viên. |
-+| Artifact persistence / peak heap / coverage mới | NOT VERIFIED | Sáu ZIP P1/P2/P3 hết hạn 06/12/2026; MaxRSS không phải peak heap; không suy mutation matrix thành coverage toàn repo. |
-+| Local config / Knip / jscpd | BLOCKED / ENV_BLOCKED | LIMITED ACCEPTANCE NOT GRANTED; không rebaseline hoặc cài thêm công cụ. |
-+| G-EDU/G-STRUCT/G-RELEASE / C4 | OPEN | Giữ mọi residual học thuật, quyền bên thứ ba, browser/a11y, zoom, screen reader và production smoke. |
-+
-+Giữ 2.451 tests, mọi assertion, isolation và mutation strength; P3/P4 không tạo thay đổi test/source. Không xóa evidence hoặc branch lịch sử.
-+
- ## C3 Residual
+[Checkpoint closeout C3](roadmap.md#c3-p6--closeout-remote-only) và [evidence P3–P5](development-baseline.md#c3-evidence-p3p5) cập nhật trạng thái; các residual lịch sử phía dưới không bị xóa.
+
+| ID | Trạng thái | Xử lý |
+|---|---|---|
+| C01 | REJECTED | Time median 14,2636906% < 15%; giữ Graph test BASE, không tích hợp candidate. |
+| C02 Graph / Sidebar | DEFERRED | Không đủ căn cứ hiệu năng để triển khai thêm; không hạ gate hoặc rerun tìm PASS. |
+| SB-01/02/03 | RETAINED | Shared fixture chưa await close, cleanup có thể bỏ qua restore globals, setup trước try; runtime failure NOT VERIFIED. |
+| SB-04/05/06/07 | RETAINED | Scheduler postcondition, media listeners, close riêng Navigation, chi phí full-app fixture; không tái sử dụng Window giữa test. |
+| P4-D01 | DEFERRED | Hai cặp contrast lặp trong design-tokens.test.js; giữ test count, xem lại khi UI3 đổi tokens. |
+| P4-D02 | DEFERRED | Chi phí các full-app fixture khác; chưa có benchmark ứng viên. |
+| Artifact persistence / peak heap / coverage mới | NOT VERIFIED | Sáu ZIP P1/P2/P3 hết hạn 06/12/2026; MaxRSS không phải peak heap; không suy mutation matrix thành coverage toàn repo. |
+| Local config / Knip / jscpd | BLOCKED / ENV_BLOCKED | LIMITED ACCEPTANCE NOT GRANTED; không rebaseline hoặc cài thêm công cụ. |
+| G-EDU/G-STRUCT/G-RELEASE / C4 | OPEN | Giữ mọi residual học thuật, quyền bên thứ ba, browser/a11y, zoom, screen reader và production smoke. |
+
+Giữ 2.451 tests, mọi assertion, isolation và mutation strength; P3/P4 không tạo thay đổi test/source. Không xóa evidence hoặc branch lịch sử.
+
+## C3 Residual
 
 [Checkpoint C3-P2.4](roadmap.md#c3-p24-closeout) và [evidence C3](development-baseline.md#c3-evidence-p1-p2) bổ sung trạng thái hiện hành cho bảng C2-P5 bên dưới; mọi mục C2 không được cập nhật tại đây vẫn giữ nguyên.
 
