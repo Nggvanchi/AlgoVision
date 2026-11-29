@@ -2,19 +2,20 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = Join-Path $env:RUNNER_TEMP ("c4-browser-" + [guid]::NewGuid().ToString('N'))
 $browser = Join-Path $root 'browser'
-$generation = '1794440813766545'
-$length = 217364368
-$gcsCrc32c = 'crc32c=1kUKCQ=='
-$gcsMd5 = 'md5=/D0bAnch4OXv43Ig5iwAQg=='
-$zip = Join-Path $root 'browser.zip'
-$version = '159.0.8154.6'
-$url = "https://storage.googleapis.com/chrome-for-testing-public/$version/win64/chrome-win64.zip"
-$env:C4_BROWSER_EXE = Join-Path $browser 'chrome-win64\chrome.exe'
+$staging = Join-Path $browser 'chrome-win64'
+$env:C4_BROWSER_EXE = Join-Path $staging 'chrome.exe'
 $env:C4_ROOT = $root
-$env:C4_BROWSER_VERSION = $version
 $evidence = $env:C4_EVIDENCE
 $helper = Join-Path $PSScriptRoot 'Test-RendererToken.ps1'
-$runner = @{ status = 'FAIL'; stage = 'runner'; os = [Environment]::OSVersion.VersionString }
+$mode = $env:C4_MODE
+$pinText = $env:C4_APPROVED_CHROME_PIN
+$chromePaths = @('C:\Program Files\Google\Chrome\Application\chrome.exe',
+  'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe')
+$pinFields = @('imageOS','imageVersion','sourcePath','version','thumbprint','subject','exeSha256','dllSha256','treeSha256')
+$runner = @{
+  status = 'FAIL'; stage = 'runner'; os = [Environment]::OSVersion.VersionString
+  mode = $mode; runId = $env:GITHUB_RUN_ID; workflow = $env:WORKFLOW_SHA
+}
 $cleanup = @{ pf = 'PF-08'; status = 'NOT VERIFIED'; rootRemoved = $false }
 $before = @()
 $exitCode = 1
@@ -38,94 +39,255 @@ function Test-PublisherRejected($result, [string]$failedPredicate) {
   $failed = @($result.Keys | Where-Object { -not $result[$_] })
   return $failed.Count -eq 1 -and $failed[0] -ceq $failedPredicate
 }
-try {
-  $runner.node = & node --version
-  $runner.image = $env:ImageVersion
+function Test-Mode([string]$mode, [bool]$hasPin) {
+  return ($mode -ceq 'pin-only' -and -not $hasPin) -or ($mode -ceq 'preflight' -and $hasPin)
+}
+function Read-Pin([string]$text) {
+  if ($text.Length -gt 4096) { throw 'Chrome pin exceeds size limit' }
+  $doc = [System.Text.Json.JsonDocument]::Parse($text, [System.Text.Json.JsonDocumentOptions]::new())
+  try {
+    $pin = [System.Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+    foreach ($field in $doc.RootElement.EnumerateObject()) {
+      if ($field.Name -cnotin $pinFields -or $field.Value.ValueKind -ne 'String' -or
+          -not $pin.TryAdd($field.Name, $field.Value.GetString())) {
+        throw 'Chrome pin has an unexpected, duplicate or non-string field'
+      }
+    }
+    if ($pin.Count -ne $pinFields.Count -or
+        $pin['imageOS'] -cnotmatch '^[A-Za-z0-9][A-Za-z0-9-]{0,63}$' -or
+        $pin['imageVersion'] -cnotmatch '^\d{8}\.\d+\.\d+$' -or
+        $pin['version'] -cnotmatch '^\d+\.\d+\.\d+\.\d+$' -or
+        $pin['thumbprint'] -cnotmatch '^[a-f0-9]{40}$') { throw 'Chrome pin format rejected' }
+    foreach ($name in 'exeSha256','dllSha256','treeSha256') {
+      if ($pin[$name] -cnotmatch '^[a-f0-9]{64}$') { throw 'Chrome hash pin format rejected' }
+    }
+    if ($pin['sourcePath'] -cnotin $chromePaths -or
+        $pin['subject'] -notmatch '(?:^|,\s*)O=Google LLC(?:,|$)') {
+      throw 'Chrome path or signer pin rejected'
+    }
+    return ,$pin
+  } finally { $doc.Dispose() }
+}
+function Test-PinMatch($expected, $observed, [string[]]$fields) {
+  $result = @{}
+  foreach ($name in $fields) { $result[$name] = $expected[$name] -ceq $observed[$name] }
+  return $result
+}
+function Test-All($verdicts) {
+  return $verdicts.Count -gt 0 -and $verdicts.Values -notcontains $false
+}
+function Assert-PlainPath([string]$filePath) {
+  $entry = Get-Item -LiteralPath $filePath -Force
+  while ($null -ne $entry) {
+    if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Chrome path contains a reparse point' }
+    $entry = if ($entry.PSIsContainer) { $entry.Parent } else { $entry.Directory }
+  }
+}
+function Get-ApplicationTree([string]$application) {
+  Assert-PlainPath $application
+  if (-not [IO.Directory]::Exists($application)) { throw 'Chrome application root missing' }
+  $records = [System.Collections.Generic.SortedDictionary[string,string]]::new([StringComparer]::Ordinal)
+  $folders = [System.Collections.Generic.Stack[string]]::new()
+  $folders.Push($application)
+  [long]$bytes = 0
+  while ($folders.Count) {
+    foreach ($item in (Get-ChildItem -LiteralPath ($folders.Pop()) -Force)) {
+      if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Chrome tree contains a reparse point' }
+      $relative = [IO.Path]::GetRelativePath($application, $item.FullName).Replace('\','/')
+      if ($relative -match '[\x00-\x1f\x7f]' -or $records.Count -ge 10000) { throw 'Chrome tree path or count rejected' }
+      if ($item.PSIsContainer) {
+        $records.Add($relative, 'D')
+        $folders.Push($item.FullName)
+      } else {
+        $bytes += $item.Length
+        if ($bytes -gt 2GB) { throw 'Chrome tree size limit exceeded' }
+        $records.Add($relative, (Get-FileHash -LiteralPath $item.FullName).Hash.ToLowerInvariant())
+      }
+    }
+  }
+  $text = [Text.StringBuilder]::new("C4-CHROME-TREE-v1`n")
+  foreach ($record in $records.GetEnumerator()) {
+    $tag = if ($record.Value -ceq 'D') { 'D' } else { "F`t$($record.Value)" }
+    [void]$text.Append("$tag`t$($record.Key)`n")
+  }
+  $digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData(
+    [Text.UTF8Encoding]::new($false, $true).GetBytes($text.ToString())
+  )).ToLowerInvariant()
+  return @{ records = $records; digest = $digest; entryCount = $records.Count; bytes = $bytes }
+}
+function Read-Chrome([string]$executable, [string]$sourcePath) {
+  Assert-PlainPath $executable
+  $facts = @{
+    imageOS = $env:ImageOS; imageVersion = $env:ImageVersion; sourcePath = $sourcePath; actualPath = $executable
+    version = (Get-Item -LiteralPath $executable).VersionInfo.ProductVersion
+    exeSha256 = (Get-FileHash -LiteralPath $executable).Hash.ToLowerInvariant()
+    dllSha256 = $null; treeSha256 = $null; status = $null; statusMessage = $null
+    subject = $null; issuer = $null; thumbprint = $null
+  }
+  $signature = Get-AuthenticodeSignature -LiteralPath $executable
+  if ($null -ne $signature) {
+    $facts.status = [string]$signature.Status
+    $facts.statusMessage = $signature.StatusMessage
+    if ($null -ne $signature.SignerCertificate) {
+      $facts.subject = $signature.SignerCertificate.Subject
+      $facts.issuer = $signature.SignerCertificate.Issuer
+      $thumbprint = $signature.SignerCertificate.Thumbprint
+      if ($thumbprint) { $facts.thumbprint = $thumbprint.ToLowerInvariant() }
+    }
+  }
+  $application = Split-Path -LiteralPath $executable
+  $tree = Get-ApplicationTree $application
+  $facts.treeSha256 = $tree.digest
+  $facts.entryCount = $tree.entryCount
+  $facts.bytes = $tree.bytes
+  if ($facts.version -cmatch '^\d+\.\d+\.\d+\.\d+$') {
+    $dll = "$($facts.version)/chrome.dll"
+    if ($tree.records.ContainsKey($dll) -and $tree.records[$dll] -cne 'D') {
+      $facts.dllSha256 = $tree.records[$dll]
+    }
+  }
+  if (-not $tree.records.ContainsKey('chrome.exe') -or $tree.records['chrome.exe'] -cne $facts.exeSha256) {
+    throw 'Chrome executable changed during inventory'
+  }
+  return @{ facts = $facts; tree = $tree; application = $application }
+}
+function Get-ChromeSource {
   if ($env:RUNNER_OS -cne 'Windows' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or
-      $runner.node -cne 'v24.22.3') { throw 'Runner or Node pin rejected' }
+      $env:ImageOS -cnotmatch '^[A-Za-z0-9][A-Za-z0-9-]{0,63}$' -or
+      $env:ImageVersion -cnotmatch '^\d{8}\.\d+\.\d+$') { throw 'Windows hosted image rejected' }
+  $candidates = @($chromePaths | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+  if ($candidates.Count -ne 1) { throw 'Chrome Stable path missing or ambiguous' }
+  return $candidates[0]
+}
+function Copy-Chrome($source, [string]$destination) {
+  if (Test-Path -LiteralPath $destination) { throw 'Chrome staging destination already exists' }
+  New-Item -ItemType Directory -Path $destination | Out-Null
+  foreach ($record in $source.tree.records.GetEnumerator()) {
+    $from = Join-Path $source.application $record.Key
+    $to = Join-Path $destination $record.Key
+    Assert-PlainPath $from
+    if ($record.Value -ceq 'D') {
+      New-Item -ItemType Directory -Path $to | Out-Null
+    } else {
+      [IO.File]::Copy($from, $to, $false)
+    }
+  }
+}
+
+function Assert-Mode {
+  $runner.negativeModes = @{
+    missingPin = -not (Test-Mode 'preflight' $false)
+    pinInPinOnly = -not (Test-Mode 'pin-only' $true)
+    unknownMode = -not (Test-Mode 'other' $true)
+  }
+  if (-not (Test-All $runner.negativeModes) -or
+      -not (Test-Mode $mode (-not [string]::IsNullOrWhiteSpace($pinText)))) { throw 'Mode or pin presence rejected' }
+}
+function Assert-Publisher($facts, [string]$version) {
+  $facts.predicates = Get-PublisherPredicates $facts.status $facts.subject $facts.version $version
+  $controlSubject = 'CN=Synthetic Control, O=Google LLC, C=US'
+  $facts.negativeControls = @{
+    invalidSignature = Test-PublisherRejected (Get-PublisherPredicates 'HashMismatch' $controlSubject $version $version) 'signatureStatus'
+    wrongSigner = Test-PublisherRejected (Get-PublisherPredicates 'Valid' 'CN=Synthetic Control, O=Other Publisher' $version $version) 'signerSubject'
+    wrongVersion = Test-PublisherRejected (Get-PublisherPredicates 'Valid' $controlSubject 'not-a-version' $version) 'productVersion'
+    missingCertificate = Test-PublisherRejected (Get-PublisherPredicates 'Valid' $null $version $version) 'signerSubject'
+  }
+  if (-not (Test-All $facts.negativeControls) -or -not (Test-All $facts.predicates) -or
+      $facts.version -cnotmatch '^\d+\.\d+\.\d+\.\d+$' -or
+      $facts.thumbprint -cnotmatch '^[a-f0-9]{40}$' -or
+      $facts.dllSha256 -cnotmatch '^[a-f0-9]{64}$') { throw 'Chrome publisher or versioned DLL rejected' }
+}
+function Test-ComparisonControls {
+  $a = @{ imageVersion = '20260101.1.1'; version = '1.2.3.4'; exeSha256 = ('a' * 64)
+    dllSha256 = ('b' * 64); treeSha256 = ('c' * 64); subject = 'O=Google LLC' }
+  $fields = @('imageVersion','version','exeSha256','dllSha256','treeSha256','subject')
+  if (-not (Test-All (Test-PinMatch $a $a $fields))) { throw 'Chrome comparison baseline rejected' }
+  $results = @{}
+  foreach ($field in $fields) {
+    $different = $a.Clone()
+    $different[$field] = 'wrong'
+    $results[$field] = Test-PublisherRejected (Test-PinMatch $a $different $fields) $field
+  }
+  $copy = $a.Clone()
+  $copy.treeSha256 = 'd' * 64
+  $results.sourceCopyMismatch = Test-PublisherRejected (Test-PinMatch $a $copy $fields) 'treeSha256'
+  try { $null = Read-Pin ''; $results.missingPinDocument = $false }
+  catch { $results.missingPinDocument = $true }
+  return $results
+}
+
+if ($mode -ceq 'pin-only') {
+  try {
+    Assert-Mode
+    $runner.stage = 'pin-only-inventory'
+    $install = Get-ChromeSource
+    $source = Read-Chrome $install $install
+    $runner.source = $source.facts
+    Assert-Publisher $source.facts $source.facts.version
+    $candidate = [ordered]@{}
+    foreach ($field in $pinFields) { $candidate[$field] = $source.facts[$field] }
+    $runner.pinCandidate = $candidate
+    $runner.status = 'PASS'
+  } catch {
+    $runner.errorType = $_.Exception.GetType().Name
+    $runner.line = $_.InvocationInfo.ScriptLineNumber
+  } finally {
+    $runner | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $evidence 'runner.json') -Encoding utf8
+  }
+  if ($runner.status -cne 'PASS') { exit 1 }
+  return
+}
+
+try {
+  Assert-Mode
+  $runner.stage = 'approved-pin'
+  $pin = Read-Pin $pinText
+  $runner.negativeComparisons = Test-ComparisonControls
+  if (-not (Test-All $runner.negativeComparisons)) { throw 'Chrome comparison negative control failed' }
+  $runner.stage = 'chrome-source'
+  $install = Get-ChromeSource
+  $source = Read-Chrome $install $install
+  $runner.source = $source.facts
+  $runner.sourcePinMatch = Test-PinMatch $pin $source.facts $pinFields
+  Assert-Publisher $source.facts $pin['version']
+  if (-not (Test-All $runner.sourcePinMatch)) { throw 'Installed Chrome does not match approved pin' }
+  $runner.node = & node --version
+  if ($runner.node -cne 'v24.22.3') { throw 'Node pin rejected' }
   $before = @(Read-Inventory)
   $runner.before = $before
-  $runner.stage = 'npm-integrity'
+  $runner.stage = 'chrome-staging'
   New-Item -ItemType Directory -Path $root | Out-Null
+  New-Item -ItemType Directory -Path $browser | Out-Null
+  Copy-Chrome $source $staging
+  $copy = Read-Chrome $env:C4_BROWSER_EXE $install
+  $runner.copy = $copy.facts
+  $runner.copyPinMatch = Test-PinMatch $pin $copy.facts $pinFields
+  $runner.sourceCopyMatch = Test-PinMatch $source.facts $copy.facts $pinFields
+  Assert-Publisher $copy.facts $pin['version']
+  if (-not (Test-All $runner.copyPinMatch) -or -not (Test-All $runner.sourceCopyMatch) -or
+      (Get-ApplicationTree $source.application).digest -cne $pin['treeSha256']) {
+    throw 'Chrome source/copy integrity mismatch'
+  }
+  $env:C4_BROWSER_VERSION = $pin['version']
+  $runner.browserExeSha256 = $copy.facts.exeSha256
+  $runner.signerThumbprint = $copy.facts.thumbprint
+  $runner.stage = 'npm-integrity'
   foreach ($name in 'package.json','package-lock.json','preflight.mjs','Test-RendererToken.ps1') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $root
   }
   Push-Location $root
   try {
     $lock = Get-Content -Raw package-lock.json | ConvertFrom-Json -AsHashtable
-    $pin = $lock.packages['node_modules/playwright-core']
+    $packagePin = $lock.packages['node_modules/playwright-core']
     $registry = Invoke-RestMethod -Uri 'https://registry.npmjs.org/playwright-core/1.65.1' -MaximumRedirection 0 -TimeoutSec 20
-    if ($pin.version -cne '1.65.1' -or $registry.version -cne $pin.version -or
-        $registry.dist.integrity -cne $pin.integrity -or $registry.dist.tarball -cne $pin.resolved) {
+    if ($packagePin.version -cne '1.65.1' -or $registry.version -cne $packagePin.version -or
+        $registry.dist.integrity -cne $packagePin.integrity -or $registry.dist.tarball -cne $packagePin.resolved) {
       throw 'npm registry and lock integrity mismatch'
     }
     & npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org --cache (Join-Path $root 'npm-cache')
     if ($LASTEXITCODE -ne 0) { throw 'npm ci integrity/install failed' }
-    $runner.npmIntegrity = $pin.integrity
-    $runner.stage = 'browser-catalog'
-    $manifest = Get-Content -Raw node_modules/playwright-core/browsers.json | ConvertFrom-Json
-    $chromium = @($manifest.browsers | Where-Object name -ceq 'chromium')
-    $catalog = Invoke-RestMethod -Uri "https://googlechromelabs.github.io/chrome-for-testing/$version.json" -MaximumRedirection 0 -TimeoutSec 20
-    $windows = @($catalog.downloads.chrome | Where-Object platform -ceq 'win64')
-    if ($chromium.Count -ne 1 -or $chromium[0].revision -cne '1255' -or
-        $chromium[0].browserVersion -cne $version -or $catalog.version -cne $version -or
-        $catalog.revision -cne '1739869' -or $windows.Count -ne 1 -or $windows[0].url -cne $url) {
-      throw 'Independent browser catalog mismatch'
-    }
-    $runner.stage = 'browser-zip-integrity'
-    $objectUrl = "${url}?generation=$generation"
-    $download = Invoke-WebRequest -Method Head -Uri $objectUrl -MaximumRedirection 0 -TimeoutSec 20
-    $hashHeaders = @($download.Headers['x-goog-hash'] | ForEach-Object { $_ -split ',\s*' })
-    $runner.gcs = @{
-      generation = @($download.Headers['x-goog-generation'])[0]
-      size = [long](@($download.Headers['x-goog-stored-content-length'])[0])
-      checksums = $hashHeaders
-    }
-    if ($runner.gcs.generation -cne $generation -or $runner.gcs.size -ne $length -or
-        $gcsCrc32c -cnotin $hashHeaders -or $gcsMd5 -cnotin $hashHeaders) {
-      throw 'GCS object metadata mismatch'
-    }
-    Invoke-WebRequest -Uri $objectUrl -MaximumRedirection 0 -TimeoutSec 90 -OutFile $zip
-    if ((Get-Item -LiteralPath $zip).Length -ne $length -or
-        (Get-FileHash -LiteralPath $zip -Algorithm MD5).Hash -cne 'FC3D1B027721E0E5EFE37220E62C0042') {
-      throw 'GCS object byte count or MD5 mismatch'
-    }
-    $runner.browserZipSha256 = (Get-FileHash -LiteralPath $zip).Hash.ToLowerInvariant()
-    if ($runner.browserZipSha256 -cne $env:BROWSER_ZIP_SHA256) { throw 'Browser ZIP digest mismatch' }
-    $runner.stage = 'browser-publisher'
-    Expand-Archive -LiteralPath $zip -DestinationPath $browser
-    $runner.browserExeSha256 = (Get-FileHash -LiteralPath $env:C4_BROWSER_EXE).Hash.ToLowerInvariant()
-    $publisher = @{
-      status = $null; statusMessage = $null; subject = $null; issuer = $null
-      thumbprint = $null; productVersion = $null
-    }
-    $runner.publisher = $publisher
-    $versionInfo = (Get-Item -LiteralPath $env:C4_BROWSER_EXE).VersionInfo
-    if ($null -ne $versionInfo) { $publisher.productVersion = $versionInfo.ProductVersion }
-    $signature = Get-AuthenticodeSignature -LiteralPath $env:C4_BROWSER_EXE
-    if ($null -ne $signature) {
-      if ($null -ne $signature.Status) { $publisher.status = [string]$signature.Status }
-      $publisher.statusMessage = $signature.StatusMessage
-      $certificate = $signature.SignerCertificate
-      if ($null -ne $certificate) {
-        $publisher.subject = $certificate.Subject
-        $publisher.issuer = $certificate.Issuer
-        $publisher.thumbprint = $certificate.Thumbprint
-      }
-    }
-
-    $publisher.predicates = Get-PublisherPredicates $publisher.status $publisher.subject $publisher.productVersion $version
-    $controlSubject = 'CN=Synthetic Control, O=Google LLC, C=US'
-    $publisher.negativeControls = @{
-      invalidSignature = Test-PublisherRejected (Get-PublisherPredicates 'HashMismatch' $controlSubject $version $version) 'signatureStatus'
-      wrongSigner = Test-PublisherRejected (Get-PublisherPredicates 'Valid' 'CN=Synthetic Control, O=Other Publisher' $version $version) 'signerSubject'
-      wrongVersion = Test-PublisherRejected (Get-PublisherPredicates 'Valid' $controlSubject '0.0.0.0' $version) 'productVersion'
-      missingCertificate = Test-PublisherRejected (Get-PublisherPredicates 'Valid' $null $version $version) 'signerSubject'
-    }
-    if ($publisher.negativeControls.Values -contains $false) { throw 'Publisher negative control failed' }
-    if ($publisher.predicates.Values -contains $false) { throw 'Browser Authenticode signer or version rejected' }
-    $runner.signerThumbprint = $publisher.thumbprint
-    $runner.browser = @{ version = $version; playwrightRevision = '1255'; googleRevision = '1739869' }
+    $runner.npmIntegrity = $packagePin.integrity
+    $runner.browser = @{ source = 'installed-chrome-stable'; version = $pin['version']; playwright = '1.65.1' }
     $runner.stage = 'browser-harness'
     $runner.status = 'PASS'
     & node ./preflight.mjs

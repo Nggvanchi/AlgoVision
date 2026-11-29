@@ -6,9 +6,16 @@ on:
         description: Independently approved workflow and harness commit SHA
         required: true
         type: string
-      browser_zip_sha256:
-        description: Expected SHA-256 from an independently trusted Chrome for Testing distribution
+      mode:
+        description: Collect an installed Chrome pin or run preflight with an approved pin
         required: true
+        type: choice
+        options:
+          - pin-only
+          - preflight
+      approved_chrome_pin:
+        description: Exact JSON from an independently verified pin-only receipt, required for preflight
+        required: false
         type: string
 permissions:
   contents: read
@@ -32,7 +39,8 @@ jobs:
     env:
       APPROVED_SHA: ${{ inputs.approved_sha }}
       WORKFLOW_SHA: ${{ github.workflow_sha }}
-      BROWSER_ZIP_SHA256: ${{ inputs.browser_zip_sha256 }}
+      C4_MODE: ${{ inputs.mode }}
+      C4_APPROVED_CHROME_PIN: ${{ inputs.approved_chrome_pin }}
       BASE_SHA: 85d6851b4e8d89d407d703f067bdf020dbe5a8be
       BASE_TREE: cb68640352f3ade76e0bc032c90b4af1d36bc66b
       DEPLOYMENT_ID: dpl_6mEAtcjTymeAEJGT3LiZTsXiAtiA
@@ -49,13 +57,17 @@ jobs:
           }
           $negative = -not (Test-Pin ('b' * 40) ('a' * 40) ('a' * 40))
           $pin = Test-Pin $env:APPROVED_SHA $env:WORKFLOW_SHA $env:GITHUB_SHA
-          $digest = $env:BROWSER_ZIP_SHA256 -cmatch '^[a-f0-9]{64}$'
+          $hasPin = -not [string]::IsNullOrWhiteSpace($env:C4_APPROVED_CHROME_PIN)
+          $modeOk = ($env:C4_MODE -ceq 'pin-only' -and -not $hasPin) -or
+            ($env:C4_MODE -ceq 'preflight' -and $hasPin)
+          $digest = $modeOk -and $env:C4_MODE -ceq 'preflight'
           @{
             id = 'C4-P2.0g-R1-WIN-PF'; runId = $env:GITHUB_RUN_ID
             workflow = $env:WORKFLOW_SHA; event = $env:GITHUB_SHA
             negativeProvenance = $negative; pinMatches = $pin; digestSupplied = $digest
+            mode = $env:C4_MODE; modeAccepted = $modeOk
           } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $root 'dispatch.json') -Encoding utf8
-          if (-not ($negative -and $pin -and $digest)) { throw 'Dispatch provenance or digest format rejected' }
+          if (-not ($negative -and $pin -and $modeOk)) { throw 'Dispatch provenance, mode or pin presence rejected' }
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -109,12 +121,20 @@ jobs:
           } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $env:C4_EVIDENCE 'provenance.json') -Encoding utf8
           if (-not $pass) { throw 'PF-01 checkout provenance rejected' }
 
+      - name: Collect installed Chrome pin
+        if: ${{ inputs.mode == 'pin-only' }}
+        working-directory: harness
+        timeout-minutes: 6
+        run: ./qa/c4/Run-Preflight.ps1
+
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        if: ${{ inputs.mode == 'preflight' }}
         with:
           node-version: 24.22.3
           architecture: x64
           package-manager-cache: false
       - name: Run preflight
+        if: ${{ inputs.mode == 'preflight' }}
         working-directory: harness
         timeout-minutes: 6
         run: ./qa/c4/Run-Preflight.ps1
