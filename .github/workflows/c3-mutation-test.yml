@@ -1,0 +1,1402 @@
+name: C3 Mutation Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c3-mutation-test
+  cancel-in-progress: false
+
+jobs:
+  mutation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    env:
+      BASE_SHA: 6728f0aebd4e635d3595ba1110fa34641935af11
+      BASE_TREE: 8b790a119d3156ad0d1128bbb8d5ff24acd5d787
+      NODE_OPTIONS: ''
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test "$GITHUB_REPOSITORY" = "Nggvanchi/AlgoVision"
+          test "$GITHUB_REF" = "refs/heads/main"
+          test "$GITHUB_EVENT_NAME" = "workflow_dispatch"
+          test "$GITHUB_RUN_ATTEMPT" = "1"
+          test "$GITHUB_WORKFLOW_REF" = "Nggvanchi/AlgoVision/.github/workflows/c3-mutation-test.yml@refs/heads/main"
+          test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
+
+          mkdir -p "$RUNNER_TEMP/c3-mutation-summary"
+          mkdir -p "$RUNNER_TEMP/c3-mutation-raw"
+          mkdir -p "$RUNNER_TEMP/c3-mutation-work"
+
+          {
+            echo "SUMMARY=$RUNNER_TEMP/c3-mutation-summary"
+            echo "RAW=$RUNNER_TEMP/c3-mutation-raw"
+            echo "WORK=$RUNNER_TEMP/c3-mutation-work"
+            echo "DEADLINE=$(python3 -c 'import time; print(time.monotonic()+720)')"
+          } >> "$GITHUB_ENV"
+
+      - name: Checkout baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6728f0aebd4e635d3595ba1110fa34641935af11
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
+        with:
+          version: '12.16.1'
+          run_install: false
+          cache: false
+
+      - name: Chuẩn bị supervisor và mutation runner
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cat > "$WORK/capture.mjs" <<'JS'
+          import cp from 'node:child_process'
+          import fs from 'node:fs'
+          import path from 'node:path'
+          import { syncBuiltinESMExports } from 'node:module'
+
+          const dir = process.env.AV_CAPTURE_DIR
+          const original = cp.spawnSync
+          let calls = 0
+
+          cp.spawnSync = function (exe, args, options) {
+            if (++calls !== 1) {
+              throw new Error('Expected exactly one profiled child')
+            }
+
+            const result = original.call(this, exe, args, options)
+
+            fs.writeFileSync(
+              path.join(dir, 'child.tap'),
+              result.stdout ?? ''
+            )
+
+            fs.writeFileSync(
+              path.join(dir, 'child.stderr'),
+              result.stderr ?? ''
+            )
+
+            fs.writeFileSync(
+              path.join(dir, 'child.json'),
+              JSON.stringify({
+                pid: process.pid,
+                executable: exe,
+                args,
+                nodeOptions: options.env?.NODE_OPTIONS ?? '',
+                timeout: options.timeout,
+                killSignal: options.killSignal,
+                status: result.status,
+                signal: result.signal ?? null,
+                error: result.error?.code ?? null
+              }, null, 2)
+            )
+
+            return result
+          }
+
+          syncBuiltinESMExports()
+          JS
+
+          cat > "$WORK/runner.py" <<'PY'
+          import ctypes
+          import hashlib
+          import json
+          import math
+          import os
+          import re
+          import shutil
+          import signal
+          import stat
+          import subprocess
+          import sys
+          import time
+          import tempfile
+          from urllib.parse import unquote, urlsplit
+          from pathlib import Path
+
+          summary = Path(os.environ["SUMMARY"])
+          raw = Path(os.environ["RAW"])
+          work = Path(os.environ["WORK"])
+          root = Path.cwd().resolve()
+          deadline = float(os.environ["DEADLINE"])
+
+          stopped = False
+
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+
+          def save(path, value):
+              path.parent.mkdir(parents=True, exist_ok=True)
+              tmp = path.with_suffix(path.suffix + ".tmp")
+              tmp.write_text(
+                  json.dumps(value, indent=2, ensure_ascii=False),
+                  encoding="utf-8"
+              )
+              tmp.replace(path)
+
+          def command(*args):
+              return subprocess.check_output(args).decode("utf-8").strip()
+
+          def check_integrity(stage):
+              require(
+                  command("git", "rev-parse", "HEAD") ==
+                  os.environ["BASE_SHA"], "HEAD mismatch"
+              )
+              require(
+                  command("git", "rev-parse", "HEAD^{tree}") ==
+                  os.environ["BASE_TREE"], "Tree mismatch"
+              )
+
+              tree = subprocess.check_output(
+                  ["git", "ls-tree", "-r", "-z", "HEAD"]
+              ).split(b"\0")
+
+              expected = {}
+
+              for item in filter(None, tree):
+                  info, name = item.split(b"\t", 1)
+                  mode, kind, oid = info.decode().split()
+                  require(mode == "100644", "Unexpected Git mode")
+                  require(kind == "blob", "Unexpected object type")
+                  expected[name.decode()] = oid
+
+              require(len(expected) == 261, "Tracked count mismatch")
+
+              index = subprocess.check_output(
+                  ["git", "ls-files", "--stage", "-z"]
+              ).split(b"\0")
+
+              actual = {}
+
+              for item in filter(None, index):
+                  info, name = item.split(b"\t", 1)
+                  mode, oid, stage_id = info.decode().split()
+                  require(mode == "100644", "Index mode mismatch")
+                  require(stage_id == "0", "Unmerged index")
+                  actual[name.decode()] = oid
+
+              require(actual == expected, "Index mismatch")
+
+              hashes = {}
+
+              for name, oid in sorted(expected.items()):
+                  p = root / name
+
+                  require(p.resolve() == p, f"Redirected path: {name}")
+                  require(
+                      stat.S_ISREG(p.lstat().st_mode),
+                      f"Not regular file: {name}"
+                  )
+                  require(
+                      not (p.stat().st_mode & 0o111),
+                      f"Executable mode changed: {name}"
+                  )
+
+                  data = p.read_bytes()
+                  header = f"blob {len(data)}\0".encode()
+
+                  require(
+                      hashlib.sha1(header + data).hexdigest() == oid,
+                      f"Blob mismatch: {name}"
+                  )
+
+                  hashes[name] = hashlib.sha256(data).hexdigest()
+
+              pins = {
+                  "package.json":
+                      "c0734b6686247a196178bd05b63377091deedc76",
+                  "pnpm-lock.yaml":
+                      "d663e7466cc78f3a270f17eb0d1cf01cd0de8da5",
+                  ".agents/skills/mutation-test/scripts/run-isolated.mjs":
+                      "719c4f15d6ef793ee4b6034bb3066bf5439a4684",
+                  ".agents/skills/mutation-test/scripts/snapshot.mjs":
+                      "077a87cac6655c63e6f0f4007a0e7481d699fbb8",
+                  "src/algorithms/insertionSort.js": "fde514b9a600bc1c4118aa27cceddbfadb0bc7cc",
+                  "src/algorithms/stepLimit.js": "39228c9aab6a196a412ec614ebc2e20e3fb63ab8",
+                  "tests/sorting.test.js": "5ca64e5de9381c14e34703e6603978b53465827b",
+                  "tests/step-limit.test.js": "44c02ecb3bf0cc4ff3c901a999694f9953fccabc"
+              }
+
+              for name, oid in pins.items():
+                  require(expected[name] == oid, f"Pin mismatch: {name}")
+
+              status = command(
+                  "git", "-c", "core.filemode=true", "status",
+                  "--porcelain", "--ignored=matching",
+                  "--untracked-files=all"
+              )
+
+              for line in status.splitlines():
+                  allowed = (
+                      stage == "after"
+                      and line.startswith(("!! node_modules/", "!! dist/"))
+                  )
+                  require(allowed, f"Unexpected path: {line}")
+
+              save(summary / f"integrity-{stage}.json", hashes)
+
+              if stage == "after":
+                  before = json.loads(
+                      (summary / "integrity-before.json").read_text()
+                  )
+                  require(before == hashes, "SHA-256 mismatch")
+
+                  require(
+                      not list((work / "tmp").glob(
+                          "algovision-profile-hook-*.mjs"
+                      )),
+                      "Temporary hook residue"
+                  )
+
+              return sorted(
+                  name for name in expected
+                  if name.startswith("tests/")
+                  and name.endswith((".test.js", ".test.mjs"))
+              )
+
+          if len(sys.argv) > 1 and sys.argv[1] == "integrity":
+              check_integrity(sys.argv[2])
+              print("INTEGRITY PASS")
+              sys.exit(0)
+
+          # Linux subreaper: nhận tiến trình con bị orphan.
+          libc = ctypes.CDLL(None, use_errno=True)
+          require(
+              libc.prctl(36, 1, 0, 0, 0) == 0,
+              "Cannot enable child subreaper"
+          )
+
+          def request_stop(*_):
+              global stopped
+              stopped = True
+
+          signal.signal(signal.SIGINT, request_stop)
+          signal.signal(signal.SIGTERM, request_stop)
+
+          for name in ["home", "tmp", "cache", "config", "data", "state"]:
+              (work / name).mkdir(exist_ok=True)
+
+          env = {
+              "PATH": os.environ["PATH"],
+              "HOME": str(work / "home"),
+              "TMPDIR": str(work / "tmp"),
+              "XDG_CACHE_HOME": str(work / "cache"),
+              "XDG_CONFIG_HOME": str(work / "config"),
+              "XDG_DATA_HOME": str(work / "data"),
+              "XDG_STATE_HOME": str(work / "state"),
+              "CI": "true",
+              "LANG": "C.UTF-8",
+              "NO_COLOR": "1",
+              "FORCE_COLOR": "0",
+              "NODE_OPTIONS": ""
+          }
+
+          def children():
+              p = Path(f"/proc/self/task/{os.getpid()}/children")
+              return [int(x) for x in p.read_text().split()]
+
+          def kernel_empty():
+              # None from waitid means a live child exists; only ECHILD proves absence.
+              try:
+                  os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+              except ChildProcessError:
+                  return True
+              return False
+
+
+          def group_exists(pid):
+              # Probe only; never send a numeric process-group signal.
+              try:
+                  os.killpg(pid, 0)
+                  return True
+              except ProcessLookupError:
+                  return False
+
+
+          def owned_fd(pid):
+              fd = os.pidfd_open(pid)
+              try:
+                  os.waitid(os.P_PIDFD, fd, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                  return fd
+              except BaseException:
+                  os.close(fd)
+                  raise
+
+
+          def signal_child(pid, sig, expected=None):
+              fd = owned_fd(pid)
+              try:
+                  if expected is not None:
+                      current = process_info(pid)
+                      require(all(current[k] == expected[k] for k in ("pid", "ppid", "startTime")),
+                              "Process identity changed")
+                  signal.pidfd_send_signal(fd, sig)
+              finally:
+                  os.close(fd)
+
+
+          def process_info(pid):
+              data = Path(f"/proc/{pid}/stat").read_text()
+              head, sep, tail = data.rpartition(")")
+              fields = tail.split()
+              require(sep and head.startswith(f"{pid} ("), "Invalid proc stat")
+              require(len(fields) > 19, "Incomplete proc stat")
+              info = {
+                  "pid": pid,
+                  "ppid": int(fields[1]),
+                  "pgid": int(fields[2]),
+                  "sid": int(fields[3]),
+                  "state": fields[0],
+                  "startTime": int(fields[19])
+              }
+              require(info["ppid"] == os.getpid(), "Not a direct child")
+              return info
+
+
+          def snapshot(p, evidence, phase):
+              result = {"mainPid": p.pid, "mainExit": None, "groupExists": None,
+                        "children": [], "kernelEmpty": None, "verified": True}
+              errors = []
+              try:
+                  result["mainExit"] = p.poll()
+              except Exception as exc:
+                  errors.append(f"main poll: {exc}")
+              try:
+                  result["groupExists"] = group_exists(p.pid)
+              except Exception as exc:
+                  errors.append(f"group probe: {exc}")
+              try:
+                  pids = children()
+              except Exception as exc:
+                  pids = []
+                  errors.append(f"children: {exc}")
+              for pid in pids:
+                  try:
+                      result["children"].append(process_info(pid))
+                  except Exception as exc:
+                      result["children"].append({"pid": pid, "state": "UNKNOWN"})
+                      errors.append(f"pid {pid}: {exc}")
+              try:
+                  result["kernelEmpty"] = kernel_empty()
+                  if not pids and not result["kernelEmpty"]:
+                      errors.append("Kernel reports unlisted child")
+                  if pids and result["kernelEmpty"]:
+                      errors.append("Inconsistent child snapshot")
+              except Exception as exc:
+                  errors.append(f"kernel probe: {exc}")
+              result["verified"] = not errors
+              evidence["inspectionErrors"].extend(f"{phase}: {x}" for x in errors)
+              return result
+
+
+          def empty_snapshot(s):
+              return (s["verified"] and s["mainExit"] is not None
+                      and not s["children"] and s["groupExists"] is False
+                      and s["kernelEmpty"] is True)
+
+
+          def cleanup(p, evidence):
+              end = time.monotonic() + 5
+              before = snapshot(p, evidence, "before")
+              evidence["beforeCleanup"] = before
+              evidence["residueDetected"] = not empty_snapshot(before)
+              # Live, unknown and inconsistent observations are sticky failures.
+              residue = (not before["verified"] or before["mainExit"] is None
+                         or any(c["state"] != "Z" for c in before["children"]))
+              if before["groupExists"] and not any(
+                  c.get("pgid") == p.pid for c in before["children"]
+              ):
+                  residue = True
+
+              for child in before["children"]:
+                  if child["pid"] == p.pid or child["state"] != "Z":
+                      continue
+                  try:
+                      require(time.monotonic() < end, "Cleanup deadline reached")
+                      require(process_info(child["pid"]) == child, "Zombie identity changed")
+                      pid, status = os.waitpid(child["pid"], os.WNOHANG)
+                      require(pid == child["pid"] and (os.WIFEXITED(status) or os.WIFSIGNALED(status)),
+                              "Zombie exit not verified")
+                      exit_code = os.waitstatus_to_exitcode(status)
+                      evidence["reapedZombies"].append({**child, "exit": exit_code})
+                      residue = residue or exit_code != 0
+                  except Exception as exc:
+                      evidence["inspectionErrors"].append(f"zombie {child['pid']}: {exc}")
+                      residue = True
+
+              after = snapshot(p, evidence, "afterReap")
+              evidence["afterReap"] = after
+              residue = residue or not empty_snapshot(after)
+              # No grace period: signal only kernel-verified direct children via pidfd.
+              # Killing a parent exposes adopted descendants to subsequent iterations.
+              while not empty_snapshot(after) and time.monotonic() < end:
+                  targets = {c["pid"]: c for c in after["children"]}
+                  if after["mainExit"] is None:
+                      targets.setdefault(p.pid, None)
+                  for pid, child in targets.items():
+                      if time.monotonic() >= end:
+                          break
+                      try:
+                          if pid != p.pid and child and child["state"] == "Z":
+                              require(process_info(pid) == child, "Zombie identity changed")
+                              got, status = os.waitpid(pid, os.WNOHANG)
+                              require(got == pid, "Zombie reap not verified")
+                              evidence["forcedReaps"].append({**child, "exit": os.waitstatus_to_exitcode(status)})
+                          else:
+                              expected = child if child and child["state"] != "UNKNOWN" else None
+                              signal_child(pid, signal.SIGKILL, expected)
+                      except Exception as exc:
+                          evidence["inspectionErrors"].append(f"cleanup child {pid}: {exc}")
+                  # Reap only after collecting the main exit status; waitpid(-1) must
+                  # never consume the Popen child's status. Forced reaps cannot clear
+                  # a failure already recorded in the evidence.
+                  try:
+                      if p.poll() is not None:
+                          while time.monotonic() < end:
+                              try:
+                                  pid, status = os.waitpid(-1, os.WNOHANG)
+                              except ChildProcessError:
+                                  break
+                              if not pid:
+                                  break
+                              evidence["forcedReaps"].append({"pid": pid, "exit": os.waitstatus_to_exitcode(status)})
+                  except Exception as exc:
+                      evidence["inspectionErrors"].append(f"forced reap: {exc}")
+                  after = snapshot(p, evidence, "forcedCleanup")
+                  if not empty_snapshot(after):
+                      time.sleep(min(0.1, max(0, end - time.monotonic())))
+
+              evidence["afterCleanup"] = after
+              return residue, empty_snapshot(after) and time.monotonic() <= end
+
+          def execute(args, folder, limit, extra=None):
+              require(not stopped, "Cancellation requested")
+              require(
+                  time.monotonic() + limit + 10 < deadline,
+                  "Session deadline reached"
+              )
+              require(kernel_empty() and not children(), "Previous process residue")
+
+              folder.mkdir(parents=True, exist_ok=True)
+
+              start = time.monotonic()
+              p = None
+              reason = None
+              residue = False
+              clean = True
+              error = None
+              evidence = {
+                  "beforeCleanup": None, "afterReap": None, "afterCleanup": None,
+                  "residueDetected": False, "reapedZombies": [], "forcedReaps": [],
+                  "inspectionErrors": []
+              }
+
+              try:
+                  with (
+                      (folder / "stdout.log").open("wb") as stdout,
+                      (folder / "stderr.log").open("wb") as stderr
+                  ):
+                      p = subprocess.Popen(
+                          args,
+                          stdout=stdout,
+                          stderr=stderr,
+                          env={**env, **(extra or {})},
+                          start_new_session=True
+                      )
+
+                      while p.poll() is None:
+                          if stopped:
+                              reason = "CANCELLED"
+                              break
+
+                          if time.monotonic() >= start + limit:
+                              reason = "TIMEOUT"
+                              break
+
+                          time.sleep(0.05)
+
+                      if reason:
+                          signal_child(p.pid, signal.SIGTERM)
+                          end = time.monotonic() + 2
+
+                          while (
+                              p.poll() is None
+                              and time.monotonic() < end
+                          ):
+                              time.sleep(0.05)
+
+              except Exception as exc:
+                  error = str(exc)
+
+              finally:
+                  if p is not None:
+                      try:
+                          residue, clean = cleanup(p, evidence)
+                      except Exception as exc:
+                          clean = False
+                          error = f"Cleanup error: {exc}"
+
+                  if stopped:
+                      reason = "CANCELLED"
+                  result = {
+                      "args": args,
+                      "exit": p.returncode if p else None,
+                      "reason": reason,
+                      "error": error,
+                      "seconds": time.monotonic() - start,
+                      "residue": residue,
+                      "cleanup": clean,
+                      **evidence
+                  }
+                  save(folder / "execution.json", result)
+
+              require(clean, "CLEANUP_NOT_VERIFIED")
+              require(not error, "Process execution error")
+              require(not evidence["inspectionErrors"], "Process inspection failed")
+              require(not any(z["exit"] != 0 for z in evidence["reapedZombies"]),
+                      "Nonzero zombie exit")
+              require(not stopped and reason != "CANCELLED", "Cancellation requested")
+              if residue and not reason:
+                  raise RuntimeError("Unexpected process residue")
+              return result
+
+          def green(result):
+              require(result["reason"] is None, "Interrupted process")
+              require(result["exit"] == 0, "Nonzero exit")
+
+          def tap_counts(text):
+              pattern = (
+                  r"(?m)^1\.\.\d+\n"
+                  r"(?:# (?!tests \d+$)[^\n]*\n)*"
+                  r"# tests (\d+)\n"
+                  r"# suites \d+\n"
+                  r"# pass (\d+)\n"
+                  r"# fail (\d+)\n"
+                  r"# cancelled (\d+)\n"
+                  r"# skipped (\d+)\n"
+                  r"# todo (\d+)\n"
+                  r"# duration_ms [0-9.]+\s*\Z"
+              )
+
+              match = re.search(pattern, text)
+              require(match is not None, "Invalid TAP footer")
+
+              keys = [
+                  "tests", "pass", "fail",
+                  "cancelled", "skipped", "todo"
+              ]
+
+              counts = dict(zip(keys, map(int, match.groups())))
+
+              require(counts["tests"] > 0, "Empty test count")
+              require(counts["pass"] == counts["tests"], "Pass mismatch")
+
+              for key in keys[2:]:
+                  require(counts[key] == 0, f"{key} != 0")
+
+              return counts
+
+          def reject(fn, expected=None):
+              try:
+                  fn()
+              except RuntimeError as exc:
+                  require(
+                      expected is None or expected == str(exc),
+                      f"Unexpected control error: {exc}"
+                  )
+                  return
+              raise RuntimeError("Negative control accepted")
+
+          def controls():
+              result = execute(
+                  [sys.executable, "-c", "import time; time.sleep(5)"],
+                  raw / "controls/timeout",
+                  0.25
+              )
+
+              require(result["reason"] == "TIMEOUT", "Timeout control")
+              require(result["cleanup"], "Timeout cleanup control")
+
+              # CT01-CT07: use real child processes, with a pipe for live readiness
+              # and waitid(WNOWAIT) for deterministic adopted zombies.
+              code = "\n".join([
+                  "import os,sys,time",
+                  "zombie,live=sys.argv[1:]",
+                  "if live != 'none':",
+                  "    r,w=os.pipe()",
+                  "    if os.fork() == 0:",
+                  "        os.close(r)",
+                  "        if live == 'detached': os.setsid()",
+                  "        os.write(w,b'1')",
+                  "        os.close(w)",
+                  "        time.sleep(20)",
+                  "        os._exit(0)",
+                  "    os.close(w)",
+                  "    assert os.read(r,1) == b'1'",
+                  "    os.close(r)",
+                  "if zombie != 'none':",
+                  "    pid=os.fork()",
+                  "    if pid == 0:",
+                  "        if zombie == 'signal': os.kill(os.getpid(),15)",
+                  "        os._exit(int(zombie))",
+                  "    info=os.waitid(os.P_PID,pid,os.WEXITED|os.WNOWAIT)",
+                  "    if zombie == 'signal': assert info.si_code == os.CLD_KILLED and info.si_status == 15",
+                  "    else: assert info.si_code == os.CLD_EXITED and info.si_status == int(zombie)",
+                  "os._exit(0)"
+              ])
+              def case(name, zombie="none", live="none", expected=None):
+                  folder = raw / "controls" / name
+                  args = [sys.executable, "-c", code, zombie, live]
+                  if expected is None:
+                      green(execute(args, folder, 5))
+                  else:
+                      reject(lambda: execute(args, folder, 5), expected)
+                  row = json.loads((folder / "execution.json").read_text())
+                  require(row["exit"] == 0 and row["reason"] is None, "Control parent exit")
+                  require(row["cleanup"] and empty_snapshot(row["afterCleanup"]), "Control cleanup")
+                  require(row["residue"] == (expected is not None), "Control residue mismatch")
+                  require(row["residueDetected"] == (zombie != "none" or live != "none"),
+                          "Control detection mismatch")
+                  if zombie != "none":
+                      require(len(row["reapedZombies"]) == 1, "Zombie reap missing")
+                      require(row["reapedZombies"][0]["exit"] == (-15 if zombie == "signal" else int(zombie)),
+                              "Zombie exit mismatch")
+                  if live != "none" and expected != "Process inspection failed":
+                      live_rows = [c for c in row["beforeCleanup"]["children"] if c["state"] != "Z"]
+                      require(len(live_rows) == 1, "Live child not recorded")
+                      require((live_rows[0]["pgid"] == row["beforeCleanup"]["mainPid"])
+                              == (live == "same"), "Live group mismatch")
+                      if live == "detached":
+                          require(live_rows[0]["sid"] == live_rows[0]["pid"], "Detached session mismatch")
+                  return row
+
+              case("clean")
+              case("zombie-zero", zombie="0")
+              case("zombie-nonzero", zombie="7", expected="Nonzero zombie exit")
+              case("live-group", live="same", expected="Unexpected process residue")
+              case("descendant", live="detached", expected="Unexpected process residue")
+              case("mixed", zombie="0", live="same", expected="Unexpected process residue")
+              from unittest.mock import patch
+              with patch(__name__ + ".process_info", side_effect=PermissionError("CT07")):
+                  row = case("unknown", live="same", expected="Process inspection failed")
+              require(any("CT07" in x for x in row["inspectionErrors"]), "Inspection control evidence")
+              require(any(c["state"] == "UNKNOWN" for c in row["beforeCleanup"]["children"]),
+                      "Unknown state not recorded")
+
+              # CT10: hide a live detached child from the first snapshot only.
+              # Kernel must contradict the empty list; forced cleanup must still work.
+              real_children = children
+              calls = 0
+              def omit_child():
+                  nonlocal calls
+                  calls += 1
+                  return [] if calls == 2 else real_children()
+              with patch(__name__ + ".children", side_effect=omit_child):
+                  row = case("omitted-child", live="detached", expected="Process inspection failed")
+              require(not row["beforeCleanup"]["children"] and row["beforeCleanup"]["kernelEmpty"] is False,
+                      "Omitted child control not exercised")
+              require(any("Kernel reports unlisted child" in x for x in row["inspectionErrors"]),
+                      "Omitted child evidence missing")
+
+              # CT11: a signal-terminated adopted zombie is not successful.
+              case("zombie-signal", zombie="signal", expected="Nonzero zombie exit")
+
+              # CT13: force one identity mismatch inside the real signal path. Verify
+              # no signal was sent for that identity, then allow a fresh verified retry.
+              real_signal_child = signal_child
+              injected = False
+              def mismatch_once(pid, sig, expected=None):
+                  nonlocal injected
+                  if expected is not None and not injected:
+                      injected = True
+                      wrong = {**expected, "startTime": expected["startTime"] + 1}
+                      with patch("signal.pidfd_send_signal", wraps=signal.pidfd_send_signal) as sent:
+                          try:
+                              real_signal_child(pid, sig, wrong)
+                          finally:
+                              require(sent.call_count == 0, "Signal sent despite identity mismatch")
+                  else:
+                      real_signal_child(pid, sig, expected)
+              with patch(__name__ + ".signal_child", side_effect=mismatch_once):
+                  row = case("identity-mismatch", live="same", expected="Process inspection failed")
+              require(injected and any("Process identity changed" in x for x in row["inspectionErrors"]),
+                      "Identity mismatch control not exercised")
+              require(not any("Signal sent despite" in x for x in row["inspectionErrors"]),
+                      "Identity signal safety control failed")
+
+              # CT09 runs a separate supervisor so a real cancellation of this
+              # supervisor is never reset or treated as a successful control.
+              green(execute([sys.executable, __file__, "control-cancel"],
+                            raw / "controls/cancel-supervisor", 10,
+                            {k: os.environ[k] for k in ("SUMMARY", "RAW", "WORK", "DEADLINE")}))
+              row = json.loads((raw / "controls/cancel/execution.json").read_text())
+              require(row["reason"] == "CANCELLED" and row["cleanup"], "Cancellation control")
+              require(empty_snapshot(row["afterCleanup"]), "Cancellation residue")
+              # CT12: cancellation delivered during cleanup after a timeout, in a
+              # separate supervisor; never clear the actual supervisor's stop flag.
+              green(execute([sys.executable, __file__, "control-cancel-cleanup"],
+                            raw / "controls/cancel-cleanup-supervisor", 10,
+                            {k: os.environ[k] for k in ("SUMMARY", "RAW", "WORK", "DEADLINE")}))
+              row = json.loads((raw / "controls/cancel-cleanup/execution.json").read_text())
+              require(row["reason"] == "CANCELLED" and row["cleanup"], "Cleanup cancellation control")
+              require(empty_snapshot(row["afterCleanup"]), "Cleanup cancellation residue")
+              require(kernel_empty() and not children() and not stopped, "Control residue or cancellation")
+              save(summary / "controls.json", {"status": "PASS", "processControls": [
+                  "CT01", "CT02", "CT03", "CT04", "CT05", "CT06", "CT07", "CT08", "CT09",
+                  "CT10", "CT11", "CT12", "CT13"
+              ]})
+
+          RAW_LIMIT = 23 * 1024 * 1024
+          RAW_RESERVE = 256 * 1024  # manifest, directory entries and small records
+
+          def tree_size(path):
+              return int(command('du', '-sb', str(path)).split()[0])
+
+          def raw_budget():
+              require(tree_size(raw) <= RAW_LIMIT - RAW_RESERVE, 'RAW_ARTIFACT_LIMIT')
+
+          def staging():
+              return Path(tempfile.mkdtemp(prefix='evidence-', dir=work))
+
+          def publish(stage, folder):
+              size = tree_size(stage)
+              if tree_size(raw) + size > RAW_LIMIT - RAW_RESERVE:
+                  # Preserve bounded evidence in summary; never publish a partial TAP as valid.
+                  save(summary / 'evidence-overflow.json', {
+                      'status': 'INVALID', 'folder': str(folder.relative_to(raw)),
+                      'stagedBytes': size, 'rawBytes': tree_size(raw),
+                      'reason': 'RAW_ARTIFACT_LIMIT', 'completeEvidence': False
+                  })
+                  raise RuntimeError('RAW_ARTIFACT_LIMIT')
+              folder.parent.mkdir(parents=True, exist_ok=True)
+              require(not folder.exists(), 'Evidence destination exists')
+              stage.rename(folder)
+              raw_budget()
+
+          def bounded_execute(args, folder, limit, extra=None):
+              stage = staging()
+              try:
+                  return execute(args, stage, limit, extra)
+              finally:
+                  publish(stage, folder)
+
+
+          if len(sys.argv) == 2 and sys.argv[1] == "control-cancel":
+              reject(lambda: execute([
+                  sys.executable, "-c",
+                  "import os,signal,sys,time;os.kill(int(sys.argv[1]),signal.SIGTERM);time.sleep(20)",
+                  str(os.getpid())
+              ], raw / "controls/cancel", 5), "Cancellation requested")
+              require(stopped and kernel_empty() and not children(), "Cancellation control cleanup")
+              sys.exit(0)
+
+          if len(sys.argv) == 2 and sys.argv[1] == "control-cancel-cleanup":
+              from unittest.mock import patch
+              real_snapshot = snapshot
+              def interrupt_cleanup(p, evidence, phase):
+                  if phase == "before":
+                      signal.raise_signal(signal.SIGTERM)
+                  return real_snapshot(p, evidence, phase)
+              with patch(__name__ + ".snapshot", side_effect=interrupt_cleanup):
+                  reject(lambda: execute([sys.executable, "-c", "import time; time.sleep(20)"],
+                                         raw / "controls/cancel-cleanup", 0.25), "Cancellation requested")
+              require(stopped and kernel_empty() and not children(), "Cleanup cancellation residue")
+              sys.exit(0)
+
+          runner = '.agents/skills/mutation-test/scripts/run-isolated.mjs'
+          snapshot_tool = '.agents/skills/mutation-test/scripts/snapshot.mjs'
+          sorting = 'tests/sorting.test.js'
+          step_test = 'tests/step-limit.test.js'
+          insertion = 'src/algorithms/insertionSort.js'
+          step_limit = 'src/algorithms/stepLimit.js'
+          allowed = {insertion, step_limit, sorting}
+          trace = 'Insertion Sort: cận và trace cho mảng ba phần tử dò tay'
+          worst = 'Insertion Sort: mảng giảm nghiêm ngặt đạt đúng cận bước'
+          guard = 'assertWithinStepLimit: vượt giới hạn 1 bước thì ném RangeError nêu thao tác, số bước và giới hạn'
+          probe_name = 'Insertion Sort: không dời hai giá trị bằng nhau'
+          range_message = 'Insertion Sort: đã sinh 7 bước, vượt giới hạn 5 theo kích thước đầu vào (vòng lặp không dừng?).'
+          probe_message = 'Insertion Sort: hai giá trị bằng nhau không được dời'
+
+          # Exact top-level TAP tests; do not mistake a missing target or a skipped
+          # test for a valid green/red result. No generic substring verdict.
+          def inspect_tap(tap):
+              counts = re.search(r'(?m)^1\.\.(\d+)\n(?:# (?!tests \d+$)[^\n]*\n)*# tests (\d+)\n# suites (\d+)\n# pass (\d+)\n# fail (\d+)\n# cancelled (\d+)\n# skipped (\d+)\n# todo (\d+)\n# duration_ms [0-9.]+\s*\Z', tap)
+              require(counts is not None, 'Missing TAP footer')
+              plan, tests, suites, passed, failed, cancelled, skipped, todo = map(int, counts.groups())
+              require(plan == tests and suites == 0 and tests == passed + failed and not (cancelled or skipped or todo), 'Invalid TAP counts')
+              entries = list(re.finditer(r'(?m)^(ok|not ok) (\d+) - ([^\n]+)\n', tap))
+              require(len(entries) == tests and [int(x[2]) for x in entries] == list(range(1, tests+1)), 'Invalid TAP entries')
+              rows = []
+              for i, e in enumerate(entries):
+                  end = entries[i+1].start() if i+1 < len(entries) else counts.start()
+                  require(not re.search(r'\s+#\s*(?:SKIP|TODO)\b', e[3], re.I), 'Skipped target')
+                  rows.append({'name': e[3], 'pass': e[1] == 'ok', 'diag': tap[e.end():end]})
+              require(sum(x['pass'] for x in rows) == passed, 'TAP pass mismatch')
+              return rows
+
+
+          def diagnostic(row):
+              # One bounded Node TAP diagnostic; do not search other test output.
+              m = re.fullmatch(r'  ---\n(.*?)\n  \.\.\.\n(?:\n)*', row['diag'], re.S)
+              require(m is not None, 'Invalid diagnostic boundary')
+              d = m[1]
+              require(not re.search(r'(?m)^  (?:---|\.\.\.)$', d), 'Nested diagnostic boundary')
+              keys = re.findall(r'(?m)^  ([A-Za-z][A-Za-z0-9]*):', d)
+              require(len(keys) == len(set(keys)), 'Duplicate diagnostic field')
+              return d
+
+          def field(diag, key, value):
+              # Compare exact scalars, not arbitrary substrings or echoed runner arguments.
+              forms = [value, "'" + value.replace("'", "''") + "'", json.dumps(value, ensure_ascii=False)]
+              return any(re.search(r'(?m)^  ' + re.escape(key) + ': ' + re.escape(x) + r'$', diag) for x in forms)
+
+          def integer_field(diag, key, value):
+              return bool(re.search(r'(?m)^  ' + re.escape(key) + ': ' + str(value) + r'$', diag))
+
+
+          def anchor_line(file, anchor, exact=False):
+              lines = (root/file).read_text(encoding='utf-8').splitlines()
+              matches = [i for i, line in enumerate(lines, 1) if (line == anchor if exact else anchor in line)]
+              require(len(matches)==1, 'Nonunique oracle line anchor')
+              return matches[0]
+
+
+          def stack_paths(diag):
+              m = re.search(r'(?m)^  stack: \|[-+]?\n((?:    [^\n]+\n?)*)', diag)
+              require(m is not None, 'Missing stack block')
+              paths = []
+              for i, line in enumerate(m[1].splitlines()):
+                  # Accept Node V8 frames with or without a function label/parentheses.
+                  frame = re.fullmatch(r'    (?:at )?(?:[^\n()]+ \()?((?:file://|/)[^\n()]+):(\d+):(\d+)\)?', line)
+                  if not frame:
+                      require(i != 0, 'Unrecognized first stack frame')
+                      continue
+                  location = frame[1]
+                  if location.startswith('file://'):
+                      uri = urlsplit(location)
+                      require(uri.netloc in ('', 'localhost') and not uri.query and not uri.fragment, 'Invalid stack URI')
+                      location = unquote(uri.path)
+                  paths.append((location, int(frame[2]), int(frame[3])))
+              return paths
+
+          def expected_failure(row, spec):
+              require(row['name'] == spec['target'] and not row['pass'], 'Wrong failing test')
+              d = diagnostic(row)
+              require(field(d, 'failureType', 'testCodeFailure'), 'Wrong failure type')
+              require(field(d, 'name', spec['errorType']), 'Wrong error type')
+              paths = stack_paths(d)
+              expected_path = str((work/spec['stack']) if spec['stack']=='equal-values.test.mjs' else (root/spec['stack']))
+              require(paths and paths[0][:2] == (expected_path, spec['line']), 'Wrong failure location')
+              if spec.get('caller'):
+                  require(any(p[:2] == (str(root/spec['caller']), spec['callerLine']) for p in paths[1:]), 'Missing target caller frame')
+              if spec.get('message'):
+                  require(field(d, 'error', spec['message']), 'Wrong error message')
+              if spec.get('actual') is not None:
+                  require(integer_field(d, 'actual', spec['actual']) and integer_field(d, 'expected', spec['expected']), 'Wrong assertion operands')
+                  require(field(d, 'operator', 'strictEqual'), 'Wrong assertion operator')
+              if spec['errorType'] == 'AssertionError':
+                  require(field(d, 'code', 'ERR_ASSERTION'), 'Wrong assertion code')
+              if spec.get('operator'):
+                  require(field(d, 'operator', spec['operator']), 'Wrong assertion operator')
+
+
+          def classify(meta, tap, stderr, spec, count, target=None):
+              try:
+                  require(meta['status'] in (0, 1) and meta['signal'] is None and meta['error'] is None, 'Child infrastructure failure')
+                  require(not re.search(r'heap out of memory|Allocation failed|ERR_WORKER_OUT_OF_MEMORY|Array buffer allocation failed|ERR_TEST_TIMEOUT|testTimeoutFailure', tap + stderr, re.I), 'OOM or timeout')
+                  require(not stderr.strip(), 'Unexpected child stderr')
+                  rows = inspect_tap(tap)
+                  require(len(rows) == count, 'Test count mismatch')
+                  if target is not None:
+                      require(count == 1 and rows[0]['name'] == target, 'Missing target')
+                  failed = [x for x in rows if not x['pass']]
+                  if not failed:
+                      require(meta['status'] == 0, 'Green exit mismatch')
+                      return 'GREEN', None
+                  require(meta['status'] == 1 and len(failed) == 1 and spec is not None, 'Unexpected failure')
+                  expected_failure(failed[0], spec)
+                  return 'RED_EXPECTED', None
+              except (RuntimeError, KeyError, TypeError, ValueError) as exc:
+                  return 'INVALID', str(exc)
+
+
+          def validate_outer(result):
+              green(result)
+              require(result['cleanup'] and not result['residue'] and not result['error'] and not result['inspectionErrors'], 'Supervisor result invalid')
+
+
+          def targeted_staged(folder, file, target=None, spec=None, count=1, label=None):
+              argv = ['--test', '--test-reporter=tap', '--test-timeout=15000']
+              args = ['node', '--import', str(work/'capture.mjs'), runner, file,
+                      '--heap', '512', '--timeout', '15', '--label', label or folder.name,
+                      '--log', str(folder/'runner.tap')]
+              if target:
+                  pattern = '^' + re.escape(target).replace(r'\ ', ' ') + '$'
+                  args += ['--name', pattern]
+                  argv += ['--test-name-pattern='+pattern]
+              argv += [file]
+              if spec and spec.get('message'):
+                  args += ['--expect', spec['message']]
+              elif spec:
+                  args += ['--expect', 'Expected values to be strictly equal']
+              result = execute(args, folder, 35, {'AV_CAPTURE_DIR':str(folder)})
+              validate_outer(result)
+              require(tree_size(raw) + tree_size(folder) <= RAW_LIMIT - RAW_RESERVE, 'RAW_ARTIFACT_LIMIT')
+              meta = json.loads((folder/'child.json').read_text())
+              require(Path(meta['executable']).resolve() == Path(shutil.which('node')).resolve(), 'Executable mismatch')
+              require(meta['args'] == argv and meta['timeout'] == 30000 and meta['killSignal'] == 'SIGKILL', 'Child invocation mismatch')
+              require(meta['nodeOptions'] == '--max-old-space-size=512', 'Heap mismatch')
+              tap = (folder/'child.tap').read_text(encoding='utf-8')
+              stderr = (folder/'child.stderr').read_text(encoding='utf-8')
+              require((folder/'runner.tap').read_text(encoding='utf-8') == tap + stderr, 'Runner raw log mismatch')
+              verdict, reason = classify(meta, tap, stderr, spec, count, target)
+              label = re.findall(r'(?m)^VERDICT:\s*(.+)$', (folder/'stdout.log').read_text())
+              require(len(label) == 1, 'Runner verdict missing')
+              if verdict == 'GREEN':
+                  require(label[0] == 'XANH', 'Runner green mismatch')
+              elif verdict == 'RED_EXPECTED':
+                  require(label[0] == 'ĐỎ đúng thông điệp', 'Runner red mismatch')
+              row = {'status':verdict, 'reason':reason, 'target':target, 'count':count,
+                     'file':file, 'runnerVerdict':label[0], 'childExit':meta['status']}
+              save(folder/'classification.json', row)
+              return row
+
+
+          def targeted(folder, file, target=None, spec=None, count=1):
+              stage = staging()
+              try:
+                  try:
+                      return targeted_staged(stage, file, target, spec, count, folder.name)
+                  finally:
+                      publish(stage, folder)
+              except Exception as exc:
+                  save(summary/'target-failure.json', {'status':'INVALID','folder':str(folder.relative_to(raw)),
+                      'file':file,'target':target,'reason':str(exc)[:2048]})
+                  raise
+
+
+          def expect_green(folder, file, target=None, count=1):
+              require(targeted(folder, file, target, count=count)['status'] == 'GREEN', 'Baseline or restored target not green')
+
+
+          def snapshot_cmd(folder, verb, file=None):
+              args = ['node', snapshot_tool, verb] + ([file] if file else [])
+              green(bounded_execute(args, folder, 10))
+
+
+          def mutant_integrity(file, changed):
+              expected = json.loads((summary/'integrity-before.json').read_text())
+              require(file in allowed and file in expected, 'Mutation outside allowlist')
+              require(command('git','rev-parse','HEAD') == os.environ['BASE_SHA'], 'HEAD changed')
+              require(command('git','rev-parse','HEAD^{tree}') == os.environ['BASE_TREE'], 'Tree changed')
+              require(not subprocess.check_output(['git','diff','--cached','--name-only']), 'Index changed')
+              for name, digest in expected.items():
+                  p = root/name
+                  require(p.resolve() == p and stat.S_ISREG(p.lstat().st_mode) and not p.stat().st_mode & 0o111, 'Tracked mode/path changed')
+                  data = p.read_bytes()
+                  require(data == changed if name == file else hashlib.sha256(data).hexdigest() == digest, 'Unexpected mutation: '+name)
+              status = subprocess.check_output(['git','-c','core.filemode=true','status','--porcelain','--ignored=matching','--untracked-files=all']).decode().splitlines()
+              require([x for x in status if not x.startswith(('!! node_modules/','!! dist/'))] == [' M '+file], 'Unexpected mutation status')
+
+
+          def restore_case(p, old, folder, file=None):
+              # Do not depend on another supervised child to restore/verify after SIGTERM.
+              # A failed helper remains a failure even if emergency restore succeeds.
+              helper_error = None
+              verified = False
+              integrity = False
+              try:
+                  try:
+                      require(not stopped, 'Cancellation requested')
+                      if file is not None:
+                          snapshot_cmd(folder/'restore', 'restore', file)
+                          snapshot_cmd(folder/'verify-after', 'verify', file)
+                  except Exception as exc:
+                      helper_error = str(exc)[:2048]
+                  finally:
+                      require(p.resolve() == p and stat.S_ISREG(p.lstat().st_mode), 'Restore path not regular')
+                      if p.read_bytes() != old:
+                          p.write_bytes(old)
+                      verified = p.read_bytes() == old
+                      require(verified, 'Emergency restore failed')
+                      if file is not None:
+                          check_integrity('after')
+                      integrity = True
+              finally:
+                  save(summary / ('restore-control.json' if file is None else 'restore-'+folder.name+'.json'), {
+                      'file': str(p), 'scope': 'temporary-file' if file is None else 'tracked-tree',
+                  'byteVerified': verified, 'integrity': integrity,
+                      'expectedSha256': hashlib.sha256(old).hexdigest(),
+                      'helperError': helper_error, 'cancelled': stopped
+                  })
+              require(helper_error is None and not stopped, helper_error or 'Cancellation requested')
+
+          def mutate(case, targets):
+              folder = raw/'matrix'/case['id']
+              file = case['file']
+              require(file in allowed, 'Mutation path not allowed')
+              check_integrity('after')
+              for i,(test_file, target, count, spec) in enumerate(targets):
+                  expect_green(folder/f'before-{i}', test_file, target, count)
+              p = root/file
+              old = p.read_bytes()
+              before, after = case['before'].encode(), case['after'].encode()
+              require(old.count(before) == 1, 'Mutation anchor not unique')
+              new = old.replace(before, after, 1)
+              require(new != old, 'No mutation')
+              snapshot_cmd(folder/'save', 'save', file)
+              snapshot_cmd(folder/'verify-before', 'verify', file)
+              save(folder/'mutation.json', {**case,'oldSha256':hashlib.sha256(old).hexdigest(),'newSha256':hashlib.sha256(new).hexdigest()})
+              rows = []
+              try:
+                  require(not stopped, 'Cancellation requested')
+                  p.write_bytes(new)
+                  mutant_integrity(file, new)
+                  for i,(test_file, target, count, spec) in enumerate(targets):
+                      rows.append(targeted(folder/f'mutant-{i}', test_file, target, spec, count))
+                  mutant_integrity(file, new)
+              finally:
+                  restore_case(p, old, folder, file)
+              for i,(test_file,target,count,spec) in enumerate(targets):
+                  expect_green(folder/f'after-{i}',test_file,target,count)
+              check_integrity('after')
+              return rows
+
+          # Additional restore control uses only a temporary file and a separate supervisor.
+          # It does not change the CT01-CT13 process-control implementation.
+          if len(sys.argv) == 2 and sys.argv[1] == 'control-restore':
+              p = work/'restore-control.tmp'
+              original = b'original\x00bytes'
+              p.write_bytes(b'changed')
+              signal.raise_signal(signal.SIGTERM)
+              reject(lambda: restore_case(p, original, raw/'restore-control'), 'Cancellation requested')
+              evidence = json.loads((summary/'restore-control.json').read_text())
+              require(stopped and p.read_bytes() == original and evidence['byteVerified'] and evidence['integrity'], 'Restore cancellation control')
+              require(kernel_empty() and not children(), 'Restore control process residue')
+              p.unlink()
+              sys.exit(0)
+
+
+          def synthetic_controls():
+              # Synthetic evidence only; never launch timeout/OOM processes here.
+              spec = {'target':'target','errorType':'AssertionError','stack':'tests/control.test.js','line':1,'message':'wanted','actual':5,'expected':4}
+              tap = ('TAP version 13\nnot ok 1 - target\n  ---\n  failureType: \'testCodeFailure\'\n'
+                     "  error: 'wanted'\n  name: 'AssertionError'\n  code: 'ERR_ASSERTION'\n  actual: 5\n  expected: 4\n  operator: 'strictEqual'\n"
+                     '  stack: |-\n    at TestContext.<anonymous> ('+str(root/'tests/control.test.js')+':1:1)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1\n')
+              meta = {'status':1,'signal':None,'error':None}
+              require(classify(meta,tap,'',spec,1,'target')[0]=='RED_EXPECTED','Classifier positive control')
+              fixtures = {
+                  'NC-02':[(meta,tap.replace("error: 'wanted'","error: 'wrong'"),''),
+                           (meta,tap.replace("name: 'AssertionError'","name: 'TypeError'"),''),
+                           (meta,tap.replace('actual: 5','actual: 6'),''),
+                           (meta,tap.replace('actual: 5',"actual: '5'"),''),
+                           (meta,tap.replace('expected: 4','expected: 7'),''),
+                           (meta,tap.replace('strictEqual','notStrictEqual'),''),
+                           (meta,tap.replace('tests/control.test.js:','tests/control.test.js.fake:'),''),
+                           (meta,tap.replace('tests/control.test.js:1:1','tests/control.test.js:2:1'),''),
+                           (meta,tap.replace('  stack: |-','  ...\n  ---\n  stack: |-'),''),
+                           (meta,tap.replace('  actual: 5','  actual: 6\n  actual: 5'),'')],
+                  'NC-03':[({**meta,'error':'ETIMEDOUT'},tap,''), (meta,tap,'heap out of memory'), ({**meta,'signal':'SIGKILL'},tap,'')],
+                  'NC-04':[(meta,tap.replace('not ok 1 - target','not ok 1 - other'),''),(meta,tap.replace('target\n','target # SKIP\n',1),''),(meta,tap.replace('# tests 1','# tests 0'),'')]
+              }
+              outer = {'reason':None,'exit':0,'cleanup':True,'residue':False,'error':None,'inspectionErrors':[]}
+              for delta in ({'reason':'TIMEOUT'}, {'reason':'CANCELLED'}, {'cleanup':False}, {'residue':True}, {'error':'spawn failed'}, {'inspectionErrors':['unknown']}):
+                  reject(lambda: validate_outer({**outer, **delta}))
+              save(raw/'negative-controls'/'NC-03-supervisor.json', {'status':'PASS','fixtures':6})
+              results = {}
+              for name,cases in fixtures.items():
+                  entries = []
+                  for m,t,s in cases:
+                      verdict,why = classify(m,t,s,spec,1,'target')
+                      entries.append({'meta':m,'tap':t,'stderr':s,'status':verdict,'reason':why})
+                      require(verdict=='INVALID',name+' accepted invalid evidence')
+                  save(raw/'negative-controls'/f'{name}.json',entries)
+                  results[name]='PASS'
+              return results
+
+
+          def final_baseline():
+              green(bounded_execute(['pnpm','test','--test-reporter=tap'],raw/'final/test',180))
+              counts = tap_counts((raw/'final/test/stdout.log').read_text())
+              require(counts['tests']==2450,'Full suite count mismatch')
+              save(summary/'final-counts.json',counts)
+              green(bounded_execute(['pnpm','build'],raw/'final/build',60))
+              bundles={}
+              for ext,exact,budget in [('.js',153673,154000),('.css',58065,58500)]:
+                  entries=[{'file':str(p),'bytes':p.stat().st_size} for p in Path('dist/assets').rglob('*'+ext) if p.is_file()]
+                  total=sum(x['bytes'] for x in entries)
+                  bundles[ext]={'files':entries,'bytes':total,'expected':exact,'budget':budget}
+                  require(total==exact and total<=budget,'Exact bundle mismatch')
+              save(summary/'bundle.json',bundles)
+              green(bounded_execute(['node','.agents/skills/check/scripts/check-encoding.mjs','--all'],raw/'final/encoding',30))
+              check_integrity('after')
+
+
+          outcome={'status':'PARTIAL','mutationAcceptance':'NOT_VERIFIED','reason':None,'peakHeap':'NOT_VERIFIED','mutations':{},'negativeControls':{}}
+          try:
+              files=check_integrity('before')
+              require(len(files)==119,'Test inventory mismatch')
+              require(command('node','--version')=='v24.22.3','Node mismatch')
+              require(command('pnpm','--version')=='12.16.1','pnpm mismatch')
+              require(os.uname().machine=='x86_64','Architecture mismatch')
+              save(summary/'manifest.json',{'base':os.environ['BASE_SHA'],'tree':os.environ['BASE_TREE'],
+                  'workflowSha':os.environ.get('GITHUB_WORKFLOW_SHA'),'workflowRef':os.environ.get('GITHUB_WORKFLOW_REF'),
+                  'runId':os.environ.get('GITHUB_RUN_ID'),'attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),
+                  'node':command('node','--version'),'pnpm':command('pnpm','--version'),'python':sys.version,
+                  'imageOS':os.environ.get('ImageOS'),'imageVersion':os.environ.get('ImageVersion'),
+                  'heapMiB':512,'testTimeout':15,'childTimeout':30,'outerTimeoutTrigger':35,'terminationGrace':2,'cleanup':5,'nominalOuterWithCleanup':42,'deadlineSeconds':720})
+              try:
+                  controls()
+              finally:
+                  if tree_size(raw) > RAW_LIMIT - RAW_RESERVE:
+                      size = tree_size(raw/'controls')
+                      (raw/'controls').rename(work/'oversize-controls')
+                      save(summary/'evidence-overflow.json', {'status':'INVALID','folder':'controls','stagedBytes':size,'completeEvidence':False})
+                      raise RuntimeError('RAW_ARTIFACT_LIMIT')
+              green(bounded_execute([sys.executable, __file__, 'control-restore'], raw/'controls/restore-supervisor', 10,
+                                    {k:os.environ[k] for k in ('SUMMARY','RAW','WORK','DEADLINE')}))
+              outcome['negativeControls'].update(synthetic_controls())
+              raw_budget()
+              green(bounded_execute(['pnpm','install','--frozen-lockfile','--ignore-scripts','--store-dir',str(work/'store')],raw/'install',120))
+              check_integrity('after')
+              probe=work/'equal-values.test.mjs'
+              probe.write_text("import test from 'node:test'\nimport assert from 'node:assert/strict'\n"+
+                  'import { generateInsertionSortSteps } from '+json.dumps((root/insertion).as_uri())+'\n'+
+                  'test('+json.dumps(probe_name,ensure_ascii=False)+', () => {\n'+
+                  '  const steps = generateInsertionSortSteps([2, 2])\n'+
+                  '  assert.equal(steps.at(-1).shifts, 0, '+json.dumps(probe_message,ensure_ascii=False)+')\n'+
+                  '  assert.equal(steps.length, 4)\n  assert.deepEqual(steps.at(-1).array, [2, 2])\n})\n',encoding='utf-8')
+              worst_line=anchor_line(sorting, 'assert.equal(generateInsertionSortSteps(input).length, insertionSort.insertionSortStepLimit(length))')
+              trace_line=anchor_line(sorting, 'assert.equal(insertionSort.insertionSortStepLimit(input.length), 10)')
+              guard_line=anchor_line(step_limit, 'throw new RangeError(')
+              guard_test_line=anchor_line(step_test, '  assert.throws(', exact=True)
+              specs=[
+                  ({'id':'MUT-01','file':insertion,'before':'      j--\n','after':'      j += 0\n'},
+                    [(sorting,worst,1,{'target':worst,'errorType':'RangeError','message':range_message,'stack':'src/algorithms/stepLimit.js','line':guard_line,'caller':sorting,'callerLine':worst_line})]),
+                  ({'id':'MUT-02','file':insertion,'before':'if (array[j] <= key) {','after':'if (array[j] < key) {'},
+                    [(sorting,None,49,None),(str(probe),probe_name,1,{'target':probe_name,'errorType':'AssertionError','message':probe_message,'stack':'equal-values.test.mjs','line':6,'actual':1,'expected':0})]),
+                  ({'id':'MUT-03','file':step_limit,'before':'if (steps.length > limit) {','after':'if (false) {'},
+                    [(step_test,guard,1,{'target':guard,'errorType':'AssertionError','message':'Missing expected exception.','stack':'tests/step-limit.test.js','line':guard_test_line,'operator':'throws'})]),
+                  ({'id':'MUT-04','file':insertion,'before':'Math.max(2, n * n + 1)','after':'Math.max(2, n * n)'},
+                    [(sorting,worst,1,{'target':worst,'errorType':'AssertionError','stack':'tests/sorting.test.js','line':worst_line,'actual':5,'expected':4})]),
+                  ({'id':'MUT-05','file':insertion,'before':'Math.max(2, n * n + 1)','after':'Math.max(2, n * n + 2)'},
+                    [(sorting,worst,1,{'target':worst,'errorType':'AssertionError','stack':'tests/sorting.test.js','line':worst_line,'actual':5,'expected':6})]),
+                  ({'id':'NC-01','file':sorting,'before':'assert.equal(insertionSort.insertionSortStepLimit(input.length), 10)','after':'assert.equal(insertionSort.insertionSortStepLimit(input.length), 11)'},
+                    [(sorting,trace,1,{'target':trace,'errorType':'AssertionError','stack':'tests/sorting.test.js','line':trace_line,'actual':10,'expected':11})])]
+              for case,targets in specs:
+                  key=case['id']
+                  try:
+                      rows=mutate(case,targets)
+                  except Exception as exc:
+                      if key=='NC-01':
+                          outcome['negativeControls'][key]='FAIL'
+                      else:
+                          outcome['mutations'][key]={'status':'INVALID','reason':str(exc)[:2048]}
+                      save(summary/'matrix-progress.json',outcome)
+                      raise
+                  if key=='MUT-02':
+                      # No audited existing assertion specifically checks equal-value shifts.
+                      # Unexpected suite red remains INVALID pending oracle review; no probe credit.
+                      verdict='SURVIVED' if [x['status'] for x in rows]==['GREEN','RED_EXPECTED'] else 'INVALID'
+                  else:
+                      verdict={'RED_EXPECTED':'KILLED','GREEN':'SURVIVED','INVALID':'INVALID'}[rows[0]['status']]
+                  if key=='NC-01':
+                      outcome['negativeControls'][key]='PASS' if verdict=='KILLED' else 'FAIL'
+                  else:
+                      outcome['mutations'][key]={'status':verdict,'runs':rows}
+                      if key=='MUT-02':
+                          outcome['mutations'][key]['coverageGap']=verdict=='SURVIVED'
+                          outcome['mutations'][key]['probeCountsAsSuiteCoverage']=False
+                  save(summary/'matrix-progress.json',outcome)
+                  raw_budget()
+              snapshot_cmd(raw/'clear-snapshots','clear')
+              store = work/'tmp'/'algovision-snapshots'/hashlib.sha256(str(root).encode()).hexdigest()[:12]
+              require(not store.exists(), 'Snapshot residue')
+              final_baseline()
+              require(kernel_empty() and not children() and not stopped,'Final process residue or cancellation')
+              require(set(outcome['mutations'])=={f'MUT-0{i}' for i in range(1,6)},'Incomplete matrix')
+              require(set(outcome['negativeControls'])=={f'NC-0{i}' for i in range(1,5)},'Incomplete controls')
+              require(all(v=='PASS' for v in outcome['negativeControls'].values()),'Negative control failed')
+              require(all(v['status'] in ('KILLED','SURVIVED') for v in outcome['mutations'].values()),'Invalid mutation evidence requires review')
+              outcome['status']='PASS'
+              outcome['mutationAcceptance']='PASS' if all(v['status']=='KILLED' for v in outcome['mutations'].values()) else 'OPEN'
+          except Exception as exc:
+              outcome.update(status='PARTIAL',reason=str(exc))
+              raise
+          finally:
+              try:
+                  outcome['remainingChildren']=children()
+                  outcome['kernelEmpty']=kernel_empty()
+                  if outcome['remainingChildren'] or not outcome['kernelEmpty'] or stopped:
+                      outcome.update(status='PARTIAL',reason=outcome['reason'] or 'Final process residue or cancellation')
+              except Exception as exc:
+                  outcome.update(status='PARTIAL',finalInspectionError=str(exc))
+              if outcome['status'] != 'PASS':
+                  outcome['mutationAcceptance']='NOT_VERIFIED'
+              save(summary/'measurement-result.json',outcome)
+          PY
+
+      - name: Mutation matrix và hậu kiểm baseline
+        id: measure
+        timeout-minutes: 13
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$WORK/runner.py"
+
+      - name: Hậu kiểm integrity
+        id: integrity
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$WORK/runner.py" integrity after
+
+      - name: Niêm phong raw evidence
+        id: rawseal
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RAW"
+
+          test -z "$(find . ! -type f ! -type d -print)"
+          test -z "$(find . -mindepth 1 -name '.*' -print)"
+
+          find . -type f ! -name SHA256SUMS -print0 \
+            | sort -z \
+            | xargs -0 -r sha256sum > SHA256SUMS
+
+          test -s SHA256SUMS
+          sha256sum --check SHA256SUMS
+
+          test "$(du -sb . | cut -f1)" -le 24117248
+
+      - name: Upload raw evidence
+        id: rawupload
+        if: always() && steps.rawseal.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: c3-mutation-raw-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/c3-mutation-raw/
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Tổng hợp final verdict
+        id: summaryseal
+        if: always()
+        shell: bash
+        env:
+          MEASURE: ${{ steps.measure.outcome }}
+          INTEGRITY: ${{ steps.integrity.outcome }}
+          RAW_SEAL: ${{ steps.rawseal.outcome }}
+          RAW_UPLOAD: ${{ steps.rawupload.outcome }}
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          directory = Path(os.environ["SUMMARY"])
+          file = directory / "measurement-result.json"
+
+          measured = (
+              json.loads(file.read_text())
+              if file.exists() else {"status": "NOT_VERIFIED"}
+          )
+
+          gates = {
+              name: os.environ.get(name) == "success"
+              for name in ["MEASURE", "INTEGRITY", "RAW_SEAL", "RAW_UPLOAD"]
+          }
+
+          measurement_passed = measured["status"] == "PASS" and all(gates.values())
+          acceptance = measured.get("mutationAcceptance", "NOT_VERIFIED") if measurement_passed else "NOT_VERIFIED"
+          passed = measurement_passed and acceptance == "PASS"
+
+          result = {
+              "status": "PASS" if passed else "PARTIAL",
+              "measurementStatus": "PASS" if measurement_passed else "PARTIAL",
+              "mutationAcceptance": acceptance,
+              "gates": gates,
+              "measurement": measured,
+              "peakHeap": "NOT_VERIFIED"
+          }
+
+          (directory / "final-result.json").write_text(
+              json.dumps(result, indent=2),
+              encoding="utf-8"
+          )
+          PY
+
+          cd "$SUMMARY"
+
+          test -z "$(find . ! -type f ! -type d -print)"
+          test -z "$(find . -mindepth 1 -name '.*' -print)"
+
+          find . -type f ! -name SHA256SUMS -print0 \
+            | sort -z \
+            | xargs -0 -r sha256sum > SHA256SUMS
+
+          sha256sum --check SHA256SUMS
+
+          test "$(du -sb . | cut -f1)" -le 2097152
+
+      - name: Upload summary
+        id: summaryupload
+        if: always() && steps.summaryseal.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: c3-mutation-summary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/c3-mutation-summary/
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Final gate
+        if: always()
+        shell: bash
+        env:
+          SUMMARY_UPLOAD: ${{ steps.summaryupload.outcome }}
+        run: |
+          set -euo pipefail
+
+          test "$SUMMARY_UPLOAD" = "success"
+
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          p = Path(os.environ["SUMMARY"]) / "final-result.json"
+          result = json.loads(p.read_text())
+
+          print(json.dumps(result, indent=2))
+
+          # A completed measurement can expose a genuine coverage gap.
+          # GitHub success is measurement success, not mutation acceptance.
+          if result["measurementStatus"] != "PASS":
+              raise SystemExit(1)
+          PY
