@@ -143,10 +143,71 @@ function Get-ApplicationTree([string]$application) {
     $tag = if ($record.Value -ceq 'D') { 'D' } else { "F`t$($record.Value)" }
     [void]$text.Append("$tag`t$($record.Key)`n")
   }
-  $digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData(
-    [Text.UTF8Encoding]::new($false, $true).GetBytes($text.ToString())
-  )).ToLowerInvariant()
-  return @{ records = $records; digest = $digest; entryCount = $records.Count; bytes = $bytes }
+  $canonical = [Text.UTF8Encoding]::new($false, $true).GetBytes($text.ToString())
+  $digest = [Convert]::ToHexString(
+    [Security.Cryptography.SHA256]::HashData($canonical)
+  ).ToLowerInvariant()
+  return @{
+    records = $records; digest = $digest
+    entryCount = $records.Count; bytes = $bytes
+    canonical = $canonical
+  }
+}
+function Write-TreeManifest($tree, [string]$name) {
+  if ($name -cnotin @(
+      'chrome-tree-source-1.tsv',
+      'chrome-tree-source-2.tsv'
+  )) {
+    throw 'Chrome manifest name rejected'
+  }
+  if ($tree.canonical.Length -gt 1MB) {
+    throw 'Chrome manifest size limit exceeded'
+  }
+  Assert-PlainPath $evidence
+  $path = Join-Path $evidence $name
+  if (Test-Path -LiteralPath $path) {
+    throw 'Chrome manifest destination already exists'
+  }
+  $stream = [IO.File]::Open(
+    $path, [IO.FileMode]::CreateNew,
+    [IO.FileAccess]::Write, [IO.FileShare]::None
+  )
+  try {
+    $stream.Write($tree.canonical, 0, $tree.canonical.Length)
+  } finally {
+    $stream.Dispose()
+  }
+  Assert-PlainPath $path
+  $actual = (Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant()
+  if ($actual -cne $tree.digest) {
+    throw 'Chrome manifest readback mismatch'
+  }
+}
+
+function Assert-TreeStability($source) {
+  $first = $source.tree
+  $runner.treeStability = @{
+    status = 'FAIL'
+    first = @{
+      digest = $first.digest
+      entryCount = $first.entryCount
+      bytes = $first.bytes
+    }
+  }
+  Write-TreeManifest $first 'chrome-tree-source-1.tsv'
+  $second = Get-ApplicationTree $source.application
+  $runner.treeStability.second = @{
+    digest = $second.digest
+    entryCount = $second.entryCount
+    bytes = $second.bytes
+  }
+  Write-TreeManifest $second 'chrome-tree-source-2.tsv'
+  if ($first.digest -cne $second.digest -or
+      $first.entryCount -ne $second.entryCount -or
+      $first.bytes -ne $second.bytes) {
+    throw 'Chrome source inventory is unstable'
+  }
+  $runner.treeStability.status = 'PASS'
 }
 function Read-Chrome([string]$executable, [string]$sourcePath) {
   Assert-PlainPath $executable
@@ -257,6 +318,7 @@ if ($mode -ceq 'pin-only') {
     $source = Read-Chrome $install $install
     $runner.source = $source.facts
     Assert-Publisher $source.facts $source.facts.version
+    Assert-TreeStability $source
     $candidate = [ordered]@{}
     foreach ($field in $pinFields) { $candidate[$field] = $source.facts[$field] }
     $runner.pinCandidate = $candidate
@@ -283,6 +345,7 @@ try {
   $runner.source = $source.facts
   $runner.sourcePinMatch = Test-PinMatch $pin $source.facts $pinFields
   Assert-Publisher $source.facts $pin['version']
+  Assert-TreeStability $source
   if (-not (Test-All $runner.sourcePinMatch)) { throw 'Installed Chrome does not match approved pin' }
   $runner.node = & node --version
   if ($runner.node -cne 'v24.22.3') { throw 'Node pin rejected' }
