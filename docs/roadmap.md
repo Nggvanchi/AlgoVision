@@ -1,5 +1,14 @@
 # Lộ trình AlgoVision
 
+## C3-P6 — Closeout remote-only
+
+- **Trạng thái:** P0–P4 CLOSED; P5 evidence review PASS. C3 chỉ CLOSED sau khi owner chấp nhận closeout, PR tài liệu này được merge và hậu kiểm PASS. C4 khi đó READY FOR PLANNING, chưa cấp quyền triển khai.
+- **Kết quả:** 119 file test, 2.451/2.451 tests mỗi OS, mutation 5/5 KILLED; Graph C01 REJECTED (time 14,2636906% < 15%), C02 Graph và Sidebar optimization DEFERRED. Không tích hợp ứng viên, không hạ gate. Giữ SB-01–07 và P4-D01/D02 tại [residual C3](backlog.md#c3-p6--residual-hiện-hành).
+- **Evidence:** [P1](https://github.com/Nggvanchi/AlgoVision/actions/runs/46221955834), [P2](https://github.com/Nggvanchi/AlgoVision/actions/runs/46230414018), [P3](https://github.com/Nggvanchi/AlgoVision/actions/runs/46255105241), [CI main](https://github.com/Nggvanchi/AlgoVision/actions/runs/46254657121); xem [evidence P3–P5](development-baseline.md#c3-evidence-p3p5). P3 final PARTIAL do performance REJECTED, không đổi thành PASS.
+- **Bàn giao:** main trước PR docs `b712106778de38b6fb302c7f1357d3629222d124`; BASE benchmark `34e01a3b8608f637e498483edeafd31291b5b459`; 263/263 file BASE nguyên byte theo Git tree. JS/CSS 153.673/58.065 B, trần 154.000/58.500 B.
+- **Giới hạn:** local config BLOCKED, LIMITED ACCEPTANCE NOT GRANTED; peak heap, lưu trữ artifact lâu dài và runtime jscpd NOT VERIFIED. Không giảm coverage, không miễn G-EDU/G-STRUCT/G-RELEASE hoặc C4; Vercel SUCCESS không thay production smoke.
+- **Tiếp theo:** C4 v1.0.0 → C5 → UI3-0…10 → GH → FC. Giữ mọi checkpoint, số đo và verdict lịch sử bên dưới; checkpoint mới là nguồn kế hoạch hiện hành.
+
 ## C3-P2.4 Closeout
 
 - **Trạng thái:** C2 CLOSED qua PR #102; C3-P0/P1 và P2.0–P2.3 CLOSED. P2.4 chỉ CLOSED sau khi PR tài liệu này được merge và hậu kiểm đạt; C3-P3 khi đó READY FOR PLANNING, chưa cấp quyền triển khai. C3 toàn dự án vẫn OPEN.
