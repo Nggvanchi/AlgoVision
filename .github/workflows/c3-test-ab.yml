@@ -465,11 +465,11 @@ jobs:
               for name, oid in pins.items():
                   require(expected[name] == oid, f"Pin mismatch: {name}")
 
-              status = command(
+              status = subprocess.check_output([
                   "git", "-c", "core.filemode=true", "status",
                   "--porcelain", "--ignored=matching",
                   "--untracked-files=all"
-              )
+              ]).decode("utf-8")
 
               actual_status = [line for line in status.splitlines() if not (
                   stage == 'after' and line.startswith(('!! node_modules/', '!! dist/')))]
