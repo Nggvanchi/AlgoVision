@@ -27,6 +27,17 @@ function Get-Key($item) { return "$($item.pid)|$($item.created)|$($item.executab
 function Test-Cleanup([object[]]$remaining, [bool]$removed, [bool]$closed, [bool]$priorFailure) {
   return $remaining.Count -eq 0 -and $removed -and $closed -and -not $priorFailure
 }
+function Get-PublisherPredicates($status, $subject, $productVersion, [string]$expectedVersion) {
+  return @{
+    signatureStatus = $null -ne $status -and $status -eq 'Valid'
+    signerSubject = $null -ne $subject -and $subject -match '(?:^|,\s*)O=Google LLC(?:,|$)'
+    productVersion = $null -ne $productVersion -and $productVersion -ceq $expectedVersion
+  }
+}
+function Test-PublisherRejected($result, [string]$failedPredicate) {
+  $failed = @($result.Keys | Where-Object { -not $result[$_] })
+  return $failed.Count -eq 1 -and $failed[0] -ceq $failedPredicate
+}
 try {
   $runner.node = & node --version
   $runner.image = $env:ImageVersion
@@ -83,13 +94,37 @@ try {
     if ($runner.browserZipSha256 -cne $env:BROWSER_ZIP_SHA256) { throw 'Browser ZIP digest mismatch' }
     $runner.stage = 'browser-publisher'
     Expand-Archive -LiteralPath $zip -DestinationPath $browser
-    $signature = Get-AuthenticodeSignature -LiteralPath $env:C4_BROWSER_EXE
-    if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '(?:^|,\s*)O=Google LLC(?:,|$)' -or
-        (Get-Item -LiteralPath $env:C4_BROWSER_EXE).VersionInfo.ProductVersion -cne $version) {
-      throw 'Browser Authenticode signer or version rejected'
-    }
-    $runner.signerThumbprint = $signature.SignerCertificate.Thumbprint
     $runner.browserExeSha256 = (Get-FileHash -LiteralPath $env:C4_BROWSER_EXE).Hash.ToLowerInvariant()
+    $publisher = @{
+      status = $null; statusMessage = $null; subject = $null; issuer = $null
+      thumbprint = $null; productVersion = $null
+    }
+    $runner.publisher = $publisher
+    $versionInfo = (Get-Item -LiteralPath $env:C4_BROWSER_EXE).VersionInfo
+    if ($null -ne $versionInfo) { $publisher.productVersion = $versionInfo.ProductVersion }
+    $signature = Get-AuthenticodeSignature -LiteralPath $env:C4_BROWSER_EXE
+    if ($null -ne $signature) {
+      if ($null -ne $signature.Status) { $publisher.status = [string]$signature.Status }
+      $publisher.statusMessage = $signature.StatusMessage
+      $certificate = $signature.SignerCertificate
+      if ($null -ne $certificate) {
+        $publisher.subject = $certificate.Subject
+        $publisher.issuer = $certificate.Issuer
+        $publisher.thumbprint = $certificate.Thumbprint
+      }
+    }
+
+    $publisher.predicates = Get-PublisherPredicates $publisher.status $publisher.subject $publisher.productVersion $version
+    $controlSubject = 'CN=Synthetic Control, O=Google LLC, C=US'
+    $publisher.negativeControls = @{
+      invalidSignature = Test-PublisherRejected (Get-PublisherPredicates 'HashMismatch' $controlSubject $version $version) 'signatureStatus'
+      wrongSigner = Test-PublisherRejected (Get-PublisherPredicates 'Valid' 'CN=Synthetic Control, O=Other Publisher' $version $version) 'signerSubject'
+      wrongVersion = Test-PublisherRejected (Get-PublisherPredicates 'Valid' $controlSubject '0.0.0.0' $version) 'productVersion'
+      missingCertificate = Test-PublisherRejected (Get-PublisherPredicates 'Valid' $null $version $version) 'signerSubject'
+    }
+    if ($publisher.negativeControls.Values -contains $false) { throw 'Publisher negative control failed' }
+    if ($publisher.predicates.Values -contains $false) { throw 'Browser Authenticode signer or version rejected' }
+    $runner.signerThumbprint = $publisher.thumbprint
     $runner.browser = @{ version = $version; playwrightRevision = '1255'; googleRevision = '1739869' }
     $runner.stage = 'browser-harness'
     $runner.status = 'PASS'
