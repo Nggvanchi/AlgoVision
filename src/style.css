@@ -4070,3 +4070,20 @@ button.dashboard-card:hover {
 .visualizer-panel .complexity-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
 }
+
+#hash-table-section .simulation-message {
+  background: var(--av-surface-2);
+  color: var(--av-text);
+}
+
+#hash-table-section .hash-legend {
+  gap: var(--av-space-2) var(--av-space-4);
+}
+
+@container hash (max-width: 530px) {
+  #hash-table-section .hash-toolbar:first-child {
+    display: grid;
+    gap: var(--av-space-2);
+    justify-items: start;
+  }
+}
