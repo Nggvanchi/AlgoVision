@@ -1,7 +1,23 @@
-# Baseline phát triển AlgoVision
 
-Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
-## C3 Evidence P1 P2
+ Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
++
++## C3 Evidence P3–P5
++
++- P3 [run #46255105241](https://github.com/Nggvanchi/AlgoVision/actions/runs/46255105241) attempt 1, Ubuntu 24.04, Node 24.22.3, pnpm 12.16.1. BASE `34e01a3b8608f637e498483edeafd31291b5b459`, tree `4a4e55fee72c4aaff09bdca6e21461d2130a0ed0`; workflow SHA `b712106778de38b6fb302c7f1357d3629222d124`, blob `3fe1f1254a3e287a1184fd26d01e36af5a1a5ccd`.
++- C01 blob `bddc887008182d5fe631f3a2f8d1e98161e0843e`, Graph BASE blob `06709424c7e25f8941b548656ae7d6ad97d68fdd`. Giữ hai run lỗi [AB-F06](https://github.com/Nggvanchi/AlgoVision/actions/runs/46250727945) và [AB-F07](https://github.com/Nggvanchi/AlgoVision/actions/runs/46252415769); lần ba xác nhận hai lỗi đã được xử lý, LC01–06 PASS.
++- P3: 24/24 samples (2 warmup, 10 targeted, 10 full, 2 stress), Graph 74/74, full 2.451/2.451; median time reduction 14.263690595884443% (gate ≥15%, FAIL), MaxRSS reduction 54.16952986313921% (≥10%, PASS), full regression -2.094595372033424% (≤5%, PASS). Measurement/mutation/independent evidence PASS; final PARTIAL, performance REJECTED. C01 không tích hợp.
++- CT01–13, NC01–04, MUT01–05 5/5 KILLED, 6/6 restore, Graph restore, integrity 263/263, final suite 2.451/2.451, exact JS/CSS 153.673/58.065 B, encoding 263, kernel-empty và remaining children = 0; deadline 25 phút, job timeout 30 phút. Peak heap NOT VERIFIED.
++- P4: inventory 119 file, 12 helper; profiling P1 238/238 records, 118/119 test blob không đổi, chỉ sorting.test.js thêm regression MUT-02. Audit tên trùng và source liên quan, không phải AST toàn repo hoặc coverage run mới. KEEP toàn bộ 2.451 tests; không mở candidate mới.
++- P5: main tree `03d9a11eb0d6ed4ae0f0b5762424918e0331b84f`; BASE 263/263 file giữ nguyên, chỉ thêm workflow A/B. CI main #46254657121 Ubuntu/Windows 2.451/2.451 mỗi OS, fail/cancelled/skipped/todo=0, build/encoding 264 file và Vercel SUCCESS. Không thay production smoke.
++
++| P3 artifact | ZIP bytes | Manifest | SHA-256 |
++|---|---:|---:|---|
++| [Raw #15308490022](https://github.com/Nggvanchi/AlgoVision/actions/runs/46255105241/artifacts/15308490022) | 1216172 | 451/451 | `d928cec3223658817faa1983ac0f4b571a0b58d4be12e0fa5650ab692d251ddd` |
++| [Summary #15308311956](https://github.com/Nggvanchi/AlgoVision/actions/runs/46255105241/artifacts/15308311956) | 49030 | 23/23 | `feba0e453f220b9eaf8dd7d1e7ed4ba83eb34308b00e8f5a46d765fe32575bb8` |
++
++- P5 kiểm lại 6 ZIP P1/P2/P3: SHA-256 GitHub, CRC, manifest coverage và 2.538/2.538 hashes PASS; P1 integrity 261/261, P2/P3 263/263. Artifact hết hạn 06/12/2026; lưu trữ lâu dài NOT VERIFIED. Không rerun/dispatch bổ sung, không đổi retention.
++
+ ## C3 Evidence P1 P2
 
 Evidence remote-only, không phải local QA. Xem [checkpoint](roadmap.md#c3-p24-closeout) và [residual](backlog.md#c3-residual).
 
