@@ -486,3 +486,18 @@ test('Selection Sort: ngoài message, số bước, mảng, bộ đếm, compari
     assert.deepEqual(actual, expected, `[${input}]`)
   }
 })
+
+test('Insertion Sort: không dời hai giá trị bằng nhau', () => {
+  const steps = generateInsertionSortSteps([2, 2])
+  const finalStep = steps.at(-1)
+
+  assert.equal(
+    finalStep.shifts,
+    0,
+    'Insertion Sort: hai giá trị bằng nhau không được dời',
+  )
+
+  assert.equal(finalStep.comparisons, 1)
+  assert.equal(steps.length, 4)
+  assert.deepEqual(finalStep.array, [2, 2])
+})
