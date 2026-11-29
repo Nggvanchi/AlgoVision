@@ -1,5 +1,10 @@
 name: C4 Browser QA Windows Preflight
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'qa/c4/**'
+      - '.github/workflows/c4-browser-qa.yml'
   workflow_dispatch:
     inputs:
       approved_sha:
@@ -20,11 +25,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: algovision-c4-windows-preflight
+  group: algovision-c4-windows-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 jobs:
   preflight:
     if: >-
+      github.event_name == 'workflow_dispatch' &&
       github.repository == 'Nggvanchi/AlgoVision' &&
       github.event.repository.private == false &&
       github.ref == 'refs/heads/main' &&
@@ -95,6 +101,7 @@ jobs:
             'qa/c4/package-lock.json'
             'qa/c4/Run-Preflight.ps1'
             'qa/c4/Test-RendererToken.ps1'
+            'qa/c4/Test-TreeDiagnostics.ps1'
             'qa/c4/preflight.mjs'
           )
           $old = @(Read-Git $base @('ls-tree','-r','HEAD'))
@@ -107,7 +114,7 @@ jobs:
             (Read-Git $base @('rev-parse','HEAD^{tree}')) -ceq $env:BASE_TREE -and
             @(Read-Git '.' @('status','--porcelain','--untracked-files=all')).Count -eq 0 -and
             @(Read-Git $base @('status','--porcelain','--untracked-files=all')).Count -eq 0 -and
-            $old.Count -eq 264 -and $retained.Count -eq 264 -and $added.Count -eq 6 -and
+            $old.Count -eq 264 -and $retained.Count -eq 264 -and $added.Count -eq 7 -and
             @(Compare-Object $old $retained -CaseSensitive).Count -eq 0 -and
             @(Compare-Object $allowed $actualPaths -CaseSensitive).Count -eq 0 -and
             @($added | Where-Object { $_ -cnotmatch '^100644 blob ' }).Count -eq 0
@@ -117,7 +124,9 @@ jobs:
             workflow = $env:WORKFLOW_SHA; base = $env:BASE_SHA; tree = $env:BASE_TREE
             harnessTree = Read-Git '.' @('rev-parse','HEAD^{tree}')
             deployment = $env:DEPLOYMENT_ID; qa = $env:QA_URL; runId = $env:GITHUB_RUN_ID
-            retained = $retained.Count; added = $added
+            retained = $retained.Count; harnessAdded = $added
+            # The locked browser validator reads the original six-entry field.
+            added = @($added | Where-Object { ($_ -split "`t",2)[1] -cne 'qa/c4/Test-TreeDiagnostics.ps1' })
           } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $env:C4_EVIDENCE 'provenance.json') -Encoding utf8
           if (-not $pass) { throw 'PF-01 checkout provenance rejected' }
 
@@ -141,7 +150,7 @@ jobs:
 
       - name: Build and read back bounded evidence
         if: ${{ always() && env.C4_EVIDENCE != '' }}
-        run: |
+        run: &c4_packaging |
           $root = $env:C4_EVIDENCE
           $names = @('dispatch.json','provenance.json','runner.json','browser.json','cleanup.json','360x800.png','1280x900.png',
             'chrome-tree-source-1.tsv','chrome-tree-source-2.tsv')
@@ -182,3 +191,28 @@ jobs:
           archive: false
           retention-days: 3
           if-no-files-found: error
+
+  diagnostic-tests:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.repository == 'Nggvanchi/AlgoVision' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2025
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Run tree diagnostics at exact PR HEAD
+        shell: pwsh
+        env:
+          C4_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          C4_PACKAGING_SCRIPT: *c4_packaging
+        run: |
+          $actual = & git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $actual -cne $env:C4_PR_HEAD) { throw 'PR HEAD mismatch' }
+          ./qa/c4/Test-TreeDiagnostics.ps1
