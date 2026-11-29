@@ -16,8 +16,8 @@ jobs:
     timeout-minutes: 15
 
     env:
-      BASE_SHA: 6728f0aebd4e635d3595ba1110fa34641935af11
-      BASE_TREE: 8b790a119d3156ad0d1128bbb8d5ff24acd5d787
+      BASE_SHA: b7977dad2f270b8b3d9e333ab9af3d3ea9039e91
+      BASE_TREE: 4b60517f6b973c2d2733002e7c1f24505178702b
       NODE_OPTIONS: ''
 
     steps:
@@ -47,7 +47,7 @@ jobs:
       - name: Checkout baseline
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 6728f0aebd4e635d3595ba1110fa34641935af11
+          ref: b7977dad2f270b8b3d9e333ab9af3d3ea9039e91
           persist-credentials: false
           fetch-depth: 1
 
@@ -181,7 +181,7 @@ jobs:
                   require(kind == "blob", "Unexpected object type")
                   expected[name.decode()] = oid
 
-              require(len(expected) == 261, "Tracked count mismatch")
+              require(len(expected) == 263, "Tracked count mismatch")
 
               index = subprocess.check_output(
                   ["git", "ls-files", "--stage", "-z"]
@@ -234,7 +234,7 @@ jobs:
                       "077a87cac6655c63e6f0f4007a0e7481d699fbb8",
                   "src/algorithms/insertionSort.js": "fde514b9a600bc1c4118aa27cceddbfadb0bc7cc",
                   "src/algorithms/stepLimit.js": "39228c9aab6a196a412ec614ebc2e20e3fb63ab8",
-                  "tests/sorting.test.js": "5ca64e5de9381c14e34703e6603978b53465827b",
+                  "tests/sorting.test.js": "f4aa6fdbaf919acded959d9a43bc6939088a7c52",
                   "tests/step-limit.test.js": "44c02ecb3bf0cc4ff3c901a999694f9953fccabc"
               }
 
@@ -910,14 +910,26 @@ jobs:
               require(paths and paths[0][:2] == (expected_path, spec['line']), 'Wrong failure location')
               if spec.get('caller'):
                   require(any(p[:2] == (str(root/spec['caller']), spec['callerLine']) for p in paths[1:]), 'Missing target caller frame')
-              if spec.get('message'):
+              if spec.get('messageBlock'):
+                  # Node 24 emits a literal block for a custom strictEqual message.
+                  # Match the entire block, including the independently pinned operands.
+                  block = re.search(r'(?m)^  error: \|-\n((?: {4}[^\n]*\n|\n)+)(?=  [A-Za-z][A-Za-z0-9]*:)', d)
+                  require(block is not None, 'Missing assertion message block')
+                  lines = [line[4:] if line.startswith('    ') else line for line in block[1].splitlines()]
+                  while lines and lines[-1] == '':
+                      lines.pop()
+                  require(lines == [spec['message'], '', f"{spec['actual']} !== {spec['expected']}"], 'Wrong assertion message block')
+              elif spec.get('message'):
                   require(field(d, 'error', spec['message']), 'Wrong error message')
               if spec.get('actual') is not None:
                   require(integer_field(d, 'actual', spec['actual']) and integer_field(d, 'expected', spec['expected']), 'Wrong assertion operands')
                   require(field(d, 'operator', 'strictEqual'), 'Wrong assertion operator')
               if spec['errorType'] == 'AssertionError':
                   require(field(d, 'code', 'ERR_ASSERTION'), 'Wrong assertion code')
-              if spec.get('operator'):
+              if spec.get('operatorAbsent'):
+                  # Missing expected exception has no operator or operand fields in Node 24 TAP.
+                  require(not re.search(r'(?m)^  (?:operator|actual|expected):', d), 'Unexpected missing-exception fields')
+              elif spec.get('operator'):
                   require(field(d, 'operator', spec['operator']), 'Wrong assertion operator')
 
 
@@ -930,6 +942,8 @@ jobs:
                   require(len(rows) == count, 'Test count mismatch')
                   if target is not None:
                       require(count == 1 and rows[0]['name'] == target, 'Missing target')
+                  if spec is not None and count > 1:
+                      require(sum(x['name'] == spec['target'] for x in rows) == 1, 'Missing or duplicate suite target')
                   failed = [x for x in rows if not x['pass']]
                   if not failed:
                       require(meta['status'] == 0, 'Green exit mismatch')
@@ -939,6 +953,13 @@ jobs:
                   return 'RED_EXPECTED', None
               except (RuntimeError, KeyError, TypeError, ValueError) as exc:
                   return 'INVALID', str(exc)
+
+
+          def mut02_verdict(rows):
+              # Only the official suite may earn coverage credit; probe must corroborate.
+              statuses = [x['status'] for x in rows]
+              return {('RED_EXPECTED','RED_EXPECTED'):'KILLED',
+                      ('GREEN','RED_EXPECTED'):'SURVIVED'}.get(tuple(statuses), 'INVALID')
 
 
           def validate_outer(result):
@@ -1133,13 +1154,46 @@ jobs:
                       require(verdict=='INVALID',name+' accepted invalid evidence')
                   save(raw/'negative-controls'/f'{name}.json',entries)
                   results[name]='PASS'
+              # Regression shapes observed in run 46226275785, not new source mutations.
+              block_spec = {**spec, 'messageBlock': True}
+              block_tap = tap.replace("error: 'wanted'", "error: |-\n    wanted\n    \n    5 !== 4\n    ")
+              missing_spec = {k:v for k,v in spec.items() if k not in ('actual','expected')}
+              missing_spec.update(message='Missing expected exception.', operatorAbsent=True)
+              missing_tap = tap.replace("error: 'wanted'", "error: 'Missing expected exception.'").replace("  actual: 5\n  expected: 4\n  operator: 'strictEqual'\n", '')
+              extra = []
+              for label, oracle, positive, negatives in (
+                  ('block', block_spec, block_tap, [
+                      block_tap.replace('    wanted', '    wrong'),
+                      block_tap.replace('    5 !== 4', '    5 !== 7'),
+                      block_tap.replace('    5 !== 4', '    extra\n    5 !== 4'),
+                      block_tap.replace('error: |-', 'error: >-'),
+                      block_tap.replace('actual: 5', 'actual: 6'),
+                      block_tap.replace('strictEqual', 'notStrictEqual'),
+                      block_tap.replace("name: 'AssertionError'", "name: 'TypeError'"),
+                      block_tap.replace('tests/control.test.js:1:1','tests/control.test.js:2:1'),
+                      block_tap.replace('  code:', '  error: duplicate\n  code:')]),
+                  ('missing-exception', missing_spec, missing_tap, [
+                      missing_tap.replace('Missing expected exception.', 'Wrong error.'),
+                      missing_tap.replace('  stack:', "  operator: 'throws'\n  stack:"),
+                      missing_tap.replace('  stack:', '  actual: 5\n  stack:'),
+                      missing_tap.replace('  stack:', '  expected: 4\n  stack:'),
+                      missing_tap.replace("code: 'ERR_ASSERTION'", "code: 'OTHER'"),
+                      missing_tap.replace('tests/control.test.js:1:1','tests/control.test.js:2:1')])):
+                  verdict, why = classify(meta,positive,'',oracle,1,'target')
+                  require(verdict=='RED_EXPECTED', label+' regression positive control')
+                  extra.append({'label':label,'spec':oracle,'tap':positive,'status':verdict,'reason':why})
+                  for t in negatives:
+                      verdict, why = classify(meta,t,'',oracle,1,'target')
+                      require(verdict=='INVALID', label+' accepted invalid evidence')
+                      extra.append({'label':label,'spec':oracle,'tap':t,'status':verdict,'reason':why})
+              save(raw/'negative-controls'/'NC-02-regression.json',extra)
               return results
 
 
           def final_baseline():
               green(bounded_execute(['pnpm','test','--test-reporter=tap'],raw/'final/test',180))
               counts = tap_counts((raw/'final/test/stdout.log').read_text())
-              require(counts['tests']==2450,'Full suite count mismatch')
+              require(counts['tests']==2451,'Full suite count mismatch')
               save(summary/'final-counts.json',counts)
               green(bounded_execute(['pnpm','build'],raw/'final/build',60))
               bundles={}
@@ -1191,13 +1245,15 @@ jobs:
               trace_line=anchor_line(sorting, 'assert.equal(insertionSort.insertionSortStepLimit(input.length), 10)')
               guard_line=anchor_line(step_limit, 'throw new RangeError(')
               guard_test_line=anchor_line(step_test, '  assert.throws(', exact=True)
+              equal_line=anchor_line(sorting, '    finalStep.shifts,', exact=True)-1
+              require((root/sorting).read_text(encoding='utf-8').splitlines()[equal_line-1] == '  assert.equal(', 'Equal-value assertion anchor mismatch')
               specs=[
                   ({'id':'MUT-01','file':insertion,'before':'      j--\n','after':'      j += 0\n'},
                     [(sorting,worst,1,{'target':worst,'errorType':'RangeError','message':range_message,'stack':'src/algorithms/stepLimit.js','line':guard_line,'caller':sorting,'callerLine':worst_line})]),
                   ({'id':'MUT-02','file':insertion,'before':'if (array[j] <= key) {','after':'if (array[j] < key) {'},
-                    [(sorting,None,49,None),(str(probe),probe_name,1,{'target':probe_name,'errorType':'AssertionError','message':probe_message,'stack':'equal-values.test.mjs','line':6,'actual':1,'expected':0})]),
+                    [(sorting,None,50,{'target':probe_name,'errorType':'AssertionError','message':probe_message,'stack':sorting,'line':equal_line,'actual':1,'expected':0,'messageBlock':True}),(str(probe),probe_name,1,{'target':probe_name,'errorType':'AssertionError','message':probe_message,'stack':'equal-values.test.mjs','line':6,'actual':1,'expected':0,'messageBlock':True})]),
                   ({'id':'MUT-03','file':step_limit,'before':'if (steps.length > limit) {','after':'if (false) {'},
-                    [(step_test,guard,1,{'target':guard,'errorType':'AssertionError','message':'Missing expected exception.','stack':'tests/step-limit.test.js','line':guard_test_line,'operator':'throws'})]),
+                    [(step_test,guard,1,{'target':guard,'errorType':'AssertionError','message':'Missing expected exception.','stack':'tests/step-limit.test.js','line':guard_test_line,'operatorAbsent':True})]),
                   ({'id':'MUT-04','file':insertion,'before':'Math.max(2, n * n + 1)','after':'Math.max(2, n * n)'},
                     [(sorting,worst,1,{'target':worst,'errorType':'AssertionError','stack':'tests/sorting.test.js','line':worst_line,'actual':5,'expected':4})]),
                   ({'id':'MUT-05','file':insertion,'before':'Math.max(2, n * n + 1)','after':'Math.max(2, n * n + 2)'},
@@ -1216,9 +1272,7 @@ jobs:
                       save(summary/'matrix-progress.json',outcome)
                       raise
                   if key=='MUT-02':
-                      # No audited existing assertion specifically checks equal-value shifts.
-                      # Unexpected suite red remains INVALID pending oracle review; no probe credit.
-                      verdict='SURVIVED' if [x['status'] for x in rows]==['GREEN','RED_EXPECTED'] else 'INVALID'
+                      verdict=mut02_verdict(rows)
                   else:
                       verdict={'RED_EXPECTED':'KILLED','GREEN':'SURVIVED','INVALID':'INVALID'}[rows[0]['status']]
                   if key=='NC-01':
