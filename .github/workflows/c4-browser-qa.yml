@@ -120,8 +120,8 @@ jobs:
           # Preserve the legacy 264/7 partition; scope the two CfT files to exact blobs.
           $cftPaths = @('qa/c4/Read-CftSource.ps1','qa/c4/Test-CftSource.ps1')
           $cftExpected = @(
-            "100644 blob 4b20f85a4a9e1f6a1ba0dae14d752ca25a633928`tqa/c4/Read-CftSource.ps1"
-            "100644 blob 7861fef97f800046a9fa86867cd1bc34fc1bc5ba`tqa/c4/Test-CftSource.ps1"
+            "100644 blob bb1605d59a949865184e0daf8532fc04dce04410`tqa/c4/Read-CftSource.ps1"
+            "100644 blob 8659046b6315a30e628df0bdf6b51b65e6203568`tqa/c4/Test-CftSource.ps1"
           )
           $cftAdded = @($new | Where-Object { ($_ -split "`t",2)[1] -cin $cftPaths })
           $retained = @($new | Where-Object { ($_ -split "`t",2)[1] -cnotin ($allowed + $cftPaths) })
@@ -300,8 +300,8 @@ jobs:
           $newOut = @($new | Where-Object { ($_ -split "`t",2)[1] -cnotin $allowed })
           $inScope = @($new | Where-Object { ($_ -split "`t",2)[1] -cin $allowed })
           $scriptPins = @(
-            "100644 blob 4b20f85a4a9e1f6a1ba0dae14d752ca25a633928`tqa/c4/Read-CftSource.ps1"
-            "100644 blob 7861fef97f800046a9fa86867cd1bc34fc1bc5ba`tqa/c4/Test-CftSource.ps1"
+            "100644 blob bb1605d59a949865184e0daf8532fc04dce04410`tqa/c4/Read-CftSource.ps1"
+            "100644 blob 8659046b6315a30e628df0bdf6b51b65e6203568`tqa/c4/Test-CftSource.ps1"
           )
           $scripts = @($inScope | Where-Object { ($_ -split "`t",2)[1] -cne '.github/workflows/c4-browser-qa.yml' })
           if ((Read-Git @('rev-parse','HEAD')) -cne $env:APPROVED_SHA -or
