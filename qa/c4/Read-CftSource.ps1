@@ -328,18 +328,46 @@ function Assert-CftX64([string]$Path) {
   } finally { $stream.Dispose() }
 }
 
-function Assert-CftBinaries([string]$Root,$Pin,[bool]$Collect=$false) {
+# Diagnostic strings are bounded tokens, never raw paths, exception messages or certificate subjects.
+function Limit-CftDiagnosticText([string]$Value) {
+  if ([string]::IsNullOrEmpty($Value)) { return 'NV' }
+  $valueBounded=$Value.Substring(0,[Math]::Min(64,$Value.Length))
+  $valueBounded -replace '[^A-Za-z0-9._-]','?'
+}
+
+function Assert-CftCertificate($Signature,$Observation) {
+  $Observation.signatureStatus=Limit-CftDiagnosticText ([string]$Signature.Status)
+  $Observation.certificatePresent=$null -ne $Signature.SignerCertificate
+  if ($null -eq $Signature.SignerCertificate) { throw 'CFT_BINARY_CERT' }
+}
+
+function Get-CftPackageObservation($Pin) {
+  # Called only after Save-CftPackage has verified generation, length and SHA-256.
+  @{version=$Pin['version'];generation=$Pin['generation'];bytes=$Pin['packageBytes'];sha256=$Pin['packageSha256']}
+}
+
+function Assert-CftBinaries([string]$Root,$Pin,[bool]$Collect,$Diagnostics) {
   foreach ($prefix in 'exe','dll') {
     $path=Join-Path $Root "chrome.$prefix"
+    # Hash is from the immediately preceding validated full tree, not a new signature claim.
+    $observation=[ordered]@{binary="chrome.$prefix";treeVerifiedSha256=$Pin[$prefix+'Sha256']
+      signatureStatus='NV';certificatePresent=$null;productVersion='NV'}
+    $Diagnostics[$prefix]=$observation
     Assert-CftX64 $path
     $sig=Get-AuthenticodeSignature -LiteralPath $path
-    if ($null -eq $sig.SignerCertificate) { throw 'CFT_BINARY_CERT' }
+    if ($null -eq $sig.SignerCertificate) {
+      # Best-effort metadata only; a version-read error must not mask the certificate rejection.
+      try { $observation.productVersion=Limit-CftDiagnosticText ((Get-Item -LiteralPath $path).VersionInfo.ProductVersion) }
+      catch { $observation.productVersion='NV' }
+    }
+    Assert-CftCertificate $sig $observation
     $facts=@{
       status=[string]$sig.Status
       subject=$sig.SignerCertificate.Subject
       thumbprint=$sig.SignerCertificate.Thumbprint.ToLowerInvariant()
       version=(Get-Item -LiteralPath $path).VersionInfo.ProductVersion
     }
+    $observation.productVersion=Limit-CftDiagnosticText $facts.version
     if ($Collect) {
       if ($facts.status -cne 'Valid' -or $facts.subject -notmatch '(?:^|,\s*)O=Google LLC(?:,|$)') {
         throw 'CFT_BINARY_SIGNER_VERSION'
@@ -462,6 +490,10 @@ function Invoke-CftSource([string]$Mode,[string]$PinText,[string]$LocatorText,[s
   $owned=$false
   $sourceAfter=$null
   $copyAfter=$null
+  $diagnostics=[ordered]@{imageOS=(Limit-CftDiagnosticText $env:ImageOS)
+    imageVersion=(Limit-CftDiagnosticText $env:ImageVersion)
+    powerShellVersion=(Limit-CftDiagnosticText ([string]$PSVersionTable.PSVersion))
+    requested=$null;package=$null;source=[ordered]@{};copy=[ordered]@{}}
   $receipt=[ordered]@{ schema='C4-CFT-RECEIPT-v2'; mode=$Mode; status='FAIL'; stage='pin'; cleanup='NV'
     run=$env:GITHUB_RUN_ID; approvedSha=$ApprovedSha; workflowSha=$WorkflowSha; eventSha=$EventSha; checkoutSha=$CheckoutSha
     checkoutTree=$CheckoutTree; browserLaunched=$false }
@@ -489,12 +521,14 @@ function Invoke-CftSource([string]$Mode,[string]$PinText,[string]$LocatorText,[s
       $receipt.approvedPinSha256=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData(
         [Text.Encoding]::UTF8.GetBytes($PinText))).ToLowerInvariant()
     } else { throw 'CFT_MODE' }
+    $diagnostics.requested=@{version=$pin['version'];generation=$pin['generation']}
     if (Test-Path -LiteralPath $root) { throw 'CFT_DEST_EXISTS' }
     [void][IO.Directory]::CreateDirectory($root)
     $owned=$true
     $receipt.stage='package'
     $package=Join-Path $root 'chrome.zip'
     Save-CftPackage $pin $package $collect
+    $diagnostics.package=Get-CftPackageObservation $pin
     $receipt.stage='extraction'
     $stream=[IO.File]::Open($package,'Open','Read','Read')
     try {
@@ -513,12 +547,12 @@ function Invoke-CftSource([string]$Mode,[string]$PinText,[string]$LocatorText,[s
       $pin['treeSha256']=$tree.digest
     }
     Assert-CftTree $tree $pin
-    $sourceSignatures=@(Assert-CftBinaries $source $pin $collect)
+    $sourceSignatures=@(Assert-CftBinaries $source $pin $collect $diagnostics.source)
     if ($collect) { $pin=Read-CftPin ($pin | ConvertTo-Json -Compress) }
     $receipt.stage='copy-integrity'
     Copy-CftTree $source $copy $tree
     Assert-CftTree (Get-CftTree $copy) $pin
-    $copySignatures=@(Assert-CftBinaries $copy $pin)
+    $copySignatures=@(Assert-CftBinaries $copy $pin $false $diagnostics.copy)
     $sourceAfter=Get-CftTree $source
     $copyAfter=Get-CftTree $copy
     Assert-CftCopies $sourceAfter $copyAfter $pin
@@ -539,6 +573,7 @@ function Invoke-CftSource([string]$Mode,[string]$PinText,[string]$LocatorText,[s
       }
       $receipt.cleanup='PASS'
     } catch { $receipt.cleanup='FAIL'; $receipt.status='FAIL' }
+    if ($receipt.status -ceq 'FAIL') { $receipt.failureDiagnostics=$diagnostics }
     $null=Write-CftEvidence $Evidence $receipt $sourceAfter $copyAfter
   }
   if ($receipt.status -cnotin @('PASS','CANDIDATE')) { throw 'CfT source verification failed; see bounded receipt' }

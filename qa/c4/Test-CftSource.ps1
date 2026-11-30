@@ -215,8 +215,43 @@ try {
   Reject CF-55 CFT_EVIDENCE_HASH { Write-CftEvidence (Join-Path $fixtureRoot 'drift') $receipt $driftEvidence $observed }
   Assert-CftEvidence $evidence $expected
 } finally { Remove-CftOwnedRoot $fixtureRoot }
+$missingCert=@{signatureStatus='NV';certificatePresent=$null}
+Reject CF-56 CFT_BINARY_CERT { Assert-CftCertificate @{Status='NotSigned';SignerCertificate=$null} $missingCert }
+if ($missingCert.signatureStatus -cne 'NotSigned' -or $missingCert.certificatePresent -ne $false) { throw 'Fixture diagnostic mismatch' }
+Reject CF-57 CFT_BINARY_CERT { Assert-CftCertificate @{Status='Valid';SignerCertificate=$null} $missingCert }
+if ($missingCert.signatureStatus -cne 'Valid' -or $missingCert.certificatePresent -ne $false) { throw 'Fixture diagnostic mismatch' }
+# Synthetic presence is not proof of Valid Authenticode; Assert-CftSigner remains mandatory.
+$presentCert=@{signatureStatus='NV';certificatePresent=$null}
+Assert-CftCertificate @{Status='HashMismatch';SignerCertificate=@{synthetic=$true}} $presentCert
+if ($presentCert.signatureStatus -cne 'HashMismatch' -or $presentCert.certificatePresent -ne $true) { throw 'Fixture diagnostic mismatch' }
+Reject CF-58 CFT_BINARY_SIGNER_VERSION {
+  Assert-CftSigner @{status=$presentCert.signatureStatus;subject=$pin['exeSignerSubject']
+    thumbprint=$pin['exeSignerThumbprint'];version=$pin['version']} $pin 'exe'
+}
+$bounded=Limit-CftDiagnosticText ("a`nb/"+('x'*100))
+if ($bounded.Length -ne 64 -or -not $bounded.StartsWith('a?b?') -or (Limit-CftDiagnosticText '') -cne 'NV') { throw 'Fixture diagnostic bound' }
+$passed.Add('CF-59')
+$packageObservation=Get-CftPackageObservation $pin
+if ($packageObservation.bytes -cne $pin['packageBytes'] -or $packageObservation.sha256 -cne $pin['packageSha256'] -or
+    $packageObservation.generation -cne $pin['generation'] -or $packageObservation.version -cne $pin['version']) { throw 'Fixture package observation' }
+$failureRoot=Join-Path ([IO.Path]::GetTempPath()) ('cft-failure-fixture-'+[guid]::NewGuid().ToString('N'))
+if (Test-Path -LiteralPath $failureRoot) { throw 'CFT_DEST_EXISTS' }
+[void][IO.Directory]::CreateDirectory($failureRoot)
+try {
+  $failure=@{status='FAIL';stage='source-signature';error='CFT_BINARY_CERT';cleanup='PASS'
+    failureDiagnostics=@{package=$packageObservation;source=@{exe=$missingCert};copy=@{}}}
+  $failurePath=Join-Path $failureRoot 'evidence'
+  $failureExpected=Write-CftEvidence $failurePath $failure $null $null
+  Assert-CftEvidence $failurePath $failureExpected
+  $decoded=[IO.File]::ReadAllText((Join-Path $failurePath 'receipt.json')) | ConvertFrom-Json -AsHashtable
+  if ($failureExpected.Count -ne 2 -or $decoded.status -cne 'FAIL' -or $decoded.error -cne 'CFT_BINARY_CERT' -or
+      $decoded.failureDiagnostics.source.exe.signatureStatus -cne 'Valid' -or
+      $decoded.failureDiagnostics.source.exe.certificatePresent -ne $false -or
+      $decoded.failureDiagnostics.package.sha256 -cne $pin['packageSha256'] -or $decoded.Contains('pin')) { throw 'Fixture failure evidence' }
+  $passed.Add('CF-60')
+} finally { Remove-CftOwnedRoot $failureRoot }
 Assert-CftCopies $validTree $validTree $pin
 Assert-CftCleanupResult $false
 $positive=Check-Zip @('chrome-win64/chrome.exe','chrome-win64/chrome.dll')
-if ($positive.count -ne 2 -or $positive.bytes -ne 2 -or $passed.Count -ne 55) { throw 'Fixture control failed' }
+if ($positive.count -ne 2 -or $positive.bytes -ne 2 -or $passed.Count -ne 60) { throw 'Fixture control failed' }
 [ordered]@{fixture='synthetic';passed=@($passed.ToArray());count=$passed.Count} | ConvertTo-Json -Compress
