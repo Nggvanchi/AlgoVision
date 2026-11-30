@@ -12,14 +12,24 @@ on:
         required: true
         type: string
       mode:
-        description: Collect an installed Chrome pin or run preflight with an approved pin
+        description: Collect an installed Chrome pin, run preflight, observe a CfT candidate, or qualify an approved CfT pin
         required: true
         type: choice
         options:
           - pin-only
           - preflight
+          - cft-candidate
+          - cft-qualification
       approved_chrome_pin:
         description: Exact JSON from an independently verified pin-only receipt, required for preflight
+        required: false
+        type: string
+      approved_cft_pin:
+        description: Independently approved exact 19-field v2 pin for cft-qualification
+        required: false
+        type: string
+      cft_locator:
+        description: Exact version and generation JSON for cft-candidate, producing observation only
         required: false
         type: string
 permissions:
@@ -31,6 +41,7 @@ jobs:
   preflight:
     if: >-
       github.event_name == 'workflow_dispatch' &&
+      inputs.mode != 'cft-qualification' && inputs.mode != 'cft-candidate' &&
       github.repository == 'Nggvanchi/AlgoVision' &&
       github.event.repository.private == false &&
       github.ref == 'refs/heads/main' &&
@@ -106,7 +117,14 @@ jobs:
           )
           $old = @(Read-Git $base @('ls-tree','-r','HEAD'))
           $new = @(Read-Git '.' @('ls-tree','-r','HEAD'))
-          $retained = @($new | Where-Object { ($_ -split "`t",2)[1] -cnotin $allowed })
+          # Preserve the legacy 264/7 partition; scope the two CfT files to exact blobs.
+          $cftPaths = @('qa/c4/Read-CftSource.ps1','qa/c4/Test-CftSource.ps1')
+          $cftExpected = @(
+            "100644 blob 4d3e30af488359201a91bc12f8a7edf7e12bfc72`tqa/c4/Read-CftSource.ps1"
+            "100644 blob db7cd376fa7689e3011db71736cde358b54cbf15`tqa/c4/Test-CftSource.ps1"
+          )
+          $cftAdded = @($new | Where-Object { ($_ -split "`t",2)[1] -cin $cftPaths })
+          $retained = @($new | Where-Object { ($_ -split "`t",2)[1] -cnotin ($allowed + $cftPaths) })
           $added = @($new | Where-Object { ($_ -split "`t",2)[1] -cin $allowed })
           $actualPaths = @($added | ForEach-Object { ($_ -split "`t",2)[1] })
           $pass = (Read-Git '.' @('rev-parse','HEAD')) -ceq $env:APPROVED_SHA -and
@@ -115,6 +133,8 @@ jobs:
             @(Read-Git '.' @('status','--porcelain','--untracked-files=all')).Count -eq 0 -and
             @(Read-Git $base @('status','--porcelain','--untracked-files=all')).Count -eq 0 -and
             $old.Count -eq 264 -and $retained.Count -eq 264 -and $added.Count -eq 7 -and
+            $new.Count -eq 273 -and $cftAdded.Count -eq 2 -and
+            @(Compare-Object $cftExpected $cftAdded -CaseSensitive).Count -eq 0 -and
             @(Compare-Object $old $retained -CaseSensitive).Count -eq 0 -and
             @(Compare-Object $allowed $actualPaths -CaseSensitive).Count -eq 0 -and
             @($added | Where-Object { $_ -cnotmatch '^100644 blob ' }).Count -eq 0
@@ -124,7 +144,7 @@ jobs:
             workflow = $env:WORKFLOW_SHA; base = $env:BASE_SHA; tree = $env:BASE_TREE
             harnessTree = Read-Git '.' @('rev-parse','HEAD^{tree}')
             deployment = $env:DEPLOYMENT_ID; qa = $env:QA_URL; runId = $env:GITHUB_RUN_ID
-            retained = $retained.Count; harnessAdded = $added
+            retained = $retained.Count; harnessAdded = $added; cftAdded = $cftAdded
             # The locked browser validator reads the original six-entry field.
             added = @($added | Where-Object { ($_ -split "`t",2)[1] -cne 'qa/c4/Test-TreeDiagnostics.ps1' })
           } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $env:C4_EVIDENCE 'provenance.json') -Encoding utf8
@@ -216,3 +236,133 @@ jobs:
           $actual = & git rev-parse HEAD
           if ($LASTEXITCODE -ne 0 -or $actual -cne $env:C4_PR_HEAD) { throw 'PR HEAD mismatch' }
           ./qa/c4/Test-TreeDiagnostics.ps1
+
+
+  cft-source:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.mode == 'cft-qualification' || inputs.mode == 'cft-candidate') &&
+      github.repository == 'Nggvanchi/AlgoVision' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.run_attempt == 1
+    runs-on: windows-2025
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      APPROVED_SHA: ${{ inputs.approved_sha }}
+      WORKFLOW_SHA: ${{ github.workflow_sha }}
+      APPROVED_CFT_PIN: ${{ inputs.approved_cft_pin }}
+      CFT_LOCATOR: ${{ inputs.cft_locator }}
+      CFT_MODE: ${{ inputs.mode }}
+      LEGACY_PIN: ${{ inputs.approved_chrome_pin }}
+    steps:
+      - name: Verify CfT dispatch
+        run: |
+          if ($env:APPROVED_SHA -cnotmatch '^[a-f0-9]{40}$' -or
+              $env:APPROVED_SHA -cne $env:WORKFLOW_SHA -or
+              $env:APPROVED_SHA -cne $env:GITHUB_SHA -or
+              -not [string]::IsNullOrEmpty($env:LEGACY_PIN)) { throw 'CfT dispatch rejected' }
+          $candidate = $env:CFT_MODE -ceq 'cft-candidate' -and
+            [string]::IsNullOrEmpty($env:APPROVED_CFT_PIN) -and -not [string]::IsNullOrWhiteSpace($env:CFT_LOCATOR)
+          $qualification = $env:CFT_MODE -ceq 'cft-qualification' -and
+            [string]::IsNullOrEmpty($env:CFT_LOCATOR) -and -not [string]::IsNullOrWhiteSpace($env:APPROVED_CFT_PIN)
+          if (-not ($candidate -or $qualification)) { throw 'CfT mode or input presence rejected' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.approved_sha }}
+          path: cft-harness
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2caab27c89f590f10085b576f189c3092760c8ff
+          path: cft-base
+          persist-credentials: false
+      - name: Verify exact checkout and PR-A preservation
+        working-directory: cft-harness
+        run: |
+          function Read-Git([string[]]$Arguments) {
+            $result = & git @Arguments
+            if ($LASTEXITCODE -ne 0) { throw 'Git read failed' }
+            $result
+          }
+          $base = Join-Path $env:GITHUB_WORKSPACE 'cft-base'
+          $allowed = @('.github/workflows/c4-browser-qa.yml','qa/c4/Read-CftSource.ps1','qa/c4/Test-CftSource.ps1')
+          $old = @(Read-Git @('-C',$base,'ls-tree','-r','HEAD'))
+          $new = @(Read-Git @('ls-tree','-r','HEAD'))
+          $oldOut = @($old | Where-Object { ($_ -split "`t",2)[1] -cnotin $allowed })
+          $newOut = @($new | Where-Object { ($_ -split "`t",2)[1] -cnotin $allowed })
+          $inScope = @($new | Where-Object { ($_ -split "`t",2)[1] -cin $allowed })
+          if ((Read-Git @('rev-parse','HEAD')) -cne $env:APPROVED_SHA -or
+              (Read-Git @('-C',$base,'rev-parse','HEAD')) -cne '2caab27c89f590f10085b576f189c3092760c8ff' -or
+              (Read-Git @('-C',$base,'rev-parse','HEAD^{tree}')) -cne '317332c038e5bf254dfd1b827c5c161bc1af8c69' -or
+              @(Read-Git @('status','--porcelain','--untracked-files=all')).Count -ne 0 -or
+              $old.Count -ne 271 -or $new.Count -ne 273 -or $oldOut.Count -ne 270 -or
+              $newOut.Count -ne 270 -or $inScope.Count -ne 3 -or
+              @($inScope | Where-Object { $_ -cnotmatch '^100644 blob ' }).Count -ne 0 -or
+              @(Compare-Object $oldOut $newOut -CaseSensitive).Count -ne 0) { throw 'CfT checkout rejected' }
+      - name: Observe CfT candidate pin
+        if: ${{ inputs.mode == 'cft-candidate' }}
+        working-directory: cft-harness
+        timeout-minutes: 6
+        run: |
+          . ./qa/c4/Read-CftSource.ps1
+          $head = & git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Git read failed' }
+          $tree = & git rev-parse 'HEAD^{tree}'
+          if ($LASTEXITCODE -ne 0) { throw 'Git read failed' }
+          $receipt = Join-Path $env:RUNNER_TEMP "cft-receipt-$env:GITHUB_RUN_ID.json"
+          Invoke-CftSource 'cft-candidate' '' $env:CFT_LOCATOR $env:RUNNER_TEMP $receipt `
+            $env:APPROVED_SHA $env:WORKFLOW_SHA $env:GITHUB_SHA $head $tree
+      - name: Qualify independent approved CfT pin
+        if: ${{ inputs.mode == 'cft-qualification' }}
+        working-directory: cft-harness
+        timeout-minutes: 6
+        run: |
+          . ./qa/c4/Read-CftSource.ps1
+          $head = & git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Git read failed' }
+          $tree = & git rev-parse 'HEAD^{tree}'
+          if ($LASTEXITCODE -ne 0) { throw 'Git read failed' }
+          $receipt = Join-Path $env:RUNNER_TEMP "cft-receipt-$env:GITHUB_RUN_ID.json"
+          Invoke-CftSource 'cft-qualification' $env:APPROVED_CFT_PIN '' $env:RUNNER_TEMP $receipt `
+            $env:APPROVED_SHA $env:WORKFLOW_SHA $env:GITHUB_SHA $head $tree
+      - name: Upload bounded CfT receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cft-qualification-${{ github.run_id }}
+          path: ${{ runner.temp }}/cft-receipt-${{ github.run_id }}.json
+          retention-days: 3
+          if-no-files-found: warn
+
+
+  cft-synthetic:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.repository == 'Nggvanchi/AlgoVision' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2025
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify CfT fixture controls at exact PR HEAD
+        shell: pwsh
+        env:
+          CFT_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          $actual = & git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $actual -cne $env:CFT_PR_HEAD) { throw 'PR HEAD mismatch' }
+          ./qa/c4/Test-CftSource.ps1
