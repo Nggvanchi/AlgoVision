@@ -11,21 +11,23 @@ export const template = await readFile(new URL('../../public/templates/app.html'
 // options.title: document.title ban đầu (index.html thật có <title>; Window mới của happy-dom thì rỗng).
 // options.matchMedia: matchMedia giả cho initSidebar (xem tests/helpers/fake-media.js).
 export async function withFullApp(run, options = {}) {
-  const window = new Window()
-  const { document } = window
-  const scheduler = createFakeScheduler()
-
-  document.body.innerHTML = template
-
-  if (options.title !== undefined) document.title = options.title
-
-  const previousDocument = globalThis.document
-  const previousWindow = globalThis.window
-
-  globalThis.document = document
-  globalThis.window = window
+  const globals = ['document', 'window'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)])
+  const errors = []
+  let window
+  let document
+  let scheduler
 
   try {
+    window = new Window()
+    document = window.document
+    scheduler = createFakeScheduler()
+
+    document.body.innerHTML = template
+    if (options.title !== undefined) document.title = options.title
+
+    globalThis.document = document
+    globalThis.window = window
+
     initLearningPanels(document)
     const [navigation, sidebarModule, sorting, searching, array, stack, queue, linkedList, bst, hashTable, graph] = await Promise.all([
       import('../../src/navigation.js'),
@@ -57,26 +59,45 @@ export async function withFullApp(run, options = {}) {
     graph.initGraph(document, { scheduler })
 
     await run({ document, window, scheduler, sidebar })
+  } catch (error) {
+    errors.push(error)
   } finally {
-    // Dừng mọi timer còn sống để test lỗi không làm treo tiến trình.
-    for (const id of ['#reset-sort', '#search-pause', '#graph-pause']) {
-      document.querySelector(id)?.click()
+    // Mỗi bước dọn độc lập: một lỗi không được ngăn close hoặc restore globals.
+    for (const id of ['#reset-sort', '#search-pause', '#bst-pause', '#hash-table-pause', '#graph-pause']) {
+      try {
+        document?.querySelector(id)?.click()
+      } catch (error) {
+        errors.push(error)
+      }
     }
 
-    window.happyDOM.close()
-
-    if (previousDocument === undefined) {
-      delete globalThis.document
-    } else {
-      globalThis.document = previousDocument
+    // Không xóa task cưỡng bức: task còn lại là lỗi của fixture.
+    try {
+      if (scheduler && scheduler.pendingCount !== 0) {
+        throw new Error(`Scheduler còn ${scheduler.pendingCount} task sau cleanup`)
+      }
+    } catch (error) {
+      errors.push(error)
     }
 
-    if (previousWindow === undefined) {
-      delete globalThis.window
-    } else {
-      globalThis.window = previousWindow
+    try {
+      if (window) await window.happyDOM.close()
+    } catch (error) {
+      errors.push(error)
+    } finally {
+      for (const [key, descriptor] of globals) {
+        try {
+          if (descriptor === undefined) delete globalThis[key]
+          else Object.defineProperty(globalThis, key, descriptor)
+        } catch (error) {
+          errors.push(error)
+        }
+      }
     }
   }
+
+  if (errors.length === 1) throw errors[0]
+  if (errors.length > 1) throw new AggregateError(errors, 'Lỗi fixture và/hoặc cleanup')
 }
 
 function clickNav(document, page) {
