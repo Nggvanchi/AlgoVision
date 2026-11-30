@@ -1915,6 +1915,12 @@ button.structure-card:hover {
 
 /* Array Visualizer */
 
+.array-visualizer,
+.queue-visualizer {
+  border-radius: 12px;
+  background: var(--av-bg);
+}
+
 .array-panel,
 .stack-panel,
 .queue-panel,
@@ -1974,14 +1980,11 @@ button.structure-card:hover {
   gap: 10px;
   border: 1px solid var(--border-control);
   border-radius: 12px;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease;
+  transition: background-color 160ms, border-color 160ms, transform 160ms;
 }
 
 .array-cell:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 
 .array-cell-value {
@@ -2015,7 +2018,7 @@ button.structure-card:hover {
 .array-operations {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
   margin-top: 20px;
 }
 
@@ -2024,7 +2027,7 @@ button.structure-card:hover {
   min-width: 0;
   flex-direction: column;
   align-items: stretch;
-  padding: 22px;
+  padding: 20px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -2046,7 +2049,7 @@ button.structure-card:hover {
   color: var(--text);
   background: var(--panel);
   border: 1px solid var(--border-control);
-  border-radius: 9px;
+  border-radius: var(--av-radius-control);
   font: inherit;
   outline: none;
 }
@@ -2224,11 +2227,6 @@ button.structure-card:hover {
   font-size: var(--av-fs-caption);
 }
 
-.stack-operations .array-operation-card input {
-  width: 100%;
-  min-width: 0;
-}
-
 .stack-operations .control-button {
   align-self: flex-start;
 }
@@ -2375,8 +2373,6 @@ button.structure-card:focus-visible,
 }
 
 .linked-list-operations input {
-  width: 100%;
-  box-sizing: border-box;
   margin: 8px 0 12px;
 }
 
@@ -2507,8 +2503,6 @@ button.structure-card:focus-visible,
 }
 
 .queue-operations input {
-    box-sizing: border-box;
-    width: 100%;
     margin-bottom: 12px;
 }
 
