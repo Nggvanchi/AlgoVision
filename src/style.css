@@ -2656,12 +2656,14 @@ button.structure-card:focus-visible,
 }
 /* Kết thúc UI v2-3a */
 
-#sort-legend,
-#search-legend {
+.sort-legend,
+#search-legend,
+.bst-legend,
+.hash-legend {
   gap: 8px 16px;
 }
 
-:where(#sorting-section, #search-section) .visualizer-placeholder .simulation-message {
+.adaptive-visualizer .simulation-message {
   background: var(--av-surface-2);
   color: var(--av-text);
 }
@@ -3231,7 +3233,7 @@ button.dashboard-card:hover {
   max-width: 100%;
   padding: 9px 12px;
   border: 1px solid var(--border-control);
-  border-radius: 8px;
+  border-radius: var(--av-radius-control);
   background: var(--panel);
   color: inherit;
   font: inherit;
@@ -3566,7 +3568,7 @@ button.dashboard-card:hover {
 .graph-representations {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
   margin-top: 16px;
 }
 
@@ -4070,15 +4072,6 @@ button.dashboard-card:hover {
 
 .visualizer-panel .complexity-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
-}
-
-#hash-table-section .simulation-message {
-  background: var(--av-surface-2);
-  color: var(--av-text);
-}
-
-#hash-table-section .hash-legend {
-  gap: var(--av-space-2) var(--av-space-4);
 }
 
 @container hash (max-width: 530px) {
