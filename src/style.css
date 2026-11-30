@@ -1140,7 +1140,7 @@ button.structure-card:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   margin-top: 24px;
 }
 
@@ -1174,7 +1174,7 @@ button.structure-card:hover {
   gap: 8px;
   width: 100%;
   height: 280px;
-  margin-top: 26px;
+  margin-top: 24px;
   padding: 24px 12px 56px;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
@@ -1679,7 +1679,7 @@ button.structure-card:hover {
 .search-array {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin: 24px 0;
 }
 
@@ -2661,6 +2661,16 @@ button.structure-card:focus-visible,
   background: var(--av-surface-2);
 }
 /* Kết thúc UI v2-3a */
+
+#sort-legend,
+#search-legend {
+  gap: 8px 16px;
+}
+
+:where(#sorting-section, #search-section) .visualizer-placeholder .simulation-message {
+  background: var(--av-surface-2);
+  color: var(--av-text);
+}
 
 /* UI v2-3b: chỉ BST/Hash/Graph; giữ workspace một cột và các vùng cuộn. */
 :where(#bst-section, #hash-table-section, #graph-section) .learning-pane > * {
