@@ -7,6 +7,10 @@ function Assert-NoLaunch([string]$Source) {
   $errors=$null
   $ast=[Management.Automation.Language.Parser]::ParseInput($Source,[ref]$tokens,[ref]$errors)
   if ($errors.Count) { throw 'CFT_AST' }
+  $defined=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+  foreach ($fn in $ast.FindAll({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst]},$true)) {
+    if ($fn.Name -notmatch '\A[A-Za-z]+-Cft[A-Za-z0-9]+\z' -or -not $defined.Add($fn.Name)) { throw 'CFT_NO_LAUNCH' }
+  }
   $commands=$ast.FindAll({param($node) $node -is [Management.Automation.Language.CommandAst]},$true)
   foreach ($command in $commands) {
     $name=$command.GetCommandName()
@@ -15,6 +19,7 @@ function Assert-NoLaunch([string]$Source) {
         $name -notmatch '\A(?:[A-Za-z]+-Cft[A-Za-z0-9]+|Set-StrictMode|Get-Item|Get-FileHash|Get-ChildItem|Test-Path|Join-Path|Split-Path|Get-AuthenticodeSignature|Remove-Item|ConvertTo-Json|Where-Object|ForEach-Object)\z') {
       throw 'CFT_NO_LAUNCH'
     }
+    if ($name -match '\A[A-Za-z]+-Cft[A-Za-z0-9]+\z' -and -not $defined.Contains($name)) { throw 'CFT_NO_LAUNCH' }
   }
   $members=$ast.FindAll({param($node) $node -is [Management.Automation.Language.InvokeMemberExpressionAst]},$true)
   foreach ($node in $members) {
@@ -166,8 +171,52 @@ Reject CF-42 CFT_ZIP_METADATA {
   try { Get-CftDirectoryCount $stream } finally { $stream.Dispose() }
 }
 Reject CF-43 CFT_NO_LAUNCH { Assert-NoLaunch '& $binary' }
+Reject CF-44 CFT_RUNNER_ARCH { Assert-CftRunnerArchitecture 'X64' 'Arm64' 'X64' }
+Reject CF-45 CFT_RUNNER_ARCH { Assert-CftRunnerArchitecture 'X64' 'X64' 'X86' }
+Reject CF-46 CFT_RUNNER_ARCH { Assert-CftRunnerArchitecture '' 'X64' 'X64' }
+Reject CF-47 CFT_NO_LAUNCH { Assert-NoLaunch 'Invoke-CftUnknown' }
+Reject CF-48 CFT_NO_LAUNCH { Assert-NoLaunch 'function Test-CftX {}; function test-cftx {}' }
+Assert-CftRunnerArchitecture 'X64' 'X64' 'X64'
+$fixtureRoot=Join-Path ([IO.Path]::GetTempPath()) ('cft-fixture-'+[guid]::NewGuid().ToString('N'))
+if (Test-Path -LiteralPath $fixtureRoot) { throw 'CFT_DEST_EXISTS' }
+[void][IO.Directory]::CreateDirectory($fixtureRoot)
+try {
+  $canonical=[Text.UTF8Encoding]::new($false).GetBytes("C4-CHROME-TREE-v1`nF`t$($pin['dllSha256'])`tchrome.dll`nF`t$($pin['exeSha256'])`tchrome.exe`n")
+  $digest=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($canonical)).ToLowerInvariant()
+  $observed=@{canonical=$canonical;digest=$digest}
+  $receipt=@{status='CANDIDATE';cleanup='PASS';pin=@{treeSha256=$digest}}
+  $evidence=Join-Path $fixtureRoot 'evidence'
+  $expected=Write-CftEvidence $evidence $receipt $observed $observed
+  Assert-CftEvidence $evidence $expected
+  $receiptPath=Join-Path $evidence 'receipt.json'
+  $original=[IO.File]::ReadAllBytes($receiptPath)
+  [IO.File]::Delete($receiptPath)
+  Reject CF-49 CFT_EVIDENCE_FILES { Assert-CftEvidence $evidence $expected }
+  [IO.File]::WriteAllBytes($receiptPath,$original)
+  $sumsPath=Join-Path $evidence 'SHA256SUMS'
+  $original=[IO.File]::ReadAllBytes($sumsPath)
+  [IO.File]::WriteAllText($sumsPath,'invalid')
+  Reject CF-50 CFT_EVIDENCE_HASH { Assert-CftEvidence $evidence $expected }
+  [IO.File]::WriteAllBytes($sumsPath,$original)
+  $sourcePath=Join-Path $evidence 'source.tsv'
+  [IO.File]::WriteAllText($sourcePath,'invalid')
+  Reject CF-51 CFT_EVIDENCE_HASH { Assert-CftEvidence $evidence $expected }
+  [IO.File]::WriteAllBytes($sourcePath,$canonical)
+  [IO.File]::Delete((Join-Path $evidence 'copy.tsv'))
+  Reject CF-52 CFT_EVIDENCE_FILES { Assert-CftEvidence $evidence $expected }
+  [IO.File]::WriteAllBytes((Join-Path $evidence 'copy.tsv'),$canonical)
+  $extra=Join-Path $evidence 'extra.txt'
+  [IO.File]::WriteAllText($extra,'extra')
+  Reject CF-53 CFT_EVIDENCE_FILES { Assert-CftEvidence $evidence $expected }
+  [IO.File]::Delete($extra)
+  $oversize=@{canonical=[byte[]]::new(1MB+1);digest=$digest}
+  Reject CF-54 CFT_EVIDENCE_LIMIT { Write-CftEvidence (Join-Path $fixtureRoot 'oversize') $receipt $oversize $observed }
+  $driftEvidence=@{canonical=[byte[]]@(1,2);digest=$digest}
+  Reject CF-55 CFT_EVIDENCE_HASH { Write-CftEvidence (Join-Path $fixtureRoot 'drift') $receipt $driftEvidence $observed }
+  Assert-CftEvidence $evidence $expected
+} finally { Remove-CftOwnedRoot $fixtureRoot }
 Assert-CftCopies $validTree $validTree $pin
 Assert-CftCleanupResult $false
 $positive=Check-Zip @('chrome-win64/chrome.exe','chrome-win64/chrome.dll')
-if ($positive.count -ne 2 -or $positive.bytes -ne 2 -or $passed.Count -ne 43) { throw 'Fixture control failed' }
+if ($positive.count -ne 2 -or $positive.bytes -ne 2 -or $passed.Count -ne 55) { throw 'Fixture control failed' }
 [ordered]@{fixture='synthetic';passed=@($passed.ToArray());count=$passed.Count} | ConvertTo-Json -Compress

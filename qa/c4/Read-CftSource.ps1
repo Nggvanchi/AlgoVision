@@ -68,6 +68,10 @@ function Assert-CftDispatch([string]$Approved,[string]$Workflow,[string]$Event,[
       $Approved -cne $Event -or $Approved -cne $CheckedOut) { throw 'CFT_PROVENANCE' }
 }
 
+function Assert-CftRunnerArchitecture([string]$Runner,[string]$OS,[string]$Process) {
+  if ($Runner -cne 'X64' -or $OS -cne 'X64' -or $Process -cne 'X64') { throw 'CFT_RUNNER_ARCH' }
+}
+
 function Assert-CftPlainPath([string]$Path) {
   $item = Get-Item -LiteralPath $Path -Force
   while ($null -ne $item) {
@@ -286,7 +290,7 @@ function Get-CftTree([string]$Root) {
   }
   $canonical=[Text.UTF8Encoding]::new($false,$true).GetBytes($text.ToString())
   if ($canonical.Length -gt 1MB) { throw 'CFT_TREE_MANIFEST_LIMIT' }
-  @{ records=$records; bytes=$bytes; digest=[Convert]::ToHexString(
+  @{ records=$records; bytes=$bytes; canonical=$canonical; digest=[Convert]::ToHexString(
     [Security.Cryptography.SHA256]::HashData($canonical)).ToLowerInvariant() }
 }
 
@@ -400,12 +404,64 @@ function ConvertTo-CftReceipt($Receipt) {
   return ,$data
 }
 
+# Evidence contains metadata only, never the archive or browser binaries.
+function Assert-CftEvidence([string]$Directory,$Expected) {
+  Assert-CftPlainPath $Directory
+  $items=@(Get-ChildItem -LiteralPath $Directory -Force)
+  if ($items.Count -ne $Expected.Count) { throw 'CFT_EVIDENCE_FILES' }
+  foreach ($item in $items) {
+    Assert-CftPlainPath $item.FullName
+    if ($item.PSIsContainer -or $item.Name -cnotin @($Expected.Keys)) { throw 'CFT_EVIDENCE_FILES' }
+    $limit=if ($item.Name -ceq 'receipt.json') { 16384 } elseif ($item.Name -ceq 'SHA256SUMS') { 1024 } else { 1MB }
+    if ($item.Length -gt $limit) { throw 'CFT_EVIDENCE_LIMIT' }
+    if ((Get-CftHash $item.FullName) -cne $Expected[$item.Name]) { throw 'CFT_EVIDENCE_HASH' }
+  }
+}
+
+function Write-CftEvidence([string]$Directory,$Receipt,$Source,$Copy) {
+  $payload=[ordered]@{}
+  if ($Receipt.status -cin @('CANDIDATE','PASS')) {
+    if ($Receipt.cleanup -cne 'PASS') { throw 'CFT_EVIDENCE_CLEANUP' }
+    foreach ($tree in @($Source,$Copy)) {
+      if ($null -eq $tree -or $tree.canonical -isnot [byte[]] -or
+          $tree.canonical.Length -lt 1 -or $tree.canonical.Length -gt 1MB) { throw 'CFT_EVIDENCE_LIMIT' }
+      $digest=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($tree.canonical)).ToLowerInvariant()
+      if ($digest -cne $tree.digest -or $digest -cne $Receipt.pin['treeSha256']) { throw 'CFT_EVIDENCE_HASH' }
+    }
+    $payload['source.tsv']=$Source.canonical
+    $payload['copy.tsv']=$Copy.canonical
+  }
+  $payload['receipt.json']=ConvertTo-CftReceipt $Receipt
+  $expected=[ordered]@{}
+  $sums=[Text.StringBuilder]::new()
+  foreach ($name in $payload.Keys) {
+    $hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([byte[]]$payload[$name])).ToLowerInvariant()
+    $expected[$name]=$hash
+    [void]$sums.Append("$hash  $name`n")
+  }
+  $payload['SHA256SUMS']=[Text.Encoding]::ASCII.GetBytes($sums.ToString())
+  $expected['SHA256SUMS']=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([byte[]]$payload['SHA256SUMS'])).ToLowerInvariant()
+  Assert-CftPlainPath (Split-Path -LiteralPath $Directory)
+  if (Test-Path -LiteralPath $Directory) { throw 'CFT_DEST_EXISTS' }
+  [void][IO.Directory]::CreateDirectory($Directory)
+  Assert-CftPlainPath $Directory
+  foreach ($name in $payload.Keys) {
+    $data=[byte[]]$payload[$name]
+    $file=[IO.File]::Open((Join-Path $Directory $name),'CreateNew','Write','None')
+    try { $file.Write($data,0,$data.Length) } finally { $file.Dispose() }
+  }
+  Assert-CftEvidence $Directory $expected
+  return ,$expected
+}
+
 function Invoke-CftSource([string]$Mode,[string]$PinText,[string]$LocatorText,[string]$RunnerTemp,[string]$Evidence,
                          [string]$ApprovedSha,[string]$WorkflowSha,[string]$EventSha,[string]$CheckoutSha,[string]$CheckoutTree) {
   $ErrorActionPreference='Stop'
   Assert-CftPlainPath $RunnerTemp
   $root=Join-Path $RunnerTemp ('cft-qual-'+[guid]::NewGuid().ToString('N'))
   $owned=$false
+  $sourceAfter=$null
+  $copyAfter=$null
   $receipt=[ordered]@{ schema='C4-CFT-RECEIPT-v2'; mode=$Mode; status='FAIL'; stage='pin'; cleanup='NV'
     run=$env:GITHUB_RUN_ID; approvedSha=$ApprovedSha; workflowSha=$WorkflowSha; eventSha=$EventSha; checkoutSha=$CheckoutSha
     checkoutTree=$CheckoutTree; browserLaunched=$false }
@@ -413,6 +469,10 @@ function Invoke-CftSource([string]$Mode,[string]$PinText,[string]$LocatorText,[s
     Assert-CftDispatch $ApprovedSha $WorkflowSha $EventSha $CheckoutSha
     if ($CheckoutTree -cnotmatch '\A[a-f0-9]{40}\z') { throw 'CFT_PROVENANCE' }
     if ($env:RUNNER_OS -cne 'Windows' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted') { throw 'CFT_RUNNER_PIN' }
+    $receipt.runnerArchitecture=@{ runner=$env:RUNNER_ARCH
+      os=[string][Runtime.InteropServices.RuntimeInformation]::OSArchitecture
+      process=[string][Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture }
+    Assert-CftRunnerArchitecture $receipt.runnerArchitecture.runner $receipt.runnerArchitecture.os $receipt.runnerArchitecture.process
     $collect=$Mode -ceq 'cft-candidate'
     if ($collect -and [string]::IsNullOrEmpty($PinText)) {
       $locator=Read-CftLocator $LocatorText
@@ -479,10 +539,7 @@ function Invoke-CftSource([string]$Mode,[string]$PinText,[string]$LocatorText,[s
       }
       $receipt.cleanup='PASS'
     } catch { $receipt.cleanup='FAIL'; $receipt.status='FAIL' }
-    Assert-CftPlainPath (Split-Path -LiteralPath $Evidence)
-    $data=ConvertTo-CftReceipt $receipt
-    $file=[IO.File]::Open($Evidence,'CreateNew','Write','None')
-    try { $file.Write($data,0,$data.Length) } finally { $file.Dispose() }
+    $null=Write-CftEvidence $Evidence $receipt $sourceAfter $copyAfter
   }
   if ($receipt.status -cnotin @('PASS','CANDIDATE')) { throw 'CfT source verification failed; see bounded receipt' }
 }

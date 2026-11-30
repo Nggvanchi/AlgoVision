@@ -120,8 +120,8 @@ jobs:
           # Preserve the legacy 264/7 partition; scope the two CfT files to exact blobs.
           $cftPaths = @('qa/c4/Read-CftSource.ps1','qa/c4/Test-CftSource.ps1')
           $cftExpected = @(
-            "100644 blob 4d3e30af488359201a91bc12f8a7edf7e12bfc72`tqa/c4/Read-CftSource.ps1"
-            "100644 blob bf674e3d9b5926e42171a2df296f2c950cea7155`tqa/c4/Test-CftSource.ps1"
+            "100644 blob 4b20f85a4a9e1f6a1ba0dae14d752ca25a633928`tqa/c4/Read-CftSource.ps1"
+            "100644 blob 7861fef97f800046a9fa86867cd1bc34fc1bc5ba`tqa/c4/Test-CftSource.ps1"
           )
           $cftAdded = @($new | Where-Object { ($_ -split "`t",2)[1] -cin $cftPaths })
           $retained = @($new | Where-Object { ($_ -split "`t",2)[1] -cnotin ($allowed + $cftPaths) })
@@ -299,6 +299,11 @@ jobs:
           $oldOut = @($old | Where-Object { ($_ -split "`t",2)[1] -cnotin $allowed })
           $newOut = @($new | Where-Object { ($_ -split "`t",2)[1] -cnotin $allowed })
           $inScope = @($new | Where-Object { ($_ -split "`t",2)[1] -cin $allowed })
+          $scriptPins = @(
+            "100644 blob 4b20f85a4a9e1f6a1ba0dae14d752ca25a633928`tqa/c4/Read-CftSource.ps1"
+            "100644 blob 7861fef97f800046a9fa86867cd1bc34fc1bc5ba`tqa/c4/Test-CftSource.ps1"
+          )
+          $scripts = @($inScope | Where-Object { ($_ -split "`t",2)[1] -cne '.github/workflows/c4-browser-qa.yml' })
           if ((Read-Git @('rev-parse','HEAD')) -cne $env:APPROVED_SHA -or
               (Read-Git @('-C',$base,'rev-parse','HEAD')) -cne '2caab27c89f590f10085b576f189c3092760c8ff' -or
               (Read-Git @('-C',$base,'rev-parse','HEAD^{tree}')) -cne '317332c038e5bf254dfd1b827c5c161bc1af8c69' -or
@@ -306,6 +311,7 @@ jobs:
               $old.Count -ne 271 -or $new.Count -ne 273 -or $oldOut.Count -ne 270 -or
               $newOut.Count -ne 270 -or $inScope.Count -ne 3 -or
               @($inScope | Where-Object { $_ -cnotmatch '^100644 blob ' }).Count -ne 0 -or
+              @(Compare-Object $scriptPins $scripts -CaseSensitive).Count -ne 0 -or
               @(Compare-Object $oldOut $newOut -CaseSensitive).Count -ne 0) { throw 'CfT checkout rejected' }
       - name: Observe CfT candidate pin
         if: ${{ inputs.mode == 'cft-candidate' }}
@@ -317,7 +323,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Git read failed' }
           $tree = & git rev-parse 'HEAD^{tree}'
           if ($LASTEXITCODE -ne 0) { throw 'Git read failed' }
-          $receipt = Join-Path $env:RUNNER_TEMP "cft-receipt-$env:GITHUB_RUN_ID.json"
+          $receipt = Join-Path $env:RUNNER_TEMP "cft-evidence-$env:GITHUB_RUN_ID"
           Invoke-CftSource 'cft-candidate' '' $env:CFT_LOCATOR $env:RUNNER_TEMP $receipt `
             $env:APPROVED_SHA $env:WORKFLOW_SHA $env:GITHUB_SHA $head $tree
       - name: Qualify independent approved CfT pin
@@ -330,17 +336,26 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Git read failed' }
           $tree = & git rev-parse 'HEAD^{tree}'
           if ($LASTEXITCODE -ne 0) { throw 'Git read failed' }
-          $receipt = Join-Path $env:RUNNER_TEMP "cft-receipt-$env:GITHUB_RUN_ID.json"
+          $receipt = Join-Path $env:RUNNER_TEMP "cft-evidence-$env:GITHUB_RUN_ID"
           Invoke-CftSource 'cft-qualification' $env:APPROVED_CFT_PIN '' $env:RUNNER_TEMP $receipt `
             $env:APPROVED_SHA $env:WORKFLOW_SHA $env:GITHUB_SHA $head $tree
-      - name: Upload bounded CfT receipt
+      - name: Require CfT receipt and checksums
+        if: ${{ always() }}
+        run: |
+          $evidence = Join-Path $env:RUNNER_TEMP "cft-evidence-$env:GITHUB_RUN_ID"
+          foreach ($name in 'receipt.json','SHA256SUMS') {
+            if (-not (Test-Path -LiteralPath (Join-Path $evidence $name) -PathType Leaf)) {
+              throw 'CfT required evidence missing'
+            }
+          }
+      - name: Upload bounded CfT evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: cft-qualification-${{ github.run_id }}
-          path: ${{ runner.temp }}/cft-receipt-${{ github.run_id }}.json
+          path: ${{ runner.temp }}/cft-evidence-${{ github.run_id }}/
           retention-days: 3
-          if-no-files-found: warn
+          if-no-files-found: error
 
 
   cft-synthetic:
