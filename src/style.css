@@ -2724,13 +2724,13 @@ button.structure-card:focus-visible,
 .dashboard-section {
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  padding-top: 28px;
+  gap: 24px;
+  padding-top: 24px;
 }
 
 .dashboard-hero {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 32px;
   align-items: center;
   padding: 32px;
@@ -2778,11 +2778,10 @@ button.structure-card:focus-visible,
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
 
 .dashboard-primary-button:hover {
-  transform: translateY(-2px);
   border-color: var(--av-primary-hover);
   background: var(--av-primary-hover);
 }
@@ -2915,14 +2914,12 @@ button.structure-card:focus-visible,
 
 button.dashboard-card {
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease,
-    transform 0.2s ease;
+  transition: border-color 160ms ease, background 160ms ease;
 }
 
 button.dashboard-card:hover {
   border-color: var(--av-primary-line);
   background: var(--panel-hover);
-  transform: translateY(-3px);
 }
 
 .dashboard-card .card-top {
@@ -2953,7 +2950,7 @@ button.dashboard-card:hover {
 }
 
 .dashboard-quick {
-  padding: 22px;
+  padding: 20px;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--panel);
@@ -3113,7 +3110,6 @@ button.dashboard-card:hover {
   flex-wrap: wrap;
   gap: 8px;
   flex: 1 1 100%;
-  order: 3;
 }
 
 .library-chip[aria-pressed="true"] {
@@ -3124,6 +3120,7 @@ button.dashboard-card:hover {
 }
 
 .library-count {
+  flex-basis: 100%;
   margin: 0;
   color: var(--muted);
   font-size: var(--av-fs-caption);
