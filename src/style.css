@@ -1792,7 +1792,7 @@ button.structure-card:hover {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px 20px;
+  gap: 8px 16px;
   margin-top: 16px;
   margin-bottom: 20px;
 }
@@ -1979,12 +1979,15 @@ button.structure-card:hover {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border: 1px solid var(--border-control);
+  background: var(--panel-hover);
+  border: 1px solid var(--border);
   border-radius: 12px;
   transition: background-color 160ms, border-color 160ms, transform 160ms;
 }
 
 .array-cell:hover {
+  background: var(--av-nav-active-bg);
+  border-color: var(--av-primary-line);
   transform: translateY(-2px);
 }
 
@@ -1996,6 +1999,7 @@ button.structure-card:hover {
 }
 
 .array-cell-index {
+  color: var(--av-primary-text);
   font-size: 12px;
 }
 
@@ -2090,20 +2094,6 @@ button.structure-card:hover {
 
 .array-panel-heading .control-button {
   flex-shrink: 0;
-}
-
-.array-cell {
-  background: var(--panel-hover);
-  border-color: var(--border);
-}
-
-.array-cell:hover {
-  background: var(--av-nav-active-bg);
-  border-color: var(--av-primary-line);
-}
-
-.array-cell-index {
-  color: var(--av-primary-text);
 }
 
 .array-operation-card input:focus {
@@ -2657,13 +2647,6 @@ button.structure-card:focus-visible,
 }
 /* Kết thúc UI v2-3a */
 
-.sort-legend,
-#search-legend,
-.bst-legend,
-.hash-legend {
-  gap: 8px 16px;
-}
-
 .adaptive-visualizer .simulation-message {
   background: var(--av-surface-2);
   color: var(--av-text);
@@ -2940,11 +2923,6 @@ button.dashboard-card:hover {
   margin-top: auto;
 }
 
-.dashboard-card-kind {
-  color: var(--muted);
-  font-size: var(--av-fs-caption);
-}
-
 .dashboard-card-title {
   font-size: var(--av-fs-h3);
   font-weight: 700;
@@ -3070,6 +3048,7 @@ button.dashboard-card:hover {
   gap: 28px;
 }
 
+.dashboard-card-kind,
 .algorithm-card-kind {
   color: var(--muted);
   font-size: var(--av-fs-caption);
