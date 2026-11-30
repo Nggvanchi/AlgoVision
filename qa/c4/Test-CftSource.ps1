@@ -37,10 +37,17 @@ $readerErrors=$null
 $readerAst=[Management.Automation.Language.Parser]::ParseInput($readerText,[ref]$readerTokens,[ref]$readerErrors)
 if ($readerAst.ParamBlock -or $readerAst.BeginBlock -or $readerAst.ProcessBlock -or
     $readerAst.DynamicParamBlock -or $readerAst.CleanBlock) { throw 'CFT_NO_LAUNCH' }
+$expectedFields = @'
+$CftFields = @(
+  'schema','architecture','layout','version','platform','generation','packageBytes','packageSha256',
+  'entryCount','treeBytes','treeSha256','exeSha256','dllSha256','exeSignerSubject',
+  'exeSignerThumbprint','dllSignerSubject','dllSignerThumbprint','imageOS','imageVersion'
+)
+'@
 foreach ($statement in $readerAst.EndBlock.Statements) {
   if ($statement -is [Management.Automation.Language.FunctionDefinitionAst]) { continue }
   if ($statement.Extent.Text -ceq 'Set-StrictMode -Version Latest') { continue }
-  if ($statement.Extent.Text -cmatch '\A\$CftFields = @\([\s,''A-Za-z]+\)\z') { continue }
+  if ($statement.Extent.Text.Replace("`r`n", "`n") -ceq $expectedFields.Replace("`r`n", "`n")) { continue }
   throw 'CFT_NO_LAUNCH'
 }
 . $readerPath

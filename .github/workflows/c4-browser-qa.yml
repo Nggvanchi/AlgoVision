@@ -121,7 +121,7 @@ jobs:
           $cftPaths = @('qa/c4/Read-CftSource.ps1','qa/c4/Test-CftSource.ps1')
           $cftExpected = @(
             "100644 blob 4d3e30af488359201a91bc12f8a7edf7e12bfc72`tqa/c4/Read-CftSource.ps1"
-            "100644 blob db7cd376fa7689e3011db71736cde358b54cbf15`tqa/c4/Test-CftSource.ps1"
+            "100644 blob bf674e3d9b5926e42171a2df296f2c950cea7155`tqa/c4/Test-CftSource.ps1"
           )
           $cftAdded = @($new | Where-Object { ($_ -split "`t",2)[1] -cin $cftPaths })
           $retained = @($new | Where-Object { ($_ -split "`t",2)[1] -cnotin ($allowed + $cftPaths) })
