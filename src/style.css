@@ -977,7 +977,7 @@ button.structure-card:hover {
     height: calc(100dvh - 64px);
     transform: translateX(-100%);
     visibility: hidden;
-    transition: transform 200ms ease, visibility 0s 200ms;
+    transition: transform 160ms ease, visibility 0s 160ms;
   }
 
   .sidebar.is-open {
@@ -1029,7 +1029,7 @@ button.structure-card:hover {
     background: rgba(5, 5, 10, 0.72);
     opacity: 0;
     visibility: hidden;
-    transition: opacity 200ms ease, visibility 0s 200ms;
+    transition: opacity 160ms ease, visibility 0s 160ms;
   }
 
   .sidebar-overlay.is-open {
@@ -1089,6 +1089,7 @@ button.structure-card:hover {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
 
@@ -1192,7 +1193,7 @@ button.structure-card:hover {
   border-bottom: none;
   border-radius: 6px 6px 0 0;
   background: var(--av-primary-text);
-  transition: height 180ms ease, background 180ms ease;
+  transition: height 160ms ease, background 160ms ease;
 }
 
 .bar-value {
@@ -1694,7 +1695,7 @@ button.structure-card:hover {
   border: 1px solid var(--border-color);
   border-radius: 8px;
   font-weight: 600;
-  transition: background-color 0.2s, border-color 0.2s;
+  transition: background-color 160ms, border-color 160ms;
 }
 
 .search-comparison {
@@ -2070,8 +2071,8 @@ button.structure-card:hover {
   font-weight: 600;
   cursor: pointer;
   transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
+    background-color 160ms ease,
+    transform 160ms ease;
 }
 
 .control-button:hover:not(:disabled) {
@@ -2175,8 +2176,8 @@ button.structure-card:hover {
   border: 1px solid var(--border);
   border-radius: 8px;
   transition:
-    background 0.2s ease,
-    border-color 0.2s ease;
+    background 160ms ease,
+    border-color 160ms ease;
 }
 
 .stack-cell-value {
@@ -2318,7 +2319,7 @@ button.structure-card:focus-visible,
   border: 1px solid var(--border-control);
   border-radius: 12px;
   background: var(--av-surface-2);
-  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+  transition: border-color 160ms, background 160ms, transform 160ms;
 }
 
 .linked-list-node.is-highlighted {
@@ -2714,9 +2715,9 @@ button.structure-card:focus-visible,
   font-size: var(--av-fs-caption);
   cursor: pointer;
   transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background 0.2s ease;
+    color 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
 }
 
 .back-button:hover {
@@ -3001,7 +3002,7 @@ button.dashboard-card:hover {
   font-size: var(--av-fs-caption);
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: border-color 160ms ease, background 160ms ease;
 }
 
 .dashboard-chip:hover,
