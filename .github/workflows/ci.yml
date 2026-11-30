@@ -48,3 +48,42 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: node .agents/skills/check/scripts/check-encoding.mjs --all
+      - name: Verify exact raw asset budgets
+        shell: pwsh
+        run: |
+          @'
+          import { execFileSync } from 'node:child_process';
+          import { createHash } from 'node:crypto';
+          import { readFileSync, readdirSync, lstatSync } from 'node:fs';
+          import { join, relative, sep, extname } from 'node:path';
+
+          const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+          const totals = { js: 0, css: 0 };
+          const limits = { js: 154000, css: 58500 };
+          const counts = { js: 0, css: 0 };
+          const files = [];
+          function visit(dir) {
+            for (const name of readdirSync(dir).sort()) {
+              const file = join(dir, name);
+              const stat = lstatSync(file);
+              if (stat.isSymbolicLink()) throw new Error('Symlink in dist');
+              if (stat.isDirectory()) { visit(file); continue; }
+              if (!stat.isFile()) throw new Error('Non-regular file in dist');
+              const ext = extname(name).toLowerCase();
+              const type = ext === '.css' ? 'css' : ['.js', '.mjs', '.cjs'].includes(ext) ? 'js' : null;
+              if (type === null) continue;
+              const data = readFileSync(file);
+              totals[type] += data.byteLength;
+              counts[type]++;
+              files.push({ path: relative('dist', file).split(sep).join('/'), type,
+                bytes: data.byteLength, sha256: createHash('sha256').update(data).digest('hex') });
+            }
+          }
+          if (!lstatSync('dist').isDirectory()) throw new Error('dist must be a real directory');
+          visit('dist');
+          const passed = counts.js > 0 && counts.css > 0 && totals.js <= limits.js && totals.css <= limits.css;
+          console.log(JSON.stringify({ checkoutSha: git('rev-parse', 'HEAD'), tree: git('rev-parse', 'HEAD^{tree}'),
+            os: process.env.RUNNER_OS, totals, limits, counts, files, status: passed ? 'PASS' : 'FAIL' }));
+          if (!passed) process.exitCode = 1;
+          '@ | node --input-type=module
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
