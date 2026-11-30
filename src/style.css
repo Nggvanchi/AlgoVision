@@ -1575,8 +1575,8 @@ button.structure-card:hover {
 .complexity-heading h4 {
   margin: 0;
   color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .complexity-heading span {
@@ -2563,7 +2563,7 @@ button.structure-card:focus-visible,
 .learning-block h4 {
   margin: 0 0 12px;
   color: var(--text);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -2591,7 +2591,7 @@ button.structure-card:focus-visible,
   min-width: 100%;
   color: var(--av-primary-text);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.8;
   white-space: pre;
 }
@@ -3377,11 +3377,6 @@ button.dashboard-card:hover {
 
 .simulation-stats.bst-stats {
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-}
-
-.bst-code-panel {
-  margin-top: 20px;
-  grid-template-columns: minmax(0, 1fr);
 }
 
 /* ===== Hash Table ===== */
