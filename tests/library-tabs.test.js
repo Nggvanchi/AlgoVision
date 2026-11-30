@@ -205,7 +205,10 @@ test('phím có modifier (Alt/Ctrl/Cmd/Shift + ←/→/Home/End) không bị ch�
 })
 
 test('Dashboard: nút "Xem thư viện" ở hero và liên kết "Xem thư viện →" mở trang Giải thuật (tab Giải thuật đang chọn)', () => {
-  for (const selector of ['.dashboard-outline-button[data-dashboard-target]', '.dashboard-text-link[data-dashboard-target]']) {
+  for (const selector of [
+    '.dashboard-actions .dashboard-primary-button[data-dashboard-target="algorithms"]',
+    '.dashboard-text-link[data-dashboard-target="algorithms"]',
+  ]) {
     withTabs(({ document, log }) => {
       document.querySelector(selector).click()
 

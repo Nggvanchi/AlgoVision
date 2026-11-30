@@ -110,11 +110,11 @@
                     tư duy giải quyết vấn đề.
                 </p>
                 <div class="dashboard-actions">
-                    <button type="button" class="dashboard-primary-button" data-dashboard-open="sorting:bubble">
-                        <span>Mở trực quan hóa</span>
+                    <button type="button" class="dashboard-primary-button" data-dashboard-target="algorithms">
+                        <span>Xem thư viện</span>
                         <span aria-hidden="true">→</span>
                     </button>
-                    <button type="button" class="dashboard-outline-button" data-dashboard-target="algorithms">Xem thư viện</button>
+                    <button type="button" class="dashboard-outline-button" data-dashboard-open="sorting:bubble">Mở trực quan hóa</button>
                 </div>
             </div>
 
@@ -244,7 +244,6 @@
         <div class="library-search" role="search">
             <input type="search" class="library-search-input" id="library-search" placeholder="Tìm trong thư viện" aria-label="Tìm trong thư viện" autocomplete="off">
         </div>
-        <p class="library-count" role="status" aria-live="off">Hiển thị 0 mục</p>
         <p class="library-announcement visually-hidden" role="status" aria-atomic="true"></p>
         <div class="library-chips" role="group" aria-label="Phân loại cấu trúc dữ liệu" data-tab="structures">
             <button type="button" class="library-chip" data-category-filter="all" aria-pressed="true">Tất cả</button>
@@ -259,6 +258,7 @@
             <button type="button" class="library-chip" data-category-filter="searching" aria-pressed="false">Tìm kiếm</button>
             <button type="button" class="library-chip" data-category-filter="graph" aria-pressed="false">Duyệt đồ thị</button>
         </div>
+        <p class="library-count" role="status" aria-live="off">Hiển thị 0 mục</p>
         <p class="library-legend" data-tab="algorithms">Thanh 5 đoạn ở thẻ Sắp xếp và Tìm kiếm so sánh tốc độ tăng của thời gian chạy xấu nhất theo thang O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²): càng nhiều đoạn đầy càng chậm khi dữ liệu lớn. Luôn đọc cùng ký hiệu O(...) trên thẻ.</p>
     </div>
 

@@ -45,8 +45,15 @@ test('đổi trang bằng thanh bên: topic là null và page giữ nguyên', ()
 
 test('nút dashboard (data-dashboard-target, "Xem thư viện" ở hero): topic là null', () => {
   withNavigation(({ document, log }) => {
-    document.querySelector('.dashboard-outline-button[data-dashboard-target="algorithms"]').click()
+    document.querySelector('.dashboard-actions .dashboard-primary-button[data-dashboard-target="algorithms"]').click()
     assert.deepEqual(log, [{ page: 'algorithms', topic: null }])
+  })
+})
+
+test('CTA phụ ở hero mở Bubble Sort và phát đúng một viewchange', () => {
+  withNavigation(({ document, log }) => {
+    document.querySelector('.dashboard-actions .dashboard-outline-button[data-dashboard-open="sorting:bubble"]').click()
+    assert.deepEqual(log, [{ page: 'sorting', topic: 'sorting:bubble' }])
   })
 })
 
