@@ -275,7 +275,7 @@ button:disabled,
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 0 var(--space-3) var(--space-6);
+  padding: 0 var(--space-3) var(--space-4);
 }
 
 /* Logo: lưới 4 ô nét mảnh màu --purple, KHÔNG nền đặc (khác icon Tổng quan: một ô lệch). */
@@ -301,8 +301,8 @@ button:disabled,
 .brand h1 {
   margin: 0;
   color: var(--text);
-  font-size: 19px;
-  letter-spacing: -0.7px;
+  font-size: 18px;
+  letter-spacing: -.02em;
 }
 
 .brand p {
@@ -374,7 +374,7 @@ button:disabled,
   color: var(--av-primary-text);
   font-size: var(--fs-sm);
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: 1px;
 }
 
 .nav-item,
@@ -504,7 +504,7 @@ button:disabled,
 
 .mobile-bar-title {
   color: var(--text);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -672,7 +672,7 @@ button:disabled,
   margin: 0;
   padding: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   list-style: none;
 }
 
@@ -683,7 +683,7 @@ button:disabled,
 
 .breadcrumb strong {
   color: var(--text);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .page-heading {
@@ -977,7 +977,7 @@ button.structure-card:hover {
     height: calc(100dvh - 64px);
     transform: translateX(-100%);
     visibility: hidden;
-    transition: transform 200ms ease, visibility 0s 200ms;
+    transition: transform 160ms ease, visibility 0s 160ms;
   }
 
   .sidebar.is-open {
@@ -1029,7 +1029,7 @@ button.structure-card:hover {
     background: rgba(5, 5, 10, 0.72);
     opacity: 0;
     visibility: hidden;
-    transition: opacity 200ms ease, visibility 0s 200ms;
+    transition: opacity 160ms ease, visibility 0s 160ms;
   }
 
   .sidebar-overlay.is-open {
@@ -1089,6 +1089,7 @@ button.structure-card:hover {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
 
@@ -1140,7 +1141,7 @@ button.structure-card:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   margin-top: 24px;
 }
 
@@ -1174,7 +1175,7 @@ button.structure-card:hover {
   gap: 8px;
   width: 100%;
   height: 280px;
-  margin-top: 26px;
+  margin-top: 24px;
   padding: 24px 12px 56px;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
@@ -1192,7 +1193,7 @@ button.structure-card:hover {
   border-bottom: none;
   border-radius: 6px 6px 0 0;
   background: var(--av-primary-text);
-  transition: height 180ms ease, background 180ms ease;
+  transition: height 160ms ease, background 160ms ease;
 }
 
 .bar-value {
@@ -1575,8 +1576,8 @@ button.structure-card:hover {
 .complexity-heading h4 {
   margin: 0;
   color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .complexity-heading span {
@@ -1679,7 +1680,7 @@ button.structure-card:hover {
 .search-array {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin: 24px 0;
 }
 
@@ -1694,7 +1695,7 @@ button.structure-card:hover {
   border: 1px solid var(--border-color);
   border-radius: 8px;
   font-weight: 600;
-  transition: background-color 0.2s, border-color 0.2s;
+  transition: background-color 160ms, border-color 160ms;
 }
 
 .search-comparison {
@@ -1791,7 +1792,7 @@ button.structure-card:hover {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px 20px;
+  gap: 8px 16px;
   margin-top: 16px;
   margin-bottom: 20px;
 }
@@ -1915,6 +1916,12 @@ button.structure-card:hover {
 
 /* Array Visualizer */
 
+.array-visualizer,
+.queue-visualizer {
+  border-radius: 12px;
+  background: var(--av-bg);
+}
+
 .array-panel,
 .stack-panel,
 .queue-panel,
@@ -1972,16 +1979,16 @@ button.structure-card:hover {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border: 1px solid var(--border-control);
+  background: var(--panel-hover);
+  border: 1px solid var(--border);
   border-radius: 12px;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease;
+  transition: background-color 160ms, border-color 160ms, transform 160ms;
 }
 
 .array-cell:hover {
-  transform: translateY(-3px);
+  background: var(--av-nav-active-bg);
+  border-color: var(--av-primary-line);
+  transform: translateY(-2px);
 }
 
 .array-cell-value {
@@ -1992,6 +1999,7 @@ button.structure-card:hover {
 }
 
 .array-cell-index {
+  color: var(--av-primary-text);
   font-size: 12px;
 }
 
@@ -2015,7 +2023,7 @@ button.structure-card:hover {
 .array-operations {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
   margin-top: 20px;
 }
 
@@ -2024,7 +2032,7 @@ button.structure-card:hover {
   min-width: 0;
   flex-direction: column;
   align-items: stretch;
-  padding: 22px;
+  padding: 20px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -2046,7 +2054,7 @@ button.structure-card:hover {
   color: var(--text);
   background: var(--panel);
   border: 1px solid var(--border-control);
-  border-radius: 9px;
+  border-radius: var(--av-radius-control);
   font: inherit;
   outline: none;
 }
@@ -2067,8 +2075,8 @@ button.structure-card:hover {
   font-weight: 600;
   cursor: pointer;
   transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
+    background-color 160ms ease,
+    transform 160ms ease;
 }
 
 .control-button:hover:not(:disabled) {
@@ -2086,20 +2094,6 @@ button.structure-card:hover {
 
 .array-panel-heading .control-button {
   flex-shrink: 0;
-}
-
-.array-cell {
-  background: var(--panel-hover);
-  border-color: var(--border);
-}
-
-.array-cell:hover {
-  background: var(--av-nav-active-bg);
-  border-color: var(--av-primary-line);
-}
-
-.array-cell-index {
-  color: var(--av-primary-text);
 }
 
 .array-operation-card input:focus {
@@ -2172,8 +2166,8 @@ button.structure-card:hover {
   border: 1px solid var(--border);
   border-radius: 8px;
   transition:
-    background 0.2s ease,
-    border-color 0.2s ease;
+    background 160ms ease,
+    border-color 160ms ease;
 }
 
 .stack-cell-value {
@@ -2222,11 +2216,6 @@ button.structure-card:hover {
 .stack-operations .array-operation-card label {
   color: var(--muted);
   font-size: var(--av-fs-caption);
-}
-
-.stack-operations .array-operation-card input {
-  width: 100%;
-  min-width: 0;
 }
 
 .stack-operations .control-button {
@@ -2320,7 +2309,7 @@ button.structure-card:focus-visible,
   border: 1px solid var(--border-control);
   border-radius: 12px;
   background: var(--av-surface-2);
-  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+  transition: border-color 160ms, background 160ms, transform 160ms;
 }
 
 .linked-list-node.is-highlighted {
@@ -2375,8 +2364,6 @@ button.structure-card:focus-visible,
 }
 
 .linked-list-operations input {
-  width: 100%;
-  box-sizing: border-box;
   margin: 8px 0 12px;
 }
 
@@ -2507,8 +2494,6 @@ button.structure-card:focus-visible,
 }
 
 .queue-operations input {
-    box-sizing: border-box;
-    width: 100%;
     margin-bottom: 12px;
 }
 
@@ -2569,7 +2554,7 @@ button.structure-card:focus-visible,
 .learning-block h4 {
   margin: 0 0 12px;
   color: var(--text);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -2597,7 +2582,7 @@ button.structure-card:focus-visible,
   min-width: 100%;
   color: var(--av-primary-text);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.8;
   white-space: pre;
 }
@@ -2662,6 +2647,11 @@ button.structure-card:focus-visible,
 }
 /* Kết thúc UI v2-3a */
 
+.adaptive-visualizer .simulation-message {
+  background: var(--av-surface-2);
+  color: var(--av-text);
+}
+
 /* UI v2-3b: chỉ BST/Hash/Graph; giữ workspace một cột và các vùng cuộn. */
 :where(#bst-section, #hash-table-section, #graph-section) .learning-pane > * {
   border: 0;
@@ -2708,9 +2698,9 @@ button.structure-card:focus-visible,
   font-size: var(--av-fs-caption);
   cursor: pointer;
   transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background 0.2s ease;
+    color 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
 }
 
 .back-button:hover {
@@ -2724,13 +2714,13 @@ button.structure-card:focus-visible,
 .dashboard-section {
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  padding-top: 28px;
+  gap: 24px;
+  padding-top: 24px;
 }
 
 .dashboard-hero {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 32px;
   align-items: center;
   padding: 32px;
@@ -2778,11 +2768,10 @@ button.structure-card:focus-visible,
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
 
 .dashboard-primary-button:hover {
-  transform: translateY(-2px);
   border-color: var(--av-primary-hover);
   background: var(--av-primary-hover);
 }
@@ -2915,14 +2904,12 @@ button.structure-card:focus-visible,
 
 button.dashboard-card {
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease,
-    transform 0.2s ease;
+  transition: border-color 160ms ease, background 160ms ease;
 }
 
 button.dashboard-card:hover {
   border-color: var(--av-primary-line);
   background: var(--panel-hover);
-  transform: translateY(-3px);
 }
 
 .dashboard-card .card-top {
@@ -2934,11 +2921,6 @@ button.dashboard-card:hover {
 .dashboard-card .card-footer {
   width: 100%;
   margin-top: auto;
-}
-
-.dashboard-card-kind {
-  color: var(--muted);
-  font-size: var(--av-fs-caption);
 }
 
 .dashboard-card-title {
@@ -2953,7 +2935,7 @@ button.dashboard-card:hover {
 }
 
 .dashboard-quick {
-  padding: 22px;
+  padding: 20px;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--panel);
@@ -2998,7 +2980,7 @@ button.dashboard-card:hover {
   font-size: var(--av-fs-caption);
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: border-color 160ms ease, background 160ms ease;
 }
 
 .dashboard-chip:hover,
@@ -3066,6 +3048,7 @@ button.dashboard-card:hover {
   gap: 28px;
 }
 
+.dashboard-card-kind,
 .algorithm-card-kind {
   color: var(--muted);
   font-size: var(--av-fs-caption);
@@ -3113,7 +3096,6 @@ button.dashboard-card:hover {
   flex-wrap: wrap;
   gap: 8px;
   flex: 1 1 100%;
-  order: 3;
 }
 
 .library-chip[aria-pressed="true"] {
@@ -3124,6 +3106,7 @@ button.dashboard-card:hover {
 }
 
 .library-count {
+  flex-basis: 100%;
   margin: 0;
   color: var(--muted);
   font-size: var(--av-fs-caption);
@@ -3230,7 +3213,7 @@ button.dashboard-card:hover {
   max-width: 100%;
   padding: 9px 12px;
   border: 1px solid var(--border-control);
-  border-radius: 8px;
+  border-radius: var(--av-radius-control);
   background: var(--panel);
   color: inherit;
   font: inherit;
@@ -3374,11 +3357,6 @@ button.dashboard-card:hover {
 
 .simulation-stats.bst-stats {
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-}
-
-.bst-code-panel {
-  margin-top: 20px;
-  grid-template-columns: minmax(0, 1fr);
 }
 
 /* ===== Hash Table ===== */
@@ -3565,7 +3543,7 @@ button.dashboard-card:hover {
 .graph-representations {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
   margin-top: 16px;
 }
 
@@ -4069,4 +4047,12 @@ button.dashboard-card:hover {
 
 .visualizer-panel .complexity-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+}
+
+@container hash (max-width: 530px) {
+  #hash-table-section .hash-toolbar:first-child {
+    display: grid;
+    gap: var(--av-space-2);
+    justify-items: start;
+  }
 }

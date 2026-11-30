@@ -115,14 +115,14 @@ function lastValue(selector, property, media = null) {
   return values.at(-1)
 }
 
-test('nút viền "Xem thư viện": viền --border-control, nền trong suốt, cao tối thiểu 44px', () => {
+test('nút viền "Mở trực quan hóa": viền --border-control, nền trong suốt, cao tối thiểu 44px', () => {
   assert.equal(lastValue('.dashboard-outline-button', 'border-color'), 'var(--border-control)')
   assert.equal(lastValue('.dashboard-outline-button', 'background'), 'transparent')
   assert.equal(lastValue('.dashboard-outline-button', 'min-height'), '44px')
 })
 
-test('hero: 2 cột trên desktop, 1 cột <= 900px; bảng minh họa ẩn <= 700px (mobile không có minh họa)', () => {
-  assert.match(lastValue('.dashboard-hero', 'grid-template-columns'), /^1\.15fr 1fr$/)
+test('hero: 2 cột bằng nhau trên desktop, 1 cột <= 900px; bảng minh họa ẩn <= 700px (mobile không có minh họa)', () => {
+  assert.equal(lastValue('.dashboard-hero', 'grid-template-columns'), '1fr 1fr')
   assert.match(lastValue('.dashboard-hero', 'grid-template-columns', '@media (max-width: 900px)'), /^minmax\(0, 1fr\)$/)
   assert.equal(lastValue('.dashboard-demo', 'display', '@media (max-width: 700px)'), 'none')
 })
