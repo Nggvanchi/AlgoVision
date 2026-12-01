@@ -1,5 +1,42 @@
 # Lộ trình AlgoVision
 
+## MC — Lộ trình hoàn thiện tinh gọn (01/12/2026)
+
+Owner đã duyệt MC1–MC5 để hoàn thiện sản phẩm theo phạm vi học tập. Các checkpoint D3/C3 (kể cả heading “hiện hành”) và hồ sơ cũ bên dưới là lịch sử theo SHA, không phải quyền triển khai hiện tại. MC là luồng được duyệt riêng; không thay thế pin, gate hoặc verdict của C4 gốc.
+
+| Giai đoạn | Trạng thái | Phạm vi |
+|---|---|---|
+| MC1 | CLOSED | Chốt phạm vi tinh gọn; hoãn browser qualification chuyên sâu, zoom 200% và screen reader. |
+| MC2 | CLOSED | UI3 tích hợp qua [PR #130](https://github.com/Nggvanchi/AlgoVision/pull/130); CI main 2.452/2.452 mỗi OS; smoke 7/7 theo báo cáo owner. |
+| MC3 | CLOSED | [PR #131](https://github.com/Nggvanchi/AlgoVision/pull/131), OPT-02/03 và bốn tệp scaffold; CI main 2.466/2.466 mỗi OS, build và bundle giữ nguyên. |
+| MC4 | IN PROGRESS | README, sơ đồ kiến trúc, cập nhật tài liệu và hai ảnh thật đúng deployment; đóng sau merge và hậu kiểm. |
+| MC5 | PLANNED | Final QA và quyết định phát hành phạm vi học tập; cần approval riêng. |
+
+- Baseline MC4: `b0fd85892469f328f376de6d7452a97c840ef3ad`, tree `a5a00d63cf2e88cad307de63a9a43a1e809d374f`; [CI main #46571627730](https://github.com/Nggvanchi/AlgoVision/actions/runs/46571627730). 270 tracked files, JS/CSS raw 153.673/58.051 B, trần 154.000/58.500 B.
+- C4 gốc BLOCKED, P2.1 LOCKED; approved R4c, security gates và evidence FAIL/NV giữ nguyên. Không dùng main MC làm baseline C4 mới; không rebaseline hoặc đổi trust. Final B/UI3-10 PARTIAL là verdict lịch sử của luồng gốc, không mâu thuẫn với MC2 minimal acceptance. Academic 40/40 OP; D1R-05 NV; Raw Budget CLOSED. PR #118–127 đã CLOSED — SUPERSEDED BY #130 theo owner; giữ 10/10 branch và HEAD đã pin, không merge lại.
+- Local config BLOCKED, LIMITED ACCEPTANCE NOT GRANTED; không tác động laptop. Không mở lại C2/C3, không thêm công cụ hoặc dependency. Giữ nguyên hồ sơ, rights verdict và residual; MC5 chưa cấp quyền release/tag. Xem [residual MC](backlog.md#mc--residual-hiện-hành) và [evidence MC2/MC3](development-baseline.md#mc--evidence-mc2mc3).
+
+## D3 — Checkpoint hiện hành (01/12/2026)
+
+- C2/C3 CLOSED; giữ C01 REJECTED, C02 DEFERRED. D2-R1 CLOSED; D2 Candidate Recovery FAIL — STOPPED. D3-P0/P1/P2A–F COMPLETE trong phạm vi research/static audit/planning; không thay runtime verdict.
+- Hai run [#46464737406](https://github.com/Nggvanchi/AlgoVision/actions/runs/46464737406) và [#46481290274](https://github.com/Nggvanchi/AlgoVision/actions/runs/46481290274) giữ FAIL. CfT REJECTED theo security policy hiện tại; C4 BLOCKED, P2.1 LOCKED. Approved R4c giữ nguyên; không fallback, đổi trust, rebaseline hoặc hạ security gate.
+- Academic 40/40 OP trong phạm vi đã duyệt; D1R-05 NV. Raw Budget CLOSED; Final B/UI3-10 PARTIAL. PR #118–127 giữ OPEN/DRAFT và HEAD đã pin; không merge #127. Local config BLOCKED, LIMITED ACCEPTANCE NOT GRANTED.
+- D3-P2 inventory 273/273 tracked files; static audit, không phải chứng nhận review từng dòng hoặc runtime. OPT-02C/03C CLOSED chỉ trong phạm vi Cloud Technical Acceptance: candidate tích lũy 2.465 tests, 274 file, integrity 272/272; CI hai OS và negative controls OPT-02 chưa chạy vẫn NV. Không coi candidate là main hoặc release.
+- OPT-01A chuẩn bị patch ba tài liệu độc lập từ main đã pin; chưa publish/merge. Xem [residual D3](backlog.md#d3--residual-hiện-hành) và [evidence D2/D3/OPT](development-baseline.md#d3--evidence-d2d3opt).
+
+### Lộ trình hoàn thiện (không cấp quyền triển khai)
+
+| Bước | Trạng thái / điều kiện |
+|---|---|
+| OPT-01 / OPT-02–03 | Giữ patch tài liệu và candidate test cách ly; chờ owner review và gate tích hợp riêng, không merge vào baseline C4. |
+| D3-P3 | PLANNED — rà phương án nguồn browser phù hợp pin/chữ ký/provenance, ngân sách 0; chưa chọn fallback hoặc dispatch. |
+| C4 / P2.1 | BLOCKED / LOCKED — chỉ mở sau approval và toàn bộ gate bắt buộc, kể cả browser/a11y/zoom/thiết bị thật/production smoke; NV bắt buộc chặn release. |
+| C5 / OPT-04 | DEFERRED — sau C4 release; rà reference và duyệt riêng từng file scaffold trước khi xóa. |
+| UI3-10 | PARTIAL — giữ candidate UI3 hiện hữu; nghiệm thu delta và release gates theo dependency sau C5, không merge sớm. |
+| GH → FC | DEFERRED — README, sơ đồ, ảnh thật sau UI ổn định; cleanup môi trường cuối chuỗi theo từng đường dẫn/approval. |
+
+Thứ tự release C4 → C5 → UI3 acceptance → GH → FC không đổi. Công việc chuẩn bị cách ly không phải quyền merge hoặc đổi dependency; mọi PR tiếp theo cần plan/approval riêng. Không mở lại C2/C3, không cài tool mới, không giảm test count, không xóa evidence hoặc tác động laptop. Các checkpoint bên dưới là lịch sử tại SHA tương ứng.
+
 ## C3-P6 — Closeout remote-only
 
 - **Trạng thái:** P0–P4 CLOSED; P5 evidence review PASS. C3 chỉ CLOSED sau khi owner chấp nhận closeout, PR tài liệu này được merge và hậu kiểm PASS. C4 khi đó READY FOR PLANNING, chưa cấp quyền triển khai.

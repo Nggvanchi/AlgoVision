@@ -2,6 +2,50 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## MC — Evidence MC2/MC3
+
+Các số đo dưới đây lấy từ log CI thực tế tại SHA tương ứng; phần D3/OPT bên dưới lưu nguyên checkpoint lịch sử trước tích hợp. Scope MC không thay browser qualification hoặc gate C4 gốc.
+
+| Mốc | Merge SHA | Tree | CI main | Tests mỗi OS / encoding |
+|---|---|---|---|---|
+| MC2 / #130 | `6d89db097c0ee8487e369a01b923f47c7f0ba01f` | `918a568abb4ba9d6b3255540371c901e69a220d2` | [#46537368481](https://github.com/Nggvanchi/AlgoVision/actions/runs/46537368481) | 2.452/2.452; 273/273 |
+| MC3 / #131 | `b0fd85892469f328f376de6d7452a97c840ef3ad` | `a5a00d63cf2e88cad307de63a9a43a1e809d374f` | [#46571627730](https://github.com/Nggvanchi/AlgoVision/actions/runs/46571627730) | 2.466/2.466; 270/270 |
+
+- MC2 [CI PR #130](https://github.com/Nggvanchi/AlgoVision/actions/runs/46536110090) và CI main: Ubuntu/Windows SUCCESS, build/encoding PASS, fail/skip/todo/cancelled=0. 6 paths, 267/267 ngoài scope; smoke Preview 7/7 PASS do owner báo cáo, raw evidence độc lập NV. Không tuyên bố zoom 200%, screen reader hoặc C4 PASS.
+- MC3 [CI PR #131](https://github.com/Nggvanchi/AlgoVision/actions/runs/46538993009) và CI main: Ubuntu/Windows SUCCESS, 14/14 CL/ISO mỗi OS; build/encoding PASS, fail/skip/todo/cancelled=0. 6 paths, 268/268 ngoài scope, 270 tracked files. Xóa 4 scaffold (22.876 B), thêm 1 test file; không sửa logic sản phẩm. Helper `fafe95d86f63fa6080f6d380df068d932b487d6c`, test `10d5010e9250cb5f5f4f53268e07e2bd1c688ca5` khớp candidate OPT-03. Benchmark mới NV.
+- Raw JS 153.673 B và CSS 58.051 B ở cả MC2/MC3, trần 154.000/58.500 B; SHA-256 khớp Ubuntu/Windows và trước/sau MC3. JS `cbdf347d07ee5cb37192d71a31368c5aebda781d1b67982a87b2911441f7869d`; CSS `914aaa724d7ad1f3e9374237f25866582a719c12e51a62484f1156a6cfcae93a`.
+- Vercel production MC3 READY, deployment `dpl_41T9zfvWaUrFijc9T9AGcjTbqFkk`, [URL theo deployment](https://algo-vision-cd9kcdmqs-nggvanchi-4548.vercel.app), Git SHA đúng main MC3. READY không phải production smoke PASS.
+- OPT-01A patch gốc SHA-256 `687d223de85a19f2eb9f0d50f9409e36dd24d3366dbd9baf0357e8807f2182bc` được khôi phục và kiểm hash; giữ nội dung lịch sử bên dưới, thêm checkpoint MC hiện hành. MC4 chỉ tài liệu/ảnh; không sửa C4 workflow, provenance, pin hoặc trust. Không dùng SHA MC làm SHA C4 đã duyệt.
+
+- PR #118–127 đã đóng với bình luận SUPERSEDED BY #130 theo phê duyệt owner; 10/10 branch và HEAD giữ nguyên, sáu blob UI3 của #127 khớp main. Không merge các PR lịch sử. #121 có lịch sử commit phân nhánh; không coi mọi commit lịch sử là ancestor của main.
+- Ảnh MC4 do owner cung cấp: dashboard.webp (Screenshot (280), 1920×866, 54.200 B, SHA-256 `d71cde504e2281dbe7b1e49e653335d4999818ed62aaebbd42b220c16774c01c`) và visualizer.webp (Screenshot (281), 1920×864, 51.626 B, SHA-256 `49c6b335fe3d33388b9e63350cfe1ed9fd7980d9db9c9bcddd7a535aaad54cb4`). Dùng nguyên byte ảnh đã cắt do owner gửi; provenance theo chuỗi ảnh và báo cáo owner, không phải xác minh browser độc lập.
+
+## D3 — Evidence D2/D3/OPT
+
+### BASE và nguồn browser
+
+- Main pin: `1997570ef62d3cdd7b14624315c798af2cf1f5e7`, tree `c65fa565429b8930f787b37aefb866319bfec591`, 273 tracked files; C4 workflow blob `b82414a984df9dd6153dec05cf3350613ee302d1`. D2-R1 CLOSED; [CI main #46476832649](https://github.com/Nggvanchi/AlgoVision/actions/runs/46476832649) SUCCESS (run metadata xác minh lại); không lấy CI thay browser QA.
+- [Run #46464737406](https://github.com/Nggvanchi/AlgoVision/actions/runs/46464737406), attempt 1, FAIL; SHA `785893e1950cd456a3f32eb87109c97347298c95`, tree `b1e57125517a656d8e28b9bdd1d3a52ff0167176`; artifact 15400136843 (613 B). ZIP SHA-256 `615ad54c4d1c34cf161c77706f8ab341c99315dbb11b9a336c2d8d3c9715089f`, receipt SHA-256 `0d54bf1689977fcadcd84d11ab0deb0f6198bcd457b5c40ab19d7b380b69c73b`.
+- [Run #46481290274](https://github.com/Nggvanchi/AlgoVision/actions/runs/46481290274), attempt 1, FAIL; approved/workflow/event/checkout SHA đều khớp main pin trên; artifact 15406384665 (915 B). ZIP SHA-256 `82b372a5de49fa46a49e2d86c431131635efd6f1188943bcee02ad895ff0d585`, receipt SHA-256 `0bcb268657ab4732ade17b2576791fa76bff650b559122da1675200ae09652a5`.
+- Cả hai receipt C4-CFT-RECEIPT-v2: stage source-signature, error CFT_BINARY_CERT, cleanup PASS, browserLaunched=false; checksum receipt và ZIP đã đối chiếu bản lưu. Không có approved candidate pin mới. Tổng dispatch toàn bộ tại SHA và lưu artifact lâu dài NV.
+- Lần sau: version 158.0.8127.89, generation 1795322115968755, package 214931941 B, SHA-256 `46ba0f1b9995253062a8e381034ce6556d652a4e0a2bc7c0de9ea346967036fa`; chrome.exe treeVerifiedSha256 `d463c38f19bbca335f2b03bec10357e78fb12d04d164aacc6ddcba1c701a2567`, NotSigned, certificatePresent=false, productVersion đúng. Runner win25-vs2026 image 20261123.321.1, PowerShell 7.6.10, X64. Không suy ra DLL/copy qualification PASS.
+- D3-P0 research: [Chromium issue 450267620](https://issues.chromium.org/issues/450267620) ghi nhận CfT binaries unsigned; CfT REJECTED dưới policy hiện tại, không kết luận malware. Enterprise MSI/installed Stable chưa đủ evidence và approval; Edge ngoài scope. Approved R4c pin JSON SHA-256 `838e4f7cad4d641aa7e666271570db86e01338f085f284a63cc8c288ecba89d6` giữ nguyên.
+- D3-P2: 273/273 inventory, 262 text truy xuất/rà tĩnh, 11 binary kiểm blob/size/header; 10 PR đối chiếu. Không coi là runtime/coverage audit mới. PR #127 HEAD `478779fc3ba7ee477c23e5e3514dfde68f826672`, tree `847e0a35dcb11a3c33fded2ae166aa4ff2aca053`; PR #118–127 OPEN/DRAFT và không đổi HEAD theo hậu kiểm.
+
+### Candidate OPT-02/03 — Cloud acceptance, chưa tích hợp
+
+| Mốc | Patch SHA-256 | Tree | Tests / integrity |
+|---|---|---|---|
+| OPT-02C | `41cfe2c0ed4fd637f822d5cd4d06ffd8553d8fc55fac7286a08d44a2833e008c` | `d535743dd9a756a5eb2a3fb675f896dbd1e1a1c6` | 2.459/2.459; 272/272 |
+| OPT-03C tích lũy | `31b35b6a20f6a50f957048fd0e50442640d81ab3c6579ff12ed5654cae96bee2` | `18a32962e7997e48b0628688d96ec731d3479adc` | 2.465/2.465; 272/272 |
+
+- Exact allowlist: tests/helpers/app-dom.js và tests/app-dom-cleanup.test.js; 274 tracked files dự kiến, staged trong Cloud checkout cách ly, chưa commit. OPT-02 helper blob `31a43d62a5980b06b794165c2599ce134e7dca4c`, test blob `10190255dfb335c972c3d7d7a2e647cfd12564db`; OPT-03 helper `fafe95d86f63fa6080f6d380df068d932b487d6c`, test `10d5010e9250cb5f5f4f53268e07e2bd1c688ca5`.
+- OPT-02 RED CL-01/02/04/05/07/08, BASE GREEN CL-03/06; GREEN 8/8; negative controls CL-02/07 phát hiện đúng lỗi và restore helper đúng blob. Negative controls còn lại NV.
+- OPT-03 RED ISO-03/04/06, BASE GREEN ISO-01/02/05; GREEN CL 8/8 và ISO 6/6; 3/3 negative controls (bỏ BST pause, Hash pause, guard) phát hiện đúng lỗi, restore đúng helper. Script điều khiển Python lỗi cú pháp trước test/mutation, đã sửa script và hoàn tất; không phải lỗi sản phẩm.
+- Báo cáo Cloud: full regression 0 fail/skip/todo/cancelled, build PASS, JS 153.673/154.000 B, CSS 58.065/58.500 B, encoding 274/274, integrity 272/272 blob/mode. Evidence runtime do Cloud báo cáo, raw logs độc lập NV; CI Ubuntu/Windows NV, benchmark thời gian/bộ nhớ NV. OPT-02C/03C CLOSED chỉ phạm vi Cloud đã được owner duyệt; SB-05–07 DEFERRED.
+- OPT-01A docs candidate độc lập từ main, không gộp vào index OPT-03. C4 legacy provenance giữ 264 + 7 + 2 file; CfT giữ 270 ngoài allowlist + 3 file, tổng 273. Sửa docs hoặc thêm test/xóa scaffold sẽ làm sai gate nếu dùng làm SHA C4 mới. Không publish/merge, không tự rebaseline/đổi allowlist hoặc pin; chỉ tích hợp sau plan/approval riêng.
+- Giữ hai run FAIL, Raw Budget CLOSED, Final B/UI3-10 PARTIAL, academic 40/40 OP, D1R-05 NV, P2.1 LOCKED, local config BLOCKED. Ngân sách 0 đồng. Xem [roadmap](roadmap.md#d3--checkpoint-hiện-hành-01122026) và [backlog](backlog.md#d3--residual-hiện-hành).
+
 ## C3 Evidence P3–P5
 
 - P3 [run #46255105241](https://github.com/Nggvanchi/AlgoVision/actions/runs/46255105241) attempt 1, Ubuntu 24.04, Node 24.22.3, pnpm 12.16.1. BASE `34e01a3b8608f637e498483edeafd31291b5b459`, tree `4a4e55fee72c4aaff09bdca6e21461d2130a0ed0`; workflow SHA `b712106778de38b6fb302c7f1357d3629222d124`, blob `3fe1f1254a3e287a1184fd26d01e36af5a1a5ccd`.
