@@ -1,5 +1,42 @@
 # Backlog AlgoVision
 
+## MC — Residual hiện hành
+
+[Roadmap MC](roadmap.md#mc--lộ-trình-hoàn-thiện-tinh-gọn-01122026) cập nhật trạng thái từ baseline MC3; các bảng D3/C3 bên dưới là lịch sử tại checkpoint tương ứng. Không xóa hoặc nâng verdict lịch sử.
+
+| Hạng mục | Trạng thái hiện hành |
+|---|---|
+| OPT-02/03, SB-01–04 | INTEGRATED — PR #131, CL 8/8 + ISO 6/6 mỗi OS; full 2.466/2.466. Các negative control chưa chạy vẫn NV; benchmark mới NV. |
+| OPT-04 | CLOSED trong MC3 — xóa đúng 4 scaffold, 22.876 B; static reference audit và CI PASS; dynamic/external reference completeness NV. |
+| SB-05–07, P4-D01/D02, Knip/jscpd | DEFERRED — không mở rộng tối ưu. C01 REJECTED, C02 DEFERRED. |
+| C4 / P2.1 | BLOCKED / LOCKED — hai CfT run FAIL, giữ approved R4c và mọi gate; không fallback, dispatch hoặc rebaseline. |
+| Browser qualification, zoom 200%, screen reader | DEFERRED trong MC; giữ NV và các yêu cầu C4 gốc. Smoke UI3 7/7 theo báo cáo owner, không phải C4 PASS. |
+| Final B/UI3-10 | PARTIAL (luồng gốc); MC2 CLOSED theo phạm vi tinh gọn. PR #118–127 CLOSED — SUPERSEDED BY #130; branch, HEAD và evidence giữ nguyên. |
+| Academic / Graph / quyền nguồn | 40/40 OP trong phạm vi đã duyệt; D1R-05 NV; Graph residual OPEN; RIGHTS_NOT_VERIFIED giữ nguyên. |
+| Local config | BLOCKED — LIMITED ACCEPTANCE NOT GRANTED; không đổi trust hoặc thao tác local. |
+| MC4 / MC5 | Tài liệu và ảnh thật, sau đó final QA/release scope cần duyệt riêng. Không coi Vercel READY là production smoke PASS. |
+
+Giữ G-EDU/G-STRUCT/G-RELEASE và toàn bộ residual chưa giải quyết. Không giảm test hoặc assertion, không xóa evidence, không tuyên bố tăng hiệu năng chưa đo.
+
+## D3 — Residual hiện hành
+
+[Checkpoint D3](roadmap.md#d3--checkpoint-hiện-hành-01122026) và [evidence](development-baseline.md#d3--evidence-d2d3opt) bổ sung trạng thái tại main đã pin; giữ các bảng residual lịch sử bên dưới.
+
+| ID | Trạng thái | Xử lý |
+|---|---|---|
+| D2 Candidate Recovery | FAIL — STOPPED | Hai run #46464737406/#46481290274 FAIL tại source-signature; CFT_BINARY_CERT, lần sau NotSigned và không có signer certificate. CfT REJECTED theo policy hiện tại; không rerun hoặc fallback. |
+| C4 / P2.1 | BLOCKED / LOCKED | Giữ approved R4c, provenance, Authenticode và các gate; Enterprise MSI và installed Stable chỉ là research candidates chưa được duyệt, Edge ngoài scope. |
+| SB-01–03 / OPT-02 | CLOUD ACCEPTED | CL 8/8, 2 negative controls đã chạy PASS; CI hai OS và negative controls còn lại NV; chưa tích hợp. |
+| SB-04 / OPT-03 | CLOUD ACCEPTED | ISO 6/6, 3 negative controls PASS; candidate tích lũy 2.465 tests, chưa tích hợp. |
+| SB-05–07 | DEFERRED | Media listener lifecycle, Navigation cleanup và chi phí full-app fixture: không mở rộng OPT-03, không dùng chung Window giữa tests. |
+| C01 / C02 | REJECTED / DEFERRED | Giữ gate median 15%, không mở lại C2/C3; P4-D01/D02 và Knip/jscpd vẫn DEFERRED. |
+| OPT-04 | REMOVE CANDIDATE — DEFERRED C5 | src/counter.js, src/assets/hero.png, src/assets/javascript.svg, src/assets/vite.svg; tổng 22.876 B tracked. Static reference audit không phát hiện sử dụng, dynamic/external NV; chưa có build sau xóa. Duyệt từng đường dẫn sau release. |
+| Graph residual | OPEN | Arithmetic/ID/resource/caller mutation và tám slot render; không refactor nếu chưa có evidence và scope riêng. |
+| Final B/UI3-10 | PARTIAL | PR #118–127 giữ nguyên, Raw Budget CLOSED; QA bắt buộc còn NV không được nâng thành PASS. |
+| Academic / local | 40/40 OP / BLOCKED | D1R-05 NV, local config LIMITED ACCEPTANCE NOT GRANTED; không đổi trust/config hoặc nâng rights verdict. |
+
+OPT-01A chỉ là patch tài liệu chuẩn bị từ main 1997570e; publish/merge BLOCKED bởi C4 checkout provenance. Không xóa file, đổi CI, cài tool hoặc tác động laptop. Giữ mọi evidence FAIL và lịch sử.
+
 ## C3-P6 — Residual hiện hành
 
 [Checkpoint closeout C3](roadmap.md#c3-p6--closeout-remote-only) và [evidence P3–P5](development-baseline.md#c3-evidence-p3p5) cập nhật trạng thái; các residual lịch sử phía dưới không bị xóa.

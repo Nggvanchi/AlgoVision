@@ -1,134 +1,107 @@
 # AlgoVision
 
-[![CI](https://github.com/Nggvanchi/AlgoVision/actions/workflows/ci.yml/badge.svg)](https://github.com/Nggvanchi/AlgoVision/actions/workflows/ci.yml)
+**Học cấu trúc dữ liệu và giải thuật bằng trực quan hóa tương tác.**
 
-**AlgoVision** là website giáo dục trực quan hóa cấu trúc dữ liệu và giải thuật. Mỗi thao tác được chia thành từng bước;
-mỗi bước khớp với một dòng mã giả và hiển thị số đo thật (số phép so sánh, số ô dò, số lần đọc…) đặt cạnh độ phức tạp
-Big-O lý thuyết, để người học thấy lý thuyết khớp với những gì thuật toán thực sự làm.
+[![CI](https://github.com/Nggvanchi/AlgoVision/actions/workflows/ci.yml/badge.svg)](https://github.com/Nggvanchi/AlgoVision/actions/workflows/ci.yml) · [MIT License](LICENSE)
 
-**Demo:** [algo-vision-gamma.vercel.app](https://algo-vision-gamma.vercel.app)
+[Trải nghiệm AlgoVision](https://algo-vision-gamma.vercel.app) · [Tính năng](#tính-năng) · [Chạy dự án](#chạy-dự-án) · [Kiến trúc](#kiến-trúc)
 
-<!-- TODO: ảnh chụp màn hình dashboard -->
+AlgoVision giúp sinh viên quan sát cách thuật toán hoạt động, từ từng bước thực thi và mã giả đến số đo thực tế và độ phức tạp Big-O. Website không yêu cầu tài khoản học tập và không theo dõi tiến độ cá nhân.
+
+![Dashboard AlgoVision](docs/images/dashboard.webp)
 
 ## Tính năng
 
-### Thuật toán
+| Nhóm | Nội dung |
+| --- | --- |
+| Sắp xếp | Bubble Sort, Selection Sort, Insertion Sort |
+| Tìm kiếm | Linear Search, Binary Search |
+| Cấu trúc tuyến tính | Array, Stack, Queue, Singly Linked List |
+| Cấu trúc nâng cao | Binary Search Tree, Hash Table (separate chaining, linear probing), Graph (BFS, DFS) |
 
-- **Sắp xếp:** Bubble Sort, Selection Sort, Insertion Sort.
-  Chạy tự động, tạm dừng, đi từng bước, lùi bước, đặt lại; chọn kích thước mảng (8–24 phần tử) và tốc độ;
-  đếm số phép so sánh, đổi chỗ (và dịch chuyển với Insertion Sort).
-- **Tìm kiếm:** Linear Search, Binary Search.
-  Nhập giá trị cần tìm, quan sát phần tử đang xét và phạm vi bị loại; đếm số phép so sánh;
-  so sánh số phép so sánh của hai thuật toán trên cùng dữ liệu.
+- Chạy tự động, tạm dừng, tiến/lùi bước, chọn tốc độ và thanh trượt bước trên các visualizer hỗ trợ mô phỏng.
+- Learning Panel: mã giả, kiến thức, Big-O và số đo thực tế cho Sorting, Searching, BST, Hash Table và Graph.
+- Thông báo đầu vào không hợp lệ; giao diện thích ứng với kích thước màn hình.
 
-### Cấu trúc dữ liệu
+![Bubble Sort và Learning Panel](docs/images/visualizer.webp)
 
-- **Array:** thêm vào cuối, chèn, xóa, tìm kiếm, khôi phục.
-- **Stack** (LIFO): Push, Pop, Peek, khôi phục.
-- **Queue** (FIFO): Enqueue, Dequeue, Front, đặt lại.
-- **Singly Linked List:** thêm vào đầu, thêm vào cuối, chèn, xóa, tìm kiếm, khôi phục.
-- **Binary Search Tree:** chèn, tìm kiếm, xóa (nút hai con thay bằng successor), duyệt Inorder / Preorder / Postorder,
-  Min, Max, chiều cao. Giá trị 1–99, tối đa 15 nút.
-- **Hash Table:** separate chaining và linear probing (xóa để lại tombstone); chèn, tìm kiếm, xóa;
-  số ô m ∈ {5, 7, 11}, hệ số tải, bộ khóa mẫu gây va chạm.
-- **Graph:** vô hướng hoặc có hướng, tối đa 8 đỉnh; danh sách kề và ma trận kề vẽ song song;
-  kiểm tra hai đỉnh kề nhau, liệt kê đỉnh kề và bậc.
-  - **BFS:** hàng đợi, thứ tự lấy ra, bảng khoảng cách và đỉnh cha, cạnh cây.
-  - **DFS:** ngăn xếp gọi, thứ tự thăm, mốc vào/ra, cạnh cây, độ sâu ngăn xếp tối đa.
-
-Các thao tác bị lỗi đầu vào (giá trị ngoài giới hạn, trùng khóa, cấu trúc rỗng, bảng đầy…) được báo rõ thay vì làm hỏng trạng thái.
-
-### Learning Panel
-
-Đi kèm các trình mô phỏng Sorting, Searching, BST, Hash Table và Graph:
-
-- Mã giả, dòng ứng với bước hiện tại được tô sáng.
-- Giải thích lý thuyết và bảng Big-O của thao tác đang chọn.
-- Số đo thật của bước đang xem, để đối chiếu với Big-O.
-
-<!-- TODO: GIF Learning Panel -->
+*Ảnh thực tế do owner cung cấp từ deployment MC3; ảnh Dashboard có phần mô phỏng được ghi rõ “Minh họa”.*
 
 ## Công nghệ
 
-HTML, CSS và JavaScript (ES Modules), không dùng framework. Vite để chạy thử và build, pnpm để quản lý package,
-Node.js Test Runner và happy-dom cho kiểm thử.
+HTML, CSS, JavaScript (ES Modules) · Vite · pnpm · Node.js Test Runner · happy-dom. Không sử dụng framework giao diện.
 
 ## Chạy dự án
 
-Yêu cầu: Node.js `^20.19.0 || >=22.12.0` (trường `engines` trong `package.json`) và pnpm.
+Yêu cầu Node.js `^20.19.0 || >=22.12.0` và pnpm. Dành cho người muốn tự thiết lập môi trường phát triển được phép.
 
-Môi trường phát triển cục bộ: Windows + PowerShell + Codex. Hướng dẫn dự án nằm ở
-[`AGENTS.md`](AGENTS.md), quy tắc Windows ở [`.agents/rules/cross-platform.md`](.agents/rules/cross-platform.md).
-Trong phiên Codex, chạy `resume-check` trước; không tự cài dependencies hoặc sửa cấu hình khi môi trường bị chặn.
-
-```powershell
+```sh
 git clone https://github.com/Nggvanchi/AlgoVision.git
 cd AlgoVision
 pnpm install --frozen-lockfile
-pnpm dev        # mở địa chỉ Vite in ra, thường là http://localhost:5173/
-pnpm build      # build vào dist/
-pnpm preview    # chạy thử bản build
+pnpm dev
 ```
 
-## Kiểm thử
+Mở địa chỉ Vite hiển thị. Dùng `pnpm build` để tạo bản build và `pnpm preview` để xem bản build.
 
-```powershell
-pnpm test                          # toàn bộ test
-node --test tests/<file>.test.js   # một file
+## Kiểm thử và chất lượng
+
+```sh
+pnpm test
+pnpm build
 ```
 
-Test giao diện chạy trên happy-dom với template thật. Ngoài kiểm tra kết quả, bộ test kiểm:
+[CI main MC3](https://github.com/Nggvanchi/AlgoVision/actions/runs/46571627730) tại commit `b0fd85892469f328f376de6d7452a97c840ef3ad`: 2.466/2.466 tests trên mỗi OS Ubuntu và Windows, build và encoding PASS. Bundle raw JS 153.673 B / CSS 58.051 B (trần 154.000 / 58.500 B). Academic acceptance 40/40 thao tác trong phạm vi đã duyệt.
 
-- bất biến của từng bước (tham chiếu hợp lệ, đường đi chỉ tăng, chỉ bước cuối kết thúc);
-- số bước, thứ tự thăm, số đo so với kết quả dò tay độc lập;
-- số đo thật so với Big-O hiển thị, kể cả ở quy mô lớn;
-- phá thử (mutation): sửa tạm code để chắc test thật sự bắt được lỗi.
-
-CI chạy `pnpm test`, `pnpm build` và kiểm mã hóa file trên Ubuntu và Windows cho mỗi pull request.
-
-## Git policy và checkpoint M0
-
-Từ gốc workspace, parser nhận một JSON array chứa argv; chỉ phân loại, không chạy lệnh đầu vào:
-
-```powershell
-node .agents/scripts/git-policy-check.mjs '["git","status"]'
-node .agents/scripts/m0-workspace-guard.mjs
-```
-
-Parser hỗ trợ các Git executable đã liệt kê trong script, global options đã định nghĩa và một tập lệnh đọc giới hạn.
-PowerShell, CMD, Bash, Zsh, Sh và `env` chỉ được hạ thành argv khi khớp cú pháp literal được hỗ trợ.
-Expansion, assignment, pipeline, redirect, alias, option lạ hoặc thiếu operand trả `{"decision":"stop","reason":"…"}`.
-Các decision còn lại là `forbidden`, `prompt`, `no-rule` kèm `command`; `no-rule` **không phải ALLOW**.
-Parser exit 1 khi STOP, exit 0 khi phân loại thành công; exit 0 không phải cấp quyền thực thi.
-
-Guard đọc Git với `--no-optional-locks --no-lazy-fetch`, trả JSON `pass` (exit 0, `runtimeEnforcement: false`)
-hoặc `stop` (exit 1). Guard chỉ áp dụng checkpoint đã pin của `D:\Code\Projects\algovision-m0`, branch
-`chore/migrate-to-codex`, HEAD `54ce06f970ddffdff4144f4d34941f620a57a77d`, index/rules hash và allowlist năm file M0.
-Sau staging/commit, hoặc có tracked diff như bản cập nhật README này, guard STOP là expected.
-Guard không tự cập nhật baseline và không phải công cụ dùng chung cho checkpoint khác.
-
-Đây là Git Policy + Procedural Guard + Workspace Safety, không phải mandatory runtime enforcement.
-**STRICT Runtime Enforcement: NOT VERIFIED — owner accepted.** Không có kết luận sandbox hoặc rules đã được runtime-verified.
+Test kiểm tra kết quả, bất biến thuật toán, mã giả và số đo, điều hướng và trạng thái giao diện. CI không thay thế kiểm thử trình duyệt hoặc nghiệm thu phát hành. C4 gốc vẫn BLOCKED; zoom 200% và screen reader chuyên sâu chưa xác minh.
 
 ## Kiến trúc
 
-Mỗi module mới đi qua các lớp: cấu trúc thuần → sinh bước → bố cục vẽ → view → controller → template.
-Mã thuần không chạm DOM nên test được bằng `node --test` không cần trình duyệt. Chi tiết: [`docs/architecture.md`](docs/architecture.md).
+```mermaid
+flowchart TD
+    M[main.js] --> B[bootstrap.js]
+    B --> T[public/templates/app.html]
+    B --> C[Khởi tạo các module]
+    C --> N[Navigation và Sidebar]
+    C --> V[Visualizer controllers]
+    V --> A[algorithms: sinh bước]
+    A --> S[structures: cấu trúc thuần]
+    V --> L[Layout và View]
+    V --> P[Learning Panel]
+    L --> D[DOM / CSS]
+    P --> D
+```
+
+Sơ đồ tổng quan luồng khởi tạo và các lớp mô phỏng; Array, Stack, Queue và Linked List hiện không có lớp sinh bước riêng.
 
 ```text
 AlgoVision/
-├── public/templates/   # template giao diện (app.html)
+├── public/templates/   # Template giao diện
 ├── src/
-│   ├── structures/     # cấu trúc dữ liệu thuần (snapshot bất biến)
-│   ├── algorithms/     # sinh mảng bước và mã giả
-│   └── *.js            # layout, view, controller từng module
-├── tests/              # node:test + happy-dom; tests/helpers/ không bị quét
-└── docs/               # kiến trúc, lộ trình, backlog
+│   ├── structures/     # Cấu trúc dữ liệu thuần
+│   ├── algorithms/     # Sinh bước và mã giả
+│   └── *.js            # Khởi tạo, controller, layout, view
+├── tests/              # Kiểm thử và helper
+├── docs/               # Kiến trúc, roadmap, evidence
+├── qa/                 # Harness QA
+└── .github/            # CI và quy trình PR
 ```
 
-## Trạng thái
+## Tài liệu
 
-Lộ trình theo giai đoạn: [`docs/roadmap.md`](docs/roadmap.md). Việc còn tồn tại: [`docs/backlog.md`](docs/backlog.md).
+- [Kiến trúc chi tiết](docs/architecture.md) · [Quyết định thiết kế](docs/design/decisions.md)
+- [Roadmap](docs/roadmap.md) · [Backlog](docs/backlog.md) · [Baseline và evidence](docs/development-baseline.md)
+- [Phạm vi phát hành gốc](docs/release/v1.0.0-scope.md) · [Mapping kiến thức](docs/education/knowledge-mapping.md)
+- [Hướng dẫn đóng góp và Codex](AGENTS.md) · [Quy tắc Git và Windows](.agents/rules/cross-platform.md)
+
+<details>
+<summary>Checkpoint M0 và an toàn workspace (dành cho maintainer)</summary>
+
+Giữ quy trình Plan → Approve → Implement → Verify. Không tự cài dependency hoặc sửa cấu hình khi môi trường bị chặn. Trong phiên Codex, dùng `resume-check` theo hướng dẫn dự án. Git policy parser chỉ phân loại argv, không thực thi lệnh; `no-rule` và exit 0 không phải ALLOW. M0 guard chỉ áp dụng checkpoint đã pin, không phải runtime enforcement hoặc guard dùng chung. Local config BLOCKED; LIMITED ACCEPTANCE NOT GRANTED. Không đổi trust hoặc rebaseline. **STRICT Runtime Enforcement: NOT VERIFIED — owner accepted.**
+
+Xem [README lịch sử tại baseline MC3](https://github.com/Nggvanchi/AlgoVision/blob/b0fd85892469f328f376de6d7452a97c840ef3ad/README.md#git-policy-và-checkpoint-m0) để tra cứu nguyên văn parser, guard, command và checkpoint đã pin. Các quy tắc trong AGENTS.md và security gates tiếp tục áp dụng.
+
+</details>
 
 ## Giấy phép
 
