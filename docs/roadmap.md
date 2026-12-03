@@ -48,6 +48,7 @@ Thứ tự release C4 → C5 → UI3 acceptance → GH → FC không đổi. Cô
 
 ## C3-P2.4 Closeout
 
+- **F-WIN-1:** ba workflow Ubuntu C3 được ngừng sử dụng trong CI hiện hành. Nguồn lịch sử ở BASE trước migration: [mutation](https://github.com/Nggvanchi/AlgoVision/blob/75df0cb5e8edfd275c319d652a1e77322dd1038a/.github/workflows/c3-mutation-test.yml), [A/B](https://github.com/Nggvanchi/AlgoVision/blob/75df0cb5e8edfd275c319d652a1e77322dd1038a/.github/workflows/c3-test-ab.yml) và [profiling](https://github.com/Nggvanchi/AlgoVision/blob/75df0cb5e8edfd275c319d652a1e77322dd1038a/.github/workflows/c3-test-profile.yml). Giữ nguyên kết quả và các run C3 dưới đây.
 - **Trạng thái:** C2 CLOSED qua PR #102; C3-P0/P1 và P2.0–P2.3 CLOSED. P2.4 chỉ CLOSED sau khi PR tài liệu này được merge và hậu kiểm đạt; C3-P3 khi đó READY FOR PLANNING, chưa cấp quyền triển khai. C3 toàn dự án vẫn OPEN.
 - **Evidence:** [profiling #46221955834](https://github.com/Nggvanchi/AlgoVision/actions/runs/46221955834) PASS; [mutation #46230414018](https://github.com/Nggvanchi/AlgoVision/actions/runs/46230414018) attempt 1 PASS, 5/5 KILLED trong matrix đã duyệt, CT01–13 và NC01–04 PASS. PR #106 bổ sung regression test MUT-02; PR #107 sửa classifier. Insertion negative control/mutation đã đạt; không miễn G-STRUCT.
 - **Baseline bàn giao:** 119 test files, 2.451/2.451 tests; exact JS/CSS 153.673/58.065 B, trần 154.000/58.500 B. BASE profiling và mutation khác nhau, giữ pin riêng tại [evidence C3](development-baseline.md#c3-evidence-p1-p2). Xem [residual hiện hành](backlog.md#c3-residual).
@@ -273,7 +274,7 @@ và vẫn cần duyệt kế hoạch riêng. Lộ trình không cam kết lịch
   bỏ assertion, skip test hoặc hạ ngưỡng để làm xanh. Mutation phải được khôi phục trước kiểm cuối.
 - Kiểm tra theo thay đổi: docs-only kiểm Markdown/link/UTF-8 không BOM/LF/diff/phạm vi;
   PR source/test chạy `check`, test liên quan và full test/build; UI thêm browser QA.
-  CI chỉ PASS khi workflow Ubuntu và Windows trên SHA được nghiệm thu đã hoàn tất.
+  CI chỉ PASS khi job `test (windows-latest)` trên SHA được nghiệm thu đã hoàn tất và đạt các gate hiện hành.
 - Exit gate chỉ đóng khi có bằng chứng và người dùng nghiệm thu; thiếu công cụ/quyền/nguồn thì ghi
   BLOCKED hoặc NOT VERIFIED cùng lý do. Chuyển mục chưa xử lý sang [backlog](backlog.md) có chủ đích,
   không tự coi việc hoãn là đạt gate.
@@ -442,7 +443,7 @@ Bằng chứng: [PR #67](https://github.com/Nggvanchi/AlgoVision/pull/67), merge
   hoặc cleanup/xóa/di chuyển trước release.
 - **Dependencies/PR nhỏ:** C3 và mọi mục bắt buộc của C1 đạt gate; PR hồ sơ release candidate,
   PR sửa blocker riêng nếu có, rồi PR tài liệu phiên bản/release theo phê duyệt.
-- **Acceptance/kiểm thử:** hồ sơ phải có SHA, workflow URL/kết quả hoàn tất Ubuntu và Windows,
+- **Acceptance/kiểm thử:** hồ sơ phải có SHA, workflow URL/kết quả hoàn tất của `test (windows-latest)`,
   full test/build, số test không giảm và bundle trong trần; browser evidence cho Dashboard,
   hai Library và mọi Visualizer, các breakpoint UI v2, viewport thấp và zoom thật 200%.
   Có kiểm keyboard/focus/drawer/rail, tương phản, reduced motion, screen reader và báo cáo

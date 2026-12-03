@@ -188,7 +188,7 @@ Thứ tự: UI v2-3 → C1 → EDU-1–4 → C2 (source) → C3 (test) → C4 (r
 | EDU-2–4 | Biên soạn độc lập theo mapping đã duyệt: nền tảng/Sorting/Searching → cấu trúc dữ liệu → Graph/BFS/DFS và rà học thuật toàn bộ. Giữ Big-O/mã giả đúng implementation; không tự thêm thuật toán hoặc chuyển module cũ sang generator. |
 | C2 | Các ứng viên source/hiệu năng như `buildGraph`, logic Searching trùng và tên thuộc tính cần C1 xác nhận. Bắt buộc baseline và benchmark trước–sau, không giảm số test hoặc nâng bundle. |
 | C3 | Các ứng viên ở mục “Tối ưu bộ test” chỉ thực hiện sau C2; profile thời gian/RSS/heap theo file, giữ số test/assertion và chứng minh mutation vẫn bị bắt. Những đề xuất đổi assertion cần duyệt riêng vẫn giữ điều kiện đó. |
-| C4 | Bằng chứng trên release SHA: CI Ubuntu/Windows hoàn tất PASS, test/build/bundle, browser, accessibility và production smoke. Zoom thật 200%, Firefox/Safari, thiết bị thật, screen reader và Vercel smoke chưa được nghiệm thu cho UI v2; bằng chứng bắt buộc NOT VERIFIED chặn release. |
+| C4 | Bằng chứng trên release SHA: `test (windows-latest)` hoàn tất PASS, test/build/bundle, browser, accessibility và production smoke. Zoom thật 200%, Firefox/Safari, thiết bị thật, screen reader và Vercel smoke chưa được nghiệm thu cho UI v2; bằng chứng bắt buộc NOT VERIFIED chặn release. |
 | C5 | Chỉ cleanup sau release; cần danh sách đường dẫn/ảnh hưởng và phê duyệt riêng trước mọi xóa/di chuyển. Không tự gộp cleanup vào C2/C3 hoặc xóa các ghi chú lịch sử. |
 
 Các accepted risks R7 vẫn là lịch sử của lần nghiệm thu R7; không thay bằng chứng C4.

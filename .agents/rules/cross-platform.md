@@ -13,4 +13,4 @@
   và nói rõ đã dùng gì.
 - Nếu một deny rule chặn lệnh của bạn, không tìm cách né. Dừng và báo lệnh nào, rule nào.
 - Script Node phải dùng `path`, `os` và đường dẫn từ root Git; không hardcode ổ đĩa, gọi lệnh Unix bắt buộc hoặc ép `process.platform === 'win32'`.
-- CI vẫn kiểm tra Ubuntu và Windows; giữ dependencies/optional bindings đa nền tảng và mọi số liệu đo lịch sử theo hệ điều hành.
+- CI chạy trên `windows-latest`; giữ dependencies/optional bindings đa nền tảng và mọi số liệu đo lịch sử theo hệ điều hành.

@@ -36,7 +36,7 @@ pnpm build
 pnpm dev
 ```
 
-Chạy skill `check` để kiểm tra trước khi báo hoàn tất/commit. Không tuyên bố test/build pass nếu chưa chạy và đọc kết quả thật. CI chạy trên Ubuntu và Windows; kết quả CI chỉ xác nhận sau khi workflow thực tế hoàn tất.
+Chạy skill `check` để kiểm tra trước khi báo hoàn tất/commit. Không tuyên bố test/build pass nếu chưa chạy và đọc kết quả thật. CI chạy duy nhất job `test (windows-latest)`; kết quả CI chỉ xác nhận sau khi workflow thực tế hoàn tất.
 
 ## Quy trình giai đoạn
 
