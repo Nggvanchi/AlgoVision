@@ -24,7 +24,7 @@ Mục tiêu: biết trạng thái thật trước khi sửa. Phiên trước có
 5. Chỉ đọc log/branch/ref đã có sẵn trong local repo; không fetch. Đối chiếu `docs/development-baseline.md`, `docs/roadmap.md` và `docs/backlog.md` với trạng thái dự án; ghi rõ mọi điều chưa thể xác minh từ dữ liệu local.
 6. Không chạy test/build trong skill chỉ đọc. Dùng skill `check` khi người dùng yêu cầu kiểm chứng hoặc khi quy trình đã được duyệt.
 
-Tham chiếu môi trường: [Windows và PowerShell](../../rules/cross-platform.md). Script dùng root Git và native bindings của nền tảng hiện tại, không khóa vào Windows; CI hai hệ điều hành được giữ nguyên.
+Tham chiếu môi trường: [Windows và PowerShell](../../rules/cross-platform.md). Script dùng root Git và native bindings của nền tảng hiện tại, không khóa vào Windows; CI chạy trên `windows-latest`.
 
 ## Báo cáo
 

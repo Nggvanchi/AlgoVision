@@ -16,13 +16,8 @@ concurrency:
 
 jobs:
   test:
-    name: test (${{ matrix.os }})
-    strategy:
-      # Một hệ điều hành đỏ vẫn chạy hết hệ điều hành kia, để biết lỗi có phụ thuộc OS không.
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    name: test (windows-latest)
+    runs-on: windows-latest
     # Mặc định 360 phút. Job đầy đủ mất khoảng 1 phút (Windows ~61 s ở run 41882547009); vòng lặp đồng bộ
     # không cấp phát thì --test-timeout không bắt được, giới hạn này chặn job treo nhiều giờ.
     timeout-minutes: 15

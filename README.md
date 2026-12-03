@@ -33,9 +33,9 @@ HTML, CSS, JavaScript (ES Modules) · Vite · pnpm · Node.js Test Runner · hap
 
 ## Chạy dự án
 
-Yêu cầu Node.js `^20.19.0 || >=22.12.0` và pnpm. Dành cho người muốn tự thiết lập môi trường phát triển được phép.
+Môi trường phát triển dùng Windows và PowerShell, với Node.js `^20.19.0 || >=22.12.0` và pnpm. Dành cho người muốn tự thiết lập môi trường phát triển được phép.
 
-```sh
+```powershell
 git clone https://github.com/Nggvanchi/AlgoVision.git
 cd AlgoVision
 pnpm install --frozen-lockfile
@@ -46,7 +46,9 @@ Mở địa chỉ Vite hiển thị. Dùng `pnpm build` để tạo bản build 
 
 ## Kiểm thử và chất lượng
 
-```sh
+CI chạy job `test (windows-latest)`.
+
+```powershell
 pnpm test
 pnpm build
 ```
