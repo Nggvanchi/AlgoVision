@@ -1,6 +1,6 @@
 # EDU-1 — Mapping kiến thức v1.0.0
 
-> Trạng thái closeout/acceptance hiện hành: [EDU-3C và EDU-3 academic closeout](#20-edu-3c--owner-academic-closeout-26112026), academic acceptance 32/40; EDU-3 academic CLOSED theo owner. Bản docs sync C3 chưa publish/merge; mục 1–19 giữ lịch sử, source_status/routing và quyền bên thứ ba không được nâng theo closeout.
+> Trạng thái hiện hành: academic acceptance **40/40** theo [mục 22 — EDU4-P3 owner academic acceptance](#22-edu4-p3--owner-academic-acceptance-và-g5-bridge-27112026). **EDU-3 academic CLOSED** theo owner. Giữ **8 source ID, 40 OP/80 mapping ID** và **RIGHTS_NOT_VERIFIED** đối với tài liệu bên thứ ba. Release gate và rights gate vẫn theo trạng thái đã ghi.
 
 > **EDU-2A-P1 (23/11/2026):** [mục 10](#10-edu-2a-p1) liên kết hồ sơ OP-16–18 tại baseline hiện hành; giữ nguyên 40 OP/80 mapping ID, các hàng lịch sử và mọi gate học thuật/quyền.
 

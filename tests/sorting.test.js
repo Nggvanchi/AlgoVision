@@ -223,6 +223,43 @@ test('Insertion Sort: thông báo đúng khi mảng rỗng', () => {
   )
 })
 
+test('Insertion Sort: bước đầu nhận diện mảng rỗng và giữ hành vi với một phần tử', () => {
+  const empty = Object.freeze([])
+  const steps = generateInsertionSortSteps(empty)
+  assert.equal(steps.length, 2)
+  const [initial, final] = steps
+
+  for (const step of steps) {
+    assert.deepEqual(step.array, [])
+    assert.deepEqual(step.comparing, [])
+    assert.deepEqual(step.swapped, [])
+    assert.deepEqual(step.sortedIndices, [])
+    assert.equal(step.comparisons, 0)
+    assert.equal(step.swaps, 0)
+    assert.equal(step.shifts, 0)
+    assert.equal(step.key, null)
+    assert.equal(step.pseudocodeLine, null)
+  }
+  assert.deepEqual(empty, [])
+  assert.equal(final.finished, true)
+  assert.equal(final.message, 'Mảng rỗng, không có phần tử cần sắp xếp.')
+
+  const singleton = Object.freeze([7])
+  const singletonSteps = generateInsertionSortSteps(singleton)
+  assert.equal(singletonSteps.length, 2)
+  assert.deepEqual(singletonSteps[0].array, [7])
+  assert.deepEqual(singletonSteps[0].sortedIndices, [0])
+  assert.equal(
+    singletonSteps[0].message,
+    'Bắt đầu Insertion Sort. Phần tử đầu tiên được xem là đoạn đã sắp xếp.',
+  )
+  assert.equal(singletonSteps[1].finished, true)
+  assert.equal(singletonSteps[1].message, 'Mảng chỉ có một phần tử nên đã được sắp xếp.')
+  assert.deepEqual(singleton, [7])
+
+  assert.equal(initial.message, 'Mảng rỗng, không có phần tử cần sắp xếp.')
+})
+
 test('Insertion Sort: thông báo đúng khi mảng có một phần tử', () => {
   const steps = generateInsertionSortSteps([7])
   const finalStep = steps[steps.length - 1]

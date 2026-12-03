@@ -18,6 +18,8 @@ const LINE = {
   INSERT: 7,
 }
 
+const EMPTY_MESSAGE = 'Mảng rỗng, không có phần tử cần sắp xếp.'
+
 // Hai bước đầu/cuối, cộng tối đa i cặp so sánh/dời và một bước chèn ở lượt i.
 // Với n ≥ 1, 2 + tổng (2i + 1) từ i = 1 đến n - 1 bằng n² + 1. Mảng rỗng có 2 bước.
 export function insertionSortStepLimit(n) {
@@ -43,7 +45,9 @@ export function generateInsertionSortSteps(inputArray) {
     shifts,
     key: null,
     pseudocodeLine: null,
-    message: 'Bắt đầu Insertion Sort. Phần tử đầu tiên được xem là đoạn đã sắp xếp.',
+    message: array.length === 0
+      ? EMPTY_MESSAGE
+      : 'Bắt đầu Insertion Sort. Phần tử đầu tiên được xem là đoạn đã sắp xếp.',
   })
 
   for (let i = 1; i < array.length; i++) {
@@ -110,7 +114,7 @@ export function generateInsertionSortSteps(inputArray) {
   let completionMessage = 'Hoàn thành! Mảng đã được sắp xếp theo thứ tự tăng dần.'
 
   if (array.length === 0) {
-    completionMessage = 'Mảng rỗng, không có phần tử cần sắp xếp.'
+    completionMessage = EMPTY_MESSAGE
   } else if (array.length === 1) {
     completionMessage = 'Mảng chỉ có một phần tử nên đã được sắp xếp.'
   }
