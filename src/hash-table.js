@@ -1,6 +1,6 @@
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
-import { createStepTools } from './step-tools.js'
+import { createStepTools, getRunLabel } from './step-tools.js'
 import { computeHashTableLayout, HASH_TABLE_LAYOUT, scrollTargetFor } from './hash-table-layout.js'
 import {
   buildHashTable,
@@ -481,12 +481,6 @@ export function initHashTable(document, options = {}) {
 
   function createIdleStep() {
     return createHashStepFactory(getSelectedOperation(), null)({ table: committedTable, message: idleMessage })
-  }
-
-  function getRunLabel(runMode) {
-    if (runMode === 'resume') return 'Tiếp tục'
-    if (runMode === 'restart') return 'Chạy lại'
-    return 'Chạy minh họa'
   }
 
   function fillText(cells, values) {

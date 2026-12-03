@@ -1,6 +1,6 @@
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
-import { createStepTools } from './step-tools.js'
+import { createStepTools, getRunLabel } from './step-tools.js'
 import { layoutGraph, GRAPH_LAYOUT } from './graph-layout.js'
 import {
   addEdge,
@@ -750,12 +750,6 @@ export function initGraph(document, options = {}) {
   function defaultSelection(graph) {
     const ids = listVertices(graph).map((vertex) => vertex.id)
     return [ids[0] ?? null, ids[2] ?? null]
-  }
-
-  function getRunLabel(runMode) {
-    if (runMode === 'resume') return 'Tiếp tục'
-    if (runMode === 'restart') return 'Chạy lại'
-    return 'Chạy minh họa'
   }
 
   // Mã giả chỉ vẽ lại khi đổi thao tác hoặc cách biểu diễn; mỗi bước chỉ đổi dòng được tô.
