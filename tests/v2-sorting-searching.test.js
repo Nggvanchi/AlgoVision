@@ -8,7 +8,7 @@ import { contrastRatio } from './helpers/contrast.js'
 const css = readStyle()
 const rules = parseStylesheet(css).rules
 const tokens = rootTokens(css).tokens
-const scope = ':where(#sorting-section, #search-section)'
+const scope = ':where(.adaptive-visualizer)'
 const value = (selector, property, media = null) => rules
   .filter((rule) => rule.media === media && rule.selectors.includes(selector))
   .flatMap((rule) => rule.declarations)
@@ -85,32 +85,70 @@ test('v2-3a: chữ/disabled/hover đạt 4,5:1; control, focus và cue đạt 3:
   assert.match(value('.array-bar.is-sorted', 'box-shadow'), /inset/)
 })
 
-test('v2-3a: luật mới chỉ áp dụng Sorting/Searching, CSS đặc thù không rò sang module khác', () => {
-  const block = css.match(/\/\* UI v2-3a:[\s\S]*?\*\/([\s\S]*?)\/\* Kết thúc UI v2-3a \*\//)?.[1]
-  assert.ok(block, 'cần khối scoped v2-3a')
-  const scoped = parseStylesheet(block).rules
-  assert.ok(scoped.length > 0)
-  for (const rule of scoped) {
-    assert.ok(rule.selectors.every((selector) => selector.startsWith(scope)), 'mọi luật mới phải có scope hai màn')
-  }
+test('scope dùng chung giữ đúng phần tử của năm visualizer và specificity của selector cũ', () => {
+  const visualizers = ['sorting-section', 'search-section', 'bst-section', 'hash-table-section', 'graph-section']
+  const excluded = ['dashboard-section', 'structure-library', 'sorting-algorithm-library', 'search-algorithm-library',
+    'graph-algorithm-library', 'array-section', 'stack-section', 'queue-section', 'linked-list-section']
+  const suffixes = [
+    '.learning-pane > *',
+    '.learning-content',
+    '.visualizer-placeholder p',
+    '.step-slider input[type="range"]',
+    '.stat-card',
+    '.speed-option input:hover:not(:checked):not(:disabled) + span',
+  ]
+  const selectors = rules.flatMap((rule) => rule.selectors)
+  // :where() có specificity 0 ở cả hai cách viết. Phần selector phía sau phải giữ nguyên.
+  assert.deepEqual(
+    [...new Set(selectors.filter((selector) => selector.startsWith(`${scope} `)))],
+    suffixes.map((suffix) => `${scope} ${suffix}`),
+  )
   const window = new Window()
   try {
-    window.document.body.innerHTML = readFileSync(new URL('../public/templates/app.html', import.meta.url), 'utf8')
+    const { document } = window
+    document.body.innerHTML = readFileSync(new URL('../public/templates/app.html', import.meta.url), 'utf8')
+    assert.deepEqual([...document.querySelectorAll('.adaptive-visualizer')].map((root) => root.id), visualizers)
+    // Cột Sorting được sinh động. Fixture đặt đúng vùng để phép kiểm có phần tử thật để đối chiếu.
+    const bars = document.querySelector('#sorting-section .array-bars')
+    assert.ok(bars !== null)
+    bars.insertAdjacentHTML('beforeend', '<div class="array-bar"><span class="bar-value">12</span></div>')
     for (const selector of ['.array-toolbar', '.visualizer-heading', '.array-bars', '.bar-value', '.array-count', '.array-legend', '.size-control', '.search-toolbar', '#search-algorithm']) {
-      // Nhãn cột sinh động không có trong template; vùng chứa của nó đã được kiểm.
-      const nodes = [...window.document.querySelectorAll(selector)]
+      const nodes = [...document.querySelectorAll(selector)]
+      assert.ok(nodes.length > 0, selector)
       for (const node of nodes) assert.ok(node.closest('#sorting-section, #search-section') !== null, `${selector} không được dùng bởi module khác`)
     }
-    for (const rule of scoped) {
-      for (const node of window.document.querySelectorAll(rule.selectors.join(', '))) {
-        assert.ok(node.closest('#sorting-section, #search-section') !== null, 'luật mới không được khớp module khác')
+
+    const compare = (suffix) => {
+      const oldSorting = `:where(#sorting-section, #search-section) ${suffix}`
+      const oldStructures = `:where(#bst-section, #hash-table-section, #graph-section) ${suffix}`
+      const expected = [...document.querySelectorAll(`${oldSorting}, ${oldStructures}`)]
+      const actual = [...document.querySelectorAll(`${scope} ${suffix}`)]
+      assert.ok(expected.length > 0, `oracle phải có phần tử: ${suffix}`)
+      assert.ok(actual.length === expected.length && expected.every((node) => actual.includes(node)), suffix)
+    }
+    // Giữ nguyên :hover trong assertion selector. DOM giả chỉ kiểm điều kiện cấu trúc và checked/disabled.
+    const structuralSuffixes = suffixes.map((suffix) => suffix.replace(':hover', ''))
+    for (const suffix of structuralSuffixes) compare(suffix)
+
+    for (const id of [...visualizers, ...excluded]) {
+      const root = document.getElementById(id)
+      assert.ok(root !== null, id)
+      root.insertAdjacentHTML('beforeend', `
+        <div data-scope-probe>
+          <div class="learning-pane"><div class="learning-content"></div></div>
+          <div class="visualizer-placeholder"><p>Mô phỏng</p></div>
+          <label class="step-slider"><input type="range"></label>
+          <div class="stat-card"></div>
+          <label class="speed-option"><input type="radio"><span>1×</span></label>
+        </div>`)
+      const probe = root.querySelector('[data-scope-probe]')
+      for (const suffix of structuralSuffixes) {
+        const node = probe.querySelector(suffix)
+        assert.ok(node !== null, `${id}: fixture phải khớp ${suffix}`)
+        assert.equal(node.matches(`${scope} ${suffix}`), visualizers.includes(id), `${id}: ${suffix}`)
       }
     }
-    for (const section of ['bst', 'hash-table', 'graph']) {
-      const root = window.document.querySelector(`#${section}-section`)
-      assert.ok(root !== null)
-      assert.ok(root.querySelector(`${scope} .learning-content`) === null)
-    }
+    for (const suffix of structuralSuffixes) compare(suffix)
   } finally {
     window.happyDOM.close()
   }

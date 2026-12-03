@@ -8,7 +8,7 @@ import { contrastRatio } from './helpers/contrast.js'
 const css = readStyle()
 const rules = parseStylesheet(css).rules
 const tokens = rootTokens(css).tokens
-const scope = ':where(#bst-section, #hash-table-section, #graph-section)'
+const scope = ':where(.adaptive-visualizer)'
 const value = (selector, property, media = null) => rules
   .filter((rule) => rule.media === media && rule.selectors.includes(selector))
   .flatMap((rule) => rule.declarations)
@@ -121,14 +121,13 @@ test('v2-3b: template giữ workspace một cột, ba pane và live region ở n
         }
       }
     }
-    const block = css.match(/\/\* UI v2-3b:[\s\S]*?\*\/([\s\S]*?)\/\* Kết thúc UI v2-3b \*\//)?.[1]
-    assert.ok(block, 'cần khối CSS giới hạn ba màn cấu trúc')
-    for (const rule of parseStylesheet(block).rules) {
-      assert.ok(rule.selectors.every((selector) => selector.startsWith(scope)), 'không rò luật mới sang màn khác')
-      for (const node of window.document.querySelectorAll(rule.selectors.join(', '))) {
-        assert.ok(node.closest('#bst-section, #hash-table-section, #graph-section') !== null)
-      }
-    }
+    const document = window.document
+    const oldScope = ':where(#bst-section, #hash-table-section, #graph-section)'
+    const expected = [...document.querySelectorAll(`${oldScope} .learning-content`)]
+    const actual = [...document.querySelectorAll(`${scope} .learning-content`)]
+      .filter((node) => node.closest(oldScope))
+    assert.deepEqual([...new Set(expected.map((node) => node.closest(oldScope).id))], ['bst-section', 'hash-table-section', 'graph-section'])
+    assert.ok(actual.length === expected.length && expected.every((node) => actual.includes(node)))
   } finally {
     window.happyDOM.close()
   }
