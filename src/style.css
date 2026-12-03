@@ -278,8 +278,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
+  margin-inline-start: auto;
+  gap: var(--av-space-2);
 }
 
 .theme-picker select {
@@ -332,7 +332,7 @@ button:disabled,
   display: flex;
   flex-direction: column;
   width: var(--sidebar-width);
-  padding: var(--space-6) var(--space-2) var(--space-4);
+  padding: var(--av-space-5) var(--space-2) var(--space-4);
   background: var(--av-sidebar);
   border-right: 1px solid var(--border);
 }
@@ -341,7 +341,7 @@ button:disabled,
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 0 var(--space-3) var(--space-4);
+  padding: 0 var(--space-3) var(--space-3);
 }
 
 /* Logo: lưới 4 ô nét mảnh màu --purple, KHÔNG nền đặc (khác icon Tổng quan: một ô lệch). */
@@ -723,9 +723,10 @@ button:disabled,
 
 .topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--av-space-2) var(--av-space-4);
   min-height: 72px;
   border-bottom: 1px solid var(--av-surface-3);
 }
@@ -740,6 +741,7 @@ button:disabled,
   color: var(--muted);
   font-size: 13px;
   list-style: none;
+  overflow-wrap: anywhere;
 }
 
 .breadcrumb li + li::before {
@@ -987,9 +989,10 @@ button.structure-card:hover {
 
 .page-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--av-space-2);
   padding: 23px 0 28px;
   border-top: 1px solid var(--border);
   color: var(--muted);
@@ -1118,6 +1121,7 @@ button.structure-card:hover {
 
   .topbar {
     min-height: 60px;
+    padding-block: var(--av-space-2);
   }
 
 }
@@ -1142,7 +1146,6 @@ button.structure-card:hover {
   .page-footer {
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
   }
 }
 
