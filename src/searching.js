@@ -354,7 +354,21 @@ export function initSearching(options = {}) {
     simulation.load([])
   }
 
+  function setComparisonExpanded(expanded) {
+    if (searchCompareButton && searchComparison) {
+      searchComparison.hidden = !expanded
+      searchCompareButton.setAttribute('aria-expanded', String(expanded))
+    }
+  }
+
+  function handleSearchTargetChange() {
+    setComparisonExpanded(false)
+    resetSearch()
+  }
+
   function createSearchArray() {
+    setComparisonExpanded(false)
+
     if (Array.isArray(initialNumbers)) {
       searchNumbers = [...initialNumbers]
     } else {
@@ -407,15 +421,7 @@ export function initSearching(options = {}) {
     simulation.run()
   }
 
-  function compareSearchAlgorithms() {
-    const target = getTarget()
-
-    if (target === null) {
-      searchMessage.textContent =
-        'Vui lòng nhập một giá trị số hợp lệ trước khi so sánh.'
-      return
-    }
-
+  function compareSearchAlgorithms(target) {
     const sortedNumbers = [...searchNumbers].sort((a, b) => a - b)
 
     let linearCount = 0
@@ -513,8 +519,8 @@ export function initSearching(options = {}) {
 
   // Ô mục tiêu luôn khớp với mô phỏng: gõ (input) hay rời ô (change) đều về ban đầu.
   // Các bước đã sinh vẫn giữ target đã chốt nên không phụ thuộc vào ô nhập.
-  searchTargetInput.addEventListener('input', resetSearch)
-  searchTargetInput.addEventListener('change', resetSearch)
+  searchTargetInput.addEventListener('input', handleSearchTargetChange)
+  searchTargetInput.addEventListener('change', handleSearchTargetChange)
 
   // Rời màn hình mô phỏng thì tạm dừng (giữ nguyên bước hiện tại).
   document.addEventListener('algovision:viewchange', () => {
@@ -529,26 +535,22 @@ export function initSearching(options = {}) {
   })
 
   if (searchCompareButton && searchComparison) {
-    searchComparison.hidden = true
-    searchCompareButton.setAttribute('aria-expanded', 'false')
-
     searchCompareButton.addEventListener('click', () => {
       if (!searchComparison.hidden) {
-        searchComparison.hidden = true
-        searchCompareButton.setAttribute('aria-expanded', 'false')
+        setComparisonExpanded(false)
         return
       }
-
-      compareSearchAlgorithms()
 
       const target = getTarget()
 
       if (target === null) {
+        searchMessage.textContent =
+          'Vui lòng nhập một giá trị số hợp lệ trước khi so sánh.'
         return
       }
 
-      searchComparison.hidden = false
-      searchCompareButton.setAttribute('aria-expanded', 'true')
+      compareSearchAlgorithms(target)
+      setComparisonExpanded(true)
     })
   }
 
