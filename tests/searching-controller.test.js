@@ -1784,3 +1784,175 @@ test('AC2 Compare: chín oracle literal, reopen và không đổi dữ liệu', 
     } finally { app.cleanup() }
   }
 })
+
+function assertComparisonExpanded(document, expanded, context) {
+  const panel = document.querySelector('#search-comparison')
+  const button = document.querySelector('#search-compare')
+  assert.equal(panel.hidden, !expanded, `C-01: ${context} (hidden)`)
+  assert.equal(button.getAttribute('aria-expanded'), String(expanded), `C-01: ${context} (aria-expanded)`)
+}
+
+function readComparisonCounts(document) {
+  return ['#linear-comparisons', '#binary-comparisons'].map((id) => document.querySelector(id).textContent)
+}
+
+function readSearchNumbers(document) {
+  return [...document.querySelectorAll('#search-array .search-cell')].map((cell) => Number(cell.textContent))
+}
+
+test('C-01: đổi mục tiêu hợp lệ đóng bảng và tính lại khi mở', async () => {
+  const scheduler = createFakeScheduler()
+  const { document, cleanup } = await setupSearching({ initialNumbers: [3, 1, 2], scheduler })
+  try {
+    const button = document.querySelector('#search-compare')
+    const target = document.querySelector('#search-target')
+    const run = document.querySelector('#search-run')
+    const slider = document.querySelector('#search-step-slider')
+    for (const eventType of ['input', 'change']) {
+      setSearchTarget(document, '3')
+      target.focus()
+      button.click()
+      assertComparisonExpanded(document, true, 'mở bảng cho mục tiêu 3')
+      assert.deepEqual(readComparisonCounts(document), ['1', '2'])
+      run.click()
+      assert.equal(scheduler.pendingCount, 1, 'đã lên lịch mô phỏng')
+
+      setSearchTarget(document, '2', eventType)
+      assert.equal(scheduler.pendingCount, 0, 'đổi mục tiêu hủy timer')
+      assert.equal(slider.disabled, true, 'đổi mục tiêu bỏ các bước cũ')
+      assert.ok(document.activeElement === target, 'giữ focus tại ô mục tiêu')
+      assertComparisonExpanded(document, false, `đổi mục tiêu qua ${eventType} phải đóng bảng`)
+
+      button.click()
+      assertComparisonExpanded(document, true, 'mở lại bảng cho mục tiêu 2')
+      assert.deepEqual(readComparisonCounts(document), ['3', '1'])
+      assert.equal(document.querySelector('#linear-position').textContent, 'Vị trí 3 trong mảng gốc')
+      assert.equal(document.querySelector('#binary-position').textContent, 'Vị trí 2 trong mảng đã sắp xếp')
+      assert.equal(document.querySelector('#comparison-conclusion').textContent,
+        'Binary Search sử dụng ít phép so sánh hơn trong lần thử này.')
+      button.click()
+    }
+  } finally {
+    cleanup()
+  }
+})
+
+test('C-01: mục tiêu rỗng hoặc không hữu hạn đóng bảng và chặn mở lại', async () => {
+  const { document, cleanup } = await setupSearching({ initialNumbers: [3, 1, 2] })
+  try {
+    const button = document.querySelector('#search-compare')
+    for (const [value, eventType] of [['', 'input'], ['1e309', 'change']]) {
+      setSearchTarget(document, '3')
+      button.click()
+      assertComparisonExpanded(document, true, 'bảng ban đầu đang mở')
+      assert.deepEqual(readComparisonCounts(document), ['1', '2'])
+
+      setSearchTarget(document, value, eventType)
+      const scenario = value === '' ? 'mục tiêu rỗng' : 'mục tiêu không hữu hạn'
+      assertComparisonExpanded(document, false, `${scenario} phải đóng bảng`)
+      button.click()
+      assertComparisonExpanded(document, false, `${scenario} phải chặn mở lại`)
+      assert.equal(document.querySelector('#search-message').textContent,
+        'Vui lòng nhập một giá trị số hợp lệ trước khi so sánh.')
+    }
+  } finally {
+    cleanup()
+  }
+})
+
+test('C-01: tạo mảng khác đóng bảng và lần mở lại dùng mảng mới', async (t) => {
+  const { document, cleanup } = await setupSearching()
+  try {
+    const button = document.querySelector('#search-compare')
+    const newArray = document.querySelector('#search-new-array')
+    function createArray(randomValue) {
+      const random = t.mock.method(Math, 'random', () => randomValue)
+      try {
+        newArray.click()
+      } finally {
+        random.mock.restore()
+      }
+    }
+
+    createArray(0)
+    assert.deepEqual(readSearchNumbers(document), Array(12).fill(10))
+    setSearchTarget(document, '10')
+    button.click()
+    assertComparisonExpanded(document, true, 'mở bảng cho mảng đầu')
+    assert.deepEqual(readComparisonCounts(document), ['1', '1'])
+
+    createArray(0.999)
+    assert.deepEqual(readSearchNumbers(document), Array(12).fill(100))
+    assertComparisonExpanded(document, false, 'mảng mới phải đóng bảng')
+    button.click()
+    assertComparisonExpanded(document, true, 'mở lại bảng cho mảng mới')
+    assert.deepEqual(readComparisonCounts(document), ['12', '3'])
+    assert.deepEqual(
+      [...document.querySelectorAll('#comparison-array .search-cell')].map((cell) => Number(cell.textContent)),
+      Array(12).fill(100),
+    )
+  } finally {
+    cleanup()
+  }
+})
+
+test('C-01: chuyển Linear sang Binary đóng bảng và giữ focus tại dropdown', async () => {
+  const scheduler = createFakeScheduler()
+  const { document, cleanup } = await setupSearching({ initialNumbers: [3, 1, 2], scheduler })
+  try {
+    const button = document.querySelector('#search-compare')
+    const select = document.querySelector('#search-algorithm')
+    const slider = document.querySelector('#search-step-slider')
+    setSearchTarget(document, '3')
+    button.click()
+    assertComparisonExpanded(document, true, 'mở bảng khi đang chọn Linear')
+    assert.deepEqual(readComparisonCounts(document), ['1', '2'])
+    document.querySelector('#search-run').click()
+    assert.equal(scheduler.pendingCount, 1, 'đã lên lịch mô phỏng Linear')
+    select.focus()
+
+    selectSearchAlgorithm(document, 'binary')
+    assert.deepEqual(readSearchNumbers(document), [1, 2, 3])
+    assert.equal(scheduler.pendingCount, 0, 'đổi thuật toán hủy timer cũ')
+    assert.equal(slider.disabled, true, 'đổi thuật toán bỏ các bước cũ')
+    assert.ok(document.activeElement === select, 'giữ focus tại dropdown')
+    assertComparisonExpanded(document, false, 'đổi thuật toán phải đóng bảng')
+    button.click()
+    assertComparisonExpanded(document, true, 'mở lại bảng khi đang chọn Binary')
+    assert.deepEqual(readComparisonCounts(document), ['3', '2'])
+  } finally {
+    cleanup()
+  }
+})
+
+test('C-01 control: mở và đóng bảng thủ công giữ bước, timer và focus', async () => {
+  const scheduler = createFakeScheduler()
+  const { document, cleanup } = await setupSearching({ initialNumbers: [3, 1, 2], scheduler })
+  try {
+    const button = document.querySelector('#search-compare')
+    const slider = document.querySelector('#search-step-slider')
+    const comparisons = document.querySelector('#search-comparisons')
+    setSearchTarget(document, '2')
+    document.querySelector('#search-run').click()
+    scheduler.advance(BASE_DELAY)
+    assert.equal(slider.value, '1', 'mô phỏng đã tới bước 1')
+    assert.equal(comparisons.textContent, '1')
+    assert.equal(scheduler.pendingCount, 1)
+    assertComparisonExpanded(document, false, 'bảng ban đầu đóng')
+    button.focus()
+
+    for (const expanded of [true, false, true]) {
+      button.click()
+      assertComparisonExpanded(document, expanded, 'toggle thủ công')
+      assert.equal(slider.value, '1', 'toggle giữ bước hiện tại')
+      assert.equal(comparisons.textContent, '1', 'toggle giữ bộ đếm mô phỏng')
+      assert.equal(scheduler.pendingCount, 1, 'toggle giữ timer đang hoạt động')
+      assert.ok(document.activeElement === button, 'toggle giữ focus tại nút So sánh')
+    }
+    assert.deepEqual(readComparisonCounts(document), ['3', '1'])
+    scheduler.advance(BASE_DELAY)
+    assert.equal(slider.value, '2', 'timer vẫn tiến thêm một bước')
+  } finally {
+    cleanup()
+  }
+})
