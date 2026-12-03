@@ -283,14 +283,8 @@
 }
 
 .theme-picker select {
-  min-height: 44px;
   min-width: 44px;
   max-width: 100%;
-  border: 1px solid var(--border-control);
-  border-radius: var(--av-radius-control);
-  color: var(--text);
-  background: var(--panel);
-  font: inherit;
 }
 
 body {
@@ -1478,16 +1472,20 @@ button.structure-card:hover {
   font-weight: 600;
 }
 
+.theme-picker select,
 .learning-panel-picker select {
   min-height: 44px;
-  width: 100%;
-  min-width: 0;
-  padding: 0 var(--av-space-3);
   border: 1px solid var(--border-control);
   border-radius: var(--av-radius-control);
   background: var(--panel);
   color: var(--text);
   font: inherit;
+}
+
+.learning-panel-picker select {
+  width: 100%;
+  min-width: 0;
+  padding: 0 var(--av-space-3);
   cursor: pointer;
 }
 
@@ -1529,11 +1527,6 @@ button.structure-card:hover {
 
 .step-slider input[type="range"]:disabled {
   cursor: not-allowed;
-}
-
-.step-slider input[type="range"]:focus-visible {
-  outline: 2px solid var(--av-focus);
-  outline-offset: 2px;
 }
 
 .step-slider input[type="range"]::-webkit-slider-runnable-track {
@@ -1610,11 +1603,6 @@ button.structure-card:hover {
 
 .speed-option input:checked + span::before {
   content: "✓\00a0";
-}
-
-.speed-option input:focus-visible + span {
-  outline: 2px solid var(--av-focus);
-  outline-offset: 2px;
 }
 
 @media (max-width: 700px) {
@@ -1719,7 +1707,8 @@ button.structure-card:hover {
   margin-bottom: 24px;
 }
 
-.search-toolbar label {
+.search-toolbar label,
+.bst-toolbar label {
   font-size: 14px;
   font-weight: 600;
 }
@@ -2083,13 +2072,16 @@ button.structure-card:hover {
   line-height: 1.6;
 }
 
-.array-status[data-state="error"] {
+.array-status[data-state="error"],
+#stack-status.is-error,
+#linked-list-status[data-type="error"] {
   color: var(--av-danger);
   background: #FEE2E2;
   border-color: var(--av-danger);
 }
 
-.array-operations {
+.array-operations,
+.linked-list-operations {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
@@ -2160,22 +2152,12 @@ button.structure-card:hover {
   transform: scale(0.98);
 }
 
-.control-button:focus-visible {
-  outline: 2px solid var(--av-focus);
-  outline-offset: 2px;
-}
-
 .array-panel-heading .control-button {
   flex-shrink: 0;
 }
 
 .array-operation-card input:focus {
   border-color: var(--av-primary-line);
-}
-
-.array-operation-card input:focus-visible {
-  outline: 2px solid var(--av-focus);
-  outline-offset: 2px;
 }
 
 .array-operation-card .control-button {
@@ -2295,12 +2277,6 @@ button.structure-card:hover {
   align-self: flex-start;
 }
 
-#stack-status.is-error {
-  color: var(--av-danger);
-  background: #FEE2E2;
-  border-color: var(--av-danger);
-}
-
 @media (max-width: 760px) {
   .stack-operations {
     grid-template-columns: 1fr;
@@ -2331,6 +2307,10 @@ button.structure-card:hover {
   margin-bottom: 16px;
 }
 
+.step-slider input[type="range"]:focus-visible,
+.speed-option input:focus-visible + span,
+.control-button:focus-visible,
+.array-operation-card input:focus-visible,
 button.structure-card:focus-visible,
 .back-button:focus-visible {
   outline: 2px solid var(--av-focus);
@@ -2429,25 +2409,12 @@ button.structure-card:focus-visible,
   opacity: 0.75;
 }
 
-.linked-list-operations {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 20px;
-}
-
 .linked-list-operations input {
   margin: 8px 0 12px;
 }
 
 .linked-list-operations .control-button {
   margin-top: 8px;
-}
-
-#linked-list-status[data-type="error"] {
-  color: var(--av-danger);
-  background: #FEE2E2;
-  border-color: var(--av-danger);
 }
 
 @media (max-width: 640px) {
@@ -2689,72 +2656,40 @@ button.structure-card:focus-visible,
   }
 }
 
-/* UI v2-3a: chỉ hai workspace Sorting/Searching; giữ nguyên khung của các module khác. */
-:where(#sorting-section, #search-section) .learning-pane > * {
+/* Khai báo dùng chung cho năm visualizer có Learning Panel và thanh bước. */
+:where(.adaptive-visualizer) .learning-pane > * {
   border: 0;
   padding: 0;
   background: transparent;
 }
 
-:where(#sorting-section, #search-section) .learning-content {
+:where(.adaptive-visualizer) .learning-content {
   grid-template-columns: minmax(0, 1fr);
 }
 
-:where(#sorting-section, #search-section) .visualizer-placeholder p {
+:where(.adaptive-visualizer) .visualizer-placeholder p {
   max-width: none;
   font-size: 14px;
   line-height: 1.8;
 }
 
-:where(#sorting-section, #search-section) .step-slider input[type="range"],
-:where(#sorting-section, #search-section) .stat-card {
+:where(.adaptive-visualizer) .step-slider input[type="range"],
+:where(.adaptive-visualizer) .stat-card {
   min-width: 0;
 }
 
-:where(#sorting-section, #search-section) .stat-card {
+:where(.adaptive-visualizer) .stat-card {
   overflow-wrap: anywhere;
 }
 
-:where(#sorting-section, #search-section) .speed-option input:hover:not(:checked):not(:disabled) + span {
+:where(.adaptive-visualizer) .speed-option input:hover:not(:checked):not(:disabled) + span {
   background: var(--av-surface-2);
 }
-/* Kết thúc UI v2-3a */
 
 .adaptive-visualizer .simulation-message {
   background: var(--av-surface-2);
   color: var(--av-text);
 }
-
-/* UI v2-3b: chỉ BST/Hash/Graph; giữ workspace một cột và các vùng cuộn. */
-:where(#bst-section, #hash-table-section, #graph-section) .learning-pane > * {
-  border: 0;
-  padding: 0;
-  background: transparent;
-}
-
-:where(#bst-section, #hash-table-section, #graph-section) .learning-content {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-:where(#bst-section, #hash-table-section, #graph-section) .visualizer-placeholder p {
-  max-width: none;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-:where(#bst-section, #hash-table-section, #graph-section) .step-slider input[type="range"],
-:where(#bst-section, #hash-table-section, #graph-section) .stat-card {
-  min-width: 0;
-}
-
-:where(#bst-section, #hash-table-section, #graph-section) .stat-card {
-  overflow-wrap: anywhere;
-}
-
-:where(#bst-section, #hash-table-section, #graph-section) .speed-option input:hover:not(:checked):not(:disabled) + span {
-  background: var(--av-surface-2);
-}
-/* Kết thúc UI v2-3b */
 
 .back-button {
   display: inline-flex;
@@ -3272,11 +3207,6 @@ button.dashboard-card:hover {
 
 .bst-presets {
   margin: 12px 0 20px;
-}
-
-.bst-toolbar label {
-  font-size: 14px;
-  font-weight: 600;
 }
 
 .bst-toolbar input,

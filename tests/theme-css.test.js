@@ -103,3 +103,25 @@ test('Dark đạt AA cho chữ, viền điều khiển, focus và cue của các
     assert.ok(ratio >= min, `${role}: ${ratio.toFixed(2)}:1, yêu cầu ${min}:1`)
   }
 })
+
+test('Dark giữ tương phản tốc độ khi hover/checked/focus và bộ chọn Learning Panel', () => {
+  const value = (selector, property) => declarationValues(css, selector, property).at(-1)
+  const paint = (selector, property) => resolve(value(selector, property), 'dark')
+  const hover = paint(':where(.adaptive-visualizer) .speed-option input:hover:not(:checked):not(:disabled) + span', 'background')
+  const checkedSelector = '.speed-option input:checked + span'
+  const checked = paint(checkedSelector, 'background')
+  const focus = resolve(value('.speed-option input:focus-visible + span', 'outline').split(' ').at(-1), 'dark')
+  const learning = '.learning-panel-picker select'
+  const panel = paint(learning, 'background')
+  assert.equal(panel, color('--av-surface-1'))
+  for (const [foreground, background, min] of [
+    [paint('.speed-option span', 'color'), hover, 4.5],
+    [paint(checkedSelector, 'color'), checked, 4.5],
+    [paint(checkedSelector, 'border-color'), checked, 3],
+    [focus, hover, 3],
+    [focus, checked, 3],
+    [focus, panel, 3],
+    [paint(learning, 'color'), panel, 4.5],
+    [resolve(value(learning, 'border').split(' ').at(-1), 'dark'), panel, 3],
+  ]) assert.ok(contrastRatio(foreground, background) >= min, `${foreground}/${background} cần đạt ${min}:1`)
+})
