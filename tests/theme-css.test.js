@@ -1,0 +1,105 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { blend, contrastRatio } from './helpers/contrast.js'
+import { declarationValues, parseStylesheet, readStyle, rootTokens } from './helpers/css-tokens.js'
+
+const css = readStyle()
+const rules = parseStylesheet(css).rules
+const { tokens } = rootTokens(css)
+const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8')
+const template = readFileSync(new URL('../public/templates/app.html', import.meta.url), 'utf8')
+
+const enhancements = rules.filter(({ media }) => media?.startsWith('@supports (color: light-dark('))
+const themed = new Map(enhancements
+  .filter(({ selectors }) => selectors.length === 1 && selectors[0] === ':root')
+  .flatMap(({ declarations }) => declarations.map(({ property, value }) => [property, value])))
+
+function resolve(value, scheme) {
+  const pair = /^light-dark\((#[\da-f]+), (#[\da-f]+)\)$/i.exec(value)
+  if (pair) return pair[scheme === 'dark' ? 2 : 1]
+  const alias = /^var\((--[\w-]+)\)$/.exec(value)
+  return alias ? resolve(themed.get(alias[1]) ?? tokens.get(alias[1]), scheme) : value
+}
+
+const color = (name, scheme = 'dark') => resolve(`var(${name})`, scheme)
+
+test('khai báo System sớm và có fallback Light khi thiếu light-dark()', () => {
+  assert.match(index, /<head>\s*<meta charset="UTF-8"\s*\/>\s*<meta name="color-scheme" content="light dark"\s*\/>/)
+  assert.match(index, /<html lang="vi">/)
+  assert.equal(rules.find(({ selectors }) => selectors[0] === ':root').declarations
+    .find(({ property }) => property === 'color-scheme').value, 'light')
+  assert.equal(themed.get('color-scheme'), 'light dark')
+  for (const scheme of ['light', 'dark']) {
+    assert.ok(enhancements.some(({ selectors, declarations }) => selectors.includes(`:root[data-theme="${scheme}"]`) &&
+      declarations.some(({ property, value }) => property === 'color-scheme' && value === scheme)))
+  }
+})
+
+test('bộ chọn có nhãn, ở ngoài topbar, dùng kích thước chạm và vòng focus hiện hành', () => {
+  assert.ok(/<\/header>\s*<label class="theme-picker">\s*Giao diện\s*<select id="theme-select">/.test(template))
+  assert.ok(/<option value="light">Sáng<\/option>\s*<option value="dark">Tối<\/option>\s*<option value="system" selected>Hệ thống<\/option>/.test(template))
+  assert.deepEqual(declarationValues(css, '.theme-picker select', 'min-height'), ['44px'])
+  assert.deepEqual(declarationValues(css, '.theme-picker select', 'min-width'), ['44px'])
+  assert.deepEqual(declarationValues(css, '.theme-picker select', 'max-width'), ['100%'])
+  assert.deepEqual(declarationValues(css, ':focus-visible', 'outline'), ['2px solid var(--av-focus)'])
+  assert.match(main, /function startApp\(\)\s*\{[^}]*\binitTheme\(document\)/)
+  assert.match(main, /bootApp\([^\n]*\{ start: startApp \}\)/)
+})
+
+test('giá trị Light giữ đúng palette BASE khi hỗ trợ light-dark()', () => {
+  const light = {
+    '--av-bg': '#f7f8fc', '--av-sidebar': '#ffffff', '--av-surface-1': '#ffffff',
+    '--av-surface-2': '#f1f3f8', '--av-surface-3': '#e8ecf3', '--av-border': '#dde2eb',
+    '--av-text': '#172033', '--av-text-muted': '#526075', '--av-text-subtle': '#5b677a',
+    '--av-primary': '#6d28d9', '--av-primary-hover': '#5b21b6', '--av-primary-text': '#6d28d9',
+    '--av-primary-line': '#6d28d9', '--av-focus': '#6d28d9', '--av-accent': '#1d4ed8',
+    '--av-accent-text': '#1d4ed8', '--av-success': '#166534', '--av-warning': '#a16207',
+    '--av-danger': '#b91c1c', '--av-nav-active-text': '#6d28d9', '--av-nav-active-bg': '#ede9fe',
+    '--state-active': '#a16207', '--bar-cue': '#0d0f15',
+  }
+  for (const [name, value] of Object.entries(light)) assert.equal(color(name, 'light').toLowerCase(), value, name)
+})
+
+test('Dark đạt AA cho chữ, viền điều khiển, focus và cue của các mô phỏng', () => {
+  const panel = color('--av-surface-1')
+  assert.notEqual(panel, color('--av-surface-1', 'light'), 'Dark phải áp dụng palette riêng')
+  const value = (selector, property) => declarationValues(css, selector, property).at(-1)
+  const pairs = [
+    ['chữ chính/nền', color('--av-text'), color('--av-bg'), 4.5],
+    ['chữ phụ/nền', color('--av-text-muted'), color('--av-surface-3'), 4.5],
+    ['chữ nhỏ/nền', color('--av-text-subtle'), color('--av-surface-3'), 4.5],
+    ['mục điều hướng đang chọn', color('--av-nav-active-text'), color('--av-nav-active-bg'), 4.5],
+    ['chữ nút chính', '#fff', color('--av-primary'), 4.5],
+    ['chữ nút chính khi hover', '#fff', color('--av-primary-hover'), 4.5],
+    ['viền select', color('--border-control'), panel, 3],
+    ['vòng focus', color('--av-focus'), color('--av-surface-3'), 3],
+    ['Sorting cue so sánh', color('--bar-cue'), value('.array-bar.is-comparing', 'background'), 3],
+    ['Sorting cue đổi chỗ', color('--bar-cue'), value('.array-bar.is-swapped', 'background').split(' ').at(-1), 3],
+    ['Sorting cue hoàn tất', color('--bar-cue'), value('.array-bar.is-sorted', 'background'), 3],
+    ['Searching đang xét', value('.search-cell.is-current', 'color'), value('.search-cell.is-current', 'background'), 4.5],
+    ['Searching đã kiểm tra', color('--av-text-muted'), color('--av-surface-3'), 4.5],
+    ['BST/Hash/Graph đường đi', color('--av-primary-text'), panel, 3],
+    ['BST/Hash/Graph đang xét', color('--state-active'), panel, 3],
+    ['BST/Hash/Graph hoàn tất', color('--av-success'), panel, 3],
+    ['Graph dấu hoàn tất', color('--av-text'), blend(color('--av-success'), 0.22, panel), 4.5],
+  ]
+  for (const [selector, property] of [
+    ['.search-cell.is-found', '--av-success'],
+    ['.array-status', '--av-success'],
+    ['.array-status[data-state="error"]', '--av-danger'],
+    ['#stack-status.is-error', '--av-danger'],
+    ['#linked-list-status[data-type="error"]', '--av-danger'],
+  ]) {
+    assert.equal(value(selector, 'color'), `var(${property})`)
+    const ink = enhancements.find(({ selectors }) => selectors.includes(selector))
+      ?.declarations.find((declaration) => declaration.property === property)?.value
+    assert.equal(resolve(ink, 'light').toLowerCase(), tokens.get(property).toLowerCase())
+    pairs.push([selector, resolve(ink, 'dark'), value(selector, 'background'), 4.5])
+  }
+  for (const [role, foreground, background, min] of pairs) {
+    const ratio = contrastRatio(foreground, background)
+    assert.ok(ratio >= min, `${role}: ${ratio.toFixed(2)}:1, yêu cầu ${min}:1`)
+  }
+})

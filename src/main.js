@@ -13,8 +13,10 @@ import { initBst } from './bst.js'
 import { initHashTable } from './hash-table.js'
 import { initGraph } from './graph.js'
 import { initLearningPanels } from './learning-panel.js'
+import { initTheme } from './theme.js'
 
 function startApp() {
+  initTheme(document)
   initLearningPanels(document)
   initNavigation(document)
   initSidebar(document)

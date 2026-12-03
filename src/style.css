@@ -221,6 +221,78 @@
   box-sizing: border-box;
 }
 
+/* Khai báo Light ở trên cũng là fallback cho trình duyệt chưa hỗ trợ light-dark(). */
+@supports (color: light-dark(white, black)) {
+  :root {
+    color-scheme: light dark;
+    --av-bg: light-dark(#f7f8fc, #11131b);
+    --av-surface-1: light-dark(#ffffff, #191c27);
+    --av-sidebar: var(--av-surface-1);
+    --av-surface-2: light-dark(#f1f3f8, #222635);
+    --av-surface-3: light-dark(#e8ecf3, #2d3244);
+    --av-border: light-dark(#dde2eb, #394056);
+    --av-text: light-dark(#172033, #f0f2fa);
+    --av-text-muted: light-dark(#526075, #b8c1d8);
+    --av-text-subtle: light-dark(#5b677a, #a9b5ce);
+    --av-primary: light-dark(#6d28d9, #934fe5);
+    --av-primary-hover: light-dark(#5b21b6, #8f4ce0);
+    --av-primary-text: light-dark(#6d28d9, #c9adff);
+    --av-primary-line: var(--av-primary-text);
+    --av-focus: var(--av-primary-text);
+    --av-nav-active-text: var(--av-primary-text);
+    --av-nav-active-bg: light-dark(#ede9fe, #342750);
+    --av-accent: light-dark(#1d4ed8, #91b4ff);
+    --av-accent-text: var(--av-accent);
+    --av-success: light-dark(#166534, #7ee2a0);
+    --av-danger: light-dark(#b91c1c, #ff9a9a);
+    --av-warning: light-dark(#a16207, #ffd479);
+    --state-active: var(--av-warning);
+    --success-ink: #166534;
+    --danger-ink: #B91C1C;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  /* Những trạng thái này giữ nền pastel và chữ đậm trong cả hai theme. */
+  .difficulty.easy,
+  .search-cell.is-found,
+  .search-legend-dot.is-found,
+  .array-status {
+    --av-success: var(--success-ink);
+  }
+
+  .array-status[data-state="error"],
+  #stack-status.is-error,
+  #linked-list-status[data-type="error"] {
+    --av-danger: var(--danger-ink);
+  }
+}
+
+.theme-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.theme-picker select {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  border: 1px solid var(--border-control);
+  border-radius: var(--av-radius-control);
+  color: var(--text);
+  background: var(--panel);
+  font: inherit;
+}
+
 body {
   margin: 0;
   min-width: 320px;
