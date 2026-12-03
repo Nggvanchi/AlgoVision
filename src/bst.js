@@ -1,6 +1,6 @@
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
-import { createStepTools } from './step-tools.js'
+import { createStepTools, getRunLabel } from './step-tools.js'
 import { computeTreeLayout, TREE_LAYOUT } from './tree-layout.js'
 import {
   buildTree,
@@ -355,12 +355,6 @@ export function initBst(document, options = {}) {
       tree: committedTree,
       message: idleMessage,
     })
-  }
-
-  function getRunLabel(runMode) {
-    if (runMode === 'resume') return 'Tiếp tục'
-    if (runMode === 'restart') return 'Chạy lại'
-    return 'Chạy minh họa'
   }
 
   function fillText(cells, values) {
