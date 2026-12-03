@@ -910,10 +910,7 @@ button.structure-card:hover {
   border: 1px solid var(--av-primary-line);
   border-radius: 8px;
   background: var(--purple-dark);
-  color: white;
   font-size: var(--av-fs-label);
-  font-weight: 600;
-  cursor: pointer;
   transition: background 160ms ease, transform 160ms ease;
 }
 
@@ -2066,17 +2063,21 @@ button.structure-card:hover {
 .control-button {
   min-height: 44px;
   padding: 10px 14px;
-  color: white;
   background: var(--av-primary);
   border: 1px solid var(--av-accent);
   border-radius: 9px;
   font: inherit;
   font-size: var(--av-fs-caption);
-  font-weight: 600;
-  cursor: pointer;
   transition:
     background-color 160ms ease,
     transform 160ms ease;
+}
+
+.primary-button,
+.control-button {
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .control-button:hover:not(:disabled) {
