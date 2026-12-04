@@ -1202,12 +1202,16 @@ button.structure-card:hover {
   white-space: nowrap;
 }
 
-.array-toolbar {
+.array-toolbar,
+.search-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
+}
+
+.array-toolbar {
+  justify-content: space-between;
   margin-top: 24px;
 }
 
@@ -1703,10 +1707,6 @@ button.structure-card:hover {
 }
 
 .search-toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
   margin-bottom: 24px;
 }
 
