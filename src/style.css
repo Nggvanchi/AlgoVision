@@ -2735,9 +2735,6 @@ button.structure-card:focus-visible,
   gap: 32px;
   align-items: center;
   padding: 32px;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--panel);
 }
 
 .dashboard-hero h2 {
@@ -2947,9 +2944,6 @@ button.dashboard-card:hover {
 
 .dashboard-quick {
   padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--panel);
 }
 
 .dashboard-quick h3 {
@@ -3028,7 +3022,7 @@ button.dashboard-card:hover {
 .library-tabs {
   display: flex;
   gap: 4px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -3076,8 +3070,8 @@ button.dashboard-card:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
-  margin-bottom: 20px;
+  gap: 8px 16px;
+  margin-bottom: 16px;
 }
 
 .library-search {
