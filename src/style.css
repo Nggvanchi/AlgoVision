@@ -4028,6 +4028,11 @@ button.dashboard-card:hover {
   align-items: start;
 }
 
+:where(#sorting-section, #search-section) .visualizer-workspace {
+  background: transparent;
+  border-color: transparent;
+}
+
 .visualizer-stage,
 .visualizer-panel {
   min-width: 0;
