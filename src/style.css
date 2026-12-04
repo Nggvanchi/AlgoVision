@@ -3085,16 +3085,20 @@ button.dashboard-card:hover {
   min-width: 0;
 }
 
+.library-search-input,
+#global-search {
+  border: 1px solid var(--border-control);
+  border-radius: var(--av-radius-control);
+  background: var(--panel);
+  color: var(--text);
+}
+
 .library-search-input {
   width: 100%;
   min-width: 0;
   min-height: 44px;
   max-width: 420px;
   padding: 0 14px;
-  border: 1px solid var(--border-control);
-  border-radius: var(--av-radius-control);
-  background: var(--panel);
-  color: var(--text);
   font: inherit;
 }
 
@@ -3107,10 +3111,6 @@ button.dashboard-card:hover {
   max-height: calc(100dvh - 2rem);
   padding: var(--av-space-4);
   overflow: auto;
-  border: 1px solid var(--border-control);
-  border-radius: var(--av-radius-control);
-  background: var(--panel);
-  color: var(--text);
 }
 
 #global-search-results {

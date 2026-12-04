@@ -13,17 +13,15 @@ export function initGlobalSearch(document, openTopic) {
   const dialog = document.querySelector('#global-search')
   if (!dialog) return
 
-  const main = document.querySelector('#main-content')
+  const main = dialog.closest('main')
   const opener = document.querySelector('#global-search-open')
-  const input = dialog.querySelector('input')
-  const status = dialog.querySelector('[role="status"]')
-  const results = dialog.querySelector('#global-search-results')
+  const [input, status, results] = dialog.querySelectorAll('input, [role=status], #global-search-results')
   let catalog
 
   opener.addEventListener('click', () => {
-    if (dialog.open || main.inert || main.hasAttribute('inert')) return
+    if (dialog.open || main.closest('[inert]')) return
 
-    catalog ??= [...document.querySelectorAll('#structure-panel [data-category], #algorithm-panel [data-category]')].map((card) => {
+    catalog ??= Array.from(document.querySelectorAll(':is(#structure-panel, #algorithm-panel) [data-category]'), (card) => {
       const { dashboardOpen, structureTarget, algorithm, searchAlgorithm } = card.dataset
       const topic = dashboardOpen ?? (structureTarget ? `structure:${structureTarget}` : algorithm ? `sorting:${algorithm}` : `searching:${searchAlgorithm}`)
       const button = document.createElement('button')
@@ -49,9 +47,12 @@ export function initGlobalSearch(document, openTopic) {
     if (!dialog.open) return
 
     const query = normalize(input.value.trim())
-    const matches = query ? catalog.filter(([text]) => text.includes(query)).map(([, button]) => button) : []
+    const matches = []
+    for (const [text, button] of catalog) {
+      if (query && text.includes(query)) matches.push(button)
+    }
     results.replaceChildren(...matches)
-    status.textContent = query ? (matches.length ? `${matches.length} kết quả` : 'Không tìm thấy kết quả') : ''
+    status.textContent = matches.length ? `${matches.length} kết quả` : query && 'Không tìm thấy kết quả'
   })
 }
 
