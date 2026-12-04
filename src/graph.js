@@ -1,6 +1,7 @@
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
 import { createStepTools, getRunLabel } from './step-tools.js'
+import { appendText, createSvgElement } from './svg-dom.js'
 import { layoutGraph, GRAPH_LAYOUT } from './graph-layout.js'
 import {
   addEdge,
@@ -52,8 +53,6 @@ import {
   renderDfsTable,
 } from './graph-dfs-view.js'
 import { isTreeEdge } from './graph-traversal-view.js'
-
-const SVG_NS = 'http://www.w3.org/2000/svg'
 
 // Giới hạn của giao diện (tầng structures không giới hạn số đỉnh). 8 đỉnh = 8 vị trí của layout xếp tròn.
 const MAX_VERTICES = GRAPH_LAYOUT.slotCount
@@ -248,21 +247,6 @@ export function formatResult(step) {
   const degreeName = graph.directed ? 'deg ra' : 'deg'
   const base = `${degreeName}(${labelOf(graph, sourceId)}) = ${step.result}`
   return names.length > 0 ? `${base}: ${names.join(', ')}` : base
-}
-
-function createSvgElement(document, name, attributes = {}) {
-  const element = document.createElementNS(SVG_NS, name)
-  for (const [key, value] of Object.entries(attributes)) {
-    element.setAttribute(key, String(value))
-  }
-  return element
-}
-
-function appendText(document, parent, attributes, text) {
-  const element = createSvgElement(document, 'text', attributes)
-  element.textContent = text
-  parent.appendChild(element)
-  return element
 }
 
 function appendArrowMarker(document, defs, id) {
