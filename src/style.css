@@ -3578,11 +3578,14 @@ button.dashboard-card:hover {
   font-weight: 600;
 }
 
-.graph-panel-badge:not(:empty)::before {
+.graph-panel-badge:not(:empty)::before,
+.graph-row-badge:not(:empty)::before {
   content: '· ';
 }
 
-.graph-panel-frame {
+/* Hàng đợi là một dải ngang; dài hơn khung thì cuộn trong chính khung, không làm tràn trang. */
+.graph-panel-frame,
+.graph-bfs-queue-frame {
   max-width: 100%;
   overflow-x: auto;
 }
@@ -3619,11 +3622,6 @@ button.dashboard-card:hover {
   padding: 2px 6px;
   border: 2px solid var(--border);
   border-radius: 6px;
-}
-
-.graph-list-empty {
-  border-style: dotted;
-  color: var(--muted);
 }
 
 /* Đang đọc: viền dày + ▶; đã đọc: viền nét đứt (không chỉ đổi màu). */
@@ -3712,13 +3710,9 @@ button.dashboard-card:hover {
 }
 
 /* Dòng của thao tác đang chọn: viền trái dày + chữ "đang chọn" (không chỉ màu). */
-.graph-complexity-table tr.is-active th {
+.graph-complexity-table tr.is-active th,
+.graph-bfs-table tr.is-current th {
   border-left: 4px solid var(--state-active);
-}
-
-
-.graph-row-badge:not(:empty)::before {
-  content: '· ';
 }
 
 /* BFS: cạnh cây nét liền đậm, đỉnh trong hàng đợi vòng nét đứt (không chỉ đổi màu). */
@@ -3784,12 +3778,6 @@ button.dashboard-card:hover {
   margin-bottom: 12px;
 }
 
-/* Hàng đợi là một dải ngang; dài hơn khung thì cuộn trong chính khung, không làm tràn trang. */
-.graph-bfs-queue-frame {
-  max-width: 100%;
-  overflow-x: auto;
-}
-
 .graph-bfs-queue,
 .graph-bfs-order {
   display: flex;
@@ -3832,7 +3820,9 @@ button.dashboard-card:hover {
   font-weight: 700;
 }
 
-.graph-bfs-queue-tag {
+.graph-bfs-queue-tag,
+.graph-dfs-stack-time,
+.graph-dfs-stack-tag {
   color: var(--muted);
   font-size: 11px;
   white-space: nowrap;
@@ -3848,6 +3838,7 @@ button.dashboard-card:hover {
   border: 3px solid var(--state-active);
 }
 
+.graph-list-empty,
 .graph-bfs-queue-empty,
 .graph-bfs-order-empty {
   border-style: dotted;
@@ -3858,10 +3849,6 @@ button.dashboard-card:hover {
   min-width: 48px;
   padding: 2px 6px;
   text-align: center;
-}
-
-.graph-bfs-table tr.is-current th {
-  border-left: 4px solid var(--state-active);
 }
 
 /* Bảng mốc DFS có 5 cột nên chật hơn bảng BFS (3 cột). Ở 360px khung chỉ rộng 272px (257px khi có thanh cuộn máy bàn). Font mã là
@@ -3933,13 +3920,6 @@ button.dashboard-card:hover {
 
 .graph-dfs-stack-call {
   font-weight: 700;
-}
-
-.graph-dfs-stack-time,
-.graph-dfs-stack-tag {
-  color: var(--muted);
-  font-size: 11px;
-  white-space: nowrap;
 }
 
 .graph-dfs-stack-tag {
