@@ -75,7 +75,7 @@ test('retry nạp template thật rồi mới gắn một listener, reload trở
   }
 })
 
-test('đổi theme khi Bubble Sort đang chạy hoặc tạm dừng giữ nguyên trạng thái và focus', async () => {
+test('đổi theme và thu gọn/mở rộng sidebar khi Bubble Sort đang chạy hoặc tạm dừng giữ trạng thái và focus', async () => {
   await withFullApp(({ document, scheduler }) => {
     initTheme(document)
     SCREENS.find(({ name }) => name === 'sorting-detail').open(document)
@@ -87,6 +87,8 @@ test('đổi theme khi Bubble Sort đang chạy hoặc tạm dừng giữ nguyê
     const slider = find('#sort-step-slider')
     const bars = find('#array-bars')
     const picker = find('#sorting-section [data-learning-select]')
+    const collapse = find('#sidebar-collapse')
+    const layout = find('.app-layout')
     size.value = '8'
     find('#start-button').click()
     picker.value = 'complexity'
@@ -105,30 +107,57 @@ test('đổi theme khi Bubble Sort đang chạy hoặc tạm dừng giữ nguyê
       counters: ['#comparison-count', '#swap-count', '#shift-count', '#step-count', '#simulation-message']
         .map((id) => find(id).textContent),
       timer: [scheduler.pendingCount, scheduler.cancelCount, [...scheduler.scheduledDelays]],
+      title: document.title,
+      breadcrumb: find('.topbar .breadcrumb').textContent,
+      active: [...document.querySelectorAll('#sidebar [aria-current]')]
+        .map((item) => [item.dataset.page, item.getAttribute('aria-current')]),
     })
 
-    function assertPreserved(value) {
-      select.focus()
+    const elements = () => [
+      find('#theme-select'), find('#array-size'), find('input[name="sort-speed"][value="2"]'),
+      find('#sort-step-slider'), find('#array-bars'), find('#sorting-section [data-learning-select]'),
+      find('#sidebar-collapse'), find('#sidebar .nav-item[aria-current="page"]'), ...bars.children,
+    ]
+
+    function assertPreserved(control, action) {
+      control.focus()
       const before = snapshot()
-      const elements = [select, size, speed, slider, bars, picker, ...bars.children]
-      choose(document, value)
+      const previous = elements()
+      action()
       assert.deepEqual(snapshot(), before)
-      const current = [find('#theme-select'), find('#array-size'), find('input[name="sort-speed"][value="2"]'),
-        find('#sort-step-slider'), find('#array-bars'), find('#sorting-section [data-learning-select]'), ...bars.children]
-      assert.ok(elements.every((element, index) => element === current[index]), 'DOM giữ nguyên định danh')
-      assert.ok(document.activeElement === select, 'focus vẫn ở bộ chọn')
+      const current = elements()
+      assert.ok(previous.length === current.length && previous.every((element, index) => element === current[index]),
+        'DOM giữ nguyên định danh')
+      assert.ok(document.activeElement === control, `focus vẫn ở #${control.id}`)
     }
 
+    function assertSidebarToggle() {
+      const expanded = collapse.getAttribute('aria-expanded')
+      assert.ok(expanded === 'true' || expanded === 'false')
+      const theme = document.documentElement.getAttribute('data-theme')
+      const choice = select.value
+      assertPreserved(collapse, () => collapse.click())
+      assert.equal(collapse.getAttribute('aria-expanded'), expanded === 'true' ? 'false' : 'true')
+      assert.equal(layout.classList.contains('is-sidebar-collapsed'), expanded === 'true')
+      assert.equal(document.documentElement.getAttribute('data-theme'), theme)
+      assert.equal(select.value, choice)
+    }
+
+    assert.deepEqual(snapshot().active, [['sorting', 'page']])
     find('#run-sort').click()
     assert.equal(scheduler.pendingCount, 1)
-    assertPreserved('dark')
+    assertPreserved(select, () => choose(document, 'dark'))
+    assertSidebarToggle()
+    assertSidebarToggle()
     const step = slider.value
     scheduler.advance(BASE_DELAY / 2)
     assert.notEqual(slider.value, step, 'timer tiếp tục từ bước đang chạy')
     find('#pause-sort').click()
     assert.equal(scheduler.pendingCount, 0)
-    assertPreserved('light')
-    assertPreserved('system')
+    assertPreserved(select, () => choose(document, 'light'))
+    assertSidebarToggle()
+    assertSidebarToggle()
+    assertPreserved(select, () => choose(document, 'system'))
     find('#run-sort').click()
     assert.equal(scheduler.pendingCount, 1)
   })

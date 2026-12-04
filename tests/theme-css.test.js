@@ -37,8 +37,11 @@ test('khai báo System sớm và có fallback Light khi thiếu light-dark()', (
   }
 })
 
-test('bộ chọn có nhãn, ở ngoài topbar, dùng kích thước chạm và vòng focus hiện hành', () => {
-  assert.ok(/<\/header>\s*<label class="theme-picker">\s*Giao diện\s*<select id="theme-select">/.test(template))
+test('một bộ chọn có nhãn nằm sau breadcrumb trong topbar, giữ kích thước chạm và focus', () => {
+  assert.equal([...template.matchAll(/\bid="theme-select"/g)].length, 1)
+  const topbar = template.match(/<main[^>]*id="main-content"[^>]*>\s*<header class="topbar">([\s\S]*?)<\/header>/)?.[1]
+  assert.ok(topbar)
+  assert.match(topbar, /<ol class="breadcrumb">[\s\S]*?<\/ol>\s*<\/nav>\s*<label class="theme-picker">\s*Giao diện\s*<select id="theme-select">[\s\S]*?<\/select>\s*<\/label>/)
   assert.ok(/<option value="light">Sáng<\/option>\s*<option value="dark">Tối<\/option>\s*<option value="system" selected>Hệ thống<\/option>/.test(template))
   assert.deepEqual(declarationValues(css, '.theme-picker select', 'min-height'), ['44px'])
   assert.deepEqual(declarationValues(css, '.theme-picker select', 'min-width'), ['44px'])
