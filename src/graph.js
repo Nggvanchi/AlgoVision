@@ -1,3 +1,4 @@
+import { setText } from './dom-helpers.js'
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
 import { bindPlaybackControls, createStepTools } from './step-tools.js'
@@ -687,9 +688,6 @@ export function initGraph(document, options = {}) {
   })
 
   const isRunning = () => simulation.getSnapshot().state === 'running'
-  const setText = (element, text) => {
-    if (element) element.textContent = text
-  }
 
   function getSelectedOperation() {
     return graphOperations[operationSelect.value] ? operationSelect.value : 'has-edge'

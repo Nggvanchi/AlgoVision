@@ -1,3 +1,4 @@
+import { fillText, setText } from './dom-helpers.js'
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
 import { bindPlaybackControls, createStepTools } from './step-tools.js'
@@ -465,12 +466,6 @@ export function initHashTable(document, options = {}) {
     return createHashStepFactory(getSelectedOperation(), null)({ table: committedTable, message: idleMessage })
   }
 
-  function fillText(cells, values) {
-    for (const [key, element] of Object.entries(cells)) {
-      if (element) element.textContent = values[key] ?? ''
-    }
-  }
-
   // Mã giả, Big-O và lý thuyết chỉ vẽ lại khi đổi thao tác hoặc chiến lược; mỗi bước chỉ đổi dòng được tô.
   function renderOperationInfo(step) {
     const { strategy } = step.table
@@ -514,10 +509,6 @@ export function initHashTable(document, options = {}) {
     if (frame.scrollHeight > frame.clientHeight) {
       frame.scrollTop = Math.max(0, target.y - frame.clientHeight / 2)
     }
-  }
-
-  function setText(element, text) {
-    if (element) element.textContent = text
   }
 
   // Mọi số liệu đọc từ bảng của BƯỚC ĐANG HIỂN THỊ, không từ bảng đã chốt.

@@ -5,7 +5,7 @@ import { generateInsertionSortSteps, insertionSortPseudocode } from './algorithm
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
 import { getBarStateClasses } from './sorting-bar-state.js'
-import { createStepTools } from './step-tools.js'
+import { createStepTools, getRunLabel } from './step-tools.js'
 
 export function initSorting(options = {}) {
   const arrayBars = document.querySelector('#array-bars')
@@ -140,13 +140,6 @@ export function initSorting(options = {}) {
     scheduler: options.scheduler,
   })
 
-  function getRunLabel(runMode) {
-    if (runMode === 'resume') return 'Tiếp tục'
-    if (runMode === 'restart') return 'Chạy lại'
-
-    return `Chạy ${algorithmConfig[selectedAlgorithm].name}`
-  }
-
   function generateArray(size) {
     const result = []
 
@@ -212,7 +205,7 @@ export function initSorting(options = {}) {
     simulationMessage.textContent = step.message
     arrayCount.textContent = `${numbers.length} phần tử`
 
-    runButton.textContent = getRunLabel(controls.runMode)
+    runButton.textContent = getRunLabel(controls.runMode, `Chạy ${algorithmConfig[selectedAlgorithm].name}`)
     runButton.disabled = !controls.run
     pauseButton.disabled = !controls.pause
     stepButton.disabled = !controls.next

@@ -5,10 +5,10 @@ export const BASE_DELAY = 650
 
 const stepText = (index, count) => `Bước ${count === 0 ? 0 : index + 1}/${count}`
 
-export function getRunLabel(runMode) {
+export function getRunLabel(runMode, startLabel = 'Chạy minh họa') {
   if (runMode === 'resume') return 'Tiếp tục'
   if (runMode === 'restart') return 'Chạy lại'
-  return 'Chạy minh họa'
+  return startLabel
 }
 
 export function bindPlaybackControls(nextButton, previousButton, runButton, pauseButton, simulation) {

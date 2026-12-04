@@ -1,4 +1,5 @@
 
+import { readInsertValue, showStatus } from './dom-helpers.js'
 import {
   pushStackElement,
   popStackElement,
@@ -29,6 +30,7 @@ export function initStack(document = window.document) {
     )
   }
 
+  const { status } = elements
   let stack = [...INITIAL_STACK]
 
   function render() {
@@ -65,36 +67,15 @@ export function initStack(document = window.document) {
     })
   }
 
-  function readValue() {
-    const rawValue = elements.input.value.trim()
-
-    if (rawValue === '') {
-      throw new TypeError('Vui lòng nhập giá trị cần thêm.')
-    }
-
-    const value = Number(rawValue)
-
-    if (!Number.isFinite(value)) {
-      throw new TypeError('Giá trị phải là số hữu hạn.')
-    }
-
-    return value
-  }
-
-  function showStatus(message, isError = false) {
-    elements.status.textContent = message
-    elements.status.classList.toggle('is-error', isError)
-  }
-
   elements.pushButton.addEventListener('click', () => {
     try {
-      const value = readValue()
+      const value = readInsertValue(elements.input)
       stack = pushStackElement(stack, value)
       render()
-      showStatus(`Đã Push ${value} vào Stack.`)
+      showStatus(status, `Đã Push ${value} vào Stack.`)
       elements.input.value = ''
     } catch (error) {
-      showStatus(error.message, true)
+      showStatus(status, error.message, true)
     }
   })
 
@@ -103,30 +84,30 @@ export function initStack(document = window.document) {
       const result = popStackElement(stack)
       stack = result.stack
       render()
-      showStatus(`Đã Pop phần tử ${result.poppedValue}.`)
+      showStatus(status, `Đã Pop phần tử ${result.poppedValue}.`)
     } catch (error) {
-      showStatus(error.message, true)
+      showStatus(status, error.message, true)
     }
   })
 
   elements.peekButton.addEventListener('click', () => {
     try {
       const value = peekStackElement(stack)
-      showStatus(`Phần tử trên đỉnh Stack là ${value}.`)
+      showStatus(status, `Phần tử trên đỉnh Stack là ${value}.`)
     } catch (error) {
-      showStatus(error.message, true)
+      showStatus(status, error.message, true)
     }
   })
 
   elements.resetButton.addEventListener('click', () => {
     stack = [...INITIAL_STACK]
     render()
-    showStatus('Đã khôi phục Stack ban đầu.')
+    showStatus(status, 'Đã khôi phục Stack ban đầu.')
     elements.input.value = ''
   })
 
   render()
-  showStatus('Stack Visualizer đã sẵn sàng.')
+  showStatus(status, 'Stack Visualizer đã sẵn sàng.')
 
   return {
     getStack() {
