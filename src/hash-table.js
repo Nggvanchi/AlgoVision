@@ -1,6 +1,7 @@
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
 import { createStepTools, getRunLabel } from './step-tools.js'
+import { appendText, createSvgElement } from './svg-dom.js'
 import { computeHashTableLayout, HASH_TABLE_LAYOUT, scrollTargetFor } from './hash-table-layout.js'
 import {
   buildHashTable,
@@ -27,8 +28,6 @@ import {
   generateHashTableDeleteSteps,
   probingDeletePseudocode,
 } from './algorithms/hashTableDelete.js'
-
-const SVG_NS = 'http://www.w3.org/2000/svg'
 
 // Giới hạn của giao diện (tầng cấu trúc chỉ yêu cầu khóa nguyên).
 const MIN_KEY = 0
@@ -200,23 +199,6 @@ export function describeTable(table) {
     + `hệ số tải ${formatLoadFactor(loadFactor(table))}`
 
   return table.strategy === 'probing' ? `${base}, ${countTombstones(table)} tombstone.` : `${base}.`
-}
-
-function createSvgElement(document, name, attributes = {}) {
-  const element = document.createElementNS(SVG_NS, name)
-
-  for (const [key, value] of Object.entries(attributes)) {
-    element.setAttribute(key, String(value))
-  }
-
-  return element
-}
-
-function appendText(document, parent, attributes, text) {
-  const element = createSvgElement(document, 'text', attributes)
-  element.textContent = text
-  parent.appendChild(element)
-  return element
 }
 
 // Ô đầu của hàng: chaining hiện "∅" khi chain rỗng; probing hiện "—" (trống) hoặc "DEL" (tombstone).

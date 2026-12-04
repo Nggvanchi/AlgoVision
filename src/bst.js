@@ -1,6 +1,7 @@
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
 import { createStepTools, getRunLabel } from './step-tools.js'
+import { createSvgElement } from './svg-dom.js'
 import { computeTreeLayout, TREE_LAYOUT } from './tree-layout.js'
 import {
   buildTree,
@@ -17,8 +18,6 @@ import { generateBstDeleteSteps, bstDeletePseudocode } from './algorithms/bstDel
 import { generateBstTraversalSteps, bstTraversalPseudocode } from './algorithms/bstTraversal.js'
 import { generateBstMinMaxSteps, bstMinMaxPseudocode } from './algorithms/bstMinMax.js'
 import { generateBstHeightSteps, bstHeightPseudocode } from './algorithms/bstHeight.js'
-
-const SVG_NS = 'http://www.w3.org/2000/svg'
 
 // Giới hạn của giao diện (tầng cấu trúc chỉ yêu cầu số nguyên).
 const MAX_NODES = 15
@@ -189,16 +188,6 @@ export const bstOperations = {
 }
 
 const TRAVERSAL_OPERATIONS = new Set(['inorder', 'preorder', 'postorder'])
-
-function createSvgElement(document, name, attributes = {}) {
-  const element = document.createElementNS(SVG_NS, name)
-
-  for (const [key, value] of Object.entries(attributes)) {
-    element.setAttribute(key, String(value))
-  }
-
-  return element
-}
 
 // Vẽ cây của một bước vào SVG. Id không có trong tree.nodes (nếu có) bị bỏ qua, không tô.
 export function renderBstTree(svg, step) {
