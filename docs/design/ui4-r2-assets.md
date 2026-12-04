@@ -25,3 +25,12 @@ Phosphor Regular v2.0.8, MIT. Chỉ nhập thuộc tính `d` của các path và
 | `graph.svg` | `icon-structure-graph` | 754 | `350b0bd201a366a9045a08325effc4a1adc81cbc` | `0a863bd9d39960eb220400400332ee1b3ada0e6ce309b89b202bb0784e4e28aa` |
 | `caret-left.svg` | `icon-chevron` | 200 | `c68102c99751557b2777c9d243efdda603ec17f6` | `623bf248fe21a8170344e168aaac2e174119cea5d7c5d0fb0dc84f581009475f` |
 | `list.svg` | `icon-menu` | 253 | `88254fb074f7bb4647338813fadc7610680f286c` | `fb1851842c74b40a3f42ce3d6ae0e67ede556b624218e79c0f4ead7d9ceec51f` |
+
+## Bổ sung UI4-R3
+
+Hai symbol mới dùng path Phosphor Regular cùng commit pin và giấy phép MIT hiện hành.
+
+| Nguồn | Symbol | Bytes | Git blob SHA-1 | SHA-256 |
+|---|---|---:|---|---|
+| `circle-half.svg` | `icon-theme` | 396 | `7c8d2d45bec38f0800dea13c62680957db1d63b4` | `4e5376acc240190bf951be566c4649b69936c928f679eba6793412295bb90736` |
+| `lightning.svg` | `icon-motion` | 376 | `b902b047da37322284a582bad55d5c4ace258827` | `3a50c776266b21812f8ec5b5a841a81f54aa942569a31eb03a36fb0a5bfbe66e` |

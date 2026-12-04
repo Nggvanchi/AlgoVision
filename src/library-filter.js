@@ -16,10 +16,11 @@ export function initGlobalSearch(document, openTopic) {
   const main = dialog.closest('main')
   const opener = document.querySelector('#global-search-open')
   const [input, status, results] = dialog.querySelectorAll('input, [role=status], #global-search-results')
+  const focusOptions = { preventScroll: true }
   let catalog
 
-  opener.addEventListener('click', () => {
-    if (dialog.open || main.closest('[inert]')) return
+  function open(trigger) {
+    if (main.closest('[inert]') || document.querySelector('dialog[open]')) return
 
     catalog ??= Array.from(document.querySelectorAll(':is(#structure-panel, #algorithm-panel) [data-category]'), (card) => {
       const { dashboardOpen, structureTarget, algorithm, searchAlgorithm } = card.dataset
@@ -28,22 +29,46 @@ export function initGlobalSearch(document, openTopic) {
       button.type = 'button'
       button.className = 'dashboard-chip'
       button.textContent = card.querySelector('h4, .structure-card-title').textContent.trim()
-      button.addEventListener('click', () => {
+      button.onclick = () => {
         dialog.close()
         openTopic(topic)
-        main.focus({ preventScroll: true })
-      })
+        main.focus(focusOptions)
+      }
       return [cardText(card), button]
     })
 
     // Dialog native trả focus về phần tử đang giữ focus lúc gọi showModal().
-    opener.focus({ preventScroll: true })
+    trigger?.focus(focusOptions)
     dialog.showModal()
     input.focus()
-  })
+    return true
+  }
 
-  dialog.querySelector('#global-search-close').addEventListener('click', () => dialog.close())
-  input.addEventListener('input', () => {
+  opener.onclick = () => open(opener)
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && !event.defaultPrevented
+      && event.key.toLowerCase() === 'k' && !event.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')
+      && open()) event.preventDefault()
+  })
+  dialog.onkeydown = (event) => {
+    const { key, target } = event
+    const first = results.firstElementChild
+    if (key === 'Enter' && target === input && first && !event.isComposing) {
+      event.preventDefault()
+      first.click()
+    }
+    if (target === input || target.parentElement === results) {
+      const next = key === 'ArrowDown' ? (target === input ? first : target.nextElementSibling)
+        : key === 'ArrowUp' && target !== input && (target.previousElementSibling ?? input)
+      if (next) {
+        event.preventDefault()
+        next.focus()
+      }
+    }
+  }
+
+  dialog.querySelector('#global-search-close').onclick = () => dialog.close()
+  input.oninput = () => {
     if (!dialog.open) return
 
     const query = normalize(input.value.trim())
@@ -53,7 +78,7 @@ export function initGlobalSearch(document, openTopic) {
     }
     results.replaceChildren(...matches)
     status.textContent = matches.length ? `${matches.length} kết quả` : query && 'Không tìm thấy kết quả'
-  })
+  }
 }
 
 export function initLibraryFilter(document, { scheduler = {

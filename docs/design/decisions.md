@@ -52,3 +52,9 @@ Nguồn thiết kế: `docs/design/spec.md` (chép văn bản từ `AlgoVision S
 ## 32 · UI4-R2 — Typography và icon nền
 
 Dùng Plus Jakarta Sans biến thiên cho giao diện và Phosphor Regular cho 13 symbol điều hướng. Giữ JetBrains Mono, logo AlgoVision, kích thước icon, tên truy cập, palette và bố cục hiện hành. [Manifest asset và giấy phép](ui4-r2-assets.md)
+
+## 33 · UI4-R3 — Tùy chọn giao diện và tìm chủ đề
+
+Nút Giao diện chuyển Hệ thống → Sáng → Tối → Hệ thống. Nút Giảm chuyển động giữ nguyên trạng thái phát mô phỏng và tôn trọng ưu tiên hệ điều hành. Cả hai đặt lại khi tải trang. Ctrl+K hoặc Cmd+K mở hộp thoại tìm chủ đề khi không nhập liệu và không có hộp thoại hoặc drawer đang mở. Kết quả lấy từ 14 thẻ Thư viện, theo thứ tự hiện hành. Giữ một danh sách để điều hướng bằng phím mũi tên.
+
+Dashboard làm rõ thứ bậc tiêu đề và CTA. Sorting và Searching giữ bề mặt workspace, dùng đường viền liền. Không áp dụng nền và viền trong suốt của PR #145 vì viền ô Searching mặc định trên nền Light giảm từ 1,30:1 xuống 1,23:1. UI4-R3 dùng viền điều khiển hiện có cho các ô này. Graph làm rõ bề mặt canvas và cho kết quả BFS/DFS tự ngắt dòng. Hình học responsive và hiển thị trình duyệt vẫn NOT VERIFIED.

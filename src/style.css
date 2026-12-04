@@ -225,9 +225,26 @@
   gap: var(--av-space-2);
 }
 
-.theme-picker select {
+.theme-picker button {
+  display: inline-grid;
+  place-items: center;
   min-width: 44px;
   max-width: 100%;
+  cursor: pointer;
+}
+
+.theme-picker svg,
+#global-search-open svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  stroke: none;
+}
+
+:root[data-theme] #theme-toggle,
+#motion-toggle[aria-pressed="true"] {
+  background: var(--av-nav-active-bg);
+  color: var(--av-nav-active-text);
 }
 
 body {
@@ -1089,6 +1106,15 @@ button.structure-card:hover {
   }
 }
 
+:root[data-motion],
+:root[data-motion] *,
+:root[data-motion] *::before,
+:root[data-motion] *::after {
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+}
+
 /* Khu vực hiển thị mảng dữ liệu */
 .visualizer-placeholder {
   display: block;
@@ -1401,7 +1427,7 @@ button.structure-card:hover {
   font-weight: 600;
 }
 
-.theme-picker select,
+.theme-picker button,
 .learning-panel-picker select {
   min-height: 44px;
   border: 1px solid var(--border-control);
@@ -1675,7 +1701,7 @@ button.structure-card:hover {
   min-height: 56px;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-control);
   border-radius: 8px;
   font-weight: 600;
   transition: background-color 160ms, border-color 160ms;
@@ -2657,6 +2683,8 @@ button.structure-card:focus-visible,
   gap: 32px;
   align-items: center;
   padding: 32px;
+  border-radius: 16px;
+  background: var(--panel);
 }
 
 .dashboard-hero h2 {
@@ -2669,7 +2697,7 @@ button.structure-card:focus-visible,
 }
 
 .dashboard-description {
-  max-width: 760px;
+  max-width: 52ch;
   margin: 0 0 24px;
   color: var(--text-muted);
   font-size: var(--av-fs-body);
@@ -2704,6 +2732,15 @@ button.structure-card:focus-visible,
 .dashboard-primary-button:hover {
   border-color: var(--av-primary-hover);
   background: var(--av-primary-hover);
+}
+
+.dashboard-primary-button {
+  font-weight: 700;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 120ms cubic-bezier(.2, .7, .3, 1);
+}
+
+.dashboard-primary-button:active {
+  transform: translateY(1px);
 }
 
 /* Nút viền: viền điều khiển là --border-control (quyết định 12), nền trong suốt, hover nền --av-surface-2 */
@@ -2856,12 +2893,13 @@ button.dashboard-card:hover {
 .dashboard-card-title {
   font-size: var(--av-fs-h3);
   font-weight: 700;
+  line-height: 1.35;
 }
 
 .dashboard-card-description {
   color: var(--text-muted);
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.55;
 }
 
 .dashboard-quick {
@@ -3028,6 +3066,34 @@ button.dashboard-card:hover {
   max-height: calc(100dvh - 2rem);
   padding: var(--av-space-4);
   overflow: auto;
+}
+
+#global-search::backdrop {
+  background: rgba(5, 5, 10, 0.58);
+}
+
+#global-search-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--av-space-2);
+}
+
+#global-search-query {
+  max-width: none;
+}
+
+#global-search [role="status"] {
+  color: var(--muted);
+  margin-block: var(--av-space-2);
+}
+
+#global-search-results button {
+  text-align: start;
+  border-radius: var(--av-radius-control);
+}
+
+#global-search-close {
+  margin-top: var(--av-space-3);
 }
 
 #global-search-results {
@@ -3416,13 +3482,21 @@ button.dashboard-card:hover {
 
 /* ===== Graph ===== */
 .graph-edit-actions {
-  margin: 12px 0;
+  margin: var(--av-space-3) 0 var(--av-space-4);
 }
 
 /* SVG 300×300 theo viewBox: khung hẹp hơn (360px) thì co lại cho vừa (tọa độ layout giữ nguyên);
    khung vẫn overflow: auto để không bao giờ làm tràn trang. */
 .graph-frame {
   overflow: auto;
+  border-color: var(--av-border-strong);
+  background: var(--panel);
+}
+
+#graph-result {
+  font-size: var(--av-fs-body);
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .graph-svg {
@@ -3949,6 +4023,10 @@ button.dashboard-card:hover {
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-items: start;
+}
+
+:where(#sorting-section, #search-section) .visualizer-workspace {
+  border-style: solid;
 }
 
 .visualizer-stage,

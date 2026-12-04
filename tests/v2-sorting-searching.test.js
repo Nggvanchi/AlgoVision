@@ -26,6 +26,17 @@ test('v2-3a: toolbar tự xuống hàng, input/select co được trong khung h�
   assert.equal(value('.search-toolbar input', 'color'), 'var(--text)')
 })
 
+test('workspace Sorting/Searching giữ nền và hình học, ô Searching chưa xét có viền đạt 3:1', () => {
+  const workspace = ':where(#sorting-section, #search-section) .visualizer-workspace'
+  const overrides = rules.filter(({ selectors }) => selectors.includes(workspace)).flatMap(({ declarations }) => declarations)
+  assert.deepEqual(overrides.map(({ property, value }) => [property, value]), [['border-style', 'solid']])
+  assert.equal(value('.visualizer-placeholder', 'background'), 'var(--panel)')
+  const border = value('.search-cell', 'border').split(' ').at(-1)
+  assert.equal(border, 'var(--border-control)')
+  assert.ok(contrastRatio(resolve(border), resolve(tokens.get('--panel'))) >= 3)
+  assert.ok(contrastRatio(resolve(border), '#191c27') >= 3)
+})
+
 test('v2-3a: nhãn cột tối thiểu 12px, ba hàng nhãn mobile nằm ngoài chân cột', () => {
   assert.equal(value('.bar-value', 'font-size'), '12px', 'nhãn cột phải đọc được ở 12px')
   assert.equal(value('.array-bars', 'padding'), '24px 12px 56px')
