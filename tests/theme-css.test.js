@@ -37,15 +37,17 @@ test('khai báo System sớm và có fallback Light khi thiếu light-dark()', (
   }
 })
 
-test('một bộ chọn có nhãn nằm sau breadcrumb trong topbar, giữ kích thước chạm và focus', () => {
-  assert.equal([...template.matchAll(/\bid="theme-select"/g)].length, 1)
+test('hai nút theme và motion sau breadcrumb, giữ vùng chạm và focus', () => {
   const topbar = template.match(/<main[^>]*id="main-content"[^>]*>\s*<header class="topbar">([\s\S]*?)<\/header>/)?.[1]
   assert.ok(topbar)
-  assert.match(topbar, /<ol class="breadcrumb">[\s\S]*?<\/ol>\s*<\/nav>\s*<label class="theme-picker">\s*Giao diện\s*<select id="theme-select">[\s\S]*?<\/select>\s*<\/label>/)
-  assert.ok(/<option value="light">Sáng<\/option>\s*<option value="dark">Tối<\/option>\s*<option value="system" selected>Hệ thống<\/option>/.test(template))
-  assert.deepEqual(declarationValues(css, '.theme-picker select', 'min-height'), ['44px'])
-  assert.deepEqual(declarationValues(css, '.theme-picker select', 'min-width'), ['44px'])
-  assert.deepEqual(declarationValues(css, '.theme-picker select', 'max-width'), ['100%'])
+  assert.match(topbar, /<ol class="breadcrumb">[\s\S]*?<\/ol>\s*<\/nav>\s*<div class="theme-picker">/)
+  for (const id of ['theme-toggle', 'motion-toggle']) {
+    assert.equal([...template.matchAll(new RegExp(`id="${id}"`, 'g'))].length, 1)
+    assert.match(topbar, new RegExp(`<button type="button" id="${id}" aria-label="[^"]+"`))
+  }
+  assert.deepEqual(declarationValues(css, '.theme-picker button', 'min-height'), ['44px'])
+  assert.deepEqual(declarationValues(css, '.theme-picker button', 'min-width'), ['44px'])
+  assert.deepEqual(declarationValues(css, '.theme-picker button', 'max-width'), ['100%'])
   assert.deepEqual(declarationValues(css, ':focus-visible', 'outline'), ['2px solid var(--av-focus)'])
   assert.match(main, /function startApp\(\)\s*\{[^}]*\binitTheme\(document\)/)
   assert.match(main, /bootApp\([^\n]*\{ start: startApp \}\)/)
@@ -127,4 +129,49 @@ test('Dark giữ tương phản tốc độ khi hover/checked/focus và bộ ch�
     [paint(learning, 'color'), panel, 4.5],
     [resolve(value(learning, 'border').split(' ').at(-1), 'dark'), panel, 3],
   ]) assert.ok(contrastRatio(foreground, background) >= min, `${foreground}/${background} cần đạt ${min}:1`)
+})
+
+test('Motion giảm transition và cuộn ở root, drawer, overlay và pseudo-elements, giữ media OS', () => {
+  const preferences = rules.find(({ selectors }) => selectors.includes(':root[data-motion] *'))
+  assert.deepEqual(preferences.selectors, [':root[data-motion]', ':root[data-motion] *', ':root[data-motion] *::before', ':root[data-motion] *::after'])
+  const os = rules.find(({ media, selectors }) => media === '@media (prefers-reduced-motion: reduce)' && selectors.includes('*'))
+  assert.deepEqual(preferences.declarations, os.declarations)
+})
+
+test('Bề mặt Palette, Dashboard và Graph giữ tương phản ở Light/Dark', () => {
+  const value = (selector, property) => declarationValues(css, selector, property).at(-1)
+  for (const scheme of ['light', 'dark']) {
+    const canvas = resolve(value('.graph-frame', 'background'), scheme)
+    const panel = color('--panel', scheme)
+    const page = color('--av-bg', scheme)
+    const palette = resolve(value('#global-search', 'background'), scheme)
+    const input = resolve(value('.library-search-input', 'background'), scheme)
+    const hero = resolve(value('.dashboard-hero', 'background'), scheme)
+    const focus = color('--av-focus', scheme)
+    const pairs = [
+      ['chữ hộp thoại', value('#global-search', 'color'), palette, 4.5],
+      ['trạng thái kết quả', value('#global-search [role="status"]', 'color'), palette, 4.5],
+      ['nút kết quả', value('.dashboard-chip', 'color'), palette, 4.5],
+      ['nút kết quả hover', value('.dashboard-chip', 'color'), color('--av-surface-2', scheme), 4.5],
+      ['viền ô tìm', value('.library-search-input', 'border').split(' ').at(-1), input, 3],
+      ['gợi ý nhập', value('.library-search-input::placeholder', 'color'), input, 4.5],
+      ['focus hộp thoại', focus, palette, 3],
+      ['focus opener', focus, page, 3],
+      ['mô tả Dashboard', value('.dashboard-description', 'color'), hero, 4.5],
+      ['CTA Dashboard', '#fff', color('--av-primary', scheme), 4.5],
+      ['focus CTA Dashboard', focus, hero, 3],
+      ['chữ kết quả Graph', value('.stat-card strong', 'color'), panel, 4.5],
+      ['viền canvas Graph', value('.graph-frame', 'border-color'), panel, 3],
+      ['nhãn canvas Graph', value('.graph-vertex-label', 'fill'), color('--panel-hover', scheme), 4.5],
+      ['Graph trống', value('.graph-empty', 'fill'), canvas, 4.5],
+      ['dấu đỉnh đang xét', value('.graph-vertex-marker', 'fill'), canvas, 4.5],
+      ['cạnh Graph', value('.graph-edge', 'stroke'), canvas, 3],
+      ['cạnh Graph đang xét', value('.graph-edge.is-current', 'stroke'), canvas, 3],
+      ['vòng Graph hoàn tất', value('.graph-vertex-ring', 'stroke'), canvas, 3],
+    ]
+    for (const [role, foreground, background, minimum] of pairs) {
+      const ratio = contrastRatio(resolve(foreground, scheme), background)
+      assert.ok(ratio >= minimum, `${scheme} ${role}: ${ratio.toFixed(2)}:1 < ${minimum}:1`)
+    }
+  }
 })

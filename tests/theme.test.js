@@ -12,9 +12,10 @@ const template = readFileSync(new URL('../public/templates/app.html', import.met
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
 
 function choose(document, value) {
-  const select = document.querySelector('#theme-select')
-  select.value = value
-  select.dispatchEvent(new document.defaultView.Event('change', { bubbles: true }))
+  const button = document.querySelector('#theme-toggle')
+  const theme = () => document.documentElement.getAttribute('data-theme') ?? 'system'
+  for (let attempts = 0; attempts < 3 && theme() !== value; attempts++) button.click()
+  assert.equal(theme(), value)
 }
 
 test('retry nạp template thật rồi mới gắn một listener, reload trở về System', async () => {
@@ -46,9 +47,9 @@ test('retry nạp template thật rồi mới gắn một listener, reload trở
     assert.equal(attempts, 3)
 
     const root = document.documentElement
-    const select = document.querySelector('#theme-select')
+    const select = document.querySelector('#theme-toggle')
     assert.ok(select)
-    assert.equal(select.value, 'system')
+    assert.equal(select.getAttribute('aria-label'), 'Giao diện: Hệ thống. Chuyển sang Sáng')
     assert.equal(root.getAttribute('data-theme'), null)
 
     const writes = []
@@ -67,7 +68,7 @@ test('retry nạp template thật rồi mới gắn một listener, reload trở
     choose(document, 'dark')
 
     await boot(reload.document, ok, () => initTheme(reload.document))
-    assert.equal(reload.document.querySelector('#theme-select').value, 'system')
+    assert.match(reload.document.querySelector('#theme-toggle').getAttribute('aria-label'), /Hệ thống/)
     assert.equal(reload.document.documentElement.getAttribute('data-theme'), null)
   } finally {
     await window.happyDOM.close()
@@ -81,7 +82,8 @@ test('đổi theme và thu gọn/mở rộng sidebar khi Bubble Sort đang chạ
     SCREENS.find(({ name }) => name === 'sorting-detail').open(document)
 
     const find = (selector) => document.querySelector(selector)
-    const select = find('#theme-select')
+    const select = find('#theme-toggle')
+    const motion = find('#motion-toggle')
     const size = find('#array-size')
     const speed = find('input[name="sort-speed"][value="2"]')
     const slider = find('#sort-step-slider')
@@ -114,7 +116,7 @@ test('đổi theme và thu gọn/mở rộng sidebar khi Bubble Sort đang chạ
     })
 
     const elements = () => [
-      find('#theme-select'), find('#array-size'), find('input[name="sort-speed"][value="2"]'),
+      find('#theme-toggle'), motion, find('#array-size'), find('input[name="sort-speed"][value="2"]'),
       find('#sort-step-slider'), find('#array-bars'), find('#sorting-section [data-learning-select]'),
       find('#sidebar-collapse'), find('#sidebar .nav-item[aria-current="page"]'), ...bars.children,
     ]
@@ -135,18 +137,20 @@ test('đổi theme và thu gọn/mở rộng sidebar khi Bubble Sort đang chạ
       const expanded = collapse.getAttribute('aria-expanded')
       assert.ok(expanded === 'true' || expanded === 'false')
       const theme = document.documentElement.getAttribute('data-theme')
-      const choice = select.value
+      const choice = select.getAttribute('aria-label')
       assertPreserved(collapse, () => collapse.click())
       assert.equal(collapse.getAttribute('aria-expanded'), expanded === 'true' ? 'false' : 'true')
       assert.equal(layout.classList.contains('is-sidebar-collapsed'), expanded === 'true')
       assert.equal(document.documentElement.getAttribute('data-theme'), theme)
-      assert.equal(select.value, choice)
+      assert.equal(select.getAttribute('aria-label'), choice)
     }
 
     assert.deepEqual(snapshot().active, [['sorting', 'page']])
     find('#run-sort').click()
     assert.equal(scheduler.pendingCount, 1)
     assertPreserved(select, () => choose(document, 'dark'))
+    assertPreserved(motion, () => motion.click())
+    assert.equal(motion.getAttribute('aria-pressed'), 'true')
     assertSidebarToggle()
     assertSidebarToggle()
     const step = slider.value
@@ -155,10 +159,46 @@ test('đổi theme và thu gọn/mở rộng sidebar khi Bubble Sort đang chạ
     find('#pause-sort').click()
     assert.equal(scheduler.pendingCount, 0)
     assertPreserved(select, () => choose(document, 'light'))
+    assertPreserved(motion, () => motion.click())
+    assert.equal(motion.getAttribute('aria-pressed'), 'false')
     assertSidebarToggle()
     assertSidebarToggle()
     assertPreserved(select, () => choose(document, 'system'))
     find('#run-sort').click()
     assert.equal(scheduler.pendingCount, 1)
+  })
+})
+
+test('Motion tôn trọng OS reduce, giữ lựa chọn riêng trong phiên và phản ánh trạng thái hiệu lực', async () => {
+  await withFullApp(({ document, window }) => {
+    const media = new window.EventTarget()
+    media.matches = true
+    window.matchMedia = (query) => {
+      assert.equal(query, '(prefers-reduced-motion: reduce)')
+      return media
+    }
+    initTheme(document)
+    const motion = document.querySelector('#motion-toggle')
+    const root = document.documentElement
+    motion.focus()
+    assert.equal(motion.getAttribute('aria-pressed'), 'true')
+    assert.match(motion.getAttribute('aria-label'), /theo hệ thống/)
+    motion.click()
+    assert.equal(root.hasAttribute('data-motion'), false)
+    assert.ok(document.activeElement === motion)
+    media.matches = false
+    media.dispatchEvent(new window.Event('change'))
+    assert.equal(motion.getAttribute('aria-pressed'), 'false')
+    motion.click()
+    assert.equal(root.hasAttribute('data-motion'), true)
+    media.matches = true
+    media.dispatchEvent(new window.Event('change'))
+    motion.click()
+    assert.equal(root.hasAttribute('data-motion'), true)
+    media.matches = false
+    media.dispatchEvent(new window.Event('change'))
+    assert.equal(motion.getAttribute('aria-pressed'), 'true')
+    motion.click()
+    assert.equal(motion.getAttribute('aria-pressed'), 'false')
   })
 })

@@ -16,7 +16,7 @@ const STRUCTURES = ['array', 'stack', 'queue', 'linked-list', 'bst', 'hash-table
 const SYMBOLS = [
   'icon-home', 'icon-sort', 'icon-search', 'icon-structures',
   ...STRUCTURES.map((target) => `icon-structure-${target}`),
-  'icon-chevron', 'icon-menu', 'icon-logo',
+  'icon-chevron', 'icon-menu', 'icon-logo', 'icon-theme', 'icon-motion',
 ]
 const NAV_ICON_OWNERS = [
   { name: 'Tổng quan', selector: '.nav-item[data-page="dashboard"]', symbol: 'icon-home' },
@@ -46,6 +46,7 @@ test('sprite chỉ chứa <symbol> và mọi id symbol là duy nhất, trong to�
   await withFullApp(({ document }) => {
     const symbols = [...document.querySelectorAll('.icon-sprite > symbol')]
     const ids = symbols.map((symbol) => symbol.id)
+    assert.deepEqual([...ids].sort(), [...SYMBOLS].sort())
 
     assert.equal(document.querySelectorAll('.icon-sprite > *:not(symbol)').length, 0)
     assert.equal(new Set(ids).size, ids.length, `id symbol trùng: ${ids.join(', ')}`)
@@ -78,7 +79,7 @@ for (const id of SYMBOLS) {
   })
 }
 
-test('14 symbol có hình vẽ KHÁC nhau từng đôi một (không hai mục nào dùng cùng một hình)', async () => {
+test('16 symbol có hình vẽ KHÁC nhau từng đôi một (không hai mục nào dùng cùng một hình)', async () => {
   await withFullApp(({ document }) => {
     const shapes = new Map()
 
