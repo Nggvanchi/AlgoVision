@@ -2,7 +2,7 @@ import { createSimulationController } from './simulation-controller.js'
 import { generateLinearSearchSteps, linearSearchPseudocode } from './algorithms/linearSearch.js'
 import { generateBinarySearchSteps, binarySearchPseudocode } from './algorithms/binarySearch.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
-import { createStepTools } from './step-tools.js'
+import { createStepTools, getRunLabel } from './step-tools.js'
 
 // Big-O và mô tả phải khớp generator: so sánh được đếm ở mỗi lần xét A[i] hoặc A[mid].
 const searchAlgorithmInfo = {
@@ -140,13 +140,6 @@ export function initSearching(options = {}) {
     const target = Number(value)
 
     return Number.isFinite(target) ? target : null
-  }
-
-  function getRunLabel(runMode) {
-    if (runMode === 'resume') return 'Tiếp tục'
-    if (runMode === 'restart') return 'Chạy lại'
-
-    return 'Chạy tìm kiếm'
   }
 
   // Trạng thái hiển thị khi chưa sinh bước (chưa chốt mục tiêu).
@@ -342,7 +335,7 @@ export function initSearching(options = {}) {
     searchMessage.setAttribute('aria-live', state === 'running' ? 'off' : 'polite')
     if (searchMessage.textContent !== step.message) searchMessage.textContent = step.message
 
-    searchRunButton.textContent = getRunLabel(controls.runMode)
+    searchRunButton.textContent = getRunLabel(controls.runMode, 'Chạy tìm kiếm')
     searchRunButton.disabled = !controls.run
     searchPauseButton.disabled = !controls.pause
     searchNextButton.disabled = !controls.next

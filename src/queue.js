@@ -1,4 +1,5 @@
 
+import { readInsertValue, showStatus } from './dom-helpers.js'
 import {
   enqueueQueue,
   dequeueQueue,
@@ -29,6 +30,7 @@ export function initQueue(document = window.document) {
     )
   }
 
+  const { status } = elements
   let queue = [...INITIAL_QUEUE]
 
   function render() {
@@ -74,36 +76,15 @@ export function initQueue(document = window.document) {
     })
   }
 
-  function readValue() {
-    const rawValue = elements.input.value.trim()
-
-    if (rawValue === '') {
-      throw new TypeError('Vui lòng nhập giá trị cần thêm.')
-    }
-
-    const value = Number(rawValue)
-
-    if (!Number.isFinite(value)) {
-      throw new TypeError('Giá trị phải là số hữu hạn.')
-    }
-
-    return value
-  }
-
-  function showStatus(message, isError = false) {
-    elements.status.textContent = message
-    elements.status.classList.toggle('is-error', isError)
-  }
-
   elements.enqueueButton.addEventListener('click', () => {
     try {
-      const value = readValue()
+      const value = readInsertValue(elements.input)
       queue = enqueueQueue(queue, value)
       render()
-      showStatus(`Đã Enqueue ${value} vào Queue.`)
+      showStatus(status, `Đã Enqueue ${value} vào Queue.`)
       elements.input.value = ''
     } catch (error) {
-      showStatus(error.message, true)
+      showStatus(status, error.message, true)
     }
   })
 
@@ -112,30 +93,30 @@ export function initQueue(document = window.document) {
       const result = dequeueQueue(queue)
       queue = result.queue
       render()
-      showStatus(`Đã Dequeue phần tử ${result.dequeuedValue}.`)
+      showStatus(status, `Đã Dequeue phần tử ${result.dequeuedValue}.`)
     } catch (error) {
-      showStatus(error.message, true)
+      showStatus(status, error.message, true)
     }
   })
 
   elements.frontButton.addEventListener('click', () => {
     try {
       const value = frontQueue(queue)
-      showStatus(`Phần tử đầu hàng đợi (Front) là ${value}.`)
+      showStatus(status, `Phần tử đầu hàng đợi (Front) là ${value}.`)
     } catch (error) {
-      showStatus(error.message, true)
+      showStatus(status, error.message, true)
     }
   })
 
   elements.resetButton.addEventListener('click', () => {
     queue = [...INITIAL_QUEUE]
     render()
-    showStatus('Đã khôi phục Queue ban đầu.')
+    showStatus(status, 'Đã khôi phục Queue ban đầu.')
     elements.input.value = ''
   })
 
   render()
-  showStatus('Queue Visualizer đã sẵn sàng.')
+  showStatus(status, 'Queue Visualizer đã sẵn sàng.')
 
   return {
     getQueue() {

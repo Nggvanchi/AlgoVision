@@ -1,3 +1,4 @@
+import { fillText } from './dom-helpers.js'
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
 import { bindPlaybackControls, createStepTools } from './step-tools.js'
@@ -344,12 +345,6 @@ export function initBst(document, options = {}) {
       tree: committedTree,
       message: idleMessage,
     })
-  }
-
-  function fillText(cells, values) {
-    for (const [key, element] of Object.entries(cells)) {
-      if (element) element.textContent = values[key] ?? ''
-    }
   }
 
   // Mã giả, Big-O và lý thuyết chỉ vẽ lại khi đổi thao tác; mỗi bước chỉ đổi dòng được tô.
