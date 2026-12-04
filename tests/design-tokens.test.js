@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import {
   readStyle, parseStylesheet, rootTokens, rootRawBlock, declarationValues, countVarUses, stripComments, woff2Tags,
@@ -129,11 +130,11 @@ for (const removed of ['--bg', '--surface', '--purple-soft', '--purple-tint', '-
   })
 }
 
-test('token font: --font-ui bắt đầu bằng Be Vietnam Pro, --font-mono bằng JetBrains Mono, đều có font dự phòng chung', () => {
+test('token font: --font-ui bắt đầu bằng Plus Jakarta Sans, --font-mono bằng JetBrains Mono, đều có font dự phòng chung', () => {
   const ui = tokens.get('--font-ui') ?? ''
   const mono = tokens.get('--font-mono') ?? ''
 
-  assert.ok(ui.startsWith("'Be Vietnam Pro',"), `--font-ui = ${ui}`)
+  assert.ok(ui.startsWith("'Plus Jakarta Sans',"), `--font-ui = ${ui}`)
   assert.ok(ui.includes('system-ui') && ui.endsWith('sans-serif'), `--font-ui = ${ui}`)
   assert.ok(mono.startsWith("'JetBrains Mono',"), `--font-mono = ${mono}`)
   assert.ok(mono.includes('ui-monospace') && mono.endsWith('monospace'), `--font-mono = ${mono}`)
@@ -355,14 +356,24 @@ test('mỗi ngoại lệ chữ trắng trên tím còn đúng là vi phạm (s�
 const FONT_DIR = here('../public/fonts/')
 const SUBSET_SIGNATURE = { latin: 'U+0000-00FF', vietnamese: 'U+1EA0-1EF9' }
 
-const EXPECTED_FACES = [
-  ...['latin', 'vietnamese'].flatMap((subset) => ['400', '500', '600', '700'].map((weight) => ({
-    family: 'Be Vietnam Pro', subset, weight, file: `be-vietnam-pro-${subset}-${weight}.woff2`, variable: false,
-  }))),
-  ...['latin', 'vietnamese'].map((subset) => ({
-    family: 'JetBrains Mono', subset, weight: '400 800', file: `jetbrains-mono-${subset}-variable.woff2`, variable: true,
-  })),
-]
+const EXPECTED_FACES = ['latin', 'vietnamese'].flatMap((subset) => [
+  { family: 'Plus Jakarta Sans', subset, weight: '200 800', file: `plus-jakarta-sans-${subset}-variable.woff2` },
+  { family: 'JetBrains Mono', subset, weight: '400 800', file: `jetbrains-mono-${subset}-variable.woff2` },
+])
+
+const FONT_BLOBS = {
+  'plus-jakarta-sans-latin-variable.woff2': 'a180dc40f205fc48979a75ccbe8a10221a71a4ba',
+  'plus-jakarta-sans-vietnamese-variable.woff2': '8c846a0201ed62923fe5bb11b4418caf78785407',
+  'jetbrains-mono-latin-variable.woff2': '4d09cda4a4c3f4c08ae253dd8a9c5133a89b31b7',
+  'jetbrains-mono-vietnamese-variable.woff2': 'e38f5538f84e920b822eeb9a3dd3ea1e20bc1797',
+  'OFL-PlusJakartaSans.txt': 'd82b0820892c94be963fd958ef1817245c52a472',
+  'OFL-JetBrainsMono.txt': '5ceee0025da23d2cd5fd14b28569708a8db4db2b',
+}
+
+function assertFontBlob(file, bytes) {
+  const blob = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex')
+  assert.equal(blob, FONT_BLOBS[file], file)
+}
 
 const fontFaces = sheet.fontFaces.map((declarations) => Object.fromEntries(declarations.map(({ property, value }) => [property, value])))
 const unquote = (value) => value.replace(/^['"]|['"]$/g, '')
@@ -380,8 +391,8 @@ test('không file nguồn nào nhắc fonts.googleapis.com hay fonts.gstatic.com
   assert.deepEqual(offenders, [])
 })
 
-test('có đúng 10 @font-face: 8 Be Vietnam Pro tĩnh + 2 JetBrains Mono biến thiên', () => {
-  assert.equal(fontFaces.length, 10)
+test('có đúng 4 @font-face biến thiên: 2 Plus Jakarta Sans và 2 JetBrains Mono', () => {
+  assert.equal(fontFaces.length, 4)
 })
 
 for (const expected of EXPECTED_FACES) {
@@ -397,8 +408,9 @@ for (const expected of EXPECTED_FACES) {
     const path = new URL(expected.file, FONT_DIR)
     assert.ok(existsSync(path), `public/fonts/${expected.file} phải tồn tại`)
 
-    const tags = woff2Tags(readFileSync(path))
-    assert.equal(tags.includes('fvar'), expected.variable, expected.variable ? 'file đặt tên variable phải là font biến thiên (có bảng fvar)' : 'font tĩnh không được có fvar')
+    const bytes = readFileSync(path)
+    assert.ok(woff2Tags(bytes).includes('fvar'), 'font biến thiên phải có bảng fvar')
+    assertFontBlob(expected.file, bytes)
   })
 }
 
@@ -407,38 +419,47 @@ test('subset vietnamese phủ ắ ặ ộ ư ơ đ (unicode-range của @font-fa
     const [from, to = from] = part.trim().replace(/^U\+/i, '').split('-U+').join('-').split('-')
     return codePoint >= Number.parseInt(from, 16) && codePoint <= Number.parseInt(to, 16)
   })
-  const face = fontFaces.find((candidate) => (candidate['unicode-range'] ?? '').includes(SUBSET_SIGNATURE.vietnamese))
-
-  assert.ok(face, 'thiếu @font-face vietnamese')
-  for (const character of 'ắặộươđ') {
-    assert.ok(inRange(face['unicode-range'], character.codePointAt(0)), `unicode-range vietnamese thiếu ${character}`)
+  for (const family of ['Plus Jakarta Sans', 'JetBrains Mono']) {
+    const face = fontFaces.find((item) => unquote(item['font-family']) === family
+      && item['unicode-range']?.includes(SUBSET_SIGNATURE.vietnamese))
+    assert.ok(face, `thiếu @font-face vietnamese cho ${family}`)
+    for (const character of 'ắặộươđ') {
+      assert.ok(inRange(face['unicode-range'], character.codePointAt(0)), `${family} thiếu ${character}`)
+    }
   }
 })
 
-test('mọi font-weight số dùng trong CSS (400, 500, 600, 700) đều có face Be Vietnam Pro tương ứng', () => {
-  const used = [...new Set([...stripComments(css).matchAll(/font-weight:\s*(\d{3})\b/g)].map((match) => match[1]))].sort()
-  const available = new Set(EXPECTED_FACES.filter((face) => face.family === 'Be Vietnam Pro').map((face) => face.weight))
-  const missing = used.filter((weight) => !available.has(weight))
+const usedWeights = [...new Set([...stripComments(css).matchAll(/font-weight:\s*(\d{3})\b/g)].map((match) => Number(match[1])))]
+for (const subset of ['latin', 'vietnamese']) {
+  for (const weight of [400, 500, 600, 700]) {
+    test(`Plus Jakarta Sans ${subset}: font-weight ${weight} thuộc phạm vi biến thiên đã pin`, () => {
+      const face = fontFaces.find((item) => unquote(item['font-family']) === 'Plus Jakarta Sans'
+        && item['unicode-range']?.includes(SUBSET_SIGNATURE[subset]))
+      assert.ok(face, `thiếu subset ${subset}`)
+      const [min, max] = face['font-weight'].split(/\s+/).map(Number)
+      for (const value of [weight, ...usedWeights]) assert.ok(value >= min && value <= max, `${value} ngoài phạm vi ${min}–${max}`)
+    })
+  }
+}
 
-  assert.deepEqual(missing, [], 'trọng lượng dùng trong CSS mà không có @font-face (trình duyệt sẽ chọn gần nhất)')
-})
-
-test('public/fonts có đúng 10 woff2 + 2 file OFL, không file thừa; tổng woff2 <= 175 kB', () => {
+test('public/fonts có đúng 4 woff2 + 2 file OFL, không file thừa; tổng woff2 <= 175 kB', () => {
   assert.ok(existsSync(FONT_DIR), 'thư mục public/fonts phải tồn tại')
 
   const names = readdirSync(FONT_DIR).sort()
-  assert.deepEqual(names, [...EXPECTED_FACES.map((face) => face.file), 'OFL-BeVietnamPro.txt', 'OFL-JetBrainsMono.txt'].sort())
+  assert.deepEqual(names, [...EXPECTED_FACES.map((face) => face.file), 'OFL-PlusJakartaSans.txt', 'OFL-JetBrainsMono.txt'].sort())
 
   const total = names.filter((name) => name.endsWith('.woff2')).reduce((sum, name) => sum + statSync(new URL(name, FONT_DIR)).size, 0)
   assert.ok(total <= 175000, `tổng woff2 ${total} B vượt ngưỡng 175000 B`)
 })
 
-for (const [file, family] of [['OFL-BeVietnamPro.txt', 'Be Vietnam Pro'], ['OFL-JetBrainsMono.txt', 'JetBrains Mono']]) {
+for (const [file, family] of [['OFL-PlusJakartaSans.txt', 'Plus Jakarta Sans'], ['OFL-JetBrainsMono.txt', 'JetBrains Mono']]) {
   test(`${file} là giấy phép SIL Open Font License và nhắc đúng tên font ${family}`, () => {
     const path = new URL(file, FONT_DIR)
     assert.ok(existsSync(path), `thiếu public/fonts/${file}`)
 
-    const text = readFileSync(path, 'utf8')
+    const bytes = readFileSync(path)
+    assertFontBlob(file, bytes)
+    const text = bytes.toString('utf8')
     assert.match(text, /SIL OPEN FONT LICENSE/i)
     assert.ok(text.includes(family), `giấy phép phải nhắc "${family}"`)
   })
@@ -458,7 +479,7 @@ test('preload trỏ tới một file có thật mà một @font-face khai báo',
   const href = /\bhref="([^"]+)"/.exec(preloads[0] ?? '')?.[1]
 
   assert.ok(href, 'preload phải có href')
-  assert.ok(href.startsWith('/fonts/'), `href ${href} phải bắt đầu bằng /fonts/`)
+  assert.equal(href, '/fonts/plus-jakarta-sans-latin-variable.woff2')
   assert.ok(existsSync(new URL(href.replace('/fonts/', ''), FONT_DIR)), `${href} không có trong public/fonts`)
   assert.ok(fontFaces.some((face) => (face.src ?? '').includes(`'${href}'`)), `không @font-face nào dùng ${href}`)
 })
@@ -479,13 +500,16 @@ test('ngoại lệ khoảng trắng cuối dòng chỉ áp cho hai file OFL (vă
   assert.equal(sections.find((section) => section.glob === '*')?.body.match(/trim_trailing_whitespace\s*=\s*(\w+)/)?.[1], 'true', 'luật chung [*] vẫn phải bật trim_trailing_whitespace')
 })
 
-test('hai file OFL dùng LF, không BOM và dòng 21 giữ nguyên khoảng trắng cuối của bản gốc', () => {
-  for (const file of ['OFL-BeVietnamPro.txt', 'OFL-JetBrainsMono.txt']) {
+test('hai file OFL dùng LF, không BOM và JetBrains Mono giữ nguyên cấu trúc gốc', () => {
+  for (const file of ['OFL-PlusJakartaSans.txt', 'OFL-JetBrainsMono.txt']) {
     const bytes = readFileSync(new URL(file, FONT_DIR))
     assert.ok(!bytes.includes(13), `${file}: không được có CR`)
     assert.notDeepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf], `${file}: không được có BOM`)
-    assert.equal(bytes.toString('utf8').split('\n').length - 1, 93, `${file}: giữ nguyên 93 dòng`)
-    assert.ok(bytes.toString('utf8').split('\n')[20].endsWith('embedded, '), `${file}: dòng 21 phải giữ khoảng trắng cuối của văn bản OFL gốc`)
+    if (file === 'OFL-JetBrainsMono.txt') {
+      const lines = bytes.toString('utf8').split('\n')
+      assert.equal(lines.length - 1, 93)
+      assert.ok(lines[20].endsWith('embedded, '))
+    }
   }
 })
 

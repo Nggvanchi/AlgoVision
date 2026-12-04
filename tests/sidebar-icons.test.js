@@ -1,10 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 
 import { withFullApp } from './helpers/app-dom.js'
 import { readStyle, parseStylesheet } from './helpers/css-tokens.js'
 
-// Redesign Phase 2b: icon SVG nội tuyến nét mảnh thay glyph ký tự (9/11 glyph cũ rơi về font hệ thống). Một sprite
+// Phosphor Regular và logo AlgoVision dùng chung một sprite SVG nội tuyến.
 // <symbol> ở đầu template; mỗi nơi dùng là <svg aria-hidden focusable="false"><use href="#icon-..."/></svg>. Mục con do JS sinh
 // chỉ ghép id từ data-structure-target, nên danh sách icon không có bản thứ hai trong JS.
 const css = readStyle()
@@ -54,12 +56,21 @@ test('sprite chỉ chứa <symbol> và mọi id symbol là duy nhất, trong to�
 })
 
 for (const id of SYMBOLS) {
-  test(`symbol #${id}: có viewBox 0 0 24 24 và ít nhất một hình vẽ, không chữ, không màu gõ chết`, async () => {
+  test(`symbol #${id}: đúng viewBox và hình vẽ an toàn, không chữ, không màu gõ chết`, async () => {
     await withFullApp(({ document }) => {
       const symbol = symbolOf(document, id)
 
       assert.ok(symbol !== null, `thiếu <symbol id="${id}"> trong sprite`)
-      assert.equal(symbol.getAttribute('viewBox'), '0 0 24 24')
+      assert.equal(symbol.getAttribute('viewBox'), id === 'icon-logo' ? '0 0 24 24' : '0 0 256 256')
+      if (id !== 'icon-logo') {
+        assert.deepEqual(symbol.getAttributeNames().sort(), ['id', 'viewBox'])
+        for (const path of symbol.children) {
+          assert.equal(path.localName, 'path')
+          assert.deepEqual(path.getAttributeNames(), ['d'])
+          assert.match(path.getAttribute('d'), /^[MmZzLlHhVvCcSsQqTtAaEe0-9.,+\-\s]+$/u)
+          assert.equal(path.childNodes.length, 0)
+        }
+      }
       assert.ok(symbol.querySelectorAll('path, circle, rect, ellipse, line, polyline').length >= 1, 'symbol rỗng')
       assert.equal(symbol.textContent.trim(), '', 'icon không mang chữ')
       assert.ok(!/(stroke|fill)="(?!none|currentColor)/i.test(symbol.innerHTML), 'màu phải đến từ currentColor của CSS, không gõ chết trong symbol')
@@ -184,12 +195,9 @@ test('toàn bộ sidebar và thanh trên không còn glyph icon dạng ký tự 
 const rule = (selector, media = null) => sheet.rules.filter((item) => item.media === media && item.selectors.includes(selector))
 const valueOf = (selector, property, media = null) => rule(selector, media).flatMap((item) => item.declarations.filter((declaration) => declaration.property === property).map((declaration) => declaration.value)).at(-1)
 
-test('.nav-icon svg: nét mảnh 1,5, fill none, stroke currentColor, đầu và góc tròn, cỡ 20px (mục con 16px; R3: Spec icon 20)', () => {
-  assert.equal(valueOf('.nav-icon svg', 'fill'), 'none')
-  assert.equal(valueOf('.nav-icon svg', 'stroke'), 'currentColor')
-  assert.equal(valueOf('.nav-icon svg', 'stroke-width'), '1.5')
-  assert.equal(valueOf('.nav-icon svg', 'stroke-linecap'), 'round')
-  assert.equal(valueOf('.nav-icon svg', 'stroke-linejoin'), 'round')
+test('.nav-icon svg: fill currentColor, stroke none, cỡ 20px và mục con 16px', () => {
+  assert.equal(valueOf('.nav-icon svg', 'fill'), 'currentColor')
+  assert.equal(valueOf('.nav-icon svg', 'stroke'), 'none')
   assert.equal(valueOf('.nav-icon svg', 'width'), '20px')
   assert.equal(valueOf('.nav-icon svg', 'height'), '20px')
   assert.equal(valueOf('.nav-subitem .nav-icon svg', 'width'), '16px')
@@ -216,11 +224,10 @@ test('icon hover: --av-primary-text trên nền hover --av-surface-2, chỉ khi 
   assert.equal(valueOf('.nav-subitem:not(.active):hover .nav-icon', 'color'), 'var(--av-primary-text)')
 })
 
-test('nút thu gọn và nút menu: svg vẽ nét mảnh cùng kiểu (stroke currentColor), cỡ 20px', () => {
+test('nút thu gọn và nút menu: fill currentColor, stroke none, cỡ 20px', () => {
   for (const selector of ['.sidebar-collapse-icon svg', '.menu-button-icon svg']) {
-    assert.equal(valueOf(selector, 'fill'), 'none', selector)
-    assert.equal(valueOf(selector, 'stroke'), 'currentColor', selector)
-    assert.equal(valueOf(selector, 'stroke-width'), '1.5', selector)
+    assert.equal(valueOf(selector, 'fill'), 'currentColor', selector)
+    assert.equal(valueOf(selector, 'stroke'), 'none', selector)
     assert.equal(valueOf(selector, 'width'), '20px', selector)
   }
 })
@@ -230,4 +237,10 @@ test('logo .brand-icon svg: nét mảnh 1,5 màu --purple (qua currentColor), c�
   assert.equal(valueOf('.brand-icon svg', 'stroke'), 'currentColor')
   assert.equal(valueOf('.brand-icon svg', 'stroke-width'), '1.5')
   assert.equal(valueOf('.brand-icon svg', 'width'), '28px')
+})
+
+test('giấy phép Phosphor MIT đúng byte nguồn đã pin', () => {
+  const bytes = readFileSync(new URL('../public/licenses/Phosphor-MIT.txt', import.meta.url))
+  assert.equal(bytes.length, 1071)
+  assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'), '78c9810819776e135d314adc0ff26eda7bec8b38')
 })
