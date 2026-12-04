@@ -1,6 +1,6 @@
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
-import { createStepTools, getRunLabel } from './step-tools.js'
+import { bindPlaybackControls, createStepTools } from './step-tools.js'
 import { appendText, createSvgElement } from './svg-dom.js'
 import { computeHashTableLayout, HASH_TABLE_LAYOUT, scrollTargetFor } from './hash-table-layout.js'
 import {
@@ -541,14 +541,9 @@ export function initHashTable(document, options = {}) {
   }
 
   function renderControls({ stepCount, controls }) {
-    const hasSteps = stepCount > 0
     const running = isRunning()
 
-    runButton.textContent = getRunLabel(controls.runMode)
-    runButton.disabled = !hasSteps || !controls.run
-    pauseButton.disabled = !controls.pause
-    nextButton.disabled = !hasSteps || !controls.next
-    previousButton.disabled = !controls.previous
+    renderPlaybackControls(stepCount, controls)
 
     // Đang chạy thì khóa mọi thứ có thể đổi bảng giữa chừng minh họa.
     const lockable = [
@@ -652,10 +647,7 @@ export function initHashTable(document, options = {}) {
   }
 
   applyButton.addEventListener('click', applyOperation)
-  nextButton.addEventListener('click', simulation.next)
-  previousButton.addEventListener('click', simulation.previous)
-  runButton.addEventListener('click', simulation.run)
-  pauseButton.addEventListener('click', simulation.pause)
+  const renderPlaybackControls = bindPlaybackControls(nextButton, previousButton, runButton, pauseButton, simulation)
   resetButton.addEventListener('click', resetIllustration)
   strategySelect.addEventListener('change', recreateEmptyTable)
   capacitySelect.addEventListener('change', recreateEmptyTable)
