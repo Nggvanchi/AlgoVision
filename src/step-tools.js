@@ -11,6 +11,23 @@ export function getRunLabel(runMode) {
   return 'Chạy minh họa'
 }
 
+export function bindPlaybackControls(nextButton, previousButton, runButton, pauseButton, simulation) {
+  nextButton.addEventListener('click', simulation.next)
+  previousButton.addEventListener('click', simulation.previous)
+  runButton.addEventListener('click', simulation.run)
+  pauseButton.addEventListener('click', simulation.pause)
+
+  return function renderPlaybackControls(stepCount, controls) {
+    const hasSteps = stepCount > 0
+
+    runButton.textContent = getRunLabel(controls.runMode)
+    runButton.disabled = !hasSteps || !controls.run
+    pauseButton.disabled = !controls.pause
+    nextButton.disabled = !hasSteps || !controls.next
+    previousButton.disabled = !controls.previous
+  }
+}
+
 export function createStepTools(root, { seek }) {
   const slider = root.querySelector('[data-step-slider]')
   const label = root.querySelector('[data-step-label]')

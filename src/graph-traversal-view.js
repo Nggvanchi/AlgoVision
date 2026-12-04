@@ -17,3 +17,12 @@ export function isTreeEdge(step, edge) {
     (from === edge.from && to === edge.to) || (!step.graph.directed && from === edge.to && to === edge.from)
   ))
 }
+
+export function createCellFactory(document) {
+  return (tag, text, attributes = {}) => {
+    const element = document.createElement(tag)
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value)
+    element.textContent = text
+    return element
+  }
+}

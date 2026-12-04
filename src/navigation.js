@@ -1,3 +1,5 @@
+import { initGlobalSearch } from './library-filter.js'
+
 const topicId = (kind, name) => `${kind}:${name}`
 
 const pages = {
@@ -419,6 +421,7 @@ export function initNavigation(document) {
   }
 
   renderStructureNav()
+  initGlobalSearch(document, openTopic)
 
   // Mẫu tabs của ARIA: ←/→ (vòng), Home, End chuyển tab và kích hoạt ngay; focus theo tab vừa chọn.
   function selectLibraryTab(tab) {

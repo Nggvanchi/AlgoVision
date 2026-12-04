@@ -74,6 +74,7 @@ const SPEC = [
   { find: (d) => d.querySelector('#graph-adjacency-list').closest('.graph-panel-frame'), label: 'Danh sách kề', tabStop: true },
   { find: (d) => d.querySelector('#graph-adjacency-matrix').closest('.graph-panel-frame'), label: 'Ma trận kề', tabStop: true },
   { find: (d) => d.querySelector('#graph-complexity-table').closest('.graph-panel-frame'), label: 'Bảng chi phí thời gian và bộ nhớ theo cách biểu diễn', tabStop: true },
+  { find: (d) => d.querySelector('#global-search'), labelledby: 'global-search-title', tabStop: false },
 ]
 
 test('mọi luật CSS cuộn parse được, chạy được và khớp phần tử trong template (lỗi thì báo rõ, không bỏ qua)', async () => {
@@ -82,7 +83,7 @@ test('mọi luật CSS cuộn parse được, chạy được và khớp phần 
   })
 })
 
-test('template có đúng 21 vùng cuộn, khớp bảng đặc tả (không thừa, không thiếu)', async () => {
+test('template có đúng 22 vùng cuộn, khớp bảng đặc tả (không thừa, không thiếu)', async () => {
   await withFullApp(({ document }) => {
     const found = collectScrollRegions(document)
     const specified = SPEC.map((entry) => entry.find(document))
@@ -101,13 +102,18 @@ test('template có đúng 21 vùng cuộn, khớp bảng đặc tả (không th�
   })
 })
 
-test('mọi vùng cuộn có role="group" và tên truy cập khác rỗng, kể cả sau khi khởi tạo mọi module', async () => {
+test('mọi vùng cuộn có vai trò đúng đặc tả và tên truy cập khác rỗng sau khởi tạo', async () => {
   await withFullApp(({ document }) => {
     const problems = []
 
     for (const element of collectScrollRegions(document)) {
-      if (element.getAttribute('role') !== 'group') {
-        problems.push(`${describe(element)}: role="${element.getAttribute('role')}", cần "group"`)
+      const role = element.getAttribute('role')
+      if (element.id === 'global-search') {
+        if (element.tagName !== 'DIALOG' || (role !== null && role !== 'dialog')) {
+          problems.push(`${describe(element)}: role="${role}", cần DIALOG với role dialog ngầm định hoặc explicit`)
+        }
+      } else if (role !== 'group') {
+        problems.push(`${describe(element)}: role="${role}", cần "group"`)
       }
 
       if (accessibleName(document, element) === '') {

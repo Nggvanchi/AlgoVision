@@ -1,5 +1,6 @@
 import { hasEdge, hasVertex, listVertices } from './structures/graph.js'
 import { labelOf } from './algorithms/graphStep.js'
+import { createCellFactory } from './graph-traversal-view.js'
 
 // Phần hiển thị riêng của BFS: hàm thuần suy trạng thái vẽ từ bước, và vẽ hàng đợi / thứ tự xử lý / bảng dist–parent.
 // Mọi thứ đọc từ step.graph của bước đang hiển thị; id không có trong đồ thị đó bị bỏ qua (không tô, không lỗi).
@@ -140,12 +141,7 @@ export function renderBfsOrder(listElement, step) {
 export function renderBfsTable(table, step) {
   const document = table.ownerDocument
   const { graph } = step
-  const cell = (tag, text, attributes = {}) => {
-    const element = document.createElement(tag)
-    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value)
-    element.textContent = text
-    return element
-  }
+  const cell = createCellFactory(document)
 
   table.replaceChildren(cell('caption', 'Khoảng cách từ s và đỉnh cha (— là chưa tới hoặc không tới được).'))
   const headRow = document.createElement('tr')

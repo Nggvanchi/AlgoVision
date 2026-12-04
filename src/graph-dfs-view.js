@@ -1,5 +1,6 @@
 import { hasVertex, listVertices } from './structures/graph.js'
 import { labelOf } from './algorithms/graphStep.js'
+import { createCellFactory } from './graph-traversal-view.js'
 
 // Phần hiển thị riêng của DFS: hàm thuần suy trạng thái vẽ từ bước, và vẽ ngăn xếp gọi / thứ tự thăm / bảng mốc vào-ra.
 // Mọi thứ đọc từ step.graph của bước đang hiển thị; id không có trong đồ thị đó bị bỏ qua (không tô, không lỗi).
@@ -163,12 +164,7 @@ export function renderDfsOrder(listElement, step) {
 export function renderDfsTable(table, step) {
   const document = table.ownerDocument
   const { graph } = step
-  const cell = (tag, text, attributes = {}) => {
-    const element = document.createElement(tag)
-    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value)
-    element.textContent = text
-    return element
-  }
+  const cell = createCellFactory(document)
 
   table.replaceChildren(cell('caption', 'Mốc vào / ra (t tăng 1 mỗi lần vào và mỗi lần ra) và đỉnh cha; — là chưa có.'))
   const headRow = document.createElement('tr')

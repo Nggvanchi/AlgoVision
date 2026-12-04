@@ -1,6 +1,6 @@
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
-import { createStepTools, getRunLabel } from './step-tools.js'
+import { bindPlaybackControls, createStepTools } from './step-tools.js'
 import { createSvgElement } from './svg-dom.js'
 import { computeTreeLayout, TREE_LAYOUT } from './tree-layout.js'
 import {
@@ -406,14 +406,9 @@ export function initBst(document, options = {}) {
   }
 
   function renderControls({ state, stepCount, controls }) {
-    const hasSteps = stepCount > 0
     const isRunning = state === 'running'
 
-    runButton.textContent = getRunLabel(controls.runMode)
-    runButton.disabled = !hasSteps || !controls.run
-    pauseButton.disabled = !controls.pause
-    nextButton.disabled = !hasSteps || !controls.next
-    previousButton.disabled = !controls.previous
+    renderPlaybackControls(stepCount, controls)
 
     // Đang chạy thì khóa thao tác: không đổi cây giữa chừng minh họa.
     for (const element of [applyButton, operationSelect, balancedButton, degenerateButton, clearButton]) {
@@ -503,10 +498,7 @@ export function initBst(document, options = {}) {
   }
 
   applyButton.addEventListener('click', applyOperation)
-  nextButton.addEventListener('click', simulation.next)
-  previousButton.addEventListener('click', simulation.previous)
-  runButton.addEventListener('click', simulation.run)
-  pauseButton.addEventListener('click', simulation.pause)
+  const renderPlaybackControls = bindPlaybackControls(nextButton, previousButton, runButton, pauseButton, simulation)
   resetButton.addEventListener('click', resetIllustration)
 
   // Đổi thao tác thì bỏ minh họa cũ (cây đã chốt không mất), hiển thị mã giả của thao tác mới.
