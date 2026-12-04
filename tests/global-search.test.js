@@ -94,7 +94,7 @@ for (const { selector, page, topic, section, operation, search } of destinations
       assert.equal($(section).hidden, false)
       assert.equal(dialog.open, false)
       flushCloseEvents()
-      assert.equal(document.activeElement, $('#main-content'))
+      assert.ok(document.activeElement === $('#main-content'), 'Focus phải chuyển về nội dung chính')
       if (operation) assert.equal($('#graph-operation').value, operation)
       if (search) {
         assert.equal($('#search-algorithm').value, search)
@@ -122,7 +122,7 @@ test('Global Search: chuẩn hóa query, khớp mô tả, báo rỗng và giữ 
     type('<img src=x>')
     assert.deepEqual(results(), [])
     assert.equal(status(), 'Không tìm thấy kết quả')
-    assert.equal(dialog.querySelector('img'), null)
+    assert.ok(dialog.querySelector('img') === null, 'Query không được tạo phần tử HTML')
 
     escape()
     flushCloseEvents()
