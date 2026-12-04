@@ -3102,6 +3102,26 @@ button.dashboard-card:hover {
   color: var(--muted);
 }
 
+#global-search {
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: var(--av-space-4);
+  overflow: auto;
+  border: 1px solid var(--border-control);
+  border-radius: var(--av-radius-control);
+  background: var(--panel);
+  color: var(--text);
+}
+
+#global-search-results {
+  display: grid;
+  gap: var(--av-space-2);
+}
+
+#global-search button {
+  min-width: 44px;
+}
+
 .library-chips {
   display: flex;
   flex-wrap: wrap;

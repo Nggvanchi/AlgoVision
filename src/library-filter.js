@@ -7,6 +7,53 @@ const PANELS = { structures: '#structure-panel', algorithms: '#algorithm-panel' 
 
 // Bỏ dấu tiếng Việt để "do thi" khớp "Đồ thị", "tim kiem" khớp "Tìm kiếm".
 const normalize = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ')
+const cardText = (card) => normalize([...card.querySelectorAll('h4, p, .structure-card-title, .structure-card-description')].map((part) => part.textContent).join(' '))
+
+export function initGlobalSearch(document, openTopic) {
+  const dialog = document.querySelector('#global-search')
+  if (!dialog) return
+
+  const main = document.querySelector('#main-content')
+  const opener = document.querySelector('#global-search-open')
+  const input = dialog.querySelector('input')
+  const status = dialog.querySelector('[role="status"]')
+  const results = dialog.querySelector('#global-search-results')
+  let catalog
+
+  opener.addEventListener('click', () => {
+    if (dialog.open || main.inert || main.hasAttribute('inert')) return
+
+    catalog ??= [...document.querySelectorAll('#structure-panel [data-category], #algorithm-panel [data-category]')].map((card) => {
+      const { dashboardOpen, structureTarget, algorithm, searchAlgorithm } = card.dataset
+      const topic = dashboardOpen ?? (structureTarget ? `structure:${structureTarget}` : algorithm ? `sorting:${algorithm}` : `searching:${searchAlgorithm}`)
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'dashboard-chip'
+      button.textContent = card.querySelector('h4, .structure-card-title').textContent.trim()
+      button.addEventListener('click', () => {
+        dialog.close()
+        openTopic(topic)
+        main.focus({ preventScroll: true })
+      })
+      return [cardText(card), button]
+    })
+
+    // Dialog native trả focus về phần tử đang giữ focus lúc gọi showModal().
+    opener.focus({ preventScroll: true })
+    dialog.showModal()
+    input.focus()
+  })
+
+  dialog.querySelector('#global-search-close').addEventListener('click', () => dialog.close())
+  input.addEventListener('input', () => {
+    if (!dialog.open) return
+
+    const query = normalize(input.value.trim())
+    const matches = query ? catalog.filter(([text]) => text.includes(query)).map(([, button]) => button) : []
+    results.replaceChildren(...matches)
+    status.textContent = query ? (matches.length ? `${matches.length} kết quả` : 'Không tìm thấy kết quả') : ''
+  })
+}
 
 export function initLibraryFilter(document, { scheduler = {
   schedule: (callback, delay) => setTimeout(callback, delay),
@@ -25,8 +72,6 @@ export function initLibraryFilter(document, { scheduler = {
   const tabs = document.querySelector('.library-tabs')
   const categories = { structures: 'all', algorithms: 'all' }
   let page = null
-
-  const cardText = (card) => normalize([...card.querySelectorAll('h4, p, .structure-card-title, .structure-card-description')].map((part) => part.textContent).join(' '))
 
   function showAll() {
     cancelAnnouncement()

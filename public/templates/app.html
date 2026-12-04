@@ -105,6 +105,7 @@
             <option value="system" selected>Hệ thống</option>
         </select>
     </label>
+    <button type="button" class="dashboard-chip" id="global-search-open" aria-haspopup="dialog" aria-controls="global-search">Tìm chủ đề</button>
     </header>
     
     <section id="dashboard-section" class="dashboard-section" hidden>
@@ -2284,6 +2285,14 @@
     </div>
     </div>
     </section>
+
+    <dialog id="global-search" aria-labelledby="global-search-title">
+        <p id="global-search-title"><strong>Tìm chủ đề</strong></p>
+        <input id="global-search-query" class="library-search-input" inputmode="search" aria-labelledby="global-search-title" autocomplete="off">
+        <p role="status"></p>
+        <div id="global-search-results"></div>
+        <button type="button" class="dashboard-chip" id="global-search-close">Đóng</button>
+    </dialog>
 
     <footer class="page-footer">
     <span>AlgoVision · Dự án học tập cá nhân</span>
