@@ -1,4 +1,5 @@
-import { hasEdge, hasVertex } from './structures/graph.js'
+import { hasEdge, hasVertex, listVertices } from './structures/graph.js'
+import { labelOf } from './algorithms/graphStep.js'
 
 // Phần hiển thị dùng chung cho BFS và DFS: cạnh cây suy từ parentIds của bước đang hiển thị.
 // File này KHÔNG import src/graph.js (graph.js import các file view) để tránh vòng import.
@@ -25,4 +26,54 @@ export function createCellFactory(document) {
     element.textContent = text
     return element
   }
+}
+
+export function idsOf(step, field) {
+  const { graph } = step
+  return (step[field] ?? []).filter((id) => hasVertex(graph, id))
+}
+
+export function labelsText(graph, ids) {
+  return ids.map((id) => labelOf(graph, id)).join(', ')
+}
+
+export function renderTraversalOrder(listElement, step, field, classPrefix, ariaLabel) {
+  const document = listElement.ownerDocument
+  const { graph } = step
+  const order = idsOf(step, field)
+
+  listElement.replaceChildren()
+  listElement.setAttribute('aria-label', `${ariaLabel}: ${order.length ? labelsText(graph, order) : 'chưa có'}.`)
+  if (order.length === 0) {
+    const item = document.createElement('li')
+    item.className = `${classPrefix}-empty`
+    item.textContent = '(chưa có)'
+    listElement.appendChild(item)
+    return
+  }
+
+  for (const id of order) {
+    const item = document.createElement('li')
+    const label = labelOf(graph, id)
+    item.className = `${classPrefix}-item`
+    item.dataset.id = id
+    item.dataset.label = label
+    if (id === step.currentVertexId) {
+      item.classList.add('is-current')
+      item.setAttribute('aria-current', 'true')
+      const marker = document.createElement('span')
+      marker.className = 'graph-entry-marker'
+      marker.setAttribute('aria-hidden', 'true')
+      marker.textContent = '▶'
+      item.appendChild(marker)
+    }
+    item.append(label)
+    listElement.appendChild(item)
+  }
+}
+
+export function formatTraversalResult(step, field) {
+  if (!step.finished || step.result === null) return 'Chưa có'
+  const order = idsOf(step, field)
+  return `Tới được ${order.length}/${listVertices(step.graph).length} đỉnh: ${labelsText(step.graph, order)}`
 }

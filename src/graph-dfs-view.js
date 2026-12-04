@@ -1,17 +1,14 @@
 import { hasVertex, listVertices } from './structures/graph.js'
 import { labelOf } from './algorithms/graphStep.js'
-import { createCellFactory } from './graph-traversal-view.js'
+import { createCellFactory, formatTraversalResult, idsOf, labelsText, renderTraversalOrder } from './graph-traversal-view.js'
 
 // Phần hiển thị riêng của DFS: hàm thuần suy trạng thái vẽ từ bước, và vẽ ngăn xếp gọi / thứ tự thăm / bảng mốc vào-ra.
 // Mọi thứ đọc từ step.graph của bước đang hiển thị; id không có trong đồ thị đó bị bỏ qua (không tô, không lỗi).
 // File này KHÔNG import src/graph.js (graph.js import file này) để tránh vòng import.
 // Bước nhàn rỗi (chưa sinh bước) có thể thiếu các trường DFS nên mọi trường đều có giá trị mặc định rỗng.
 
-const knownIn = (graph) => (id) => hasVertex(graph, id)
-const idsOf = (step, field) => (step[field] ?? []).filter(knownIn(step.graph))
 const stampOf = (step, field, id) => step[field]?.[id] ?? null
 const stampText = (value) => (value === null ? '—' : String(value))
-const labelsText = (graph, ids) => ids.map((id) => labelOf(graph, id)).join(', ')
 
 // Trắng / xám / đen suy từ dữ liệu: đã đóng = finishedIds, đang mở = đã thăm chưa đóng, còn lại chưa thăm.
 export const dfsStatusText = { unvisited: 'chưa thăm', open: 'đang mở', closed: 'đã đóng' }
@@ -133,30 +130,7 @@ export function renderDfsStack(listElement, step) {
 
 // Thứ tự thăm (visitedIds, lúc vào); đỉnh của ngăn xếp có ▶ và aria-current.
 export function renderDfsOrder(listElement, step) {
-  const document = listElement.ownerDocument
-  const { graph } = step
-  const order = idsOf(step, 'visitedIds')
-
-  listElement.replaceChildren()
-  if (order.length === 0) {
-    listElement.setAttribute('aria-label', 'Thứ tự thăm (lúc vào): chưa có.')
-    listElement.appendChild(createElement(document, 'li', 'graph-dfs-order-empty', '(chưa có)'))
-    return
-  }
-
-  listElement.setAttribute('aria-label', `Thứ tự thăm (lúc vào): ${labelsText(graph, order)}.`)
-  for (const id of order) {
-    const item = createElement(document, 'li', 'graph-dfs-order-item')
-    item.dataset.id = id
-    item.dataset.label = labelOf(graph, id)
-    if (id === step.currentVertexId) {
-      item.classList.add('is-current')
-      item.setAttribute('aria-current', 'true')
-      appendMarker(document, item)
-    }
-    item.append(labelOf(graph, id))
-    listElement.appendChild(item)
-  }
+  renderTraversalOrder(listElement, step, 'visitedIds', 'graph-dfs-order', 'Thứ tự thăm (lúc vào)')
 }
 
 // Bảng vào / ra / parent / trạng thái: mỗi đỉnh một hàng. Ở bước "gọi DFS(w)" w đã có parent nhưng còn "chưa thăm"
@@ -243,7 +217,5 @@ export function describeDfsCost(step) {
 }
 
 export function formatDfsResult(step) {
-  if (!step.finished || step.result === null) return 'Chưa có'
-  const order = idsOf(step, 'visitedIds')
-  return `Tới được ${order.length}/${listVertices(step.graph).length} đỉnh: ${labelsText(step.graph, order)}`
+  return formatTraversalResult(step, 'visitedIds')
 }
