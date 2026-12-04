@@ -48,3 +48,7 @@ Nguồn thiết kế: `docs/design/spec.md` (chép văn bản từ `AlgoVision S
 - R6c được merge trong PR #42 (`e23b560`, feature commit `e094a8f`). Bản triển khai tăng tương phản một số trạng thái Visualizer, đổi dấu ✓ Graph sang `--av-text`, và thu gọn Sidebar tự động khi vào Visualizer ở desktop từ 1280 px; trạng thái được phục hồi trừ khi người dùng chọn trạng thái khác trong Visualizer. Kiểm tra được ghi ở `tests/visualizer-contrast.test.js` và `tests/sidebar-rail.test.js`.
 - Kết quả Windows gần nhất: 1680 test pass; build Vite 8.3.5 thành công; JS 150.493 B, CSS 57.207 B. Trần đã duyệt giữ nguyên: JS 150.500 B, CSS 57.500 B; không phải số đo đa nền tảng.
 - Cần người dùng làm rõ cách diễn đạt giữa quyết định 20 ("accordion thứ 4") và quyết định 30 (panel ba accordion). Ghi nhận này không giải quyết hay thay đổi quyết định thiết kế.
+
+## 32 · UI4-R2 — Typography và icon nền
+
+Dùng Plus Jakarta Sans biến thiên cho giao diện và Phosphor Regular cho 13 symbol điều hướng. Giữ JetBrains Mono, logo AlgoVision, kích thước icon, tên truy cập, palette và bố cục hiện hành. [Manifest asset và giấy phép](ui4-r2-assets.md)
