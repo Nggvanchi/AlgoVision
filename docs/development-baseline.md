@@ -9,6 +9,14 @@ Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận
 - Owner duyệt trần raw JS 156000 B riêng cho mốc Dynamic Array. Trần raw CSS và WOFF2 giữ ở 58500 B và 175000 B. Giới hạn mới chỉ có hiệu lực trên main sau khi tích hợp thành công. Quyết định này không cấp trước ngân sách cho toàn bộ AV2.
 - Browser QA NOT VERIFIED.
 
+## AV2 — Checkpoint Static Array và BG1
+
+- **AV2-02A1 Dynamic Array CLOSED — TECHNICAL ACCEPTANCE.** [PR #152](https://github.com/Nggvanchi/AlgoVision/pull/152). [CI main #47491741793](https://github.com/Nggvanchi/AlgoVision/actions/runs/47491741793) đạt 2522/2522 PASS.
+- **AV2-02A2 Static Array, candidate nghiên cứu.** Targeted 73/73 PASS, TDD 9/9 RED → GREEN. Raw JS/CSS/WOFF2 lần lượt 156591/57736/73020 B. Historical early budget FAIL do JS vượt 591 B so với trần 156000 B. Full regression và build thứ hai của candidate nghiên cứu ở trạng thái NOT RUN.
+- **AV2-BG1 COMPLETE — LIMITED EVIDENCE.** Inventory ghi 58 module JS. Exact minified module contribution NOT VERIFIED. Mức tiết kiệm của 12 cơ hội tái sử dụng NOT VERIFIED.
+- Owner duyệt trần raw JS 157000 B riêng cho Static Array. Trần raw CSS và WOFF2 giữ 58500 B và 175000 B. Giới hạn mới chỉ có hiệu lực trên main sau tích hợp thành công. Quyết định này không cấp trước ngân sách cho toàn bộ AV2.
+- Browser QA NOT VERIFIED.
+
 ## MC — Evidence MC2/MC3
 
 Các số đo dưới đây lấy từ log CI thực tế tại SHA tương ứng; phần D3/OPT bên dưới lưu nguyên checkpoint lịch sử trước tích hợp. Scope MC không thay browser qualification hoặc gate C4 gốc.

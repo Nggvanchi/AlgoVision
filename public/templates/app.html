@@ -1125,6 +1125,33 @@
         </form>
         <p id="array-dynamic-status" role="status" aria-live="polite"></p>
       </div>
+
+      <details id="array-static" class="array-panel">
+        <summary class="control-button">Static Array</summary>
+        <p>
+          Size: <strong id="array-static-size">5</strong> ·
+          Capacity: <strong id="array-static-capacity">5</strong> · Index: 0–4.
+        </p>
+        <p>
+          Đọc theo index và cập nhật trực tiếp trong mô hình là O(1).
+          Bản minh họa tạo snapshot mới khi cập nhật nên Update thực tế là O(n).
+          Reset và không gian lưu trữ là O(n). Các độ phức tạp trên chưa tính việc dựng DOM.
+          Mô hình giữ kích thước cố định, không mô tả cách JavaScript cấp phát bộ nhớ.
+        </p>
+        <div id="array-static-slots" role="group" aria-label="Các ô của Static Array"></div>
+        <form id="array-static-form" class="array-operation-card" novalidate>
+          <label for="array-static-index">Index</label>
+          <input id="array-static-index" type="number" min="0" max="4" step="1" />
+          <label for="array-static-value">Giá trị mới</label>
+          <input id="array-static-value" type="number" step="any" />
+          <div class="array-panel-heading">
+            <button type="submit" value="access" class="control-button">Access</button>
+            <button type="submit" value="update" class="control-button">Update</button>
+            <button type="reset" class="control-button">Reset</button>
+          </div>
+        </form>
+        <p id="array-static-status" class="array-status" role="status">Static Array đã sẵn sàng.</p>
+      </details>
     </section>
     <section class="visualizer-section" id="stack-section" hidden>
     <button

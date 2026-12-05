@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { SCREENS, withFullApp } from './helpers/app-dom.js'
 
+const legacyArrayCells = '#array-visualizer .array-cell-value'
+
 test('Registry dùng các visualizer thật và giữ scheduler của ứng dụng thử', async () => {
   const { initVisualizers } = await import('../src/visualizer-registry.js')
   assert.equal(typeof initVisualizers, 'function')
@@ -63,7 +65,7 @@ test('Registry giữ đủ chín initializer theo thứ tự BASE; bootstrap và
 
 test('Array, Queue và Linked List xử lý thao tác thêm trên template thật qua registry', async () => {
   const cases = [
-    ['array', '.array-cell-value', '#array-append'],
+    ['array', legacyArrayCells, '#array-append'],
     ['queue', '.queue-cell-value', '#queue-enqueue'],
     ['linked-list', '.linked-list-node-value', '#linked-list-append'],
   ]
@@ -79,6 +81,47 @@ test('Array, Queue và Linked List xử lý thao tác thêm trên template thậ
       document.querySelector(action).click()
       assert.deepEqual(values(), [...initial, '42'], `${screen} phải thêm đúng một giá trị ở cuối`)
     }
+  })
+})
+
+test('Registry giữ dữ liệu Array hiện tại, Dynamic Array và Static Array độc lập', async () => {
+  await withFullApp(({ document, window }) => {
+    SCREENS.find((entry) => entry.name === 'array').open(document)
+    const section = document.querySelector('#array-section')
+    const toggle = section.querySelector('#array-dynamic-toggle')
+    const staticPanel = section.querySelector('#array-static')
+    const initial = ['10', '20', '30', '40', '50']
+    const values = (selector) => [...section.querySelectorAll(selector)].map((cell) => cell.textContent)
+    const assertModes = (legacy, dynamic, fixed) => {
+      assert.deepEqual(values(legacyArrayCells), legacy, 'Selector Array hiện tại chỉ được nhận ô legacy')
+      assert.deepEqual(values('#array-dynamic-slots .array-cell-value'), dynamic, 'Dynamic Array giữ ô riêng')
+      assert.deepEqual(values('#array-static-slots .array-cell-value'), fixed, 'Static Array giữ ô riêng')
+    }
+
+    section.querySelector('#array-value').value = '42'
+    section.querySelector('#array-append').click()
+    const legacy = [...initial, '42']
+    toggle.click()
+    section.querySelector('#array-dynamic-value').value = '73'
+    section.querySelector('#array-dynamic-form').dispatchEvent(new window.Event('submit', { cancelable: true }))
+    const dynamic = ['73', 'Trống']
+
+    assert.equal(staticPanel.open, false)
+    assertModes(legacy, dynamic, initial)
+
+    staticPanel.open = true
+    const staticForm = section.querySelector('#array-static-form')
+    section.querySelector('#array-static-index').value = '2'
+    section.querySelector('#array-static-value').value = '-9'
+    const submitter = staticForm.querySelector('button[value="update"]')
+    staticForm.dispatchEvent(new window.SubmitEvent('submit', { cancelable: true, submitter }))
+    const fixed = ['10', '20', '-9', '40', '50']
+    assertModes(legacy, dynamic, fixed)
+
+    toggle.click()
+    assert.equal(section.querySelector('#array-legacy-panel').hidden, false)
+    assert.equal(section.querySelector('#array-dynamic-panel').hidden, true)
+    assertModes(legacy, dynamic, fixed)
   })
 })
 

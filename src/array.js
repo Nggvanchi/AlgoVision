@@ -6,6 +6,8 @@ import {
   findArrayElement,
   createDynamicArray,
   appendDynamicArray,
+  createStaticArray,
+  updateStaticArray,
 } from './structures/array.js'
 
 export function initArray(options = {}) {
@@ -149,6 +151,7 @@ export function initArray(options = {}) {
   render()
   showStatus('Array Visualizer đã sẵn sàng.')
   initDynamicArray(document, readNumber)
+  initStaticArray(document, readNumber)
 
   return {
     getNumbers() {
@@ -232,4 +235,43 @@ function initDynamicArray(document, readNumber) {
     snapshot = createDynamicArray()
     render('Đã khôi phục Dynamic Array ban đầu.')
   })
+}
+
+function initStaticArray(document, readNumber) {
+  const form = document.getElementById('array-static-form')
+  if (!form) return
+
+  const slots = document.getElementById('array-static-slots')
+  const status = document.getElementById('array-static-status')
+  const [indexInput, valueInput] = form.querySelectorAll('input')
+  let values = createStaticArray()
+
+  function render() {
+    slots.replaceChildren(...values.map((value, index) => createArrayCell(document, value, index)))
+  }
+
+  form.onsubmit = (event) => {
+    event.preventDefault()
+    try {
+      const index = readNumber(indexInput, 'index')
+      if (event.submitter?.value === 'update') {
+        values = updateStaticArray(values, index, readNumber(valueInput, 'giá trị'))
+        render()
+      }
+      status.textContent = `Index ${index}: ${getArrayElement(values, index)}.`
+      status.dataset.state = 'success'
+    } catch (error) {
+      status.textContent = error.message
+      status.dataset.state = 'error'
+    }
+  }
+
+  form.onreset = () => {
+    values = createStaticArray()
+    render()
+    status.textContent = 'Đã khôi phục Static Array ban đầu.'
+    status.dataset.state = 'success'
+  }
+
+  render()
 }
