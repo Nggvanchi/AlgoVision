@@ -1,20 +1,11 @@
+import { validateArrayType, validateValue } from './linear-validation.js'
 
 function validateStack(stack) {
-  if (!Array.isArray(stack)) {
-    throw new TypeError('Stack phải là một mảng.')
-  }
+  validateArrayType(stack, 'Stack')
 
   if (!stack.every(Number.isFinite)) {
     throw new TypeError(
       'Các phần tử trong Stack phải là số hữu hạn.',
-    )
-  }
-}
-
-function validateValue(value) {
-  if (!Number.isFinite(value)) {
-    throw new TypeError(
-      'Giá trị cần thêm phải là số hữu hạn.',
     )
   }
 }
