@@ -1,20 +1,11 @@
+import { validateArrayType, validateValue } from './linear-validation.js'
 
 function validateQueue(queue) {
-  if (!Array.isArray(queue)) {
-    throw new TypeError('Queue phải là một mảng.')
-  }
+  validateArrayType(queue, 'Queue')
 
   if (!queue.every(Number.isFinite)) {
     throw new TypeError(
       'Các phần tử trong Queue phải là số hữu hạn.',
-    )
-  }
-}
-
-function validateValue(value) {
-  if (!Number.isFinite(value)) {
-    throw new TypeError(
-      'Giá trị cần thêm phải là số hữu hạn.',
     )
   }
 }
