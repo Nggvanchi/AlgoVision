@@ -1,5 +1,13 @@
 # Lộ trình AlgoVision
 
+## AV2 — Static Array: nghiệm thu kỹ thuật (05/12/2026)
+
+- **AV2-02A2 Static Array CLOSED — TECHNICAL ACCEPTANCE**, có hiệu lực khi PR closeout tài liệu được merge và hậu kiểm PASS. [PR #153](https://github.com/Nggvanchi/AlgoVision/pull/153), merge `452b20e0f3efe1d12007b06ebd546d453a50acc1`; [CI main #47522112009](https://github.com/Nggvanchi/AlgoVision/actions/runs/47522112009) đạt 2532/2532 PASS.
+- Static Array cố định năm ô, Access/Update/Reset; state độc lập với Array legacy và Dynamic Array. Preview QA 16/16 nhóm, 91/91 phép kiểm; production smoke 7/7 PASS theo báo cáo Cloud Browser đã được owner nghiệm thu, tại viewport 1363 × 936 CSS px, DPR 1.
+- Cross-platform Limited Acceptance chỉ áp dụng PR #153; responsive nhiều viewport, screen reader và deep C4 vẫn NOT VERIFIED. Xem [residual](backlog.md) và [baseline](development-baseline.md).
+- Trần raw JS/CSS/WOFF2 157000/58500/175000 B có hiệu lực tại mốc Static Array; không cấp trước ngân sách cho mốc AV2 tiếp theo. Ưu tiên lập kế hoạch budget readiness sau closeout; chưa cấp quyền tối ưu hoặc phát triển cấu trúc dữ liệu mới.
+- Giữ A2 EARLY BUDGET FAIL, BD1 REGRESSION FAIL, P2B BLOCKED và R1-C06 NOT VERIFIED là evidence lịch sử. Academic 40/40 OP; C4 BLOCKED, P2.1 LOCKED, local config BLOCKED; không đổi security gates hoặc mở lại luồng C4.
+
 ## AV2 — Checkpoint Foundation và Dynamic Array
 
 | Mốc | Trạng thái và evidence |
