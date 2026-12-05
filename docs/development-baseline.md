@@ -2,6 +2,13 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## AV2 — Checkpoint Foundation và Dynamic Array
+
+- **AV2-01D Foundation CLOSED — TECHNICAL ACCEPTANCE.** [PR #151](https://github.com/Nggvanchi/AlgoVision/pull/151), [CI main #47481475708](https://github.com/Nggvanchi/AlgoVision/actions/runs/47481475708), regression 2513/2513 PASS.
+- **AV2-02A1 Dynamic Array, candidate nghiên cứu.** Regression 2522/2522 PASS. Raw JS/CSS/WOFF2: 155704/57716/73020 B. Historical hard budget FAIL: JS vượt 1704 B so với trần 154000 B.
+- Owner duyệt trần raw JS 156000 B riêng cho mốc Dynamic Array. Trần raw CSS và WOFF2 giữ ở 58500 B và 175000 B. Giới hạn mới chỉ có hiệu lực trên main sau khi tích hợp thành công. Quyết định này không cấp trước ngân sách cho toàn bộ AV2.
+- Browser QA NOT VERIFIED.
+
 ## MC — Evidence MC2/MC3
 
 Các số đo dưới đây lấy từ log CI thực tế tại SHA tương ứng; phần D3/OPT bên dưới lưu nguyên checkpoint lịch sử trước tích hợp. Scope MC không thay browser qualification hoặc gate C4 gốc.

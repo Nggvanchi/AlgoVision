@@ -4,6 +4,8 @@ import {
   insertArrayElement,
   removeArrayElement,
   findArrayElement,
+  createDynamicArray,
+  appendDynamicArray,
 } from './structures/array.js'
 
 export function initArray(options = {}) {
@@ -52,20 +54,7 @@ export function initArray(options = {}) {
     elements.container.replaceChildren()
 
     numbers.forEach((value, index) => {
-      const cell = document.createElement('div')
-      cell.className = 'array-cell'
-      cell.dataset.index = String(index)
-
-      const valueElement = document.createElement('span')
-      valueElement.className = 'array-cell-value'
-      valueElement.textContent = String(value)
-
-      const indexElement = document.createElement('span')
-      indexElement.className = 'array-cell-index'
-      indexElement.textContent = `index ${index}`
-
-      cell.append(valueElement, indexElement)
-      elements.container.append(cell)
+      elements.container.append(createArrayCell(document, value, index))
     })
   }
 
@@ -159,6 +148,7 @@ export function initArray(options = {}) {
 
   render()
   showStatus('Array Visualizer đã sẵn sàng.')
+  initDynamicArray(document, readNumber)
 
   return {
     getNumbers() {
@@ -166,4 +156,80 @@ export function initArray(options = {}) {
     },
     render,
   }
+}
+
+function createArrayCell(document, value, index) {
+  const cell = document.createElement('div')
+  cell.className = 'array-cell'
+  cell.dataset.index = String(index)
+
+  const valueElement = document.createElement('span')
+  valueElement.className = 'array-cell-value'
+  valueElement.textContent = String(value)
+
+  const indexElement = document.createElement('span')
+  indexElement.className = 'array-cell-index'
+  indexElement.textContent = `index ${index}`
+
+  cell.append(valueElement, indexElement)
+  return cell
+}
+
+function initDynamicArray(document, readNumber) {
+  const get = (id) => document.getElementById(id)
+  const toggle = get('array-dynamic-toggle')
+  if (!toggle) return
+
+  const panel = get('array-dynamic-panel')
+  const legacyPanel = get('array-legacy-panel')
+  const legacyOperations = get('array-legacy-operations')
+  const slots = get('array-dynamic-slots')
+  const size = get('array-dynamic-size')
+  const capacity = get('array-dynamic-capacity')
+  const copies = get('array-dynamic-copies')
+  const input = get('array-dynamic-value')
+  const status = get('array-dynamic-status')
+  let snapshot = createDynamicArray()
+
+  function render(message) {
+    const { values, capacity: limit, copyCount } = snapshot
+    size.textContent = String(values.length)
+    capacity.textContent = String(limit)
+    copies.textContent = String(copyCount)
+
+    const cells = document.createDocumentFragment()
+    for (let index = 0; index < limit; index++) {
+      cells.append(createArrayCell(document, values[index] ?? 'Trống', index))
+    }
+    slots.replaceChildren(cells)
+    if (message) status.textContent = message
+  }
+
+  toggle.addEventListener('click', () => {
+    const dynamic = panel.hidden
+    panel.hidden = !dynamic
+    legacyPanel.hidden = legacyOperations.hidden = dynamic
+    toggle.setAttribute('aria-expanded', String(dynamic))
+    toggle.textContent = dynamic ? 'Về Array hiện tại' : 'Mở Dynamic Array'
+    if (dynamic) render()
+  })
+
+  get('array-dynamic-form').addEventListener('submit', (event) => {
+    event.preventDefault()
+    try {
+      const value = readNumber(input, 'giá trị')
+      const previousCapacity = snapshot.capacity
+      snapshot = appendDynamicArray(snapshot, value)
+      render(snapshot.capacity > previousCapacity
+        ? `Đã thêm ${value} và tăng capacity lên ${snapshot.capacity}.`
+        : `Đã thêm ${value} vào cuối Dynamic Array.`)
+    } catch (error) {
+      status.textContent = `Lỗi: ${error.message}`
+    }
+  })
+
+  get('array-dynamic-reset').addEventListener('click', () => {
+    snapshot = createDynamicArray()
+    render('Đã khôi phục Dynamic Array ban đầu.')
+  })
 }
