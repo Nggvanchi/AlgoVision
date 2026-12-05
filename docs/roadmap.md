@@ -1,5 +1,13 @@
 # Lộ trình AlgoVision
 
+## AV2 — Budget Recovery: BR-C01 (05/12/2026)
+
+- BR1 static audit CLOSED; BR2-P0 BLOCKED ban đầu do checkout Cloud lệch pin, giữ evidence. BR2-R1 recovery và experiments CLOSED; BR-C01 thu hồi 136 B, BR-C02 thu hồi 84 B độc lập (DEFERRED), không cộng savings.
+- BR3-P0–P2 PASS, P3 CLOSED (14 PASS + J09 Ubuntu Actions NOT RUN — ACCEPTED), P4 CLOSED (K01–K13 PASS). [PR #155](https://github.com/Nggvanchi/AlgoVision/pull/155) MERGED, merge `37bd0ce5b3587103dbdaf236c6d82c3142d2fa6c`; [CI main #47538674008](https://github.com/Nggvanchi/AlgoVision/actions/runs/47538674008) Windows 2532/2532 PASS; Linux Cloud 2532/2532 PASS theo báo cáo trên exact candidate tree. BR3 CLOSED — TECHNICAL ACCEPTANCE khi PR closeout tài liệu được merge và hậu kiểm PASS.
+- Raw JS/CSS/WOFF2 156455/57736/73020 B; trần 157000/58500/175000 B giữ nguyên, headroom 545/764/101980 B. Mức thu hồi nhỏ hơn mục tiêu kỳ vọng 1000–2000 B; không cấp trước ngân sách thuật toán mới.
+- BR4 Extended Budget Recovery PROPOSED — LOCKED; BR-C03–C08 và combined candidate chưa được phép triển khai. BR-C02 giữ DEFERRED. Ưu tiên kế hoạch riêng sau closeout.
+- Ubuntu-specific qualification, production smoke PR #155 và browser QA sâu NOT VERIFIED. Giữ mọi security gates, C4 BLOCKED, P2.1 LOCKED, local config BLOCKED và academic 40/40 OP; xem [backlog](backlog.md) và [baseline](development-baseline.md).
+
 ## AV2 — Static Array: nghiệm thu kỹ thuật (05/12/2026)
 
 - **AV2-02A2 Static Array CLOSED — TECHNICAL ACCEPTANCE**, có hiệu lực khi PR closeout tài liệu được merge và hậu kiểm PASS. [PR #153](https://github.com/Nggvanchi/AlgoVision/pull/153), merge `452b20e0f3efe1d12007b06ebd546d453a50acc1`; [CI main #47522112009](https://github.com/Nggvanchi/AlgoVision/actions/runs/47522112009) đạt 2532/2532 PASS.

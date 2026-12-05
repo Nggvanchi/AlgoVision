@@ -2,6 +2,22 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## AV2 — BR-C01: nghiệm thu kỹ thuật và closeout (05/12/2026)
+
+- [PR #155](https://github.com/Nggvanchi/AlgoVision/pull/155) MERGED; merge SHA `37bd0ce5b3587103dbdaf236c6d82c3142d2fa6c`, ordered parents `b348637827584e36169e97e58ddb81980726ea55`, `43da91845558f784645e65fa2c05c08af7a2312f`; tree `e7a38a6874c6db98b68b972ba1d0d6468a437236`. Inventory 278 paths, 2M/1A/0D, +15/-22, integrity 275/275 ngoài scope, blob pins 3/3; giữ branch nguồn.
+- BR2-P0 BLOCKED ban đầu do checkout cũ; BR2-R1 recovery R01–R10 PASS, hai candidate G01–G16 PASS theo báo cáo Cloud. BR-C01 exact patch 2297 B, SHA-256 `5819888d53b0000c3c688dc9c34685370fb7996b2e76d894bbaed47a2869ab67`; BR3-P0–P2 I01–I17 PASS theo báo cáo Cloud: behavioral 980/980, targeted 669/669, full regression 2532/2532, hai build tái lập 13/13 assets. BR-C02 DEFERRED (84 B độc lập), combined NOT RUN.
+- [CI PR #47537652042](https://github.com/Nggvanchi/AlgoVision/actions/runs/47537652042) và [CI main #47538674008](https://github.com/Nggvanchi/AlgoVision/actions/runs/47538674008): Windows 2532/2532 PASS, fail/skip/cancelled/todo=0, build và encoding 278/278 PASS. PR checkout `2cd4f2b09bcd4cede26e89e87d51a2626a555d3b`, main checkout đúng merge SHA; hai tree khớp pin, attempt 1. Workflow blob `c5c5b37f944e94c39eba48c359243e7954b5d855` giữ nguyên.
+- P3d: J01–J15 gồm 14 PASS và J09 Ubuntu Actions NOT RUN — ACCEPTED theo owner; Linux Codex Cloud (Debian) 2532/2532 PASS theo báo cáo trên exact candidate tree, không phải Ubuntu-specific qualification. P4 K01–K13 PASS; Vercel preview và production SUCCESS đúng SHA, không thay production smoke.
+- Raw JS/CSS/WOFF2 156455/57736/73020 B; trần 157000/58500/175000 B; headroom 545/764/101980 B. JS giảm 136 B từ BASE 156591 B; CSS/WOFF2 không tăng. JS/CSS đo trực tiếp Windows CI, parity byte/hash PR và main 2/2; WOFF2 từ Cloud build và source inventory, Windows production WOFF2 và parity toàn bộ 13 assets NOT VERIFIED độc lập.
+
+| Bundle | Raw B | SHA-256 |
+|---|---:|---|
+| `assets/index-l6BXRPus.js` | 156455 | `452eaea3bb32d275255db7e68cf2c1bed252e30da8e9d01119193e5f972399d3` |
+| `assets/index-CoCGz3SX.css` | 57736 | `f2be249e316f1afd9f886511a89841a235f4352f7392977641ca6895c62074a6` |
+
+- [Vercel production](https://vercel.com/nggvanchi-4548/algo-vision/HqZbibbeR97J7eZFUTsVSr2HFghL): SUCCESS đúng merge SHA; production smoke PR #155, browser QA sâu và Ubuntu-specific qualification NOT VERIFIED. Cảnh báo Node DEP0190 ở CI PR/main chưa điều tra, không gây test failure.
+- P5 chỉ tài liệu, đóng sau merge và hậu kiểm riêng; deployment mới không tự thừa hưởng smoke PASS. Giữ mọi evidence lịch sử, security gates, academic 40/40 OP, C4 BLOCKED, P2.1 LOCKED, local config BLOCKED; không cấp trước ngân sách AV2 tiếp theo.
+
 ## AV2 — Static Array: evidence tích hợp và production (05/12/2026)
 
 - [PR #153](https://github.com/Nggvanchi/AlgoVision/pull/153) MERGED, merge SHA `452b20e0f3efe1d12007b06ebd546d453a50acc1`; ordered parents `e2854afaba865bac226b8265e7224e0c569df199`, `7e17e95a063e25f0d743eaf99a353233eec6e57c`; tree `56b6b406218dbbcdb633f5305475c0ef0c1acf23`. Inventory 277 paths, 7M/2A/0D, integrity 268/268 ngoài scope; giữ branch nguồn.
