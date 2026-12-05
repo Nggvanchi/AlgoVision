@@ -1,5 +1,5 @@
 
-import { readInsertValue, showStatus } from './dom-helpers.js'
+import { createLinearCell, bindOperation, readInsertValue, showStatus } from './dom-helpers.js'
 import {
   pushStackElement,
   popStackElement,
@@ -45,14 +45,7 @@ export function initStack(document = window.document) {
     }
 
     stack.forEach((value, index) => {
-      const cell = document.createElement('div')
-      cell.className = 'stack-cell'
-
-      const valueElement = document.createElement('span')
-      valueElement.className = 'stack-cell-value'
-      valueElement.textContent = String(value)
-
-      cell.append(valueElement)
+      const cell = createLinearCell(document, 'stack', value)
 
       if (index === stack.length - 1) {
         cell.classList.add('is-top')
@@ -67,36 +60,24 @@ export function initStack(document = window.document) {
     })
   }
 
-  elements.pushButton.addEventListener('click', () => {
-    try {
-      const value = readInsertValue(elements.input)
-      stack = pushStackElement(stack, value)
-      render()
-      showStatus(status, `Đã Push ${value} vào Stack.`)
-      elements.input.value = ''
-    } catch (error) {
-      showStatus(status, error.message, true)
-    }
+  bindOperation(elements.pushButton, status, () => {
+    const value = readInsertValue(elements.input)
+    stack = pushStackElement(stack, value)
+    render()
+    showStatus(status, `Đã Push ${value} vào Stack.`)
+    elements.input.value = ''
   })
 
-  elements.popButton.addEventListener('click', () => {
-    try {
-      const result = popStackElement(stack)
-      stack = result.stack
-      render()
-      showStatus(status, `Đã Pop phần tử ${result.poppedValue}.`)
-    } catch (error) {
-      showStatus(status, error.message, true)
-    }
+  bindOperation(elements.popButton, status, () => {
+    const result = popStackElement(stack)
+    stack = result.stack
+    render()
+    showStatus(status, `Đã Pop phần tử ${result.poppedValue}.`)
   })
 
-  elements.peekButton.addEventListener('click', () => {
-    try {
-      const value = peekStackElement(stack)
-      showStatus(status, `Phần tử trên đỉnh Stack là ${value}.`)
-    } catch (error) {
-      showStatus(status, error.message, true)
-    }
+  bindOperation(elements.peekButton, status, () => {
+    const value = peekStackElement(stack)
+    showStatus(status, `Phần tử trên đỉnh Stack là ${value}.`)
   })
 
   elements.resetButton.addEventListener('click', () => {
