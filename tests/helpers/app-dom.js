@@ -29,18 +29,10 @@ export async function withFullApp(run, options = {}) {
     globalThis.window = window
 
     initLearningPanels(document)
-    const [navigation, sidebarModule, sorting, searching, array, stack, queue, linkedList, bst, hashTable, graph] = await Promise.all([
+    const [navigation, sidebarModule, registry] = await Promise.all([
       import('../../src/navigation.js'),
       import('../../src/sidebar.js'),
-      import('../../src/sorting.js'),
-      import('../../src/searching.js'),
-      import('../../src/array.js'),
-      import('../../src/stack.js'),
-      import('../../src/queue.js'),
-      import('../../src/linked-list.js'),
-      import('../../src/bst.js'),
-      import('../../src/hash-table.js'),
-      import('../../src/graph.js'),
+      import('../../src/visualizer-registry.js'),
     ])
 
     navigation.initNavigation(document)
@@ -48,15 +40,7 @@ export async function withFullApp(run, options = {}) {
     // sidebar sẽ tự thu gọn và các test cũ (mặc định "mở rộng") đổi nghĩa. Test cần bề rộng khác truyền options.matchMedia.
     const matchMedia = options.matchMedia ?? createFakeMatchMedia(DESKTOP_WIDTH).matchMedia
     const sidebar = sidebarModule.initSidebar(document, { matchMedia })
-    sorting.initSorting({ scheduler })
-    searching.initSearching({ scheduler })
-    array.initArray()
-    stack.initStack(document)
-    queue.initQueue(document)
-    linkedList.initLinkedList(document)
-    bst.initBst(document, { scheduler })
-    hashTable.initHashTable(document, { scheduler })
-    graph.initGraph(document, { scheduler })
+    registry.initVisualizers(document, { scheduler })
 
     await run({ document, window, scheduler, sidebar })
   } catch (error) {
