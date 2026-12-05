@@ -2,6 +2,25 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## AV2 — BR-C04: nghiệm thu kỹ thuật và closeout (06/12/2026)
+
+- [PR #156](https://github.com/Nggvanchi/AlgoVision/pull/156) MERGED, BR3 CLOSED; [CI main #47542939707](https://github.com/Nggvanchi/AlgoVision/actions/runs/47542939707) SUCCESS tại BASE `187a1472f4d73d2e014c00b48fa27fee85f32ed3`, tree `d992e40a9c99a1a73a7a49ee96d5cde215917e9a`. Raw JS 156455 B; các checkpoint BR3 bên dưới là lịch sử.
+- [PR #157](https://github.com/Nggvanchi/AlgoVision/pull/157) MERGED; merge SHA `28db346f791265b4d5fccc5ad016a4f60d3764ef`, ordered parents `187a1472f4d73d2e014c00b48fa27fee85f32ed3`, `522f9c7ce14d04ec4519578661e8074e84ac26cd`; tree `bbc1460a981ddd5cf806b89c528de9b30873bdf4`. Inventory 278 paths, 3M/0A/0D, +54/-70, integrity 275/275 ngoài scope; giữ branch nguồn.
+- BR4-P0–P2 static audit/selection CLOSED; P3 E01–E20 PASS theo Cloud evidence cho C04/C05 độc lập. C04 targeted 186/186, behavioral 171/171; C05 targeted 324/324, behavioral 316/316; mỗi candidate regression 2532/2532, encoding 278/278, hai build tái lập 13/13 assets, integrity 275/275. C05 thu hồi 62 B độc lập, owner giữ ACCEPT FOR INTEGRATION REVIEW — DEFERRED; combined NOT RUN.
+- P4 independent evidence review C04 PASS; patch 6275 B, SHA-256 `d348165b0acaf7ce31021c4458beb4718dec36249829121401d00f30e866d77d`. Patch/blob/tree đối chiếu độc lập trong ChatGPT; runtime, dependency closure và isolation nghiệm thu từ Cloud logs/receipts/manifests, không chạy lại. Checkout Cloud cũ lệch BASE giữ nguyên; resume-check có số liệu lịch sử 1680 tests/154000 B, không thay pin.
+- Candidate blob pins (100644): `src/dom-helpers.js` = `b578d8cee8f90d00f5f64df1aa7be9162d0e4ec3`; `src/queue.js` = `1562c526d6c1253b26ed89523150294b8444fa21`; `src/stack.js` = `a16c7d418b673411d6363c5a593386f2b819e89f`. Hai helper dùng chung, giữ state riêng, FIFO/LIFO, DOM/status/input behavior.
+- [CI PR #47552166481](https://github.com/Nggvanchi/AlgoVision/actions/runs/47552166481) và [CI main #47552841718](https://github.com/Nggvanchi/AlgoVision/actions/runs/47552841718): Windows 2532/2532 PASS, fail/skip/cancelled/todo=0, build và encoding 278/278 PASS, attempt 1. PR checkout `50aa9b7e53ce13ed81cc25177848589a3b0f4695` đúng ordered parents; main checkout đúng merge SHA; cả hai tree khớp pin. Workflow blob `c5c5b37f944e94c39eba48c359243e7954b5d855` nguyên vẹn. F01–F16 và G01–G15 PASS.
+- Raw JS/CSS/WOFF2 156145/57736/73020 B; trần 157000/58500/175000 B; headroom 855/764/101980 B. JS giảm 310 B từ BASE 156455 B; tích lũy 446 B từ 156591 B, mục tiêu 1000–2000 B chưa đạt. CSS/WOFF2 không tăng. JS/CSS đo trực tiếp Windows CI, byte/hash parity Cloud–PR–main 2/2; WOFF2 từ Cloud build và source inventory. Windows production WOFF2 và parity toàn bộ 13 assets NOT VERIFIED độc lập.
+
+| Bundle | Raw B | SHA-256 |
+|---|---:|---|
+| `assets/index-DoRRg8iw.js` | 156145 | `f0e6228d1d3a3155fb9b26821525b4dc9256355f83647bd1c4db6e1cfa2f2a91` |
+| `assets/index-CoCGz3SX.css` | 57736 | `f2be249e316f1afd9f886511a89841a235f4352f7392977641ca6895c62074a6` |
+
+- [Vercel preview](https://vercel.com/nggvanchi-4548/algo-vision/FrhcqEyz6rYEiqgL6URwCz4K2kun) SUCCESS tại PR HEAD; [production](https://vercel.com/nggvanchi-4548/algo-vision/6vh7Mk2vTLrHJC29tRrhDF3YwKxu), `dpl_6vh7Mk2vTLrHJC29tRrhDF3YwKxu`, READY, target production, branch main và exact merge SHA theo Vercel MCP. Production smoke, browser QA sâu, runtime performance, memory và billing thực tế NOT VERIFIED; DEP0190 chưa điều tra.
+- Ubuntu Actions NOT RUN cho C04; J09 NOT RUN — ACCEPTED riêng BR-C01; Ubuntu-specific qualification NOT VERIFIED. Giữ BR-C02/C03/C05/C06/C07/C08 DEFERRED, mọi evidence lịch sử, security gates, academic 40/40 OP, C4 BLOCKED, P2.1 LOCKED, local config BLOCKED.
+- BR4-P5 CLOSED; P6 chỉ tài liệu, BR4 đóng khi PR closeout được merge và hậu kiểm PASS. Deployment mới không thừa hưởng smoke PASS; không cấp trước ngân sách thuật toán mới, không tăng trần.
+
 ## AV2 — BR-C01: nghiệm thu kỹ thuật và closeout (05/12/2026)
 
 - [PR #155](https://github.com/Nggvanchi/AlgoVision/pull/155) MERGED; merge SHA `37bd0ce5b3587103dbdaf236c6d82c3142d2fa6c`, ordered parents `b348637827584e36169e97e58ddb81980726ea55`, `43da91845558f784645e65fa2c05c08af7a2312f`; tree `e7a38a6874c6db98b68b972ba1d0d6468a437236`. Inventory 278 paths, 2M/1A/0D, +15/-22, integrity 275/275 ngoài scope, blob pins 3/3; giữ branch nguồn.
