@@ -107,3 +107,20 @@ export function appendDynamicArray(snapshot, value) {
     copyCount: copyCount + (needsResize ? values.length : 0),
   }
 }
+
+export function createStaticArray() {
+  return [10, 20, 30, 40, 50]
+}
+
+export function updateStaticArray(numbers, index, value) {
+  validateArray(numbers)
+  if (numbers.length !== 5) {
+    throw new RangeError('Static Array phải có đúng 5 phần tử.')
+  }
+  validateIndex(index, numbers.length, false)
+  validateValue(value)
+
+  const result = [...numbers]
+  result[index] = value
+  return result
+}
