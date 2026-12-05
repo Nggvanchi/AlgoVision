@@ -28,3 +28,25 @@ export function fillText(cells, values) {
 export function setText(element, text) {
   if (element) element.textContent = text
 }
+
+export function createLinearCell(document, kind, value) {
+  const cell = document.createElement('div')
+  cell.className = `${kind}-cell`
+
+  const valueElement = document.createElement('span')
+  valueElement.className = `${kind}-cell-value`
+  valueElement.textContent = String(value)
+  cell.append(valueElement)
+
+  return cell
+}
+
+export function bindOperation(button, status, operation) {
+  button.addEventListener('click', () => {
+    try {
+      operation()
+    } catch (error) {
+      showStatus(status, error.message, true)
+    }
+  })
+}

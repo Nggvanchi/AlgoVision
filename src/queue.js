@@ -1,5 +1,5 @@
 
-import { readInsertValue, showStatus } from './dom-helpers.js'
+import { createLinearCell, bindOperation, readInsertValue, showStatus } from './dom-helpers.js'
 import {
   enqueueQueue,
   dequeueQueue,
@@ -45,14 +45,7 @@ export function initQueue(document = window.document) {
     }
 
     queue.forEach((value, index) => {
-      const cell = document.createElement('div')
-      cell.className = 'queue-cell'
-
-      const valueElement = document.createElement('span')
-      valueElement.className = 'queue-cell-value'
-      valueElement.textContent = String(value)
-
-      cell.append(valueElement)
+      const cell = createLinearCell(document, 'queue', value)
 
       if (index === 0) {
         cell.classList.add('is-front')
@@ -76,36 +69,24 @@ export function initQueue(document = window.document) {
     })
   }
 
-  elements.enqueueButton.addEventListener('click', () => {
-    try {
-      const value = readInsertValue(elements.input)
-      queue = enqueueQueue(queue, value)
-      render()
-      showStatus(status, `Đã Enqueue ${value} vào Queue.`)
-      elements.input.value = ''
-    } catch (error) {
-      showStatus(status, error.message, true)
-    }
+  bindOperation(elements.enqueueButton, status, () => {
+    const value = readInsertValue(elements.input)
+    queue = enqueueQueue(queue, value)
+    render()
+    showStatus(status, `Đã Enqueue ${value} vào Queue.`)
+    elements.input.value = ''
   })
 
-  elements.dequeueButton.addEventListener('click', () => {
-    try {
-      const result = dequeueQueue(queue)
-      queue = result.queue
-      render()
-      showStatus(status, `Đã Dequeue phần tử ${result.dequeuedValue}.`)
-    } catch (error) {
-      showStatus(status, error.message, true)
-    }
+  bindOperation(elements.dequeueButton, status, () => {
+    const result = dequeueQueue(queue)
+    queue = result.queue
+    render()
+    showStatus(status, `Đã Dequeue phần tử ${result.dequeuedValue}.`)
   })
 
-  elements.frontButton.addEventListener('click', () => {
-    try {
-      const value = frontQueue(queue)
-      showStatus(status, `Phần tử đầu hàng đợi (Front) là ${value}.`)
-    } catch (error) {
-      showStatus(status, error.message, true)
-    }
+  bindOperation(elements.frontButton, status, () => {
+    const value = frontQueue(queue)
+    showStatus(status, `Phần tử đầu hàng đợi (Front) là ${value}.`)
   })
 
   elements.resetButton.addEventListener('click', () => {
