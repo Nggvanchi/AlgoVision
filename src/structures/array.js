@@ -77,3 +77,33 @@ function validateIndex(index, length, allowEnd) {
     throw new RangeError('Index nằm ngoài phạm vi cho phép.')
   }
 }
+
+const INITIAL_CAPACITY = 2
+const MAX_CAPACITY = 64
+
+export function createDynamicArray() {
+  return { values: [], capacity: INITIAL_CAPACITY, copyCount: 0 }
+}
+
+export function appendDynamicArray(snapshot, value) {
+  const { values, capacity, copyCount } = snapshot ?? {}
+  if (!Array.isArray(values) || !Number.isInteger(capacity) ||
+      capacity < INITIAL_CAPACITY || capacity > MAX_CAPACITY || (capacity & (capacity - 1)) ||
+      values.length > capacity || copyCount !== capacity - INITIAL_CAPACITY) {
+    throw new TypeError('Trạng thái Dynamic Array không hợp lệ.')
+  }
+  for (const entry of values) validateValue(entry)
+  validateValue(value)
+
+  const needsResize = values.length === capacity
+  if (needsResize && capacity === MAX_CAPACITY) {
+    throw new RangeError(`Dynamic Array đã đạt giới hạn ${MAX_CAPACITY} phần tử.`)
+  }
+
+  // Sao chép snapshot ở mọi lần Append; bộ đếm chỉ ghi chi phí chuyển ô do resize trong mô hình.
+  return {
+    values: [...values, value],
+    capacity: needsResize ? capacity * 2 : capacity,
+    copyCount: copyCount + (needsResize ? values.length : 0),
+  }
+}

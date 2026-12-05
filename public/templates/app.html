@@ -1026,7 +1026,12 @@
         <span class="visualizer-tag">DATA STRUCTURES</span>
       </div>
 
-      <div class="array-panel">
+      <button type="button" id="array-dynamic-toggle" class="control-button"
+              aria-controls="array-dynamic-panel" aria-expanded="false">
+        Mở Dynamic Array
+      </button>
+
+      <div id="array-legacy-panel" class="array-panel">
         <div class="array-panel-heading">
           <div>
             <h4>Mảng hiện tại</h4>
@@ -1047,7 +1052,7 @@
         </p>
       </div>
 
-      <div class="array-operations">
+      <div id="array-legacy-operations" class="array-operations">
         <article class="array-operation-card">
           <h4>Thêm phần tử</h4>
           <p>Thêm số hữu hạn vào cuối; giữ nguyên mảng đầu vào.</p>
@@ -1091,6 +1096,34 @@
             Tìm kiếm
           </button>
         </article>
+      </div>
+
+      <div id="array-dynamic-panel" class="array-panel" hidden>
+        <div class="array-panel-heading">
+          <div>
+            <h4>Dynamic Array</h4>
+            <p>
+              Size (ô đã dùng): <span id="array-dynamic-size">0</span> ·
+              Capacity (ô cấp phát): <span id="array-dynamic-capacity">2</span> ·
+              Copy count (số ô chuyển khi resize): <span id="array-dynamic-copies">0</span>
+            </p>
+            <p>
+              Append có chi phí trung bình dồn O(1) trong mô hình, resize O(n).
+              Bản minh họa sao chép snapshot ở mỗi lần thêm, nên Append thực tế là O(n).
+            </p>
+          </div>
+          <button type="button" id="array-dynamic-reset" class="control-button">
+            Khôi phục Dynamic Array
+          </button>
+        </div>
+        <div id="array-dynamic-slots" role="group"
+             aria-label="Các ô đã dùng và còn trống của Dynamic Array"></div>
+        <form id="array-dynamic-form" class="array-operation-card" novalidate>
+          <label for="array-dynamic-value">Giá trị cần thêm vào Dynamic Array</label>
+          <input id="array-dynamic-value" type="number" step="any" />
+          <button type="submit" class="control-button">Thêm vào cuối Dynamic Array</button>
+        </form>
+        <p id="array-dynamic-status" role="status" aria-live="polite"></p>
       </div>
     </section>
     <section class="visualizer-section" id="stack-section" hidden>

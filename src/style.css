@@ -1980,6 +1980,13 @@ button.structure-card:hover {
   overflow-x: auto;
 }
 
+#array-dynamic-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--av-space-3);
+  margin-bottom: var(--av-space-4);
+}
+
 .array-cell {
   display: flex;
   flex: 0 0 88px;
