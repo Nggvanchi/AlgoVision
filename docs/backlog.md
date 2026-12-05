@@ -1,5 +1,15 @@
 # Backlog AlgoVision
 
+## AV2 — Residual sau BR-C01 (05/12/2026)
+
+| Hạng mục | Trạng thái và phạm vi |
+|---|---|
+| Budget readiness | Raw JS/CSS/WOFF2 156455/57736/73020 B; trần 157000/58500/175000 B; headroom 545/764/101980 B. Thu hồi 136 B JS, thấp hơn mục tiêu kỳ vọng 1000–2000 B; chưa cấp ngân sách cho thuật toán mới. |
+| Candidate | BR-C01 MERGED #155; BR-C02 thu hồi 84 B độc lập, ACCEPT FOR INTEGRATION REVIEW — DEFERRED; combined candidate NOT RUN; BR-C03–C08 LOCKED, BR4 cần duyệt riêng. Không cộng savings. |
+| Cross-platform | J09 Ubuntu Actions NOT RUN — ACCEPTED riêng cho BR-C01; Windows Actions và Linux Codex Cloud 2532/2532 PASS. Ubuntu-specific qualification NOT VERIFIED; Windows production WOFF2 và parity toàn bộ 13 assets NOT VERIFIED độc lập. |
+| Browser và cảnh báo | Vercel production SUCCESS đúng merge SHA; production smoke PR #155 và browser QA sâu NOT VERIFIED. Node DEP0190 xuất hiện ở CI PR/main, nguyên nhân chưa điều tra; không gây test failure. |
+| Security và lịch sử | Giữ A2 EARLY BUDGET FAIL, BD1 REGRESSION FAIL, P2B BLOCKED, R1-C06 NOT VERIFIED và BR2-P0 BLOCKED ban đầu. C4 BLOCKED, P2.1 LOCKED, local config BLOCKED, academic 40/40 OP; không thay security gates hoặc mở lại C4. |
+
 ## AV2 — Residual sau Static Array (05/12/2026)
 
 | Hạng mục | Trạng thái và phạm vi |
