@@ -1,5 +1,17 @@
 # Backlog AlgoVision
 
+## AV2 — Residual sau Static Array (05/12/2026)
+
+| Hạng mục | Trạng thái và phạm vi |
+|---|---|
+| Cross-platform | PR #153: Windows GitHub Actions và Linux Cloud 2532/2532 PASS; Ubuntu Cloud distro/version/kernel NOT VERIFIED — ACCEPTED; Ubuntu GitHub Actions NOT RUN — ACCEPTED. JS/CSS parity 2/2; 11 asset Windows còn lại NOT VERIFIED — ACCEPTED. |
+| Browser | Preview 16/16 nhóm, 91/91 phép kiểm (touch target 30/30); production smoke 7/7 theo báo cáo Cloud Browser đã được owner nghiệm thu. Chỉ tại 1363 × 936 CSS px, DPR 1. |
+| Residual UI | Responsive 360/699/768/1280 CSS px, system color scheme switching, engine/version chính xác, screen reader, Chrome zoom 200%, Firefox/Safari, thiết bị vật lý và deep C4 NOT VERIFIED — ACCEPTED riêng cho PR #153. Không coi là PASS hoặc miễn gate cho mốc khác. |
+| Budget readiness | Raw JS/CSS/WOFF2 156591/57736/73020 B; trần 157000/58500/175000 B; headroom 409/764/101980 B. BG1: inventory 58 module JS; exact minified contribution và mức tiết kiệm 12 cơ hội tái sử dụng NOT VERIFIED. Lập kế hoạch riêng, chưa triển khai hoặc tăng trần. |
+| Historical evidence / security | A2 EARLY BUDGET FAIL, BD1 REGRESSION FAIL, P2B BLOCKED, R1-C06 NOT VERIFIED giữ nguyên. C4 BLOCKED, P2.1 LOCKED, local config BLOCKED; academic 40/40 OP. |
+
+Các acceptance có giới hạn không thay thế security gates hoặc tiêu chuẩn nghiệm thu các mốc AV2 khác. Xem [roadmap](roadmap.md) và [baseline](development-baseline.md). Không xóa hoặc nâng verdict lịch sử.
+
 ## MC — Residual hiện hành
 
 [Roadmap MC](roadmap.md#mc--lộ-trình-hoàn-thiện-tinh-gọn-01122026) cập nhật trạng thái từ baseline MC3; các bảng D3/C3 bên dưới là lịch sử tại checkpoint tương ứng. Không xóa hoặc nâng verdict lịch sử.

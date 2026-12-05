@@ -2,6 +2,31 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## AV2 — Static Array: evidence tích hợp và production (05/12/2026)
+
+- [PR #153](https://github.com/Nggvanchi/AlgoVision/pull/153) MERGED, merge SHA `452b20e0f3efe1d12007b06ebd546d453a50acc1`; ordered parents `e2854afaba865bac226b8265e7224e0c569df199`, `7e17e95a063e25f0d743eaf99a353233eec6e57c`; tree `56b6b406218dbbcdb633f5305475c0ef0c1acf23`. Inventory 277 paths, 7M/2A/0D, integrity 268/268 ngoài scope; giữ branch nguồn.
+- [CI PR #47516749524](https://github.com/Nggvanchi/AlgoVision/actions/runs/47516749524) và [CI main #47522112009](https://github.com/Nggvanchi/AlgoVision/actions/runs/47522112009): Windows 2532/2532 PASS, fail/skip/cancelled/todo=0, build và encoding 277/277 PASS. PR checkout `5767c2d99bc44d58a0b15ccbdcee100d4d1b7ac3`, main checkout đúng merge SHA; cả hai tree khớp pin.
+- BD1R Linux Cloud 2532/2532 PASS; hai build tái lập 13/13 và BD1 → BD1R asset parity 13/13 theo evidence khôi phục. Security meta gates 620/620 PASS theo báo cáo P1. Ubuntu Cloud distro/version/kernel NOT VERIFIED — ACCEPTED; Ubuntu Actions NOT RUN — ACCEPTED; 11 asset Windows còn lại NOT VERIFIED — ACCEPTED. Không coi đây là Ubuntu-specific qualification.
+- Raw JS/CSS/WOFF2 156591/57736/73020 B, trần 157000/58500/175000 B, headroom 409/764/101980 B. Windows CI đo JS/CSS; WOFF2 từ Cloud build và đối chiếu source inventory. JS/CSS byte và SHA-256 khớp Linux Cloud, Windows PR và main (2/2); không tuyên bố parity Windows 13/13.
+
+| Bundle | Raw B | SHA-256 |
+|---|---:|---|
+| `assets/index-BfA_e8d0.js` | 156591 | `1080f3b467f1a12e4ac133da0e1f79a36ceac16d7755bfeee8af2798bc1bc467` |
+| `assets/index-CoCGz3SX.css` | 57736 | `f2be249e316f1afd9f886511a89841a235f4352f7392977641ca6895c62074a6` |
+
+- Preview `dpl_6RYFhvjzi8uggTs19MWgUs9D2Z9F`, [URL cố định](https://algo-vision-bje6b8p2u-nggvanchi-4548.vercel.app), đúng PR HEAD. P2B-R2: 16/16 nhóm, 91/91 phép kiểm PASS (touch target 30/30); owner accepted. Chrome (cdp), 1363 × 936 CSS px, DPR 1. Không phát hiện lỗi AlgoVision trong mẫu console; lỗi extension được ghi riêng.
+- Production `dpl_8ekBFAFfux77Jdotn2FZHDgVy5WG`, [URL cố định](https://algo-vision-krp84txtv-nggvanchi-4548.vercel.app), [alias](https://algo-vision-gamma.vercel.app), READY đúng merge SHA. P4a smoke 7/7 PASS, một lượt mở Cloud Browser, Chrome (cdp), 1363 × 936 CSS px, DPR 1; owner accepted. Console extension 1 → 40, không phát hiện lỗi AlgoVision trong mẫu. Không suy ra smoke PASS cho deployment khác.
+- Browser evidence theo báo cáo Cloud Browser; ba ảnh production đã được đối chiếu byte/hash trong ChatGPT. Receipt bên dưới ghi tên tệp evidence bên ngoài repository, không phải đường dẫn tracked.
+
+| Screenshot production | Pixels | Bytes | SHA-256 |
+|---|---|---:|---|
+| `AV2-02A2-P4a-update.webp` | 1348 × 926 | 42228 | `3ce2e6edca53e97cfe7b62fb7e114df456a7e8847e886b9d4caca3744170ff96` |
+| `AV2-02A2-P4a-light.webp` | 1348 × 926 | 34218 | `3809dc16445fb1fe69f3485ad5022d90f812034635f80aa6f74d24f54ec00b07` |
+| `AV2-02A2-P4a-dark.webp` | 1348 × 926 | 35916 | `1f88dd5c4d83a386f74f4df881574dca8260b4f90a481474509bb644e26c0bac` |
+
+- Giữ A2 EARLY BUDGET FAIL, BD1 REGRESSION FAIL, P2B BLOCKED và R1-C06 NOT VERIFIED. Responsive 360/699/768/1280 CSS px, system color scheme switching, engine/version, screen reader, zoom 200%, Firefox/Safari, thiết bị vật lý và deep C4 NOT VERIFIED — ACCEPTED riêng cho PR #153; không thay đổi gate gốc. C4 BLOCKED, P2.1 LOCKED, local config BLOCKED, academic 40/40 OP. Các checkpoint cũ bên dưới giữ nguyên theo SHA lịch sử.
+- P4 closeout chỉ tài liệu, không thay đổi source/test/workflow/dependency hoặc budget. Nghiệm thu kỹ thuật áp dụng đúng deployment đã pin; deployment tự động sau PR tài liệu phải có provenance riêng, không tự thừa hưởng production smoke PASS.
+
 ## AV2 — Checkpoint Foundation và Dynamic Array
 
 - **AV2-01D Foundation CLOSED — TECHNICAL ACCEPTANCE.** [PR #151](https://github.com/Nggvanchi/AlgoVision/pull/151), [CI main #47481475708](https://github.com/Nggvanchi/AlgoVision/actions/runs/47481475708), regression 2513/2513 PASS.
