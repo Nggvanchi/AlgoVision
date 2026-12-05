@@ -1,5 +1,14 @@
 # Lộ trình AlgoVision
 
+## AV2 — Extended Budget Recovery: BR-C04 (06/12/2026)
+
+- BR3 CLOSED: [PR #156](https://github.com/Nggvanchi/AlgoVision/pull/156) MERGED, [CI main #47542939707](https://github.com/Nggvanchi/AlgoVision/actions/runs/47542939707) SUCCESS. Các checkpoint cũ bên dưới là lịch sử theo SHA, không phải quyền triển khai hiện hành.
+- BR4-P0–P2 CLOSED (read-only audit/selection); P3 CLOSED (C04/C05 độc lập E01–E20 PASS theo Cloud evidence); P4 CLOSED (independent evidence review C04 PASS). BR-C04 MERGED, BR-C05 ACCEPT FOR INTEGRATION REVIEW — DEFERRED theo owner; BR-C02/C03/C06/C07/C08 DEFERRED, combined NOT RUN.
+- BR4-P5 CLOSED: [PR #157](https://github.com/Nggvanchi/AlgoVision/pull/157) MERGED tại `28db346f791265b4d5fccc5ad016a4f60d3764ef`; F01–F16 và G01–G15 PASS, [CI main #47552841718](https://github.com/Nggvanchi/AlgoVision/actions/runs/47552841718) Windows 2532/2532 PASS; Linux Cloud 2532/2532 PASS trên exact candidate tree. Vercel production READY đúng merge SHA; production smoke NOT VERIFIED.
+- Raw JS/CSS/WOFF2 156145/57736/73020 B; trần 157000/58500/175000 B giữ nguyên, headroom 855/764/101980 B. C04 thu hồi 310 B; tích lũy C01 + C04 446 B, mục tiêu kỳ vọng 1000–2000 B chưa đạt. Không cộng savings C02/C05 độc lập, không cấp trước ngân sách thuật toán mới.
+- BR4-P6 Documentation Closeout chỉ tài liệu; BR4 CLOSED — TECHNICAL ACCEPTANCE khi PR closeout được merge và hậu kiểm PASS, không đồng nghĩa đạt mục tiêu thu hồi. Budget Readiness Decision là đề xuất sau closeout, cần approval riêng; thuật toán mới và UI redesign chưa được mở khóa.
+- Ubuntu Actions NOT RUN cho C04; J09 acceptance riêng BR-C01. Giữ mọi residual risks và security gates, C4 BLOCKED, P2.1 LOCKED, local config BLOCKED, academic 40/40 OP; xem [backlog](backlog.md) và [baseline](development-baseline.md).
+
 ## AV2 — Budget Recovery: BR-C01 (05/12/2026)
 
 - BR1 static audit CLOSED; BR2-P0 BLOCKED ban đầu do checkout Cloud lệch pin, giữ evidence. BR2-R1 recovery và experiments CLOSED; BR-C01 thu hồi 136 B, BR-C02 thu hồi 84 B độc lập (DEFERRED), không cộng savings.
