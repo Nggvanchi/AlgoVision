@@ -8,6 +8,9 @@ import {
   appendDynamicArray,
   createStaticArray,
   updateStaticArray,
+  createMatrix,
+  getMatrixElement,
+  updateMatrixElement,
 } from './structures/array.js'
 
 export function initArray(options = {}) {
@@ -151,7 +154,8 @@ export function initArray(options = {}) {
   render()
   showStatus('Array Visualizer đã sẵn sàng.')
   initDynamicArray(document, readNumber)
-  initStaticArray(document, readNumber)
+  initFixedArray(document, readNumber, 'static')
+  initFixedArray(document, readNumber, 'matrix')
 
   return {
     getNumbers() {
@@ -161,7 +165,7 @@ export function initArray(options = {}) {
   }
 }
 
-function createArrayCell(document, value, index) {
+function createArrayCell(document, value, index, label = `index ${index}`) {
   const cell = document.createElement('div')
   cell.className = 'array-cell'
   cell.dataset.index = String(index)
@@ -172,7 +176,7 @@ function createArrayCell(document, value, index) {
 
   const indexElement = document.createElement('span')
   indexElement.className = 'array-cell-index'
-  indexElement.textContent = `index ${index}`
+  indexElement.textContent = label
 
   cell.append(valueElement, indexElement)
   return cell
@@ -237,28 +241,44 @@ function initDynamicArray(document, readNumber) {
   })
 }
 
-function initStaticArray(document, readNumber) {
-  const form = document.getElementById('array-static-form')
+function initFixedArray(document, readNumber, mode) {
+  const id = `array-${mode}`
+  const form = document.getElementById(`${id}-form`)
   if (!form) return
 
-  const slots = document.getElementById('array-static-slots')
-  const status = document.getElementById('array-static-status')
-  const [indexInput, valueInput] = form.querySelectorAll('input')
-  let values = createStaticArray()
+  const matrix = mode === 'matrix'
+  const create = matrix ? createMatrix : createStaticArray
+  const slots = document.getElementById(`${id}-slots`)
+  const status = document.getElementById(`${id}-status`)
+  const [indexInput, secondInput, matrixValueInput] = form.querySelectorAll('input')
+  let values = create()
 
   function render() {
-    slots.replaceChildren(...values.map((value, index) => createArrayCell(document, value, index)))
+    const cells = values.map((value, index) => createArrayCell(document, value, index,
+      matrix ? `(${Math.floor(index / 3)}, ${index % 3})` : undefined))
+    if (matrix) {
+      slots.firstElementChild.replaceChildren(...cells.slice(0, 3))
+      slots.lastElementChild.replaceChildren(...cells.slice(3))
+    } else {
+      slots.replaceChildren(...cells)
+    }
   }
 
   form.onsubmit = (event) => {
     event.preventDefault()
     try {
-      const index = readNumber(indexInput, 'index')
+      const index = readNumber(indexInput, matrix ? 'hàng' : 'index')
+      const column = matrix ? readNumber(secondInput, 'cột') : 0
+      let value
       if (event.submitter?.value === 'update') {
-        values = updateStaticArray(values, index, readNumber(valueInput, 'giá trị'))
+        value = readNumber(matrixValueInput ?? secondInput, 'giá trị')
+        values = matrix ? updateMatrixElement(values, index, column, value) : updateStaticArray(values, index, value)
         render()
+      } else {
+        value = matrix ? getMatrixElement(values, index, column) : getArrayElement(values, index)
       }
-      status.textContent = `Index ${index}: ${getArrayElement(values, index)}.`
+      const label = matrix ? `Ô (${index}, ${column})` : `Index ${index}`
+      status.textContent = `${label}: ${value}.`
       status.dataset.state = 'success'
     } catch (error) {
       status.textContent = error.message
@@ -267,9 +287,9 @@ function initStaticArray(document, readNumber) {
   }
 
   form.onreset = () => {
-    values = createStaticArray()
+    values = create()
     render()
-    status.textContent = 'Đã khôi phục Static Array ban đầu.'
+    status.textContent = `Đã khôi phục ${matrix ? 'Matrix' : 'Static Array'} ban đầu.`
     status.dataset.state = 'success'
   }
 

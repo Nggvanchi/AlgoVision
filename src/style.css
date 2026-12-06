@@ -1988,6 +1988,20 @@ button.structure-card:hover {
   margin-bottom: var(--av-space-4);
 }
 
+#array-matrix-slots,
+.array-matrix-row {
+  display: grid;
+  gap: var(--av-space-3);
+}
+
+#array-matrix-slots {
+  margin-bottom: var(--av-space-4);
+}
+
+.array-matrix-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .array-cell {
   display: flex;
   flex: 0 0 88px;

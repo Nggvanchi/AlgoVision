@@ -120,7 +120,36 @@ export function updateStaticArray(numbers, index, value) {
   validateIndex(index, numbers.length, false)
   validateValue(value)
 
+  return replaceArrayElement(numbers, index, value)
+}
+
+function replaceArrayElement(numbers, index, value) {
   const result = [...numbers]
   result[index] = value
   return result
+}
+
+export function createMatrix() {
+  return [10, 20, 30, 40, 50, 60]
+}
+
+function getMatrixIndex(values, row, column) {
+  validateArray(values)
+  if (values.length !== 6) {
+    throw new RangeError('Matrix phải có đúng 6 phần tử.')
+  }
+  validateIndex(row, 2, false)
+  validateIndex(column, 3, false)
+  for (const value of values) validateValue(value)
+  return row * 3 + column
+}
+
+export function getMatrixElement(values, row, column) {
+  return values[getMatrixIndex(values, row, column)]
+}
+
+export function updateMatrixElement(values, row, column, value) {
+  const index = getMatrixIndex(values, row, column)
+  validateValue(value)
+  return replaceArrayElement(values, index, value)
 }
