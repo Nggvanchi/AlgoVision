@@ -1152,6 +1152,37 @@
         </form>
         <p id="array-static-status" class="array-status" role="status">Static Array đã sẵn sàng.</p>
       </details>
+
+      <details id="array-matrix" class="array-panel">
+        <summary class="control-button">Matrix 2×3</summary>
+        <p>
+          Mảng phẳng theo thứ tự hàng rồi cột, với <code>index = row * 3 + column</code>.
+          Tính chỉ số và đọc/ghi trực tiếp một ô trong mô hình là O(1).
+          Kiểm tra snapshot quét tất cả các ô nên Access và Update có chi phí O(rows × columns).
+          Update sao chép snapshot, cũng tốn O(rows × columns).
+          Reset và lưu trữ là O(rows × columns).
+          Dựng DOM sau Update và Reset tốn O(rows × columns); Access không dựng lại ô.
+          Mô hình không giả định JavaScript cấp phát bộ nhớ liên tục.
+        </p>
+        <div id="array-matrix-slots" role="group" aria-label="Các ô Matrix theo tọa độ (hàng, cột)">
+          <div class="array-matrix-row"></div>
+          <div class="array-matrix-row"></div>
+        </div>
+        <form id="array-matrix-form" class="array-operation-card" novalidate>
+          <label for="array-matrix-row">Hàng (0–1)</label>
+          <input id="array-matrix-row" type="number" min="0" max="1" step="1" />
+          <label for="array-matrix-column">Cột (0–2)</label>
+          <input id="array-matrix-column" type="number" min="0" max="2" step="1" />
+          <label for="array-matrix-value">Giá trị mới</label>
+          <input id="array-matrix-value" type="number" step="any" />
+          <div class="array-panel-heading">
+            <button type="submit" value="access" class="control-button">Access</button>
+            <button type="submit" value="update" class="control-button">Update</button>
+            <button type="reset" class="control-button">Reset</button>
+          </div>
+        </form>
+        <p id="array-matrix-status" class="array-status" role="status">Matrix đã sẵn sàng.</p>
+      </details>
     </section>
     <section class="visualizer-section" id="stack-section" hidden>
     <button
