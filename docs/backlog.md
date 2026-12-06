@@ -1,5 +1,16 @@
 # Backlog AlgoVision
 
+## AV2 — Residual sau Matrix Foundation (06/12/2026)
+
+| Hạng mục | Trạng thái và phạm vi |
+|---|---|
+| Budget readiness | Raw JS/CSS/WOFF2 156800/57925/73020 B; trần 157000/58500/175000 B; headroom 200/575/101980 B. Matrix tăng 655/189/0 B, đạt soft target JS 156800 B; không cấp trước ngân sách mốc sau. |
+| Candidate | BR1–BR4 CLOSED; C02/C03/C05/C06/C07/C08 DEFERRED, combined NOT RUN. Không cộng savings độc lập. |
+| Browser | Preview 11 PASS + 1 scoped acceptance: B12 desktop PASS, narrow viewport NOT VERIFIED — ACCEPTED riêng Matrix tại HEAD/tree PR #159. Production smoke S01–S07 PASS theo báo cáo Cloud Browser, chỉ tại 1363 × 936 CSS px, DPR 1. |
+| Cross-platform và runtime | Windows CI và Linux Cloud 2544/2544 PASS; Ubuntu Actions NOT RUN, J09 acceptance riêng BR-C01. Ubuntu-specific qualification, Windows production WOFF2, Windows parity toàn bộ 13 assets, Chrome version chính xác, screen reader, Firefox/Safari, thiết bị thật, zoom 200%, deep C4, runtime performance, memory và billing thực tế NOT VERIFIED. DEP0190 chưa điều tra. |
+| Typography | UI4-TY PROPOSED, chưa triển khai: giữ Plus Jakarta Sans/JetBrains Mono self-host, chuẩn hóa size/weight/line-height theo vai trò, review layout và accessibility; CSS-only nếu khả thi. Cần duyệt riêng sau Matrix closeout, chưa đo budget candidate. |
+| Security và lịch sử | C4 BLOCKED, P2.1 LOCKED, local config BLOCKED, RIGHTS_NOT_VERIFIED, academic 40/40 OP phạm vi cũ. Giữ mọi historical FAIL/NV và acceptance giới hạn; không đổi security gates hoặc rebaseline. |
+
 ## AV2 — Residual sau BR-C04 (06/12/2026)
 
 | Hạng mục | Trạng thái và phạm vi |

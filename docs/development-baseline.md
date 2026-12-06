@@ -2,6 +2,34 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## AV2 — Matrix Foundation: nghiệm thu và closeout (06/12/2026)
+
+- BR4 closeout [PR #158](https://github.com/Nggvanchi/AlgoVision/pull/158) MERGED, [CI main #47555971547](https://github.com/Nggvanchi/AlgoVision/actions/runs/47555971547) SUCCESS; BASE Matrix `e638d22affb6d6428c3cf0d3604776d7587f9d0f`, tree `211aa9a847d6b7b84805119afc0b9b12f10f7563`, inventory 278, regression 2532/2532. BRD chốt Matrix 2×3 và soft target JS 156800 B.
+- [PR #159](https://github.com/Nggvanchi/AlgoVision/pull/159) MERGED tại `f004426c53093b18a8abd7976f815faa14d7b4a8`, ordered parents BASE và HEAD `9b02d27cfdb69b57a48c56ae07579d6b269bee32`; tree `60ffda1e485693aaaae13f57f46b00b0818a3bd7`. Delta 4M/2A/0D +336/-15, inventory 280, integrity 274/274, sáu blob pins PASS; giữ branch.
+- P0–P3 CLOSED: MAT-01–16, M01–24 PASS; TDD 7 model + 5 view RED→GREEN, targeted 91/91, regression 2544/2544, giữ identity/multiplicity 2532 test BASE, security meta 620/620, encoding 280/280 và hai build tái lập 13/13 assets theo Cloud evidence đã review. Patch 19858 B SHA-256 `0010e4599c47f7f383fa5a2d0ec27f37e6e2490db3a04fa66eec452ec605f263`; patch/blob/tree xác minh độc lập, không chạy lại runtime.
+- [CI PR #47610957258](https://github.com/Nggvanchi/AlgoVision/actions/runs/47610957258) checkout `1c91b897b984fd40dff0d518f649ab489a248ffb` đúng ordered parents; [CI main #47612864520](https://github.com/Nggvanchi/AlgoVision/actions/runs/47612864520) checkout đúng merge SHA. Windows 2544/2544 PASS, fail/skip/cancelled/todo=0, build/encoding 280/280 PASS, attempt 1; tree khớp pin, N01–16/O01–16 PASS.
+- Raw JS/CSS/WOFF2 156800/57925/73020 B (+655/+189/0 B), trần 157000/58500/175000 B; headroom 200/575/101980 B. Soft target JS PASS. JS/CSS đo trực tiếp Windows CI, Cloud–PR–main byte/hash parity 2/2; WOFF2 từ Cloud build và source inventory. Windows production WOFF2 và Windows parity toàn bộ 13 assets NOT VERIFIED.
+
+| Bundle | Raw B | SHA-256 |
+|---|---:|---|
+| `assets/index-C40CSEVb.js` | 156800 | `9cde0c5d20794d1d31e322ae89b498d042b4e1931c350ecb26e469f536448ea7` |
+| `assets/index-C1yCmkv9.css` | 57925 | `62d3728c4aa99284a4344568ec4971c6bc3a8b5863deec3ec6d330c7ebc03843` |
+
+- Preview `dpl_DB8hm8HohDmuX5X8xrZVTosNcHwm`, [URL cố định](https://algo-vision-oorwx1dzp-nggvanchi-4548.vercel.app), đúng HEAD. P4e–P4f CLOSED: B01–B11 PASS, B12 desktop PASS, narrow viewport NOT VERIFIED — ACCEPTED theo owner riêng Matrix tại exact HEAD/tree; 11 PASS + 1 scoped acceptance, không phải 12/12 PASS.
+- Production `dpl_EFLzvDaP2XFRAzqPMSJw5GEVgkyN`, [URL cố định](https://algo-vision-4dj4bkz69-nggvanchi-4548.vercel.app), READY target production, đúng merge SHA. P6a S01–S07 PASS theo báo cáo một phiên/một lượt mở Cloud Browser, Chrome (cdp), 1363 × 936 CSS px, DPR 1; phiên bản chính xác NOT VERIFIED. Metadata đối chiếu trực tiếp, không chạy lại tương tác browser.
+- Receipt năm ảnh production ngoài repository; byte/hash và nội dung kiểm tra trong ChatGPT, kích thước ảnh không thay viewport CSS đo theo báo cáo.
+
+| Screenshot production | Pixels | Bytes | SHA-256 |
+|---|---|---:|---|
+| `AV2-02A3-P6a-initial-light.webp` | 1348 × 926 | 36130 | `6a0e30dce917814d88e10206c57b8c1435ed770cf65bce65479649da52372ab8` |
+| `AV2-02A3-P6a-update.webp` | 1348 × 926 | 36602 | `726d6501f36eea116b91548567d4858c2b2d874820dc8ee2a8790d66334b2073` |
+| `AV2-02A3-P6a-validation.webp` | 1348 × 926 | 37308 | `4944aaaaa6b04088365086f22ab26ab7c68e47096585675979742371d566eaee` |
+| `AV2-02A3-P6a-reset.webp` | 1348 × 926 | 36606 | `f55854fe194c1d4173a0a63394be86985fc675adb22b5f7cad0025cfcda6871f` |
+| `AV2-02A3-P6a-dark.webp` | 1348 × 926 | 39070 | `d75004d23c12ed3a3d04b465a73006bcadd8b4dd2ee2d58652bd5c181558a9cd` |
+
+- Ubuntu Actions NOT RUN, J09 acceptance riêng BR-C01; giữ BR1–BR4 CLOSED, deferred candidates, combined NOT RUN, C4 BLOCKED, P2.1 LOCKED, local config BLOCKED, RIGHTS_NOT_VERIFIED, academic 40/40 OP phạm vi cũ và historical FAIL/NV. DEP0190 chưa điều tra; xem residual trong [backlog](backlog.md).
+- P6 closeout chỉ tài liệu, đóng Matrix sau merge và hậu kiểm PASS; deployment mới không tự thừa hưởng smoke PASS. UI4-TY chưa được duyệt, không cấp trước ngân sách hoặc quyền sửa source.
+
 ## AV2 — BR-C04: nghiệm thu kỹ thuật và closeout (06/12/2026)
 
 - [PR #156](https://github.com/Nggvanchi/AlgoVision/pull/156) MERGED, BR3 CLOSED; [CI main #47542939707](https://github.com/Nggvanchi/AlgoVision/actions/runs/47542939707) SUCCESS tại BASE `187a1472f4d73d2e014c00b48fa27fee85f32ed3`, tree `d992e40a9c99a1a73a7a49ee96d5cde215917e9a`. Raw JS 156455 B; các checkpoint BR3 bên dưới là lịch sử.
