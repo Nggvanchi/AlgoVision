@@ -5,7 +5,7 @@ import { generateInsertionSortSteps, insertionSortPseudocode } from './algorithm
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
 import { getBarStateClasses } from './sorting-bar-state.js'
-import { createStepTools, getRunLabel } from './step-tools.js'
+import { bindPauseOnViewChange, createStepTools, getRunLabel } from './step-tools.js'
 
 export function initSorting(options = {}) {
   const arrayBars = document.querySelector('#array-bars')
@@ -270,12 +270,7 @@ export function initSorting(options = {}) {
   startButton.addEventListener('click', createNewArray)
   arraySize.addEventListener('change', createNewArray)
 
-  // Rời màn hình mô phỏng thì tạm dừng (giữ nguyên bước hiện tại).
-  document.addEventListener('algovision:viewchange', () => {
-    if (arrayBars.closest('[hidden]')) {
-      simulation.pause()
-    }
-  })
+  bindPauseOnViewChange(document, arrayBars, simulation)
 
   selectAlgorithm(selectedAlgorithm)
 }

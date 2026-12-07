@@ -1,7 +1,7 @@
 import { fillText, setText } from './dom-helpers.js'
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
-import { bindPlaybackControls, createStepTools } from './step-tools.js'
+import { bindPauseOnViewChange, bindPlaybackControls, createStepTools } from './step-tools.js'
 import { appendText, createSvgElement } from './svg-dom.js'
 import { computeHashTableLayout, HASH_TABLE_LAYOUT, scrollTargetFor } from './hash-table-layout.js'
 import {
@@ -680,12 +680,7 @@ export function initHashTable(document, options = {}) {
     )
   })
 
-  // Rời màn hình mô phỏng thì tạm dừng (giữ nguyên bước hiện tại).
-  document.addEventListener('algovision:viewchange', () => {
-    if (svg.closest('[hidden]')) {
-      simulation.pause()
-    }
-  })
+  bindPauseOnViewChange(document, svg, simulation)
 
   render(simulation.getSnapshot())
 }

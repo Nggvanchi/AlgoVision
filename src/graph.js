@@ -1,7 +1,7 @@
 import { setText } from './dom-helpers.js'
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
-import { bindPlaybackControls, createStepTools } from './step-tools.js'
+import { bindPauseOnViewChange, bindPlaybackControls, createStepTools } from './step-tools.js'
 import { appendText, createSvgElement } from './svg-dom.js'
 import { layoutGraph, GRAPH_LAYOUT } from './graph-layout.js'
 import {
@@ -1069,10 +1069,7 @@ export function initGraph(document, options = {}) {
     loadGraph(createGraph(kindSelect.value === 'directed'), 'Đã xóa toàn bộ đồ thị. Hãy thêm đỉnh đầu tiên.')
   })
 
-  // Rời màn hình mô phỏng thì tạm dừng (giữ nguyên bước hiện tại).
-  document.addEventListener('algovision:viewchange', () => {
-    if (svg.closest('[hidden]')) simulation.pause()
-  })
+  bindPauseOnViewChange(document, svg, simulation)
 
   refreshVertexSelects({ keep: false, defaults: defaultSelection(committedGraph) })
   render(simulation.getSnapshot())

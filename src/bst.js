@@ -1,7 +1,7 @@
 import { fillText } from './dom-helpers.js'
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
-import { bindPlaybackControls, createStepTools } from './step-tools.js'
+import { bindPauseOnViewChange, bindPlaybackControls, createStepTools } from './step-tools.js'
 import { createSvgElement } from './svg-dom.js'
 import { computeTreeLayout, TREE_LAYOUT } from './tree-layout.js'
 import {
@@ -519,12 +519,7 @@ export function initBst(document, options = {}) {
     loadTree(createTree(), 'Đã xóa toàn bộ cây. Hãy chèn giá trị đầu tiên.')
   })
 
-  // Rời màn hình mô phỏng thì tạm dừng (giữ nguyên bước hiện tại).
-  document.addEventListener('algovision:viewchange', () => {
-    if (treeSvg.closest('[hidden]')) {
-      simulation.pause()
-    }
-  })
+  bindPauseOnViewChange(document, treeSvg, simulation)
 
   render(simulation.getSnapshot())
 }

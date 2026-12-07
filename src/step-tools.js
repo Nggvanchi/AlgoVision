@@ -28,6 +28,13 @@ export function bindPlaybackControls(nextButton, previousButton, runButton, paus
   }
 }
 
+// Rời màn hình mô phỏng thì tạm dừng và giữ nguyên bước hiện tại.
+export function bindPauseOnViewChange(document, element, simulation) {
+  document.addEventListener('algovision:viewchange', () => {
+    if (element.closest('[hidden]')) simulation.pause()
+  })
+}
+
 export function createStepTools(root, { seek }) {
   const slider = root.querySelector('[data-step-slider]')
   const label = root.querySelector('[data-step-label]')
