@@ -6,11 +6,19 @@ const initial = ['10', '20', '30', '40', '50', '60']
 
 async function withMatrix(check) {
   await withFullApp(({ document, window }) => {
-    const open = (name) => SCREENS.find((screen) => screen.name === name).open(document)
-    open('array')
+    const open = (name) => {
+      const sidebar = document.querySelector(`[data-structure-nav="${name}"]`)
+      if (sidebar) sidebar.click()
+      else SCREENS.find((screen) => screen.name === name)?.open(document)
+      if (name !== 'dashboard') {
+        const target = document.getElementById(`${name}-section`)
+        assert.ok(target && !target.hidden, `Điều hướng phải mở màn ${name}`)
+      }
+    }
+    open('matrix')
     const byId = (id) => document.getElementById(id)
     const panel = byId('array-matrix')
-    assert.ok(panel, 'Thiếu disclosure Matrix trong template thật')
+    assert.ok(panel, 'Thiếu panel Matrix trong template thật')
     const form = byId('array-matrix-form')
     const slots = byId('array-matrix-slots')
     const status = byId('array-matrix-status')
@@ -35,12 +43,11 @@ async function withMatrix(check) {
   })
 }
 
-test('MAT-09/12: native disclosure và form, hai hàng có ba ô và tọa độ rõ ràng', async () => {
+test('MAT-09/12: màn Matrix và form, hai hàng có ba ô và tọa độ rõ ràng', async () => {
   await withMatrix(({ panel, form, slots, status }) => {
-    assert.equal(panel.tagName, 'DETAILS')
-    assert.equal(panel.open, false)
-    assert.equal(panel.firstElementChild.tagName, 'SUMMARY')
-    assert.match(panel.firstElementChild.textContent, /Matrix/)
+    assert.equal(panel.closest('section').id, 'matrix-section')
+    assert.equal(panel.closest('section').hidden, false)
+    assert.match(panel.closest('section').querySelector('h2').textContent, /Matrix/)
     assert.equal(form.tagName, 'FORM')
     assert.equal(status.getAttribute('role'), 'status')
     assert.deepEqual([...form.querySelectorAll('button')].map((button) => [button.type, button.textContent.trim()]),
@@ -57,8 +64,7 @@ test('MAT-09/12: native disclosure và form, hai hàng có ba ô và tọa độ
 })
 
 test('MAT-10/13: Access giữ nguyên ô; Update một ô; native Reset trả dữ liệu ban đầu', async () => {
-  await withMatrix(({ byId, cells, form, panel, slots, status, submit }) => {
-    panel.open = true
+  await withMatrix(({ byId, cells, form, slots, status, submit }) => {
     const firstCell = slots.querySelector('.array-cell')
     submit('access', '1', '2')
     assert.deepEqual(cells(), initial)
@@ -82,8 +88,7 @@ test('MAT-10/13: Access giữ nguyên ô; Update một ô; native Reset trả d�
 })
 
 test('MAT-11/13: lỗi tọa độ hoặc giá trị không đổi ô, hiển thị lỗi và phục hồi khi sửa input', async () => {
-  await withMatrix(({ cells, panel, slots, status, submit }) => {
-    panel.open = true
+  await withMatrix(({ cells, slots, status, submit }) => {
     submit('update', '0', '1', '77')
     const firstCell = slots.querySelector('.array-cell')
     for (const [operation, row, column, value, notice] of [
@@ -106,27 +111,28 @@ test('MAT-11/13: lỗi tọa độ hoặc giá trị không đổi ô, hiển th
   })
 })
 
-test('MAT-14/15: bốn chế độ độc lập qua Reset, disclosure và điều hướng thật', async () => {
-  await withMatrix(({ byId, cells, form, open, panel, submit, window }) => {
+test('MAT-14/15: bốn chế độ độc lập qua Reset và điều hướng thật', async () => {
+  await withMatrix(({ byId, cells, form, open, submit, window }) => {
+    open('array')
     byId('array-value').value = '71'
     byId('array-append').click()
-    byId('array-dynamic-toggle').click()
+    open('dynamic-array')
     byId('array-dynamic-value').value = '72'
     byId('array-dynamic-form').dispatchEvent(new window.Event('submit', { cancelable: true }))
-    byId('array-static').open = true
+    open('static-array')
     byId('array-static-index').value = '0'
     byId('array-static-value').value = '73'
     byId('array-static-form').querySelector('button[value="update"]').click()
 
-    panel.open = true
+    open('matrix')
     submit('update', '1', '2', '74')
-    panel.open = false
-    panel.open = true
     open('dashboard')
+    assert.equal(byId('matrix-section').hidden, true)
+    open('matrix')
+    assert.equal(byId('matrix-section').hidden, false)
     assert.equal(byId('array-section').hidden, true)
-    open('array')
-    assert.equal(byId('array-section').hidden, false)
-    assert.equal(panel.open, true)
+    assert.equal(byId('static-array-section').hidden, true)
+    assert.equal(byId('dynamic-array-section').hidden, true)
     assert.deepEqual(cells(), ['10', '20', '30', '40', '50', '74'])
 
     const otherStates = () => ['array-visualizer', 'array-dynamic-slots', 'array-static-slots'].map((id) => cells(id))

@@ -6,7 +6,7 @@ import { withFullApp } from './helpers/app-dom.js'
 // Redesign Phase 2: sidebar chia nhóm. Test này khóa cấu trúc DOM (landmark, nhóm, mục con, nút ☰ và nút thu gọn) sau khi
 // toàn bộ app đã khởi tạo (mục con do navigation.js sinh từ [data-structure-target]).
 const FOCUSABLE = 'a[href], button, select, input, textarea, [tabindex]:not([tabindex="-1"])'
-const STRUCTURES = ['array', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph']
+const STRUCTURES = ['array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph']
 const NAV_ITEMS = [
   { page: 'dashboard', label: 'Tổng quan' },
   { page: 'sorting', label: 'Sắp xếp' },
@@ -105,7 +105,7 @@ test('thứ tự trong DOM: Tổng quan đứng riêng trên cùng, rồi nhóm 
   })
 })
 
-test('7 mục con khớp một-một và đúng thứ tự với 7 thẻ [data-structure-target], nằm dưới "Tất cả cấu trúc"', async () => {
+test('10 mục con khớp một-một và đúng thứ tự với 10 thẻ [data-structure-target], nằm dưới "Tất cả cấu trúc"', async () => {
   await withFullApp(({ document }) => {
     const cards = [...document.querySelectorAll('[data-structure-target]')].map((card) => card.dataset.structureTarget)
     const subitems = [...document.querySelectorAll('.nav-subitem')].map((item) => item.dataset.structureNav)
@@ -143,11 +143,11 @@ for (const target of STRUCTURES) {
   })
 }
 
-test('[data-structure-target] chỉ nằm trên 7 thẻ của thư viện, không phần tử nào trong sidebar mang thuộc tính này', async () => {
+test('[data-structure-target] chỉ nằm trên 10 thẻ của thư viện, không phần tử nào trong sidebar mang thuộc tính này', async () => {
   await withFullApp(({ document }) => {
     const carriers = [...document.querySelectorAll('[data-structure-target]')]
 
-    assert.equal(carriers.length, 7)
+    assert.equal(carriers.length, 10)
     assert.ok(carriers.every((card) => card.closest('#structure-library') !== null), 'mọi phần tử data-structure-target nằm trong #structure-library')
     assert.equal(document.querySelectorAll('.sidebar [data-structure-target]').length, 0)
   })
@@ -169,7 +169,7 @@ test('không có mục giả: không Learn, Progress, Settings, Visualizer, Dijk
     const sidebar = document.querySelector('.sidebar')
     const text = textOf(sidebar.querySelector('nav'))
 
-    for (const fake of ['Learn', 'Progress', 'Settings', 'Visualizer', 'Dijkstra', 'Dynamic', 'Sign Out', 'Dark Mode', '34+']) {
+    for (const fake of ['Learn', 'Progress', 'Settings', 'Visualizer', 'Dijkstra', 'Dynamic Programming', 'Sign Out', 'Dark Mode', '34+']) {
       assert.equal(text.includes(fake), false, `sidebar không được có "${fake}"`)
     }
 
@@ -186,7 +186,7 @@ test('vùng cuộn của sidebar: div.sidebar-scroll role="group" có tên, nằ
     assert.equal(region.getAttribute('role'), 'group')
     assert.equal(region.getAttribute('aria-label'), 'Danh sách mục điều hướng')
     assert.equal(region.querySelectorAll('.nav-item').length, 4)
-    assert.equal(region.querySelectorAll('.nav-subitem').length, 7)
+    assert.equal(region.querySelectorAll('.nav-subitem').length, 10)
   })
 })
 

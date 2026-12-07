@@ -11,12 +11,12 @@ import { parseStylesheet } from './helpers/css-tokens.js'
 const textOf = (element) => element.textContent.replace(/\s+/g, ' ').trim()
 const run = (callback) => withFullApp(callback)
 
-const TARGETS = ['array', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph']
+const TARGETS = ['array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph']
 const card = (document, target) => document.querySelector(`#structure-library button.structure-card[data-structure-target="${target}"]`)
 
 const css = await readFile(new URL('../src/style.css', import.meta.url), 'utf8')
 
-test('7 thẻ cấu trúc vẫn đúng thứ tự, vẫn là button.structure-card và giữ bốn class con cũ', async () => {
+test('10 thẻ cấu trúc vẫn đúng thứ tự, vẫn là button.structure-card và giữ bốn class con cũ', async () => {
   await run(({ document }) => {
     const cards = [...document.querySelectorAll('#structure-library .structure-grid > button.structure-card')]
 

@@ -22,6 +22,9 @@ function withTemplate(run) {
 
 const STRUCTURES = {
   array: 'linear',
+  'static-array': 'linear',
+  'dynamic-array': 'linear',
+  matrix: 'linear',
   stack: 'linear',
   queue: 'linear',
   'linked-list': 'linear',
@@ -56,16 +59,16 @@ for (const [selector, category] of ALGORITHMS) {
   })
 }
 
-test('data-category chỉ có trên đúng 14 thẻ thư viện (7 cấu trúc + 7 thuật toán), không ở nơi khác; số thẻ mỗi loại đúng', () => {
+test('data-category chỉ có trên đúng 17 thẻ thư viện (10 cấu trúc + 7 thuật toán), không ở nơi khác; số thẻ mỗi loại đúng', () => {
   withTemplate((document) => {
     const cards = [...document.querySelectorAll('[data-category]')]
 
-    assert.equal(cards.length, 14)
+    assert.equal(cards.length, 17)
     assert.ok(cards.every((card) => card.closest('#structure-panel, #algorithm-panel') !== null && card.tagName === 'BUTTON'))
 
     const count = (panel) => Object.entries(Object.groupBy([...document.querySelectorAll(`${panel} [data-category]`)], (card) => card.dataset.category)).map(([category, list]) => [category, list.length]).sort()
 
-    assert.deepEqual(count('#structure-panel'), [['graph', 1], ['hash', 1], ['linear', 4], ['tree', 1]])
+    assert.deepEqual(count('#structure-panel'), [['graph', 1], ['hash', 1], ['linear', 7], ['tree', 1]])
     assert.deepEqual(count('#algorithm-panel'), [['graph', 2], ['searching', 2], ['sorting', 3]])
   })
 })

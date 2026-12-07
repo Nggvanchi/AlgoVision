@@ -54,7 +54,7 @@ test('thu gọn không làm mất tên: mọi nhãn vẫn nằm trong DOM, khôn
 
     collapseOf(document).click()
 
-    assert.equal(before.length, 11)
+    assert.equal(before.length, 14)
     assert.deepEqual(names(), before, 'chữ nhãn không đổi khi thu gọn')
 
     for (const element of document.querySelectorAll('.sidebar .nav-label, .sidebar .brand h1, .sidebar .section-label')) {
@@ -123,7 +123,7 @@ test('tooltip .sidebar-tooltip: một phần tử aria-hidden, không focus đư
 
 const ITEMS = [
   ...['dashboard', 'sorting', 'searching', 'structures'].map((page) => ({ name: page, selector: `.nav-item[data-page="${page}"]` })),
-  ...['array', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph'].map((target) => ({ name: target, selector: `.nav-subitem[data-structure-nav="${target}"]` })),
+  ...['array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph'].map((target) => ({ name: target, selector: `.nav-subitem[data-structure-nav="${target}"]` })),
 ]
 
 for (const item of ITEMS) {

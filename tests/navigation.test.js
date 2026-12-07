@@ -351,7 +351,7 @@ test('page-heading theo thư viện/chi tiết/Quay lại, kể cả xuất phá
   const routes = [
     ['sorting', '[data-algorithm="bubble"]', '#sorting-section', '[data-back-to-sorting-algorithms]', 'sorting:bubble'],
     ['searching', '[data-search-algorithm="binary"]', '#search-section', '[data-back-to-search-algorithms]', 'searching:binary'],
-    ...['array', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph'].map(id => ['structures', '[data-structure-target="' + id + '"]', '#' + id + '-section', '[data-back-to-structures]', 'structure:' + id]),
+    ...['array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph'].map(id => ['structures', '[data-structure-target="' + id + '"]', '#' + id + '-section', '[data-back-to-structures]', 'structure:' + id]),
   ]
   for (const [page, cardSelector, sectionSelector, backSelector, topic] of routes) {
     for (const fromAlgorithms of [false, true]) {

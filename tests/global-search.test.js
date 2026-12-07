@@ -59,7 +59,7 @@ test('Global Search: dialog và tên trợ năng nằm đúng vị trí trong te
 })
 
 const destinations = [
-  ...['array', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph'].map((id) => ({
+  ...['array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph'].map((id) => ({
     selector: `[data-structure-target="${id}"]`, page: 'structures', topic: `structure:${id}`, section: `#${id}-section`,
   })),
   ...['bubble', 'selection', 'insertion'].map((id) => ({
@@ -77,7 +77,7 @@ for (const { selector, page, topic, section, operation, search } of destinations
   test(`Global Search: mở đích ${operation ?? topic} đúng một lần`, async () => {
     await withSearch(({ $, document, scheduler, dialog, opener, events, type, results, flushCloseEvents }) => {
       const cards = [...document.querySelectorAll('#structure-panel [data-category], #algorithm-panel [data-category]')]
-      assert.equal(cards.length, 14)
+      assert.equal(cards.length, 17)
       const selectedCards = cards.filter((card) => card.matches(selector))
       assert.equal(selectedCards.length, 1)
       const title = selectedCards[0].querySelector('h4, .structure-card-title').textContent.trim()

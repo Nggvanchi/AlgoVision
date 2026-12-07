@@ -6,7 +6,7 @@ import { SCREENS, isShown, withFullApp } from './helpers/app-dom.js'
 // Mục con của sidebar (button.nav-subitem[data-structure-nav]) mở thẳng một cấu trúc. Hợp đồng quan trọng nhất:
 // mỗi lần bấm phát ĐÚNG MỘT algovision:viewchange { page: 'structures', topic: 'structure:<tên>' },
 // không có sự kiện topic null xen giữa (nếu có thì mô phỏng sẽ chạy hai lần).
-const STRUCTURES = ['array', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph']
+const STRUCTURES = ['array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph']
 const SORT_DELAY = 650
 
 const goTo = (document, page) => document.querySelector(`.nav-item[data-page="${page}"]`).click()
@@ -112,7 +112,7 @@ test('Quay lại thư viện rồi bấm lại mục con vừa mở: mở lại,
   })
 })
 
-test('đi lần lượt qua cả 7 mục con: mỗi cấu trúc đúng một viewchange, tổng 7 sự kiện có topic', async () => {
+test('đi lần lượt qua cả 10 mục con: mỗi cấu trúc đúng một viewchange, tổng 10 sự kiện có topic', async () => {
   await withFullApp(({ document }) => {
     const log = recordViewChanges(document)
 
