@@ -50,7 +50,7 @@ const SPEC_TOKENS = {
   '--av-fs-h2': '24px',
   '--av-fs-h3': '18px',
   '--av-fs-card': '16px',
-  '--av-fs-body': '15px',
+  '--av-fs-body': '16px',
   '--av-fs-body-sm': '14px',
   '--av-fs-caption': '13px',
   '--av-fs-label': '12px',
@@ -69,16 +69,16 @@ test('không có token --av-* ngoài danh sách Spec (giá trị Light v2 không
   assert.deepEqual(extra, [], `token --av-* ngoài hợp đồng: ${extra.join(', ')}`)
 })
 
-// Áp token cỡ chữ vào nút, input, thẻ CHỈ khi cỡ hiện tại đã bằng token (không đổi diện mạo). [selector, token, cỡ px trước R2]
+// Đối chiếu khai báo token và giá trị px mong đợi, gồm các control 14px theo UI4-TY.
 const FONT_SIZE_APPLIED = [
   ['.algorithm-card h4', '--av-fs-card', '16px'],
   ['.structure-card-title', '--av-fs-card', '16px'],
   ['.array-panel-heading h4', '--av-fs-card', '16px'],
   ['.array-operation-card h4', '--av-fs-card', '16px'],
-  ['.primary-button', '--av-fs-label', '12px'],
-  ['.control-button', '--av-fs-caption', '13px'],
-  ['.back-button', '--av-fs-caption', '13px'],
-  ['.stack-operations .array-operation-card label', '--av-fs-caption', '13px'],
+  ['.primary-button', '--av-fs-body-sm', '14px'],
+  ['.control-button', '--av-fs-body-sm', '14px'],
+  ['.back-button', '--av-fs-body-sm', '14px'],
+  ['.stack-operations .array-operation-card label', '--av-fs-body-sm', '14px'],
   ['.dashboard-card-title', '--av-fs-h3', '18px'],
   // R4: .dashboard-card-link và .dashboard-card-status bị gỡ cùng khối thẻ cũ; hai luật tương đương của Dashboard mới thay vào chỗ.
   ['.dashboard-text-link', '--av-fs-body-sm', '14px'],
@@ -90,14 +90,19 @@ const FONT_SIZE_SKIPPED = [
   ['.algorithm-symbol', '20px', 'không có bậc 20 trong Spec (H3 18, H2 24)'],
   ['.structure-card-icon', '20px', 'như trên'],
   ['.stat-card strong', '21px', 'không có bậc 21 trong Spec'],
-  ['.complexity-card > span', '11px', 'Spec cho Label nhỏ 11–12; R2 chọn 12 nên 11 lệch'],
-  ['.complexity-card p', '11px', 'như trên'],
 ]
 
-for (const [selector, token, was] of FONT_SIZE_APPLIED) {
-  test(`${selector} { font-size } dùng var(${token}) thay cho ${was} (giá trị token y hệt nên không đổi diện mạo)`, () => {
+const updatedControls = new Set([
+  '.primary-button', '.control-button', '.back-button', '.stack-operations .array-operation-card label',
+])
+
+for (const [selector, token, pixels] of FONT_SIZE_APPLIED) {
+  const name = updatedControls.has(selector)
+    ? `${selector} { font-size } dùng var(${token}) cho ${pixels} theo UI4-TY`
+    : `${selector} { font-size } dùng var(${token}) thay cho ${pixels} (giá trị token y hệt nên không đổi diện mạo)`
+  test(name, () => {
     assert.deepEqual(declarationValues(readStyle(), selector, 'font-size'), [`var(${token})`])
-    assert.equal(tokens.get(token), was)
+    assert.equal(tokens.get(token), pixels)
   })
 }
 
@@ -109,7 +114,15 @@ test('luật bị bỏ qua khi áp token cỡ chữ vẫn viết px cũ và đú
     assert.ok(reason.length > 5, 'mỗi mục bỏ qua phải có lý do')
   }
 
-  // 20px, 21px không có token; 11px không có token (Label là 12px): đều lệch nên bỏ qua đúng
+  for (const [selector, token, pixels] of [
+    ['.complexity-card > span', '--av-fs-label', '12px'],
+    ['.complexity-card p', '--av-fs-body-sm', '14px'],
+  ]) {
+    assert.deepEqual(declarationValues(readStyle(), selector, 'font-size'), [`var(${token})`], selector)
+    assert.equal(tokens.get(token), pixels, selector)
+  }
+
+  // Cỡ icon 20px và số liệu 21px là ngoại lệ ngoài thang token.
   assert.deepEqual(FONT_SIZE_SKIPPED.map(([, size]) => size).filter((size) => pxTokens.has(size)), [])
 })
 
