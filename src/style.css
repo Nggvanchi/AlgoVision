@@ -87,7 +87,7 @@
   --av-fs-h2: 24px;
   --av-fs-h3: 18px;
   --av-fs-card: 16px;
-  --av-fs-body: 15px;
+  --av-fs-body: 16px;
   --av-fs-body-sm: 14px;
   --av-fs-caption: 13px;
   --av-fs-label: 12px;
@@ -130,8 +130,6 @@
      tests/sidebar-css.test.js khẳng định hai số khớp token. */
   --sidebar-width: 256px;
   --sidebar-width-collapsed: 72px;
-
-
 
   /* Tím nhấn v2 đạt AA với chữ trắng; nav active dùng nền lavender riêng, không chỉ dựa vào màu. */
 
@@ -277,10 +275,7 @@ button:disabled,
   background: var(--av-surface-3);
 }
 
-#app {
-  min-height: 100vh;
-}
-
+#app,
 .app-layout {
   min-height: 100vh;
 }
@@ -438,6 +433,7 @@ button:disabled,
   outline-offset: -2px;
 }
 
+.sidebar-collapse:hover,
 .nav-item:hover,
 .nav-subitem:hover {
   background: var(--av-surface-2);
@@ -470,8 +466,6 @@ button:disabled,
 }
 
 .nav-icon svg {
-  width: 20px;
-  height: 20px;
 }
 
 .nav-subitem .nav-icon svg {
@@ -479,6 +473,7 @@ button:disabled,
   height: 16px;
 }
 
+.nav-icon svg,
 .sidebar-collapse-icon svg,
 .menu-button-icon svg {
   width: 20px;
@@ -550,11 +545,6 @@ button:disabled,
 .sidebar-collapse {
   color: var(--muted);
   transition: background 160ms ease, color 160ms ease;
-}
-
-.sidebar-collapse:hover {
-  background: var(--av-surface-2);
-  color: var(--text);
 }
 
 /* Tooltip tên mục khi sidebar thu gọn: một phần tử dùng chung, vị trí fixed (src/sidebar.js đặt left/top), để vùng cuộn
@@ -707,27 +697,28 @@ button:disabled,
 .eyebrow {
   margin: 0 0 13px;
   color: var(--av-primary-text);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 2px;
+  line-height: 1.4;
 }
 
 .page-heading h2 {
   max-width: 720px;
   margin: 0;
   color: var(--text);
-  font-size: clamp(27px, 3vw, 38px);
-  font-weight: 600;
+  font-size: var(--av-fs-page);
+  font-weight: 700;
   letter-spacing: -1.4px;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 .page-description {
   max-width: 620px;
   margin: 13px 0 0;
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.9;
+  font-size: 16px;
+  line-height: 1.65;
 }
 
 .algorithm-section,
@@ -747,23 +738,25 @@ button:disabled,
 .visualizer-heading h2 {
   margin: 0;
   color: var(--text);
-  font-size: 16px;
+  font-size: var(--av-fs-h2);
   font-weight: 600;
+  line-height: 1.3;
 }
 
 .section-heading p {
   margin: 6px 0 0;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .count-label,
 .visualizer-tag {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 1px;
   white-space: nowrap;
+  line-height: 1.4;
 }
 
 .algorithm-grid,
@@ -847,6 +840,7 @@ button.structure-card:hover {
   color: var(--text);
   font-size: var(--av-fs-card);
   font-weight: 600;
+  line-height: 1.4;
 }
 
 .algorithm-card > p,
@@ -855,7 +849,7 @@ button.structure-card:hover {
   margin: 8px 0 16px;
   color: var(--muted);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .card-footer {
@@ -893,11 +887,12 @@ button.structure-card:hover {
   margin-top: 38px;
 }
 
-
 /* Queue dùng h2 thật khi giới thiệu bị ẩn; giữ số đo tiêu đề hiện hành. */
 .visualizer-header h2 {
   margin: 0.83em 0;
-  font-size: 1.5em;
+  font-size: var(--av-fs-h2);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .visualizer-placeholder h4 {
@@ -925,7 +920,6 @@ button.structure-card:hover {
   border: 1px solid var(--av-primary-line);
   border-radius: 8px;
   background: var(--purple-dark);
-  font-size: var(--av-fs-label);
   transition: background 160ms ease, transform 160ms ease;
 }
 
@@ -943,7 +937,8 @@ button.structure-card:hover {
   padding: 23px 0 28px;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 /* Điều chỉnh giao diện cho màn hình nhỏ */
@@ -1073,29 +1068,6 @@ button.structure-card:hover {
 
 }
 
-@media (max-width: 700px) {
-  .page-heading {
-    padding: 34px 0 28px;
-  }
-
-  .page-heading h2 {
-    font-size: 27px;
-  }
-
-  .section-heading {
-    align-items: flex-start;
-  }
-
-  .count-label {
-    padding-top: 4px;
-  }
-
-  .page-footer {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1137,8 +1109,8 @@ button.structure-card:hover {
 .visualizer-heading p {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .array-count {
@@ -1245,39 +1217,6 @@ button.structure-card:hover {
   background: var(--av-primary);
 }
 
-@media (max-width: 700px) {
-  .visualizer-placeholder {
-    padding: 18px 12px;
-  }
-
-  .array-toolbar {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .array-bars {
-    gap: 4px;
-    height: 240px;
-    padding-right: 4px;
-    padding-left: 4px;
-  }
-
-  /* Ba tầng nhãn giữ số 10–100 đọc được khi có 24 cột, không đổi dữ liệu hay thứ tự cột. */
-  .array-bar:nth-child(3n + 2) .bar-value {
-    bottom: -36px;
-  }
-
-  .array-bar:nth-child(3n) .bar-value {
-    bottom: -52px;
-  }
-
-  .array-legend {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
-
-
 /* Các nút điều khiển mô phỏng */
 .simulation-controls {
   display: flex;
@@ -1328,14 +1267,6 @@ button.structure-card:hover {
   background: var(--av-primary-text);
 }
 
-/* Ở màn hẹp, chú giải của Bubble và Selection (3 mục) cao hơn của Insertion (2 mục): đo Chrome 78px so với 62px ở 360px.
-   Giữ chiều cao bằng nhau để các nút điều khiển không nhảy khi đổi thuật toán (ở 1280px cả hai cùng 18px). */
-@media (max-width: 700px) {
-  .sort-legend {
-    min-height: 78px;
-  }
-}
-
 /* Nhãn "Đang chèn" của Insertion Sort: luôn giữ chỗ để khung không đổi chiều cao giữa các bước */
 .insertion-key {
   margin: 14px 0 0;
@@ -1378,7 +1309,8 @@ button.structure-card:hover {
 
 .stat-card span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .stat-card strong {
@@ -1395,8 +1327,8 @@ button.structure-card:hover {
   border-radius: 8px;
   background: #8b72f50d;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 /* Searching có 4 thẻ thống kê: lưới 2 x 2 thay vì 3 cột. */
@@ -1435,6 +1367,8 @@ button.structure-card:hover {
   background: var(--panel);
   color: var(--text);
   font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .learning-panel-picker select {
@@ -1465,10 +1399,17 @@ button.structure-card:hover {
   color: var(--av-text-muted);
 }
 
+.step-slider label {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .step-label {
   min-width: 84px;
   color: var(--av-text);
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.5;
   white-space: nowrap;
 }
 
@@ -1547,6 +1488,7 @@ button.structure-card:hover {
   border-radius: var(--av-radius-control);
   color: var(--av-text-muted);
   font-size: var(--av-fs-body-sm);
+  line-height: 1.5;
 }
 
 .speed-option input:checked + span {
@@ -1558,22 +1500,6 @@ button.structure-card:hover {
 
 .speed-option input:checked + span::before {
   content: "✓\00a0";
-}
-
-@media (max-width: 700px) {
-  .step-slider,
-  .speed-group {
-    flex-basis: 100%;
-  }
-
-  .speed-option {
-    flex: 1;
-  }
-
-  .speed-option span {
-    width: 100%;
-    min-width: 0;
-  }
 }
 
 /* Bảng phân tích thuật toán */
@@ -1594,8 +1520,9 @@ button.structure-card:hover {
 
 .complexity-heading span {
   color: var(--av-primary-text);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 1px;
+  line-height: 1.4;
 }
 
 .complexity-grid {
@@ -1615,8 +1542,8 @@ button.structure-card:hover {
 .complexity-card > span {
   display: block;
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.7;
+  font-size: var(--av-fs-label);
+  line-height: 1.4;
 }
 
 .complexity-card strong {
@@ -1630,20 +1557,8 @@ button.structure-card:hover {
 .complexity-card p {
   margin: 9px 0 0;
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.8;
-}
-
-@media (max-width: 700px) {
-  .complexity-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 420px) {
-  .complexity-grid {
-    grid-template-columns: 1fr;
-  }
+  font-size: var(--av-fs-body-sm);
+  line-height: 1.5;
 }
 
 .learning-heading {
@@ -1673,6 +1588,8 @@ button.structure-card:hover {
   background: var(--panel);
   color: var(--text);
   font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 #search-algorithm {
@@ -1751,8 +1668,6 @@ button.structure-card:hover {
     grid-template-columns: 1fr;
   }
 }
-
-
 
 .search-cell.is-eliminated {
   border: 1px dashed var(--av-text-muted);
@@ -1888,16 +1803,6 @@ button.structure-card:hover {
   line-height: 1.6;
 }
 
-@media (max-width: 480px) {
-  .search-range-stats {
-    gap: 8px;
-  }
-
-  .search-range-item {
-    padding: 10px;
-  }
-}
-
 /* Khu vực so sánh thuật toán: thuộc tính hidden dùng luật chung. */
 #comparison-array {
   display: flex;
@@ -1961,6 +1866,8 @@ button.structure-card:hover {
   margin: 0 0 8px;
   color: var(--text);
   font-size: var(--av-fs-card);
+  line-height: 1.4;
+  font-weight: 600;
 }
 
 .array-panel-heading p,
@@ -2031,7 +1938,8 @@ button.structure-card:hover {
 
 .array-cell-index {
   color: var(--av-primary-text);
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .array-status {
@@ -2041,8 +1949,8 @@ button.structure-card:hover {
   background: #DCFCE7;
   border: 1px solid var(--av-success);
   border-radius: 10px;
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .array-status[data-state="error"],
@@ -2075,7 +1983,9 @@ button.structure-card:hover {
 .array-operation-card label {
   margin: 4px 0 8px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--av-fs-body-sm);
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .array-operation-card input {
@@ -2091,10 +2001,8 @@ button.structure-card:hover {
   border-radius: var(--av-radius-control);
   font: inherit;
   outline: none;
-}
-
-.array-operation-card input::placeholder {
-  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .control-button {
@@ -2103,8 +2011,6 @@ button.structure-card:hover {
   background: var(--av-primary);
   border: 1px solid var(--av-accent);
   border-radius: 9px;
-  font: inherit;
-  font-size: var(--av-fs-caption);
   transition:
     background-color 160ms ease,
     transform 160ms ease;
@@ -2112,13 +2018,11 @@ button.structure-card:hover {
 
 .primary-button,
 .control-button {
+  line-height: 1.5;
+  font-size: var(--av-fs-body-sm);
   color: white;
   font-weight: 600;
   cursor: pointer;
-}
-
-.control-button:hover:not(:disabled) {
-  background: var(--av-primary-hover);
 }
 
 .control-button:active {
@@ -2138,6 +2042,7 @@ button.structure-card:hover {
   border-color: var(--av-primary-line);
 }
 
+.control-button:hover:not(:disabled),
 .array-operation-card .control-button:hover:not(:disabled) {
   background: var(--av-primary-hover);
 }
@@ -2200,7 +2105,7 @@ button.structure-card:hover {
 
 .stack-cell-value {
   color: var(--text);
-  font-size: 15px;
+  font-size: 20px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -2215,7 +2120,7 @@ button.structure-card:hover {
   position: absolute;
   right: 12px;
   color: var(--av-primary-text);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -2243,29 +2148,11 @@ button.structure-card:hover {
 
 .stack-operations .array-operation-card label {
   color: var(--muted);
-  font-size: var(--av-fs-caption);
+  font-size: var(--av-fs-body-sm);
 }
 
 .stack-operations .control-button {
   align-self: flex-start;
-}
-
-@media (max-width: 760px) {
-  .stack-operations {
-    grid-template-columns: 1fr;
-  }
-
-  .stack-panel {
-    padding: 16px;
-  }
-
-  .stack-panel-heading {
-    align-items: flex-start;
-  }
-
-  .stack-operations .array-operation-card p {
-    min-height: 0;
-  }
 }
 
 @media (max-width: 420px) {
@@ -2288,14 +2175,6 @@ button.structure-card:focus-visible,
 .back-button:focus-visible {
   outline: 2px solid var(--av-focus);
   outline-offset: 2px;
-}
-
-@media (max-width: 767px) {
-  .algorithm-grid,
-  .structure-grid,
-  .dashboard-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .linked-list-panel {
@@ -2351,7 +2230,7 @@ button.structure-card:focus-visible,
 }
 
 .linked-list-node-value {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
 }
 
@@ -2388,20 +2267,6 @@ button.structure-card:focus-visible,
 
 .linked-list-operations .control-button {
   margin-top: 8px;
-}
-
-@media (max-width: 640px) {
-  .linked-list-panel {
-    padding: 16px;
-  }
-
-  .linked-list-panel-heading {
-    align-items: flex-start;
-  }
-
-  .linked-list-operations {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .queue-panel {
@@ -2460,7 +2325,7 @@ button.structure-card:focus-visible,
 .queue-rear-label {
     position: absolute;
     top: -24px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
 }
@@ -2487,7 +2352,8 @@ button.structure-card:focus-visible,
     min-height: 24px;
     margin: 12px 0 0;
     color: var(--text-secondary);
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 1.5;
 }
 
 .queue-status.is-error {
@@ -2511,9 +2377,18 @@ button.structure-card:focus-visible,
 }
 
 @media (max-width: 640px) {
-    .queue-panel {
-        padding: 16px;
-    }
+  .linked-list-panel,
+.queue-panel {
+    padding: 16px;
+  }
+
+  .linked-list-panel-heading {
+    align-items: flex-start;
+  }
+
+  .linked-list-operations {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
     .queue-operations {
         grid-template-columns: 1fr;
@@ -2531,23 +2406,35 @@ button.structure-card:focus-visible,
   display: inline-block;
   margin-bottom: 8px;
   color: var(--av-primary-text);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 1.2px;
+  line-height: 1.4;
 }
 
 .learning-heading h3 {
   margin: 0 0 8px;
   color: var(--text);
-  font-size: 20px;
-  font-weight: 700;
+  font-size: var(--av-fs-h3);
+  font-weight: 600;
+  line-height: 1.35;
 }
 
+/* Kiến thức đang mở ưu tiên typography của Learning Panel trong workspace. */
+.learning-pane:not([hidden]) .learning-heading p,
 .learning-heading p {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.learning-pane:not([hidden]) .learning-block p,
+.learning-block p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.65;
 }
 
 .learning-content {
@@ -2567,15 +2454,9 @@ button.structure-card:focus-visible,
 .learning-block h4 {
   margin: 0 0 12px;
   color: var(--text);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.learning-block p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .learning-block pre {
@@ -2595,8 +2476,8 @@ button.structure-card:focus-visible,
   min-width: 100%;
   color: var(--av-primary-text);
   font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.65;
   white-space: pre;
 }
 
@@ -2618,10 +2499,6 @@ button.structure-card:focus-visible,
 @media (max-width: 700px) {
   .learning-section {
     padding: 16px;
-  }
-
-  .learning-content {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .learning-block {
@@ -2675,13 +2552,14 @@ button.structure-card:focus-visible,
   border-radius: 10px;
   background: var(--panel);
   color: var(--muted);
-  font: inherit;
-  font-size: var(--av-fs-caption);
+  font-size: var(--av-fs-body-sm);
   cursor: pointer;
   transition:
     color 160ms ease,
     border-color 160ms ease,
     background 160ms ease;
+  line-height: 1.5;
+  font-weight: 500;
 }
 
 .back-button:hover {
@@ -2716,6 +2594,7 @@ button.structure-card:focus-visible,
   font-size: var(--av-fs-hero);
   line-height: 1.2;
   letter-spacing: -0.02em;
+  font-weight: 700;
 }
 
 .dashboard-description {
@@ -2723,7 +2602,7 @@ button.structure-card:focus-visible,
   margin: 0 0 24px;
   color: var(--text-muted);
   font-size: var(--av-fs-body);
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 .dashboard-actions {
@@ -2745,10 +2624,11 @@ button.structure-card:focus-visible,
   border-radius: var(--av-radius-control);
   background: var(--av-primary);
   color: #fff;
-  font: inherit;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 160ms ease, border-color 160ms ease;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .dashboard-primary-button:hover {
@@ -2839,25 +2719,6 @@ button.structure-card:focus-visible,
   }
 }
 
-@media (max-width: 700px) {
-  .dashboard-hero {
-    padding: 20px 16px;
-  }
-
-  .dashboard-hero h2 {
-    font-size: var(--av-fs-page);
-  }
-
-  .dashboard-demo {
-    display: none;
-  }
-
-  .dashboard-primary-button,
-  .dashboard-outline-button {
-    min-height: 48px;
-  }
-}
-
 .dashboard-content {
   display: flex;
   flex-direction: column;
@@ -2914,14 +2775,14 @@ button.dashboard-card:hover {
 
 .dashboard-card-title {
   font-size: var(--av-fs-h3);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.35;
 }
 
 .dashboard-card-description {
   color: var(--text-muted);
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .dashboard-quick {
@@ -2969,10 +2830,10 @@ button.dashboard-card:hover {
   border: 1px solid var(--border-control);
   border-radius: 999px;
   color: var(--text);
-  font: inherit;
-  font-size: var(--av-fs-caption);
+  font-size: 14px;
   font-weight: 600;
   transition: border-color 160ms ease, background 160ms ease;
+  line-height: 1.5;
 }
 
 .dashboard-chip:hover,
@@ -2985,23 +2846,31 @@ button.dashboard-card:hover {
   border-color: var(--av-accent);
 }
 
-@media (max-width: 700px) {
-  .dashboard-section {
-    gap: 24px;
-    padding-top: 18px;
+@media (min-width: 768px) and (max-width: 1279px) {
+  .dashboard-hero h2 {
+    font-size: var(--av-fs-page);
   }
 
-  .dashboard-quick-groups {
+  .page-heading h2 {
+    font-size: var(--av-fs-h2);
+  }
+}
+
+@media (max-width: 767px) {
+  .algorithm-grid,
+  .structure-grid,
+  .dashboard-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .dashboard-quick-algorithms {
-    display: none;
+  .dashboard-hero h2,
+  .page-heading h2 {
+    font-size: var(--av-fs-h2);
   }
 
-  .dashboard-card,
-  .dashboard-quick {
-    padding: 16px;
+  .section-heading :is(h2, h3),
+  .visualizer-heading h2,
+  .visualizer-header h2 {
+    font-size: 20px;
   }
 }
 
@@ -3017,8 +2886,9 @@ button.dashboard-card:hover {
   border: 0;
   border-bottom: 2px solid transparent;
   color: var(--muted);
-  font: inherit;
   font-weight: 600;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .library-tab:hover {
@@ -3040,12 +2910,6 @@ button.dashboard-card:hover {
 .algorithm-card-kind {
   color: var(--muted);
   font-size: var(--av-fs-caption);
-}
-
-@media (max-width: 700px) {
-  .library-tab {
-    flex: 1;
-  }
 }
 
 /* Thư viện (R5b): ô tìm, chip phân loại, bộ đếm, trạng thái rỗng */
@@ -3077,8 +2941,11 @@ button.dashboard-card:hover {
   max-width: 420px;
   padding: 0 14px;
   font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
+.array-operation-card input::placeholder,
 .library-search-input::placeholder {
   color: var(--muted);
 }
@@ -3175,8 +3042,105 @@ button.dashboard-card:hover {
 }
 
 @media (max-width: 700px) {
+  .page-heading {
+    padding: 34px 0 28px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .count-label {
+    padding-top: 4px;
+  }
+  .visualizer-placeholder {
+    padding: 18px 12px;
+  }
+
+  .array-toolbar,
+.array-legend,
+  .page-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .array-bars {
+    gap: 4px;
+    height: 240px;
+    padding-right: 4px;
+    padding-left: 4px;
+  }
+
+  /* Ba tầng nhãn giữ số 10–100 đọc được khi có 24 cột, không đổi dữ liệu hay thứ tự cột. */
+  .array-bar:nth-child(3n + 2) .bar-value {
+    bottom: -36px;
+  }
+
+  .array-bar:nth-child(3n) .bar-value {
+    bottom: -52px;
+  }
+
+/* Ở màn hẹp, chú giải của Bubble và Selection (3 mục) cao hơn của Insertion (2 mục): đo Chrome 78px so với 62px ở 360px.
+   Giữ chiều cao bằng nhau để các nút điều khiển không nhảy khi đổi thuật toán (ở 1280px cả hai cùng 18px). */
+  .sort-legend {
+    min-height: 78px;
+  }
+  .step-slider,
+  .speed-group {
+    flex-basis: 100%;
+  }
+
+  .speed-option {
+    flex: 1;
+  }
+
+  .speed-option span {
+    width: 100%;
+    min-width: 0;
+  }
+  .complexity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .learning-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-hero {
+    padding: 20px 16px;
+  }
+
+  .dashboard-demo,
+.dashboard-quick-algorithms {
+    display: none;
+  }
+
+  .dashboard-primary-button,
+  .dashboard-outline-button {
+    min-height: 48px;
+  }
+  .dashboard-section {
+    padding-top: 18px;
+  }
+
+  .dashboard-quick-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-card,
+  .dashboard-quick {
+    padding: 16px;
+  }
+  .library-tab {
+    flex: 1;
+  }
   .library-search-input {
     max-width: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .complexity-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -3221,7 +3185,7 @@ button.dashboard-card:hover {
   margin: 0;
   color: var(--muted);
   font-size: var(--av-fs-caption);
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 /* ===== Binary Search Tree ===== */
@@ -3472,14 +3436,9 @@ button.dashboard-card:hover {
   stroke-width: 2;
 }
 
-
-
 .hash-entry.is-path .hash-entry-box {
   stroke: var(--av-primary-text);
 }
-
-
-
 
 .hash-legend-box {
   display: inline-block;
@@ -3496,7 +3455,6 @@ button.dashboard-card:hover {
 .hash-legend-box.is-path {
   border-color: var(--av-primary-text);
 }
-
 
 .hash-legend-box.is-tombstone {
   background: repeating-linear-gradient(45deg, var(--muted) 0 2px, transparent 2px 5px);
@@ -3550,20 +3508,16 @@ button.dashboard-card:hover {
   fill: var(--state-active);
 }
 
-
 .graph-vertex-label {
   fill: var(--text);
   font-size: 14px;
   font-weight: 600;
 }
 
-
 .graph-vertex-marker {
   fill: var(--state-active);
   font-size: 12px;
 }
-
-
 
 .graph-vertex-check {
   fill: var(--av-text);
@@ -3849,10 +3803,6 @@ button.dashboard-card:hover {
   border-color: var(--state-active);
 }
 
-.graph-bfs-queue-label {
-  font-weight: 700;
-}
-
 .graph-bfs-queue-tag,
 .graph-dfs-stack-time,
 .graph-dfs-stack-tag {
@@ -3865,10 +3815,6 @@ button.dashboard-card:hover {
   flex-direction: row;
   gap: 2px;
   font-weight: 700;
-}
-
-.graph-bfs-order-item.is-current {
-  border: 3px solid var(--state-active);
 }
 
 .graph-list-empty,
@@ -3947,10 +3893,7 @@ button.dashboard-card:hover {
   border-radius: 6px;
 }
 
-.graph-dfs-stack-item.is-current {
-  border: 3px solid var(--state-active);
-}
-
+.graph-bfs-queue-label,
 .graph-dfs-stack-call {
   font-weight: 700;
 }
@@ -3976,6 +3919,8 @@ button.dashboard-card:hover {
   font-weight: 700;
 }
 
+.graph-bfs-order-item.is-current,
+.graph-dfs-stack-item.is-current,
 .graph-dfs-order-item.is-current {
   border: 3px solid var(--state-active);
 }
@@ -3991,12 +3936,34 @@ button.dashboard-card:hover {
 }
 
 @media (max-width: 480px) {
+  .search-range-stats {
+    gap: 8px;
+  }
+
+  .search-range-item {
+    padding: 10px;
+  }
   .graph-dfs-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 760px) {
+  .stack-operations {
+    grid-template-columns: 1fr;
+  }
+
+  .stack-panel {
+    padding: 16px;
+  }
+
+  .stack-panel-heading {
+    align-items: flex-start;
+  }
+
+  .stack-operations .array-operation-card p {
+    min-height: 0;
+  }
   .graph-representations {
     grid-template-columns: minmax(0, 1fr);
   }
