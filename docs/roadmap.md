@@ -1,5 +1,14 @@
 # Lộ trình AlgoVision
 
+## UI4-TY — Unified Typography (07/12/2026)
+
+- [PR #161](https://github.com/Nggvanchi/AlgoVision/pull/161) MERGED; TY-P6a/b PASS, [CI main #47825998644](https://github.com/Nggvanchi/AlgoVision/actions/runs/47825998644) Windows 2555/2555 PASS. Inventory 281, integrity 278/278 ngoài allowlist; giữ branch `feat/ui4-typography`.
+- P5R2 R01–R08 PASS 8/8 và P6c Production Smoke S01–S07 PASS 7/7 theo evidence Cloud Browser đã được owner chấp nhận, tại 1363 × 936 CSS px, DPR 1. B04/B05 FAIL lịch sử, B08 NOT VERIFIED — defer riêng Typography, T04 PARTIAL; không nâng verdict.
+- Raw JS/CSS/WOFF2 156800/58192/73020 B (WOFF2 từ Git tree), trần 157000/58500/175000 B, headroom 200/308/101980 B. CSS soft budget acceptance chỉ cho exact candidate đã duyệt; không rebaseline hoặc cấp trước ngân sách.
+- UI4-TY CLOSED — TECHNICAL ACCEPTANCE chỉ có hiệu lực khi PR closeout tài liệu được merge và hậu kiểm PASS. Các checkpoint cũ bên dưới giữ nguyên theo mốc lịch sử.
+- AV2-NAV-P0/P1 PROPOSED: audit và Design Contract cho lựa chọn độc lập từng biến thể cấu trúc dữ liệu, ưu tiên Static Array và Matrix; bảo toàn Legacy/Dynamic Array, state, thuật toán và accessibility; dùng chung core khi phù hợp. Chưa duyệt triển khai source, không thêm mục chưa có chức năng.
+- Giữ Matrix CLOSED, B12 acceptance riêng Matrix, BR-C02/C03/C05/C06/C07/C08 DEFERRED, combined NOT RUN, J09 acceptance riêng BR-C01, mọi security gates và residual risks; xem [backlog](backlog.md) và [baseline](development-baseline.md).
+
 ## AV2 — Matrix Foundation (06/12/2026)
 
 - BR4 CLOSED — TECHNICAL ACCEPTANCE qua [PR #158](https://github.com/Nggvanchi/AlgoVision/pull/158), [CI main #47555971547](https://github.com/Nggvanchi/AlgoVision/actions/runs/47555971547); mục tiêu thu hồi 1000–2000 B chưa đạt. BRD-P0–P5 hoàn tất quyết định và cấp quyền nghiên cứu Matrix riêng.
