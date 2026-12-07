@@ -1,5 +1,15 @@
 # Backlog AlgoVision
 
+## UI4-TY — Residual sau Typography (07/12/2026)
+
+| Hạng mục | Trạng thái và phạm vi |
+|---|---|
+| Budget readiness | Raw JS/CSS/WOFF2 156800/58192/73020 B (WOFF2 từ Git tree); trần 157000/58500/175000 B; headroom 200/308/101980 B. CSS tăng 267 B so với mốc Matrix. Soft CSS acceptance riêng exact candidate; không rebaseline, không cấp trước ngân sách. |
+| Browser | P5R2 R01–R08 PASS 8/8; P6c S01–S07 PASS 7/7 theo evidence Cloud Browser tại 1363 × 936 CSS px, DPR 1. B04/B05 FAIL lịch sử; B08 NOT VERIFIED — defer riêng Typography, T04 PARTIAL. B12 acceptance riêng Matrix, không chuyển sang Typography. |
+| Cross-platform và runtime | Windows CI 2555/2555 PASS; Ubuntu Actions NOT RUN cho Typography, J09 acceptance riêng BR-C01. Ubuntu-specific qualification, Windows production WOFF2, Windows parity toàn bộ 13 assets, phiên bản Chrome chính xác, screen reader, Firefox/Safari, thiết bị thật, zoom 200%, deep C4, runtime performance, memory và billing thực tế NOT VERIFIED. DEP0190 chưa điều tra. |
+| Security và lịch sử | C4 BLOCKED, P2.1 LOCKED, local config BLOCKED, RIGHTS_NOT_VERIFIED, academic 40/40 OP phạm vi cũ. Giữ mọi historical FAIL/NV, kể cả EARLY BUDGET FAIL và các recovery BLOCKED; BR-C02/C03/C05/C06/C07/C08 DEFERRED, combined NOT RUN. Không đổi security gates. |
+| AV2-NAV | PROPOSED, chưa triển khai. Tách mục lựa chọn Static Array và Matrix, audit cách tổ chức Legacy/Dynamic Array, sidebar, thư viện, tìm chủ đề, breadcrumb, state và Learning Panel. Không xóa chức năng, nhân bản core hoặc thêm placeholder; control compact là đề xuất cần Design Contract riêng. |
+
 ## AV2 — Residual sau Matrix Foundation (06/12/2026)
 
 | Hạng mục | Trạng thái và phạm vi |

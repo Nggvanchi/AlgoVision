@@ -2,6 +2,33 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## UI4-TY — Unified Typography: nghiệm thu và closeout (07/12/2026)
+
+- [PR #161](https://github.com/Nggvanchi/AlgoVision/pull/161) MERGED tại `0b349e6b0aa339e5bc32e1b46eb7a753a56c37d6`; ordered parents BASE `402baf72898de653c0d4382931fdcfa3825db0dd`, HEAD `52330201cd3f1caef0e8ff0e57b7bc83a3c328ae`; tree `5be13335c8a1088efa795482e8eec7c923567c07`. Delta 2M/1A/0D +504/-308, inventory 281, integrity 278/278 ngoài allowlist; giữ branch nguồn.
+- [CI PR #47811751401](https://github.com/Nggvanchi/AlgoVision/actions/runs/47811751401) checkout `9c91906e182056f664d1def3c740ae5698b5f7fc` đúng ordered parents và tree; [CI main #47825998644](https://github.com/Nggvanchi/AlgoVision/actions/runs/47825998644) checkout đúng merge SHA/tree, event push, attempt 1. Windows 2555/2555 PASS, fail/cancel/skip/todo=0, build và encoding 281 file PASS. Workflow blob `c5c5b37f944e94c39eba48c359243e7954b5d855` giữ nguyên.
+- Raw JS/CSS/WOFF2 156800/58192/73020 B, trần 157000/58500/175000 B; headroom 200/308/101980 B. JS/CSS đo trực tiếp Windows CI, PR–main byte/hash parity 2/2. WOFF2 từ Git tree; Windows production WOFF2 và parity toàn bộ 13 assets NOT VERIFIED. CSS soft budget acceptance chỉ áp dụng exact candidate đã duyệt, không rebaseline.
+
+| Bundle | Raw B | SHA-256 |
+|---|---:|---|
+| `assets/index-D9hjRWd4.js` | 156800 | `9cde0c5d20794d1d31e322ae89b498d042b4e1931c350ecb26e469f536448ea7` |
+| `assets/index-D6DKrZrN.css` | 58192 | `5bdf3476b7fc8da9bfbdf5fe9cbc58ca12712405770c8a70547e507eab132bcd` |
+
+- P5R2 Preview `dpl_4h1F7A2zHJFxXN6QK9hA6jxKtDy7`, [URL cố định](https://algo-vision-7hzv10d6i-nggvanchi-4548.vercel.app), exact HEAD/tree ở trên. R01–R08 PASS 8/8 theo báo cáo Cloud Browser được owner chấp nhận; B04/B05 FAIL lịch sử, B08 NOT VERIFIED — defer riêng Typography, T04 PARTIAL.
+- P6c Production `dpl_7LtQzj9xr9GDbjrwAXuGTDMd2TfC`, [URL cố định](https://algo-vision-fdpqpafgq-nggvanchi-4548.vercel.app), [alias](https://algo-vision-gamma.vercel.app), READY đúng merge SHA. S01–S07 PASS theo báo cáo một phiên/một lượt mở Cloud Browser, Chrome (cdp), 1363 × 936 CSS px, DPR 1; phiên bản chính xác NOT VERIFIED. Metadata đối chiếu qua Vercel/GitHub; không chạy lại tương tác browser.
+- S01 font load PASS, console 1 → 101 lỗi extension, 0 lỗi app/không rõ nguồn theo báo cáo; S03 20 đoạn Learning Panel 16px/26.4px; S04 control mẫu 14px/21px; S05 Static/Matrix Access/Update/Reset và state isolation PASS; S06 pseudocode 14px/23.1px, simulation PASS; S07 focus/target/overflow tại viewport đo PASS. Không suy rộng sang qualification toàn diện.
+- Receipt năm ảnh production ngoài repository; byte/hash kiểm tại ChatGPT, kích thước ảnh không thay viewport CSS thực đo.
+
+| Screenshot production | Pixels | Bytes | SHA-256 |
+|---|---|---:|---|
+| `UI4-TY-P6c-dashboard.webp` | 1348 × 926 | 53968 | `7ad38c646522bf263030a89a9abcb30b531c482a633f21ba5e07341dcfc1e754` |
+| `UI4-TY-P6c-matrix.webp` | 1348 × 926 | 39990 | `b3e2954e364d9cfb8d1cffc7f4e08fccf1f9b28f0d69beba7061586661df1300` |
+| `UI4-TY-P6c-queue-focus-dark.webp` | 1348 × 926 | 38066 | `947b41149d0032884a70ada24283e2d1b8affd142f59656954a2c392b2924697` |
+| `UI4-TY-P6c-searching-learning.webp` | 1348 × 926 | 63956 | `095800cb25717be4b4ea21b3335c098416b292ff912c62d603b97f04eded912f` |
+| `UI4-TY-P6c-sorting-learning.webp` | 1348 × 926 | 61764 | `cc1e5f36ca4c462706633f5ecf06aa9ff21c7a92454fdebbcf582094e99a049b` |
+
+- Giữ Matrix CLOSED, B12 acceptance riêng Matrix, BR-C02/C03/C05/C06/C07/C08 DEFERRED, combined NOT RUN, J09 acceptance riêng BR-C01, C4 BLOCKED, P2.1 LOCKED, local config BLOCKED, RIGHTS_NOT_VERIFIED, academic 40/40 OP phạm vi cũ, mọi historical FAIL/NV và residual risks; xem [backlog](backlog.md).
+- TY-P6d closeout chỉ tài liệu; đóng Typography sau merge và hậu kiểm PASS. Deployment mới không tự thừa hưởng smoke PASS. AV2-NAV là đề xuất cần approval riêng, chưa cấp quyền sửa source hoặc thêm thuật toán.
+
 ## AV2 — Matrix Foundation: nghiệm thu và closeout (06/12/2026)
 
 - BR4 closeout [PR #158](https://github.com/Nggvanchi/AlgoVision/pull/158) MERGED, [CI main #47555971547](https://github.com/Nggvanchi/AlgoVision/actions/runs/47555971547) SUCCESS; BASE Matrix `e638d22affb6d6428c3cf0d3604776d7587f9d0f`, tree `211aa9a847d6b7b84805119afc0b9b12f10f7563`, inventory 278, regression 2532/2532. BRD chốt Matrix 2×3 và soft target JS 156800 B.
