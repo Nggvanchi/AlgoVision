@@ -7,7 +7,7 @@ import { graphLearning } from '../src/graph.js'
 import { readStyle, parseStylesheet } from './helpers/css-tokens.js'
 
 // R4: "Nội dung nổi bật" (3 card) và "Truy cập nhanh" (chip). Chữ, độ khó và Big-O của card lấy ĐÚNG từ thẻ thư viện / mô tả thuật toán
-// trong app (quy tắc sản phẩm: không số giả, Big-O khớp implementation); chip khớp 7 cấu trúc của thư viện.
+// trong app (quy tắc sản phẩm: không số giả, Big-O khớp implementation); chip khớp 10 cấu trúc của thư viện.
 
 const template = await readFile(new URL('../public/templates/app.html', import.meta.url), 'utf8')
 const normalize = (text) => text.replace(/\s+/g, ' ').trim()
@@ -97,12 +97,12 @@ test('thứ tự tiêu đề: h2 hero, rồi h3 "Nội dung nổi bật" và "Tr
   })
 })
 
-test('Truy cập nhanh: 7 chip cấu trúc khớp 7 thẻ thư viện (tên, thứ tự, đích), 2 chip giải thuật; không "Đệ quy"', () => {
+test('Truy cập nhanh: 10 chip cấu trúc khớp 10 thẻ thư viện (tên, thứ tự, đích), 2 chip giải thuật; không "Đệ quy"', () => {
   withDashboard((document, dashboard) => {
     const library = [...document.querySelectorAll('#structure-library [data-structure-target]')]
     const chips = [...dashboard.querySelectorAll('.dashboard-quick-structures .dashboard-chip')]
 
-    assert.equal(library.length, 7)
+    assert.equal(library.length, 10)
     assert.deepEqual(chips.map((chip) => normalize(chip.textContent)), library.map((card) => normalize(card.querySelector('.structure-card-title').textContent)))
     assert.deepEqual(chips.map((chip) => chip.dataset.dashboardOpen), library.map((card) => `structure:${card.dataset.structureTarget}`))
 
@@ -122,7 +122,7 @@ test('mọi nút/thẻ data-dashboard-open trên Dashboard mở đúng MỘT mà
 
     const openers = [...dashboard.querySelectorAll('[data-dashboard-open]')]
 
-    assert.equal(openers.length, 1 + 3 + 7, 'nút hero (1) + card nổi bật (3) + chip cấu trúc (7)')
+    assert.equal(openers.length, 1 + 3 + 10, 'nút hero (1) + card nổi bật (3) + chip cấu trúc (10)')
 
     for (const opener of openers) {
       const [kind, name] = opener.dataset.dashboardOpen.split(':')

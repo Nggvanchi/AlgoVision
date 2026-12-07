@@ -184,12 +184,9 @@ function createArrayCell(document, value, index, label = `index ${index}`) {
 
 function initDynamicArray(document, readNumber) {
   const get = (id) => document.getElementById(id)
-  const toggle = get('array-dynamic-toggle')
-  if (!toggle) return
+  const form = get('array-dynamic-form')
+  if (!form) return
 
-  const panel = get('array-dynamic-panel')
-  const legacyPanel = get('array-legacy-panel')
-  const legacyOperations = get('array-legacy-operations')
   const slots = get('array-dynamic-slots')
   const size = get('array-dynamic-size')
   const capacity = get('array-dynamic-capacity')
@@ -212,16 +209,7 @@ function initDynamicArray(document, readNumber) {
     if (message) status.textContent = message
   }
 
-  toggle.addEventListener('click', () => {
-    const dynamic = panel.hidden
-    panel.hidden = !dynamic
-    legacyPanel.hidden = legacyOperations.hidden = dynamic
-    toggle.setAttribute('aria-expanded', String(dynamic))
-    toggle.textContent = dynamic ? 'Về Array hiện tại' : 'Mở Dynamic Array'
-    if (dynamic) render()
-  })
-
-  get('array-dynamic-form').addEventListener('submit', (event) => {
+  form.addEventListener('submit', (event) => {
     event.preventDefault()
     try {
       const value = readNumber(input, 'giá trị')
@@ -239,6 +227,8 @@ function initDynamicArray(document, readNumber) {
     snapshot = createDynamicArray()
     render('Đã khôi phục Dynamic Array ban đầu.')
   })
+
+  render()
 }
 
 function initFixedArray(document, readNumber, mode) {

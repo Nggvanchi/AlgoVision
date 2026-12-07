@@ -86,41 +86,39 @@ test('Array, Queue và Linked List xử lý thao tác thêm trên template thậ
 
 test('Registry giữ dữ liệu Array hiện tại, Dynamic Array và Static Array độc lập', async () => {
   await withFullApp(({ document, window }) => {
-    SCREENS.find((entry) => entry.name === 'array').open(document)
-    const section = document.querySelector('#array-section')
-    const toggle = section.querySelector('#array-dynamic-toggle')
-    const staticPanel = section.querySelector('#array-static')
+    const open = (name) => SCREENS.find((entry) => entry.name === name).open(document)
+    open('array')
     const initial = ['10', '20', '30', '40', '50']
-    const values = (selector) => [...section.querySelectorAll(selector)].map((cell) => cell.textContent)
+    const values = (selector) => [...document.querySelectorAll(selector)].map((cell) => cell.textContent)
     const assertModes = (legacy, dynamic, fixed) => {
       assert.deepEqual(values(legacyArrayCells), legacy, 'Selector Array hiện tại chỉ được nhận ô legacy')
       assert.deepEqual(values('#array-dynamic-slots .array-cell-value'), dynamic, 'Dynamic Array giữ ô riêng')
       assert.deepEqual(values('#array-static-slots .array-cell-value'), fixed, 'Static Array giữ ô riêng')
     }
 
-    section.querySelector('#array-value').value = '42'
-    section.querySelector('#array-append').click()
+    document.querySelector('#array-value').value = '42'
+    document.querySelector('#array-append').click()
     const legacy = [...initial, '42']
-    toggle.click()
-    section.querySelector('#array-dynamic-value').value = '73'
-    section.querySelector('#array-dynamic-form').dispatchEvent(new window.Event('submit', { cancelable: true }))
+    open('dynamic-array')
+    document.querySelector('#array-dynamic-value').value = '73'
+    document.querySelector('#array-dynamic-form').dispatchEvent(new window.Event('submit', { cancelable: true }))
     const dynamic = ['73', 'Trống']
 
-    assert.equal(staticPanel.open, false)
+    assert.equal(document.querySelector('#static-array-section').hidden, true)
     assertModes(legacy, dynamic, initial)
 
-    staticPanel.open = true
-    const staticForm = section.querySelector('#array-static-form')
-    section.querySelector('#array-static-index').value = '2'
-    section.querySelector('#array-static-value').value = '-9'
+    open('static-array')
+    const staticForm = document.querySelector('#array-static-form')
+    document.querySelector('#array-static-index').value = '2'
+    document.querySelector('#array-static-value').value = '-9'
     const submitter = staticForm.querySelector('button[value="update"]')
     staticForm.dispatchEvent(new window.SubmitEvent('submit', { cancelable: true, submitter }))
     const fixed = ['10', '20', '-9', '40', '50']
     assertModes(legacy, dynamic, fixed)
 
-    toggle.click()
-    assert.equal(section.querySelector('#array-legacy-panel').hidden, false)
-    assert.equal(section.querySelector('#array-dynamic-panel').hidden, true)
+    open('array')
+    assert.equal(document.querySelector('#array-section').hidden, false)
+    assert.equal(document.querySelector('#dynamic-array-section').hidden, true)
     assertModes(legacy, dynamic, fixed)
   })
 })

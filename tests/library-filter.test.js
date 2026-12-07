@@ -63,10 +63,10 @@ test('thanh lọc chỉ hiện ở thư viện Cấu trúc và tab Giải thuậ
   })
 })
 
-test('bộ đếm ban đầu "Hiển thị 7 mục" ở cả hai tab; mỗi tab có đúng nhóm chip của mình', () => {
+test('bộ đếm ban đầu 10 mục Cấu trúc và 7 mục Giải thuật; mỗi tab có đúng nhóm chip của mình', () => {
   withFilter(({ document, tab, goTo, count, chip }) => {
     goTo('structures')
-    assert.equal(count(), 'Hiển thị 7 mục')
+    assert.equal(count(), 'Hiển thị 10 mục')
     assert.deepEqual([...document.querySelectorAll('.library-chips:not([hidden]) .library-chip')].map((item) => item.textContent.trim()), ['Tất cả', 'Tuyến tính', 'Cây', 'Đồ thị', 'Bảng băm'])
 
     tab('algorithms').click()
@@ -110,10 +110,10 @@ test('cụm nhiều từ khớp xuyên chỗ xuống dòng của mô tả trong 
     assert.ok(/\n/.test(description), 'tiền đề: mô tả của Array có xuống dòng trong template')
 
     type('chen va xoa phan tu')
-    assert.deepEqual(titles('#structure-panel'), ['Array'])
+    assert.deepEqual(titles('#structure-panel'), ['Array (Legacy)'])
 
     type('chen   va    xoa')
-    assert.deepEqual(titles('#structure-panel'), ['Array'], 'khoảng trắng kép trong chuỗi tìm được gộp')
+    assert.deepEqual(titles('#structure-panel'), ['Array (Legacy)'], 'khoảng trắng kép trong chuỗi tìm được gộp')
 
     type('nvaxoa')
     assert.deepEqual(titles('#structure-panel'), [], 'khoảng trắng được gộp thành MỘT dấu cách, không bị xóa: chuỗi dính liền xuyên ranh giới từ không khớp')
@@ -139,11 +139,11 @@ test('chip tab Cấu trúc: từng loại hiện đúng thẻ, aria-pressed đú
     assert.deepEqual(pressed(), ['all'])
 
     for (const [category, expected] of [
-      ['linear', ['Array', 'Stack', 'Queue', 'Linked List']],
+      ['linear', ['Array (Legacy)', 'Static Array', 'Dynamic Array', 'Matrix', 'Stack', 'Queue', 'Linked List']],
       ['tree', ['Binary Search Tree']],
       ['graph', ['Graph']],
       ['hash', ['Hash Table']],
-      ['all', ['Array', 'Stack', 'Queue', 'Linked List', 'Binary Search Tree', 'Hash Table', 'Graph']],
+      ['all', ['Array (Legacy)', 'Static Array', 'Dynamic Array', 'Matrix', 'Stack', 'Queue', 'Linked List', 'Binary Search Tree', 'Hash Table', 'Graph']],
     ]) {
       chip(category).click()
       assert.deepEqual(titles('#structure-panel'), expected, category)
@@ -214,8 +214,8 @@ test('trạng thái rỗng: thông báo hiện khi 0 kết quả; "Xóa bộ l�
 
     assert.equal(input.value, '')
     assert.deepEqual(pressed(), ['all'])
-    assert.equal(titles('#structure-panel').length, 7)
-    assert.equal(count(), 'Hiển thị 7 mục')
+    assert.equal(titles('#structure-panel').length, 10)
+    assert.equal(count(), 'Hiển thị 10 mục')
     assert.equal(empty.hidden, true)
     assert.ok(document.activeElement === input, 'focus phải về ô tìm')
 

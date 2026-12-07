@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { Window } from 'happy-dom'
 
 import { initArray } from '../src/array.js'
+import { initNavigation } from '../src/navigation.js'
 
 const template = readFileSync(new URL('../public/templates/app.html', import.meta.url), 'utf8')
 
@@ -17,7 +18,9 @@ async function withArray(check) {
       assert.ok(node, `Thiếu #${id} trong template thật`)
       return node
     }
-    find('array-section').hidden = false
+    initNavigation(document)
+    const open = (target) => document.querySelector(`[data-structure-nav="${target}"]`).click()
+    open('static-array')
     const legacy = initArray({ document, initialNumbers: [7, 8] })
     const cells = (id) => [...find(id).querySelectorAll('.array-cell-value')].map((node) => node.textContent)
     const submit = (action, index, value = '') => {
@@ -29,19 +32,21 @@ async function withArray(check) {
       const accepted = form.dispatchEvent(new window.SubmitEvent('submit', { bubbles: true, cancelable: true, submitter }))
       assert.equal(accepted, false, 'Thao tác không được điều hướng trang')
     }
-    await check({ find, legacy, cells, submit, window })
+    await check({ find, legacy, open, cells, submit, window })
   } finally {
     await window.happyDOM.close()
   }
 }
 
-test('STA-09: Static Array có native disclosure đóng mặc định, năm ô, size/capacity cố định', async () => {
+test('STA-09: Static Array là một màn riêng, năm ô, size/capacity cố định', async () => {
   await withArray(({ find, cells }) => {
     const panel = find('array-static')
     const slots = find('array-static-slots')
-    assert.equal(panel.tagName, 'DETAILS')
-    assert.equal(panel.open, false)
-    assert.match(panel.querySelector('summary').textContent, /Static Array/)
+    const section = panel.closest('section')
+    assert.equal(section.id, 'static-array-section')
+    assert.equal(section.hidden, false)
+    assert.equal(find('array-section').hidden, true)
+    assert.match(section.querySelector('h2').textContent, /Static Array/)
     assert.equal(find('array-static-size').textContent, '5')
     assert.equal(find('array-static-capacity').textContent, '5')
     assert.deepEqual(cells(slots.id), ['10', '20', '30', '40', '50'])
@@ -52,9 +57,7 @@ test('STA-09: Static Array có native disclosure đóng mặc định, năm ô, 
 
 test('STA-09: Access, Update, validation và Reset phản ánh đúng trạng thái', async () => {
   await withArray(({ find, cells, submit, window }) => {
-    const panel = find('array-static')
     const status = find('array-static-status')
-    panel.open = true
     assert.equal(status.getAttribute('role'), 'status')
     submit('access', '4')
     assert.match(status.textContent, /4.*50/)
@@ -80,17 +83,18 @@ test('STA-09: Access, Update, validation và Reset phản ánh đúng trạng th
 })
 
 test('STA-10: Static, Dynamic và Array hiện hữu giữ trạng thái riêng', async () => {
-  await withArray(({ find, legacy, cells, submit, window }) => {
+  await withArray(({ find, legacy, open, cells, submit, window }) => {
+    open('array')
     find('array-value').value = '9'
     find('array-append').click()
-    find('array-dynamic-toggle').click()
+    open('dynamic-array')
     find('array-dynamic-value').value = '42'
     find('array-dynamic-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }))
 
-    find('array-static').open = true
+    open('static-array')
     submit('update', '0', '-7')
-    find('array-static').open = false
-    find('array-static').open = true
+    open('dynamic-array')
+    open('static-array')
     assert.deepEqual(cells('array-static-slots'), ['-7', '20', '30', '40', '50'])
     assert.deepEqual(legacy.getNumbers(), [7, 8, 9])
     assert.deepEqual(cells('array-dynamic-slots'), ['42', 'Trống'])

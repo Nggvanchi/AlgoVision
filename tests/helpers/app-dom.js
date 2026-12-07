@@ -123,7 +123,7 @@ export const SCREENS = [
     },
   },
   { name: 'structures-library', open: (document) => clickNav(document, 'structures') },
-  ...['array', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph'].map((name) => ({
+  ...['array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph'].map((name) => ({
     name,
     open: (document) => openStructure(document, name),
   })),

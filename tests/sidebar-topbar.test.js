@@ -20,7 +20,10 @@ const EXPECTED = {
   'searching-library': [ROOT, SEARCHING],
   'searching-detail': [ROOT, SEARCHING, 'Linear Search'],
   'structures-library': [ROOT, STRUCTURES],
-  array: [ROOT, STRUCTURES, 'Array'],
+  array: [ROOT, STRUCTURES, 'Array (Legacy)'],
+  'static-array': [ROOT, STRUCTURES, 'Static Array'],
+  'dynamic-array': [ROOT, STRUCTURES, 'Dynamic Array'],
+  matrix: [ROOT, STRUCTURES, 'Matrix'],
   stack: [ROOT, STRUCTURES, 'Stack'],
   queue: [ROOT, STRUCTURES, 'Queue'],
   'linked-list': [ROOT, STRUCTURES, 'Linked List'],
@@ -36,7 +39,7 @@ const crumbs = (document) => [...document.querySelectorAll('.topbar .breadcrumb 
 const expectedTitle = (name) => (name === 'dashboard' ? BASE_TITLE : `${EXPECTED[name].at(-1)} - AlgoVision`)
 const run = (callback, options = {}) => withFullApp(callback, { title: BASE_TITLE, ...options })
 
-test('bảng kỳ vọng phủ đúng 15 màn hình của SCREENS', () => {
+test('bảng kỳ vọng phủ đúng 18 màn hình của SCREENS', () => {
   assert.deepEqual(SCREENS.map((screen) => screen.name), Object.keys(EXPECTED))
 })
 

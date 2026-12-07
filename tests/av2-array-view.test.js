@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { Window } from 'happy-dom'
 
 import { initArray } from '../src/array.js'
+import { initNavigation } from '../src/navigation.js'
 
 const template = readFileSync(new URL('../public/templates/app.html', import.meta.url), 'utf8')
 
@@ -17,7 +18,9 @@ async function withArray(check) {
       assert.ok(element, `Thiếu phần tử ${id} trên template thật`)
       return element
     }
-    find('array-section').hidden = false
+    initNavigation(document)
+    const open = (target) => document.querySelector(`[data-structure-nav="${target}"]`).click()
+    open('array')
     const legacy = initArray({ document, initialNumbers: [10, 20] })
     const submit = (value) => {
       find('array-dynamic-value').value = value
@@ -25,53 +28,46 @@ async function withArray(check) {
     }
     const stats = () => ['size', 'capacity', 'copies'].map((name) => find(`array-dynamic-${name}`).textContent)
     const slots = () => [...find('array-dynamic-slots').querySelectorAll('.array-cell-value')].map((cell) => cell.textContent)
-    await check({ find, legacy, submit, stats, slots })
+    await check({ find, legacy, open, submit, stats, slots })
   } finally {
     await window.happyDOM.close()
   }
 }
 
-test('Chuyển chế độ Dynamic Array bằng nút chuẩn và giữ trạng thái Array hiện hữu', async () => {
-  await withArray(({ find, legacy, submit, stats, slots }) => {
-    const toggle = find('array-dynamic-toggle')
-    const panel = find('array-dynamic-panel')
-    assert.equal(toggle.getAttribute('aria-controls'), panel.id)
-    assert.equal(toggle.getAttribute('aria-expanded'), 'false')
+test('Chuyển màn hình Dynamic Array và giữ trạng thái Array hiện hữu', async () => {
+  await withArray(({ find, legacy, open, submit, stats, slots }) => {
+    const panel = find('dynamic-array-section')
     assert.equal(panel.hidden, true)
-    assert.equal(find('array-legacy-panel').hidden, false)
+    assert.equal(find('array-section').hidden, false)
 
     find('array-value').value = '30'
     find('array-append').click()
     assert.deepEqual(legacy.getNumbers(), [10, 20, 30])
     assert.equal(find('array-status').textContent, 'Đã thêm 30 vào cuối mảng.')
 
-    toggle.focus()
-    toggle.click()
-    assert.ok(toggle.ownerDocument.activeElement === toggle, 'Focus phải ở lại nút đổi chế độ')
-    assert.equal(toggle.getAttribute('aria-expanded'), 'true')
+    open('dynamic-array')
     assert.equal(panel.hidden, false)
-    assert.equal(find('array-legacy-panel').hidden, true)
-    assert.equal(find('array-legacy-operations').hidden, true)
+    assert.equal(find('array-section').hidden, true)
+    assert.equal(panel.ownerDocument.querySelector('#sidebar [aria-current="page"]').dataset.structureNav, 'dynamic-array')
     assert.deepEqual(stats(), ['0', '2', '0'])
     assert.deepEqual(slots(), ['Trống', 'Trống'])
     assert.equal(find('array-dynamic-slots').hasAttribute('tabindex'), false, 'Nhóm ô tự xuống dòng, chỉ đưa các control vào thứ tự Tab')
     submit('7')
 
-    toggle.click()
-    assert.equal(toggle.getAttribute('aria-expanded'), 'false')
+    open('array')
     assert.equal(panel.hidden, true)
-    assert.equal(find('array-legacy-operations').hidden, false)
+    assert.equal(find('array-section').hidden, false)
     assert.deepEqual(legacy.getNumbers(), [10, 20, 30])
     assert.equal(find('array-status').textContent, 'Đã thêm 30 vào cuối mảng.')
-    toggle.click()
+    open('dynamic-array')
     assert.deepEqual(stats(), ['1', '2', '0'])
     assert.deepEqual(slots(), ['7', 'Trống'])
   })
 })
 
 test('Append và resize cập nhật các ô và bộ đếm; Reset trả về trạng thái ban đầu', async () => {
-  await withArray(({ find, submit, stats, slots }) => {
-    find('array-dynamic-toggle').click()
+  await withArray(({ find, open, submit, stats, slots }) => {
+    open('dynamic-array')
     submit('7')
     assert.deepEqual(stats(), ['1', '2', '0'])
     submit('7')
@@ -87,8 +83,8 @@ test('Append và resize cập nhật các ô và bộ đếm; Reset trả về t
 })
 
 test('Validation của Dynamic Array giữ nguyên giá trị, capacity và bộ đếm', async () => {
-  await withArray(({ find, submit, stats, slots }) => {
-    find('array-dynamic-toggle').click()
+  await withArray(({ find, open, submit, stats, slots }) => {
+    open('dynamic-array')
     submit('9')
     submit('')
     const status = find('array-dynamic-status')

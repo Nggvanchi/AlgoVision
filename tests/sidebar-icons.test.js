@@ -12,7 +12,7 @@ import { readStyle, parseStylesheet } from './helpers/css-tokens.js'
 const css = readStyle()
 const sheet = parseStylesheet(css)
 
-const STRUCTURES = ['array', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph']
+const STRUCTURES = ['array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph']
 const SYMBOLS = [
   'icon-home', 'icon-sort', 'icon-search', 'icon-structures',
   ...STRUCTURES.map((target) => `icon-structure-${target}`),
@@ -79,7 +79,7 @@ for (const id of SYMBOLS) {
   })
 }
 
-test('16 symbol có hình vẽ KHÁC nhau từng đôi một (không hai mục nào dùng cùng một hình)', async () => {
+test('19 symbol có hình vẽ KHÁC nhau từng đôi một (không hai mục nào dùng cùng một hình)', async () => {
   await withFullApp(({ document }) => {
     const shapes = new Map()
 
@@ -114,12 +114,12 @@ for (const owner of NAV_ICON_OWNERS) {
   })
 }
 
-test('11 icon của mục điều hướng dùng 11 symbol khác nhau, không trùng với logo; Tổng quan và logo là hai hình khác nhau', async () => {
+test('14 icon của mục điều hướng dùng 14 symbol khác nhau, không trùng với logo; Tổng quan và logo là hai hình khác nhau', async () => {
   await withFullApp(({ document }) => {
     const hrefs = NAV_ICON_OWNERS.map((owner) => hrefOf(document.querySelector(`${owner.selector} .nav-icon use`)))
     const logo = hrefOf(document.querySelector('.brand-icon use'))
 
-    assert.equal(new Set(hrefs).size, 11, `href: ${hrefs.join(', ')}`)
+    assert.equal(new Set(hrefs).size, 14, `href: ${hrefs.join(', ')}`)
     assert.equal(logo, '#icon-logo')
     assert.ok(!hrefs.includes(logo), 'logo không dùng chung symbol với mục nào')
     assert.notEqual(hrefs[0], logo, 'Tổng quan (lưới 4 ô) và logo phải là hai symbol khác nhau')

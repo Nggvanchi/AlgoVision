@@ -29,7 +29,7 @@ function withNavigation(run) {
 const goTo = (document, page) => document.querySelector(`.nav-item[data-page="${page}"]`).click()
 const SORTING = ['bubble', 'selection', 'insertion']
 const SEARCHING = ['linear', 'binary']
-const STRUCTURES = ['array', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph']
+const STRUCTURES = ['array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph']
 
 test('đổi trang bằng thanh bên: topic là null và page giữ nguyên', () => {
   withNavigation(({ document, log }) => {
@@ -172,7 +172,7 @@ test('mọi sự kiện đều có đủ khóa page và topic (topic là null ch
   })
 })
 
-test('12 thẻ trong template cho đúng 12 topic khác nhau theo dạng loại:tên', () => {
+test('15 thẻ trong template cho đúng 15 topic khác nhau theo dạng loại:tên', () => {
   withNavigation(({ document, log }) => {
     for (const name of SORTING) {
       goTo(document, 'sorting')
@@ -187,7 +187,7 @@ test('12 thẻ trong template cho đúng 12 topic khác nhau theo dạng loại:
       document.querySelector(`[data-structure-target="${name}"]`).click()
     }
     const topics = log.map((detail) => detail.topic).filter((topic) => topic !== null)
-    assert.equal(new Set(topics).size, 12)
+    assert.equal(new Set(topics).size, 15)
     assert.equal(document.querySelectorAll('.algorithm-card[data-algorithm]').length, SORTING.length)
     assert.equal(document.querySelectorAll('[data-search-algorithm]').length, SEARCHING.length)
     assert.equal(document.querySelectorAll('[data-structure-target]').length, STRUCTURES.length)
