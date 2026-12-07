@@ -2,7 +2,7 @@ import { createSimulationController } from './simulation-controller.js'
 import { generateLinearSearchSteps, linearSearchPseudocode } from './algorithms/linearSearch.js'
 import { generateBinarySearchSteps, binarySearchPseudocode } from './algorithms/binarySearch.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
-import { createStepTools, getRunLabel } from './step-tools.js'
+import { bindPauseOnViewChange, createStepTools, getRunLabel } from './step-tools.js'
 
 // Big-O và mô tả phải khớp generator: so sánh được đếm ở mỗi lần xét A[i] hoặc A[mid].
 const searchAlgorithmInfo = {
@@ -515,12 +515,7 @@ export function initSearching(options = {}) {
   searchTargetInput.addEventListener('input', handleSearchTargetChange)
   searchTargetInput.addEventListener('change', handleSearchTargetChange)
 
-  // Rời màn hình mô phỏng thì tạm dừng (giữ nguyên bước hiện tại).
-  document.addEventListener('algovision:viewchange', () => {
-    if (searchArrayElement.closest('[hidden]')) {
-      simulation.pause()
-    }
-  })
+  bindPauseOnViewChange(document, searchArrayElement, simulation)
 
   searchAlgorithmSelect.addEventListener('change', () => {
     renderAlgorithmInfo()
