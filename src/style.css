@@ -1399,10 +1399,17 @@ button.structure-card:hover {
   color: var(--av-text-muted);
 }
 
+.step-slider label {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .step-label {
   min-width: 84px;
   color: var(--av-text);
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.5;
   white-space: nowrap;
 }
 
@@ -1581,6 +1588,8 @@ button.structure-card:hover {
   background: var(--panel);
   color: var(--text);
   font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 #search-algorithm {
@@ -2343,7 +2352,8 @@ button.structure-card:focus-visible,
     min-height: 24px;
     margin: 12px 0 0;
     color: var(--text-secondary);
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 1.5;
 }
 
 .queue-status.is-error {
@@ -2410,6 +2420,8 @@ button.structure-card:focus-visible,
   line-height: 1.35;
 }
 
+/* Kiến thức đang mở ưu tiên typography của Learning Panel trong workspace. */
+.learning-pane:not([hidden]) .learning-heading p,
 .learning-heading p {
   margin: 0;
   color: var(--muted);
@@ -2417,6 +2429,7 @@ button.structure-card:focus-visible,
   line-height: 1.65;
 }
 
+.learning-pane:not([hidden]) .learning-block p,
 .learning-block p {
   margin: 0;
   color: var(--muted);

@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { Window } from 'happy-dom'
+import { initLearningPanels } from '../src/learning-panel.js'
+import { template } from './helpers/app-dom.js'
 import {
   countVarUses, declarationValues, parseStylesheet, readStyle, rootTokens, stripComments,
 } from './helpers/css-tokens.js'
@@ -149,4 +152,65 @@ test('chỉ text demo, marker cố định và nhãn kỹ thuật của Graph đ
     .filter(({property, value: declaration}) => property === 'font-size' && /^(?:[1-9]|1[01])px$/.test(resolved(declaration)))
     .flatMap(({value: declaration}) => selectors.map((selector) => [selector, resolved(declaration)])))
   assert.deepEqual(actual.sort(), allowed.sort())
+})
+
+async function withStyledTemplate(check) {
+  const window = new Window({ settings: { disableCSSFileLoading: true } })
+  try {
+    const { document } = window
+    document.body.innerHTML = template
+    const style = document.createElement('style')
+    style.textContent = css
+    document.head.append(style)
+    check((selector) => {
+      const element = document.querySelector(selector)
+      assert.ok(element, `Thiếu phần tử ${selector} trong template`)
+      return window.getComputedStyle(element)
+    }, window)
+  } finally {
+    await window.happyDOM.close()
+  }
+}
+
+test('B04: đoạn Learning Panel thắng cascade placeholder trong template thật', async () => {
+  await withStyledTemplate((computed, window) => {
+    const { document } = window
+    initLearningPanels(document)
+    for (const id of ['sorting', 'search', 'bst', 'hash-table', 'graph']) {
+      const picker = document.querySelector(`#${id}-section [data-learning-select]`)
+      const pane = document.querySelector(`#${id}-section [data-learning-pane="knowledge"]`)
+      assert.ok(picker && pane?.hidden, `Pane kiến thức ${id} ban đầu ẩn`)
+      picker.value = 'knowledge'
+      picker.dispatchEvent(new window.Event('change', { bubbles: true }))
+      assert.equal(pane.hidden, false, `Pane kiến thức ${id} được chọn`)
+      for (const paragraph of ['.learning-heading p', '.learning-block p']) {
+        const selector = `#${id}-learning ${paragraph}`
+        const { fontSize, lineHeight, maxWidth } = computed(selector)
+        assert.deepEqual([fontSize, lineHeight, maxWidth], ['16px', '1.65', 'none'], selector)
+      }
+    }
+    const { fontSize, lineHeight } = computed('#visualizer-description')
+    assert.deepEqual([fontSize, lineHeight], ['14px', '1.8'], 'Đoạn mô tả trong placeholder')
+  })
+})
+
+test('B05: ô tìm kiếm, nhãn bước và trạng thái Queue đều có typography 14px/1.5', async () => {
+  await withStyledTemplate((computed) => {
+    const selectors = [
+      '#search-target', '#sorting-section .step-label', '#queue-status', 'label[for="search-step-slider"]',
+    ]
+    const actual = selectors.map((selector) => {
+      const { fontSize, lineHeight, fontWeight } = computed(selector)
+      return { selector, fontSize, lineHeight, fontWeight }
+    })
+    assert.deepEqual(actual, [
+      { selector: '#search-target', fontSize: '14px', lineHeight: '1.5', fontWeight: 'normal' },
+      { selector: '#sorting-section .step-label', fontSize: '14px', lineHeight: '1.5', fontWeight: '600' },
+      { selector: '#queue-status', fontSize: '14px', lineHeight: '1.5', fontWeight: 'normal' },
+      { selector: 'label[for="search-step-slider"]', fontSize: '14px', lineHeight: '1.5', fontWeight: 'normal' },
+    ])
+  })
+  assert.equal(value('.search-toolbar input', 'min-height'), '44px')
+  assert.equal(value('.step-label', 'min-width'), '84px')
+  assert.equal(value('.queue-status', 'min-height'), '24px')
 })
