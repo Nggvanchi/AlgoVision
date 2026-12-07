@@ -2583,8 +2583,10 @@ button.structure-card:focus-visible,
   gap: 32px;
   align-items: center;
   padding: 32px;
-  border-radius: 16px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
   background: var(--panel);
+  background-image: linear-gradient(120deg in srgb, var(--av-nav-active-bg), color-mix(in srgb, var(--av-accent) 8%, var(--panel)));
 }
 
 .dashboard-hero h2 {
@@ -2658,11 +2660,12 @@ button.structure-card:focus-visible,
 
 /* Bảng minh họa Bubble Sort: dữ liệu và số bước lấy từ chính generateBubbleSortSteps (tests/dashboard-demo.test.js khóa), gắn nhãn "Minh họa". */
 .dashboard-demo {
+  min-width: 0;
   margin: 0;
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: var(--av-bg);
+  background: var(--panel);
 }
 
 .dashboard-demo-head {
@@ -2688,6 +2691,7 @@ button.structure-card:focus-visible,
   display: block;
   width: 100%;
   height: auto;
+  background: linear-gradient(var(--border) 1px, transparent 1px) 0 0/100% 25%;
 }
 
 .demo-bar {
@@ -2748,6 +2752,7 @@ button.structure-card:focus-visible,
   border-radius: 16px;
   background: var(--panel);
   color: var(--text);
+  box-shadow: var(--shadow-card);
   font: inherit;
   text-align: left;
 }
