@@ -1,5 +1,17 @@
 # Backlog AlgoVision
 
+## AV2-NAV — Residual và công việc tiếp theo (07/12/2026)
+
+| Hạng mục | Trạng thái và phạm vi |
+|---|---|
+| B12 AV2-NAV | NOT VERIFIED cho breakpoint/drawer mobile runtime; desktop 1363 × 936 CSS px, DPR 1 PASS. Owner scoped acceptance riêng AV2-NAV; không thay B12 Matrix hoặc B08 Typography. Drawer logic CI PASS không thay mobile runtime. |
+| UI5 | PLANNED: nhóm Array mở/thu gọn, control compact, Learning Panel hai cột, Bento Dashboard/Library, Command Palette, workspace và micro-interactions; theo [roadmap](roadmap.md#ưu-tiên-sau-av2-nav--budget-readiness-và-ui5). Chưa duyệt triển khai. |
+| Budget Readiness | JS còn 497 B, CSS 308 B, WOFF2 101980 B theo baseline; audit reuse/modularity trước, không lách tổng budget. BR-C02/C03/C05/C06/C07/C08 DEFERRED, combined NOT RUN. |
+| Runtime và platform | Ubuntu Actions NOT RUN; exact Chrome version, Windows production WOFF2 và parity 13 assets, screen reader, Firefox/Safari, thiết bị thật, zoom 200%, deep C4, performance/memory/billing NOT VERIFIED; DEP0190 chưa điều tra. |
+| Historical gates | B04/B05 FAIL lịch sử, B08 NOT VERIFIED riêng Typography, T04 PARTIAL, B12 scoped acceptance riêng Matrix, J09 acceptance riêng BR-C01; C4 BLOCKED, P2.1 LOCKED, local config BLOCKED, RIGHTS_NOT_VERIFIED. |
+
+Không kế thừa smoke PASS sang deployment docs-only mới; AV2-NAV closeout phụ thuộc merge và hậu kiểm. Không tự nâng verdict, mở scope hoặc xóa lịch sử.
+
 ## UI4-TY — Residual sau Typography (07/12/2026)
 
 | Hạng mục | Trạng thái và phạm vi |

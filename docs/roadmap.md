@@ -1,5 +1,29 @@
 # Lộ trình AlgoVision
 
+## AV2-NAV — Structure Navigation (07/12/2026)
+
+- [PR #163](https://github.com/Nggvanchi/AlgoVision/pull/163) MERGED; bốn màn Array (Legacy), Static Array, Dynamic Array và Matrix độc lập; 10 mục cấu trúc đồng bộ Sidebar, Dashboard, Library và Global Search. Model, CSS và navigation/sidebar controller giữ nguyên.
+- P0–P3 hoàn tất trong phạm vi đã duyệt; P4a/b exact candidate và CI PASS; P4c 12 PASS, 1 NOT VERIFIED (B12 runtime mobile, scoped acceptance riêng AV2-NAV). P5a/b merge và [CI main #47847124067](https://github.com/Nggvanchi/AlgoVision/actions/runs/47847124067) Windows 2603/2603 PASS; P5c Production Smoke 7/7 PASS theo evidence tại 1363 × 936 CSS px, DPR 1.
+- Source merge `e9d100bc9c41382a938559658742dff0b9363fd4`, tree `bf39cd1f0d1df3c15911ccc81a2a1318a41df002`; raw JS/CSS/WOFF2 156503/58192/73020 B (WOFF2 từ Git tree), trần 157000/58500/175000 B. P5d docs-only; AV2-NAV CLOSED — TECHNICAL ACCEPTANCE chỉ sau merge closeout và hậu kiểm PASS.
+- Giữ mọi historical verdict, C4 BLOCKED, P2.1 LOCKED, local config BLOCKED và RIGHTS_NOT_VERIFIED; không nâng phạm vi browser/mobile/release.
+
+## Ưu tiên sau AV2-NAV — Budget Readiness và UI5
+
+- Budget Readiness & Modular Architecture: audit read-only trước; đánh giá reuse, code splitting/lazy loading, initial và tổng raw assets, lifecycle, regression, security và chi phí. Không đổi định nghĩa budget, không tự nâng trần hoặc tích hợp dependency. Implementation cần approval riêng.
+- UI5 — Soft Bento Learning: ghi vào roadmap theo yêu cầu owner, PLANNED, chưa duyệt implementation. Kế thừa D2R3 Futuristic Interactive Learning và UI4-TY; giữ Plus Jakarta Sans/JetBrains Mono, tokens, semantic cues, reduced motion, nội dung học thuật, state và accessibility.
+
+| Mốc UI5 | Phạm vi và deliverable |
+|---|---|
+| P0/P1 | Audit D2R3 so với production, chốt Design Contract, Light/Dark/System, responsive và budget |
+| P2/P3 | Dashboard Bento Grid, Hero, Library/card minh họa và Command Palette |
+| P4 | Sorting/Searching workspace, giữ snapshot và playback contract |
+| P5 | Linear structures: nhóm Array thu gọn, control compact, Learning Panel hai cột; Stack/Queue/Linked List |
+| P6 | BST/Hash/Graph, bảo toàn thao tác và invariant |
+| P7 | Playback, Learning Panel, micro-interactions, ưu tiên native-first |
+| P8/P9 | Budget, regression, responsive/accessibility, Browser QA, production và closeout |
+
+Thứ tự ưu tiên: AV2-NAV closeout → Budget Readiness & Modular Architecture → UI5 → AV2 mở rộng cấu trúc dữ liệu và giải thuật → Final QA/Release theo dependency/gate hiện hành. Không đưa chức năng placeholder, dữ liệu giả hoặc theo dõi tiến độ cá nhân vào production. Không tự mở khóa C4/C5 hoặc release; mọi phase cần plan và owner approval riêng.
+
 ## UI4-TY — Unified Typography (07/12/2026)
 
 - [PR #161](https://github.com/Nggvanchi/AlgoVision/pull/161) MERGED; TY-P6a/b PASS, [CI main #47825998644](https://github.com/Nggvanchi/AlgoVision/actions/runs/47825998644) Windows 2555/2555 PASS. Inventory 281, integrity 278/278 ngoài allowlist; giữ branch `feat/ui4-typography`.
