@@ -1,5 +1,31 @@
 # Lộ trình AlgoVision
 
+## MA — Modular Architecture: nghiệm thu và closeout (08/12/2026)
+
+- [PR #165](https://github.com/Nggvanchi/AlgoVision/pull/165) MERGED, chỉ MA-C01: dùng chung `bindPauseOnViewChange` cho Sorting/Searching/BST/Hash Table/Graph, giữ vị trí listener, state và navigation contract; không đổi registry, model, generator, test, CSS, dependency hoặc workflow.
+- MA-P0/P1 audit và decision; P2A/B evidence review, P3 exact integration, P5a/b merge và CI main PASS. MA-C02 REJECT tại E05 (2602/2603), MA-C03/C04 DEFERRED, combined NOT RUN. Không cộng savings hoặc triển khai lazy loading.
+- MA-P4/R1 BLOCKED lịch sử; R2 7 PASS, 0 FAIL, 3 NOT VERIFIED (L01/L02/L03), owner scoped acceptance riêng MA-C01. P5c Production Smoke 6 PASS, 0 FAIL, 1 NOT VERIFIED (S01 browser response byte/hash và deployment ID từ response), theo báo cáo Cloud Browser; closeout cần owner chấp nhận đúng phạm vi. Pause 5/5 và Resume đầy đủ 3/5 ở R2 và P5c; giữ hành vi chọn lại Sorting/Searching của BASE.
+- Source merge `3b70e72f7d2db2badccd57f87fc8fe887bb51cac`, tree `d649aacc9f28a9965a7c91b5c80ed97ed6c968b7`; [CI main #47884246100](https://github.com/Nggvanchi/AlgoVision/actions/runs/47884246100) Windows 2603/2603 PASS; raw JS/CSS/WOFF2 156239/58192/73020 B, trần 157000/58500/175000 B (WOFF2 từ Git tree). JS giảm 264 B, CSS/WOFF2 không đổi.
+- MA CLOSED — SCOPED TECHNICAL ACCEPTANCE chỉ khi owner chấp nhận P5c, PR closeout được merge và hậu kiểm PASS. Không suy thành full runtime/release qualification. UI5-P0 chỉ READY FOR PLANNING sau closeout, cần approval riêng; giữ mọi security gates và residual risks.
+
+## GH — GitHub Repository Restructure: mở rộng phạm vi kế hoạch
+
+GH mở rộng từ hồ sơ công bố sang tổ chức repository tổng thể, PLANNED/DEFERRED; xem [dependency GH gốc](#gh--hồ-sơ-công-bố-sau-ui-ổn-định). Không thay dependency C4 → C5 → UI3 acceptance → GH → FC; GH cần UI ổn định và các gate liên quan đã đạt, không mở khóa C4/C5 hay release. Ưu tiên MA closeout → UI5 → AV2 mở rộng cấu trúc/giải thuật; sau đó xử lý GH khi đủ dependency và có approval riêng.
+
+| Mốc GH | Phạm vi dự kiến |
+|---|---|
+| GH-01 | Inventory remote-only: file, thư mục, dependency, owners và evidence |
+| GH-02 | Đề xuất cây thư mục đơn giản, ranh giới module, giữ đường dẫn nếu phù hợp |
+| GH-03 | Audit redundancy, import/reference, link, dynamic reference và nguồn học thuật |
+| GH-04 | Tổ chức source/test/docs/assets/tools theo từng allowlist và PR nhỏ |
+| GH-05 | README chuyên nghiệp, hướng dẫn sử dụng đúng chức năng hiện có |
+| GH-06 | Sơ đồ kiến trúc thực tế, ảnh thật gắn SHA/browser/viewport |
+| GH-07 | GitHub About/Topics/badges, Issues/PR templates; metadata mutation cần duyệt riêng |
+| GH-08 | Inventory branch/PR/tag/release, WIP/evidence; không tự xóa hoặc viết lại lịch sử |
+| GH-09 | Import/link/test discovery, CI/build/budget, encoding, regression, QA delta và closeout |
+
+Không trùng phạm vi C5 cleanup residue sau release hoặc FC cleanup môi trường. Mọi di chuyển/xóa phải có exact path, chứng cứ reference, rollback/restore và approval riêng. Không đổi framework, thêm dependency, giảm test, làm mất evidence hoặc thay security/config. Không tạo roadmap cạnh tranh trong README; không dùng placeholder, dữ liệu giả hoặc tracking cá nhân. Final QA/Release giữ các gate và thứ tự hiện hành; GH-09 không thay thế C4. FC không được cấp quyền từ GH.
+
 ## AV2-NAV — Structure Navigation (07/12/2026)
 
 - [PR #163](https://github.com/Nggvanchi/AlgoVision/pull/163) MERGED; bốn màn Array (Legacy), Static Array, Dynamic Array và Matrix độc lập; 10 mục cấu trúc đồng bộ Sidebar, Dashboard, Library và Global Search. Model, CSS và navigation/sidebar controller giữ nguyên.
