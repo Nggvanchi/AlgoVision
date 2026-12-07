@@ -2,6 +2,31 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## MA — Shared Lifecycle Helper: nghiệm thu và closeout (08/12/2026)
+
+- BASE `29feed92d2e1c11560cddf4db67881bb747ae0c8`, HEAD `60d0121a26edfee416cbd995852047c1effe3520`; [PR #165](https://github.com/Nggvanchi/AlgoVision/pull/165) MERGED tại `3b70e72f7d2db2badccd57f87fc8fe887bb51cac`, ordered parents BASE/HEAD, tree `d649aacc9f28a9965a7c91b5c80ed97ed6c968b7`. Branch `refactor/ma-shared-lifecycle` giữ nguyên.
+- Exact patch 7151 B SHA-256 `f07824d0ddec763d7db944a5b61b6ffca71ca2e7d83d35a0077ad38a0dbe7964`; 6M/0A/0D +17/-33, 11 hunks, inventory 281, integrity 275/275; exact apply qua tái dựng patch/blob/tree bằng GitHub API, không full checkout git apply. Không sửa test/config/workflow/dependency.
+- Codex Cloud evidence: MA-C01 targeted 428/428, full 2603/2603, 2603 test identity, 35 sự kiện/25 checkpoint lifecycle parity, hai build 13/13 asset parity; E01–E10 PASS theo báo cáo. MA-C02 targeted 271/271, full 2602/2603 REJECT E05, bundle/build parity NOT RUN. MA-C03/C04 DEFERRED, combined NOT RUN.
+- Evidence ZIP SHA-256 C01 `6111502ca8150be5820101580e140a6fb4186d495595edb968d550abc54e8489`, C02 `02523034ead35bbad45d314a7ab105236b0155800da77711ebb2ba4728381c1a`; evidence review trước publish, asset binary chưa hash độc lập từ ZIP.
+- [CI PR #47876536676](https://github.com/Nggvanchi/AlgoVision/actions/runs/47876536676) checkout `71fd7d9be660ee506143f37f837a1bc08e7242e8` và [CI main #47884246100](https://github.com/Nggvanchi/AlgoVision/actions/runs/47884246100) checkout exact merge SHA, tree trên; Windows SUCCESS attempt 1 mỗi run, 2603/2603, fail/cancel/skip/todo 0/0/0/0, build, encoding 281 và raw budget PASS; Ubuntu Actions NOT RUN.
+- JS `assets/index-UN8OlvlE.js` 156239 B SHA-256 `17d542dc5dc8b9c0b4c467ed4950948e98f191b9d5da873493b84eb5e6e9be17`; CSS `assets/index-D6DKrZrN.css` 58192 B SHA-256 `5bdf3476b7fc8da9bfbdf5fe9cbc58ca12712405770c8a70547e507eab132bcd`; PR/main byte/hash parity 2/2. WOFF2 73020 B từ Git tree. Trần 157000/58500/175000 B; dư 761/308/101980 B; JS giảm 264 B, CSS/WOFF2 không đổi.
+- Preview `dpl_BJXofCsrVHSC7HWJxVpZW7dDsmxn` READY đúng HEAD. P4/R1 BLOCKED 0/10 VERIFIED mỗi phiên; R2 7 PASS, 0 FAIL, 3 NOT VERIFIED (L01/L02/L03), owner scoped acceptance; pause 5/5, Resume đầy đủ 3/5, giữ chọn lại Sorting/Searching của BASE.
+- P5c Production `dpl_8xnfZvJYYmTiNCBykt4FzPzL3ZTD`, [alias](https://algo-vision-gamma.vercel.app), READY đúng source merge SHA; 6 PASS (S02–S07), 0 FAIL, 1 NOT VERIFIED (S01 response byte/hash và deployment ID từ response); metadata server PASS, tên bundle và font family khớp theo báo cáo. Một phiên/một lượt mở, Chrome CDP (version NOT VERIFIED), viewport 1363 × 936 CSS px, DPR 1; console extension 1 → 134, 0 app error/warning trong log theo báo cáo.
+- P5c pause index 3 → 3 sau 2.288/2.279/2.318/2.297/2.289 s (Sorting/Searching/BST/Hash/Graph), tốc độ 1×, tick 629–677 ms; Resume tick đầu 3 → 4 cho BST/Hash/Graph. Graph Next/Previous/Seek/Resume/Pause/Reset, state isolation và BFS/DFS routing PASS; desktop overflow cấp trang 6 màn, focus 2px. Không chạy browser độc lập; không nâng R2 verdict hoặc suy ảnh thành timer evidence.
+- Receipt sáu JPEG (1348 × 926 px) đọc được, byte/hash tính độc lập tại ChatGPT; không có ảnh Hash Table riêng trong receipt, Hash evidence theo báo cáo. Kích thước ảnh không thay viewport CSS đo được.
+
+| Screenshot nhận được | Bytes | SHA-256 |
+|---|---:|---|
+| `1C876215-9FD6-458A-BD5A-FF249CAE09BF.jpeg` | 240890 | `487dc764ae26907e548ed8258043c9a3afaa4e898ad3403bb0674da010127a2f` |
+| `911043A3-E118-470A-9D4F-6670329D5CCD.jpeg` | 170339 | `0e3d4201c7defcda29b425fae1f51ce19bc579d68fa1148cf92702214ba03d00` |
+| `MA-P5c-02-bst-paused.jpg` | 62978 | `74be376913965ab97a8a3c05ff1a69e1e354a1f9e26c548e5526445e7f701db2` |
+| `MA-P5c-06-light.jpg` | 102887 | `1944213974ef844cbd56a995648db24760be7b17cee6acb58f439df3ae6836b8` |
+| `MA-P5c-05-graph-dfs-global-search.jpg` | 100649 | `5193f9bfe0fb974103110f4742d26d286d2128eae2cc90befc78e0f18e231e4e` |
+| `MA-P5c-01-production-dashboard.jpg` | 97744 | `8cb15445f66b478cd5c282da7414c5ad6fa96f9b10148e1c1a1fa5364668dbd6` |
+
+- Giữ B12 AV2-NAV NOT VERIFIED, B12 riêng Matrix, B04/B05 FAIL, B08 NOT VERIFIED riêng Typography, T04 PARTIAL, J09 riêng BR-C01, BR deferred/combined NOT RUN, academic 40/40 OP phạm vi cũ, C4 BLOCKED, P2.1 LOCKED, local config BLOCKED, RIGHTS_NOT_VERIFIED; exact listener/timer count, response hashes, mobile, exact Chrome version, screen reader, cross-browser, thiết bị thật, zoom 200%, deep C4, Ubuntu Actions, Windows production WOFF2/parity 13 assets, performance/memory/billing NOT VERIFIED; DEP0190 chưa điều tra.
+- P5d docs-only; MA CLOSED — SCOPED TECHNICAL ACCEPTANCE chỉ khi owner chấp nhận P5c, closeout merge và hậu kiểm PASS. Không kế thừa smoke sang deployment docs-only; UI5 và GH mở rộng chỉ kế hoạch, không cấp quyền triển khai. Ngân sách bổ sung 0 đồng.
+
 ## AV2-NAV — Structure Navigation: nghiệm thu và closeout (07/12/2026)
 
 - BASE `e9c442ed5682ea5b767473e36c7fecdfd1117a9c`; HEAD `834bba11ce2f3c8daa0430ae84fa513a5b42f8da`; [PR #163](https://github.com/Nggvanchi/AlgoVision/pull/163) MERGED tại `e9d100bc9c41382a938559658742dff0b9363fd4`, ordered parents BASE/HEAD, tree `bf39cd1f0d1df3c15911ccc81a2a1318a41df002`; branch `feat/av2-nav` giữ nguyên.

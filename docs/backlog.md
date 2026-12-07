@@ -1,5 +1,19 @@
 # Backlog AlgoVision
 
+## MA — Residual và công việc tiếp theo (08/12/2026)
+
+| Hạng mục | Trạng thái và phạm vi |
+|---|---|
+| MA-P4/R1 | BLOCKED lịch sử, 0/10 VERIFIED mỗi phiên; R2 7 PASS, 0 FAIL, 3 NOT VERIFIED. Scoped acceptance riêng MA-C01; L01 thiếu response byte/hash, L02/L03 chưa Resume mô phỏng cũ; giữ behavior chọn lại thuật toán BASE. |
+| MA-P5c | 6 PASS, 0 FAIL, 1 NOT VERIFIED (S01); server provenance PASS, browser response byte/hash và deployment ID từ response NOT VERIFIED. Pause 5/5, Resume đầy đủ 3/5; owner acceptance riêng cần trước closeout. Không nâng verdict R2. |
+| Candidate | MA-C01 MERGED #165, MA-C02 REJECT E05 (2602/2603), MA-C03/C04 DEFERRED, combined NOT RUN. BR-C02/C03/C05/C06/C07/C08 giữ DEFERRED; combined BR NOT RUN. |
+| Budget | Raw JS/CSS/WOFF2 156239/58192/73020 B; headroom 761/308/101980 B; trần 157000/58500/175000 B. WOFF2 từ Git tree; không cấp trước ngân sách UI5. |
+| UI5 / GH | UI5-P0 READY FOR PLANNING sau MA closeout; GH-01–09 PLANNED/DEFERRED theo dependency GH gốc, không cấp quyền triển khai, di chuyển/xóa hoặc đổi metadata. |
+| Runtime/platform | Exact Chrome version, exact browser listener/timer count, response hashes, Windows production WOFF2/parity 13 assets, Ubuntu Actions, mobile runtime, zoom 200%, NVDA/VoiceOver, Firefox/Safari, thiết bị thật, deep C4, performance/memory/billing NOT VERIFIED; DEP0190 chưa điều tra. |
+| Historical/security | Giữ B12 NV riêng AV2-NAV, B12 scoped acceptance riêng Matrix, B04/B05 FAIL, B08 NV riêng Typography, T04 PARTIAL, J09 riêng BR-C01, academic 40/40 OP phạm vi cũ, C4 BLOCKED, P2.1 LOCKED, local config BLOCKED, RIGHTS_NOT_VERIFIED và mọi historical verdict. |
+
+P5d docs-only; deployment closeout không kế thừa production smoke. Không tự mở khóa release hoặc thay đổi security gates; ngân sách bổ sung 0 đồng.
+
 ## AV2-NAV — Residual và công việc tiếp theo (07/12/2026)
 
 | Hạng mục | Trạng thái và phạm vi |
