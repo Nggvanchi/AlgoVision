@@ -1,5 +1,20 @@
 # Backlog AlgoVision
 
+## UI5-P2 — Residual và Prototype Fidelity (08/12/2026)
+
+| Hạng mục | Trạng thái và phạm vi |
+|---|---|
+| P2D / R1 / R2 | P2D lịch sử 4 PASS/2 FAIL/2 NOT VERIFIED (B03/B05 FAIL, B01/B07 NV); R1 contrast recovery tích hợp #167, vượt CSS limit cũ 59 B trước Budget Decision; R2 7 PASS/0 FAIL/1 NOT VERIFIED, contrast 38/38, đối chiếu 124/124, navigation 17/17. Không ghi đè verdict lịch sử. |
+| P2Ec | 6 PASS/0 FAIL/1 NOT VERIFIED, contrast 16/16, đối chiếu độc lập 42/42, navigation 17/17 theo evidence; owner scoped acceptance. S01/R01 browser response byte/hash và deployment ID từ response NOT VERIFIED; server provenance PASS. |
+| Budget hiện hành | Raw JS/CSS/WOFF2 156239/58559/73020 B, trần 157000/65000/175000 B, headroom 761/6441/101980 B. CSS tăng 367 B so với MA; limit mới được owner duyệt, không đổi phép đo. Nâng thêm nếu cần phải có số liệu và approval riêng; không giảm chất lượng để tiết kiệm vài byte. |
+| Prototype Fidelity | Chưa nghiệm thu: After của `AlgoVision-UI4-D2R3(2).html` là visual reference. P3A hoàn thiện Hero, Bento Grid bất đối xứng và palette; P3B Sidebar/Library/Command Palette; P4–P7 workspace/motion; P8/P9 fidelity QA và closeout. Xem [contract](roadmap.md#prototype-fidelity-contract-owner-approved). Không coi P2 là toàn bộ Dashboard redesign. |
+| Browser/runtime | System Dark preference, narrow viewport/breakpoint runtime, mobile drawer, exact Chrome version, NVDA/VoiceOver, Firefox/Safari, thiết bị thật, zoom 200%, deep C4, listener/timer count, performance/memory/billing NOT VERIFIED. SVG số 8 vượt mép trên khoảng 3.9 px ở R2 nhưng glyph hiển thị đủ tại desktop; giữ residual. DEP0190 chưa điều tra. |
+| Evidence | Windows production WOFF2/full asset parity 13/13 và Ubuntu Actions NOT VERIFIED; chưa đối chiếu ảnh render prototype/Preview. Không dùng happy-dom, static CSS hay ảnh để suy thành full runtime PASS. |
+| Historical/security | Giữ MA-P4/R1 BLOCKED, MA-R2 7 PASS/0 FAIL/3 NOT VERIFIED, MA-C02 REJECT, MA-C03/C04 DEFERRED, combined NOT RUN; BR deferred/combined NOT RUN, B12 AV2-NAV NV riêng, B12 Matrix scoped acceptance riêng, B04/B05 FAIL và B08 NV riêng Typography, T04 PARTIAL, academic 40/40 OP phạm vi cũ, C4 BLOCKED, P2.1 LOCKED, local config BLOCKED, RIGHTS_NOT_VERIFIED, mọi historical verdict. |
+| GH/release | GH-01–09 PLANNED/DEFERRED; dependency C4 → C5 → UI3 acceptance → GH → FC và release gates giữ nguyên. Không cấp quyền di chuyển/xóa, triển khai GH hoặc release. |
+
+P2Ed docs-only; P2 CLOSED — SCOPED TECHNICAL ACCEPTANCE sau merge closeout và hậu kiểm PASS. P3A/P3B chỉ lập kế hoạch và xin approval riêng. Các checkpoint dưới đây là lịch sử, không thay thế trạng thái mới. Không tác động laptop; ngân sách bổ sung 0 đồng.
+
 ## MA — Residual và công việc tiếp theo (08/12/2026)
 
 | Hạng mục | Trạng thái và phạm vi |
