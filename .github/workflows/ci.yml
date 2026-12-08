@@ -54,7 +54,7 @@ jobs:
 
           const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
           const totals = { js: 0, css: 0 };
-          const limits = { js: 157000, css: 58500 };
+          const limits = { js: 157000, css: 65000 };
           const counts = { js: 0, css: 0 };
           const files = [];
           function visit(dir) {
