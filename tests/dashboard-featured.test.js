@@ -3,10 +3,13 @@ import assert from 'node:assert/strict'
 import { Window } from 'happy-dom'
 import { readFile } from 'node:fs/promises'
 import { initNavigation } from '../src/navigation.js'
+import { generateBubbleSortSteps } from '../src/algorithms/bubbleSort.js'
+import { buildGraph, countEdges, listVertices } from '../src/structures/graph.js'
+import { buildHashTable, hashIndex } from '../src/structures/hashTable.js'
 import { graphLearning } from '../src/graph.js'
 import { readStyle, parseStylesheet } from './helpers/css-tokens.js'
 
-// R4: "Nội dung nổi bật" (3 card) và "Truy cập nhanh" (chip). Chữ, độ khó và Big-O của card lấy ĐÚNG từ thẻ thư viện / mô tả thuật toán
+// Dashboard Bento và Truy cập nhanh. Chữ, độ khó và Big-O của card lấy ĐÚNG từ thẻ thư viện / mô tả thuật toán
 // trong app (quy tắc sản phẩm: không số giả, Big-O khớp implementation); chip khớp 10 cấu trúc của thư viện.
 
 const template = await readFile(new URL('../public/templates/app.html', import.meta.url), 'utf8')
@@ -29,19 +32,24 @@ const cardParts = (card) => ({
   metrics: [...card.querySelectorAll('.card-metric')].map((metric) => `${normalize(metric.querySelector('span').textContent)} ${normalize(metric.querySelector('code').textContent)}`),
 })
 
-test('Nội dung nổi bật có đúng 3 card nút, mở Bubble Sort, Binary Search và BFS', () => {
+test('Bento có đúng 5 nút theo thứ tự các nhóm và Binary Search nằm trong Truy cập nhanh', () => {
   withDashboard((document, dashboard) => {
     const cards = [...dashboard.querySelectorAll('.dashboard-card')]
 
-    assert.deepEqual(cards.map((card) => card.tagName), ['BUTTON', 'BUTTON', 'BUTTON'])
-    assert.deepEqual(cards.map((card) => card.dataset.dashboardOpen), ['sorting:bubble', 'searching:binary', 'structure:graph:bfs'])
+    assert.deepEqual(cards.map((card) => card.tagName), Array(5).fill('BUTTON'))
+    assert.ok(cards.every((card) => card.type === 'button'))
+    assert.deepEqual(cards.map((card) => card.dataset.dashboardOpen), ['sorting:bubble', 'structure:graph:bfs', 'structure:array', 'structure:bst', 'structure:hash-table'])
+    const quickSearch = dashboard.querySelector('.dashboard-quick [data-dashboard-open="searching:binary"]')
+    assert.ok(quickSearch !== null && quickSearch.tagName === 'BUTTON' && quickSearch.type === 'button')
+    const libraryLink = dashboard.querySelector('.dashboard-text-link[data-dashboard-target="algorithms"]')
+    assert.equal(libraryLink.textContent, 'Tất cả chủ đề')
   })
 })
 
 for (const [open, librarySelector] of [['sorting:bubble', '.algorithm-card[data-algorithm="bubble"]'], ['searching:binary', '[data-search-algorithm="binary"]']]) {
   test(`card ${open}: tên, mô tả, độ khó và Big-O trùng thẻ thư viện`, () => {
     withDashboard((document, dashboard) => {
-      const card = dashboard.querySelector(`.dashboard-card[data-dashboard-open="${open}"]`)
+      const card = dashboard.querySelector(`.dashboard-content [data-dashboard-open="${open}"], .dashboard-quick [data-dashboard-open="${open}"]`)
       const library = document.querySelector(librarySelector)
 
       assert.ok(card !== null && library !== null, 'thiếu card hoặc thẻ thư viện')
@@ -65,14 +73,16 @@ test('card BFS: không có badge độ khó (app không xếp độ khó cho BFS
     assert.ok(advantages.includes('O(V + E)'), 'mô tả BFS trong app phải nêu O(V + E)')
     assert.ok(disadvantages.includes('O(V)'), 'mô tả BFS trong app phải nêu O(V) bộ nhớ')
     assert.equal(normalize(card.querySelector('.dashboard-card-kind').textContent), 'Đồ thị')
+    assert.equal(normalize(card.querySelector('.dashboard-card-description').textContent),
+      'Duyệt theo từng lớp từ đỉnh nguồn bằng hàng đợi, tìm đường đi ngắn nhất theo số cạnh trên đồ thị không trọng số.')
   })
 })
 
-test('mỗi card hiển thị kiểu (Sắp xếp / Tìm kiếm / Đồ thị) và có mô tả', () => {
+test('mỗi card hiển thị kiểu (Sắp xếp / Đồ thị / Cấu trúc tuyến tính / Cây tìm kiếm / Bảng băm) và có mô tả', () => {
   withDashboard((document, dashboard) => {
     const kinds = [...dashboard.querySelectorAll('.dashboard-card')].map((card) => normalize(card.querySelector('.dashboard-card-kind').textContent))
 
-    assert.deepEqual(kinds, ['Sắp xếp', 'Tìm kiếm', 'Đồ thị'])
+    assert.deepEqual(kinds, ['Sắp xếp', 'Đồ thị', 'Cấu trúc tuyến tính', 'Cây tìm kiếm', 'Bảng băm'])
 
     for (const card of dashboard.querySelectorAll('.dashboard-card')) {
       assert.ok(normalize(card.querySelector('.dashboard-card-description').textContent).length > 20)
@@ -80,13 +90,13 @@ test('mỗi card hiển thị kiểu (Sắp xếp / Tìm kiếm / Đồ thị) v
   })
 })
 
-test('thứ tự tiêu đề: h2 hero, rồi h3 "Nội dung nổi bật" và "Truy cập nhanh", h4 hai nhóm chip; không còn thẻ "Sẽ phát triển"', () => {
+test('thứ tự tiêu đề: h2 hero, rồi h3 "Chọn một không gian học" và "Truy cập nhanh", h4 hai nhóm chip; không còn thẻ "Sẽ phát triển"', () => {
   withDashboard((document, dashboard) => {
     const headings = [...dashboard.querySelectorAll('h2, h3, h4')].map((heading) => `${heading.tagName} ${normalize(heading.textContent)}`)
 
     assert.deepEqual(headings, [
-      'H2 Nhìn thấy thuật toán chạy từng bước.',
-      'H3 Nội dung nổi bật',
+      'H2 Nhìn thấy dữ liệu chuyển động.',
+      'H3 Chọn một không gian học',
       'H3 Truy cập nhanh',
       'H4 Cấu trúc dữ liệu',
       'H4 Giải thuật',
@@ -122,7 +132,9 @@ test('mọi nút/thẻ data-dashboard-open trên Dashboard mở đúng MỘT mà
 
     const openers = [...dashboard.querySelectorAll('[data-dashboard-open]')]
 
-    assert.equal(openers.length, 1 + 3 + 10, 'nút hero (1) + card nổi bật (3) + chip cấu trúc (10)')
+    assert.equal(openers.length, 1 + 5 + 10 + 1, 'Hero, Bento, chip cấu trúc và Binary Search')
+    const targets = [...dashboard.querySelectorAll('[data-dashboard-target]')]
+    assert.deepEqual(targets.map((element) => element.dataset.dashboardTarget), ['algorithms', 'algorithms', 'sorting', 'searching'])
 
     for (const opener of openers) {
       const [kind, name] = opener.dataset.dashboardOpen.split(':')
@@ -134,8 +146,71 @@ test('mọi nút/thẻ data-dashboard-open trên Dashboard mở đúng MỘT mà
       document.removeEventListener('algovision:viewchange', listener)
 
       assert.deepEqual(log, [{ page: expectedPage[kind], topic: `${kind}:${name}` }], opener.dataset.dashboardOpen)
+      if (opener.dataset.dashboardOpen === 'structure:graph:bfs') {
+        assert.equal(document.querySelector('#graph-operation').value, 'bfs')
+      }
       document.querySelector('.nav-item[data-page="dashboard"]').click()
     }
+    for (const target of targets) {
+      const log = []
+      const listener = (event) => log.push({ ...event.detail })
+      document.addEventListener('algovision:viewchange', listener)
+      target.click()
+      document.removeEventListener('algovision:viewchange', listener)
+      assert.deepEqual(log, [{ page: target.dataset.dashboardTarget, topic: null }])
+      document.querySelector('.nav-item[data-page="dashboard"]').click()
+    }
+  })
+})
+
+test('SVG Bento dùng minh họa tĩnh, đúng hình học và dữ liệu mô hình', () => {
+  withDashboard((document, dashboard) => {
+    const cards = [...dashboard.querySelectorAll('.dashboard-grid .dashboard-card')]
+    assert.equal(cards.length, 5)
+    const figures = cards.map((card) => card.querySelector('.bento-diagram'))
+    for (const [index, svg] of figures.entries()) {
+      assert.ok(svg !== null && svg.namespaceURI === 'http://www.w3.org/2000/svg')
+      assert.equal(svg.getAttribute('aria-hidden'), 'true')
+      assert.equal(svg.getAttribute('focusable'), 'false')
+      assert.ok(cards[index].querySelector('.bento-caption').textContent.startsWith('Minh họa'))
+      assert.ok(svg.getAttribute('viewBox').split(/\s+/).length === 4)
+      assert.ok(svg.querySelector('animate, animateTransform, script, foreignObject, image, use, [id]') === null)
+    }
+
+    const [sorting, graph, linear, tree, hash] = figures
+    const numbers = (root) => [...root.querySelectorAll('text')].map((value) => Number(value.textContent))
+    const steps = generateBubbleSortSteps([5, 3, 8, 1, 6, 2])
+    assert.equal(steps.length, 31)
+    assert.deepEqual(numbers(sorting), steps[2].array)
+    const bars = [...sorting.querySelectorAll('rect')]
+    assert.deepEqual(bars.map((bar) => Number(bar.getAttribute('height')) / 8), steps[2].array)
+    assert.deepEqual(bars.flatMap((bar, index) => bar.hasAttribute('stroke-dasharray') ? [index] : []), steps[2].swapped)
+
+    const vertices = [...graph.querySelectorAll('circle')]
+    const points = vertices.map((vertex) => [vertex.getAttribute('cx'), vertex.getAttribute('cy')].join(','))
+    assert.equal(points.length, 4)
+    assert.equal(new Set(points).size, 4)
+    const edges = [...graph.querySelectorAll('line')].map((line) => ['1', '2'].map((end) =>
+      points.indexOf([line.getAttribute(`x${end}`), line.getAttribute(`y${end}`)].join(','))))
+    assert.equal(edges.length, 5)
+    assert.ok(edges.every(([from, to]) => from >= 0 && to >= 0 && from !== to))
+    assert.equal(countEdges(buildGraph(false, points.length, edges)), 5, 'không tự nối, không cạnh trùng')
+    assert.deepEqual([...graph.querySelectorAll('text')].map((label) => label.textContent),
+      listVertices(buildGraph(false, 4, [])).map((vertex) => vertex.label))
+
+    assert.deepEqual(numbers(linear), [10, 20, 30, 40])
+    assert.equal(linear.querySelectorAll('rect').length, 4)
+    const [root, left, right] = numbers(tree)
+    assert.deepEqual([root, left, right], [50, 30, 70])
+    assert.equal(tree.querySelectorAll('circle').length, 3)
+    assert.equal(tree.querySelectorAll('line').length, 2)
+    assert.ok(left < root && root < right)
+
+    const bucketKeys = numbers(hash)
+    assert.deepEqual(bucketKeys, [2, 7, 12])
+    assert.deepEqual(bucketKeys.slice(1).map((key) => hashIndex(key, 5)), [2, 2])
+    assert.deepEqual(buildHashTable(5, bucketKeys.slice(1)).buckets[2].map(({ key }) => key), [7, 12])
+    assert.match(cards[4].textContent, /h\(k\) = k mod 5.*nối chuỗi/si)
   })
 })
 
@@ -147,13 +222,15 @@ function lastValue(selector, property, media = null) {
     .flatMap((rule) => rule.declarations.filter((declaration) => declaration.property === property).map((declaration) => declaration.value)).at(-1)
 }
 
-test('chip cao tối thiểu 44px (Spec mục 13); lưới nổi bật tối đa 3 cột theo diện tích, 1 cột <= 767px; nhóm giải thuật ẩn trên mobile', () => {
+test('chip cao tối thiểu 44px (Spec mục 13); lưới Bento qua ba mốc; nhóm giải thuật ẩn trên mobile', () => {
   assert.equal(lastValue('.dashboard-chip', 'min-height'), '44px')
   assert.equal(lastValue('.dashboard-chip', 'border'), '1px solid var(--border-control)', 'viền điều khiển dùng --border-control (3:1), không dùng --av-border-strong (1,41:1), quyết định 12')
-  assert.equal(lastValue('.dashboard-text-link', 'min-height'), '44px', 'liên kết "Xem thư viện →" cũng là vùng chạm >= 44px')
-  assert.equal(lastValue('.dashboard-grid', 'grid-template-columns'), "repeat(auto-fit, minmax(min(100%, max(260px, calc((100% - 32px) / 3))), 1fr))")
-  // V2: mobile theo shell; ngoài mobile, auto-fit dựa trên diện tích thật thay vì ép 3 cột.
-  assert.equal(lastValue('.dashboard-grid', 'grid-template-columns', '@media (max-width: 767px)'), 'minmax(0, 1fr)')
+  assert.equal(lastValue('.dashboard-text-link', 'min-height'), '44px', 'liên kết "Tất cả chủ đề" cũng là vùng chạm >= 44px')
+  assert.equal(lastValue('.dashboard-grid', 'grid-template-columns'), 'repeat(3, minmax(0, 1fr))')
+  assert.equal(lastValue('.dashboard-grid', 'grid-template-columns', '@media (max-width: 767px)'), 'repeat(2, minmax(0, 1fr))')
+  assert.equal(lastValue('.dashboard-grid', 'grid-template-columns', '@media (max-width: 440px)'), 'minmax(0, 1fr)')
   assert.equal(lastValue('.dashboard-grid', 'grid-template-columns', '@media (max-width: 900px)'), undefined)
+  assert.equal(lastValue('.dashboard-card', 'min-width'), '0')
+  assert.equal(lastValue('.dashboard-card', 'overflow-wrap'), 'anywhere')
   assert.equal(lastValue('.dashboard-quick-algorithms', 'display', '@media (max-width: 700px)'), 'none')
 })

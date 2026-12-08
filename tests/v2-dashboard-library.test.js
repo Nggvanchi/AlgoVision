@@ -12,7 +12,31 @@ const value = (selector, property, media = null) => sheet.rules
 const resolve = (v) => /^var\((--[\w-]+)\)$/.test(v) ? resolve(tokens.get(v.slice(4, -1))) : v
 const grid = 'repeat(auto-fit, minmax(min(100%, max(260px, calc((100% - 32px) / 3))), 1fr))'
 
-for (const selector of ['.dashboard-grid', '.algorithm-grid', '.structure-grid']) {
+test('Bento: lưới 3/2/1 cột, Sorting chiếm hai cột khi đủ chỗ; thư viện độc lập', () => {
+  const tablet = '@media (max-width: 767px)'
+  const narrow = '@media (max-width: 440px)'
+  assert.equal(value('.dashboard-grid', 'grid-template-columns'), 'repeat(3, minmax(0, 1fr))')
+  assert.equal(value('.dashboard-grid', 'gap'), '16px')
+  assert.equal(value('.dashboard-grid', 'grid-template-columns', tablet), 'repeat(2, minmax(0, 1fr))')
+  assert.equal(value('.dashboard-grid', 'gap', tablet), '10px')
+  assert.equal(value('.dashboard-grid', 'grid-template-columns', narrow), 'minmax(0, 1fr)')
+  assert.equal(value('.bento-sorting', 'grid-column'), 'span 2')
+  assert.equal(value('.bento-sorting', 'grid-column', narrow), 'auto')
+  assert.equal(value('.dashboard-card', 'min-height'), '216px')
+  assert.equal(value('.dashboard-card', 'min-height', tablet), '180px')
+  assert.equal(value('.dashboard-card', 'min-height', narrow), '160px')
+  assert.equal(value('.bento-sorting', 'min-height'), '253px')
+  assert.equal(value('.bento-sorting', 'min-height', tablet), '210px')
+  assert.equal(value('.bento-diagram', 'height'), '104px')
+  assert.equal(value('.bento-diagram', 'height', tablet), '85px')
+  assert.equal(value('.bento-sorting .bento-diagram', 'height'), '150px')
+  assert.equal(value('.bento-sorting .bento-diagram', 'height', tablet), '105px')
+  for (const media of ['@media (max-width: 700px)', '@media (max-width: 900px)', '@media (max-width: 1100px)']) {
+    assert.equal(value('.dashboard-grid', 'grid-template-columns', media), undefined)
+  }
+})
+
+for (const selector of ['.algorithm-grid', '.structure-grid']) {
   test(`v2-2: ${selector} dùng diện tích thật, tối đa ba cột; mobile một cột`, () => {
     assert.equal(value(selector, 'grid-template-columns'), grid)
     assert.equal(value(selector, 'gap'), '16px')
@@ -22,6 +46,23 @@ for (const selector of ['.dashboard-grid', '.algorithm-grid', '.structure-grid']
     }
   })
 }
+
+test('Bento: shell 768–900px có đủ bề rộng tĩnh cho ba thẻ và vùng nhấn', () => {
+  const width = Number.parseFloat(tokens.get('--sidebar-width-collapsed'))
+  const pad = Number.parseFloat(value('.main-content', 'padding', '@media (max-width: 1100px)').split(' ')[1])
+  const gap = Number.parseFloat(value('.dashboard-grid', 'gap'))
+  const cardPadding = Number.parseFloat(value('.dashboard-card', 'padding'))
+  assert.equal(width, 72)
+  assert.equal(pad, 28)
+
+  // Dự trừ scrollbar 24px; đây là phép kiểm hình học CSS, không đo kích thước browser.
+  for (const viewport of [768, 820, 900]) {
+    const track = (viewport - width - 2 * pad - 24 - 2 * gap) / 3
+    const usable = track - 2 * cardPadding - 2
+    const sortingUsable = 2 * track + gap - 2 * cardPadding - 2
+    assert.ok(usable >= 140 && (sortingUsable * 0.62 - 8) >= 196, `${viewport}px: chỗ cho nội dung Bento`)
+  }
+})
 
 test('v2-2: phép tính ngưỡng grid không bó card, không sinh cột thứ tư', () => {
   // Số dò tay: hai thẻ 260 + gap 16 = 536; ba thẻ + hai gap = 812.
@@ -52,10 +93,14 @@ test('v2-2: chip Dashboard/Library chung hợp đồng, trạng thái chọn kh�
 })
 
 test('v2-2: card thống nhất padding/bo góc; hero và CTA có reflow', () => {
-  for (const selector of ['.algorithm-card', 'button.structure-card', '.dashboard-card']) {
+  for (const selector of ['.algorithm-card', 'button.structure-card']) {
     assert.equal(value(selector, 'padding'), '20px')
     assert.equal(value(selector, 'border-radius'), '16px')
   }
+  assert.equal(value('.dashboard-card', 'padding'), '22px')
+  assert.equal(value('.dashboard-card', 'border-radius'), '22px')
+  assert.equal(value('.dashboard-card', 'padding', '@media (max-width: 767px)'), '14px')
+  assert.equal(value('.dashboard-card', 'border-radius', '@media (max-width: 767px)'), '16px')
   assert.equal(value('.dashboard-hero h2', 'text-wrap'), 'balance')
   assert.equal(value('.dashboard-primary-button', 'flex'), '1 1 180px')
   assert.equal(value('.dashboard-outline-button', 'flex'), '1 1 180px')

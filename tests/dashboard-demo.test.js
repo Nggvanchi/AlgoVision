@@ -11,8 +11,8 @@ import { readStyle, parseStylesheet } from './helpers/css-tokens.js'
 const template = await readFile(new URL('../public/templates/app.html', import.meta.url), 'utf8')
 const INPUT = [5, 3, 8, 1, 6, 2]
 const STEP_NUMBER = 3 // bước hiển thị (đếm từ 1) = chỉ số 2: bước đổi chỗ đầu tiên
-const UNIT = 11 // đơn vị chiều cao cột trong SVG: chiều cao = giá trị * 11, đáy ở y = 100
-const BASELINE = 100
+const UNIT = 19 // Chiều cao mặt trước giữ tỉ lệ với mỗi giá trị.
+const BASELINE = 228
 
 const steps = generateBubbleSortSteps(INPUT)
 const step = steps[STEP_NUMBER - 1]
@@ -48,7 +48,7 @@ test('chú thích bảng ghi "Bubble Sort · Bước 3/<tổng số bước củ
   })
 })
 
-test('cột: đúng số cột, chiều cao = giá trị * 11, đáy chung y=100, giá trị khớp step.array', () => {
+test('cột: đúng số cột, chiều cao tỷ lệ giá trị, đáy chung và giá trị khớp step.array', () => {
   withDemo((demo) => {
     const bars = [...demo.querySelectorAll('rect.demo-bar')]
 
@@ -91,6 +91,8 @@ test('SVG có role="img" và aria-label nêu đúng bước, mảng và các c�
     const label = svg.getAttribute('aria-label')
 
     assert.equal(svg.getAttribute('role'), 'img')
+    assert.equal(svg.getAttribute('viewBox'), '0 0 450 300')
+    assert.equal(label, `Minh họa Bubble Sort, bước ${STEP_NUMBER} trên ${steps.length}: mảng ${step.array.join(', ')}; hai cột đầu vừa đổi chỗ.`)
     assert.ok(label.includes(`bước ${STEP_NUMBER} trên ${steps.length}`), label)
     assert.ok(label.includes(step.array.join(', ')), label)
     assert.ok(label.startsWith('Minh họa'), label)
@@ -115,14 +117,75 @@ function lastValue(selector, property, media = null) {
   return values.at(-1)
 }
 
-test('nút viền "Mở trực quan hóa": viền --border-control, nền trong suốt, cao tối thiểu 44px', () => {
+test('nút viền "Mở Bubble Sort": nền trong suốt và vùng chạm tối thiểu 44px', () => {
   assert.equal(lastValue('.dashboard-outline-button', 'border-color'), 'var(--border-control)')
+  assert.equal(lastValue('.dashboard-actions .dashboard-outline-button', 'border-color'), 'var(--av-primary-line)')
   assert.equal(lastValue('.dashboard-outline-button', 'background'), 'transparent')
   assert.equal(lastValue('.dashboard-outline-button', 'min-height'), '44px')
 })
 
-test('hero: 2 cột bằng nhau trên desktop, 1 cột <= 900px; bảng minh họa ẩn <= 700px (mobile không có minh họa)', () => {
-  assert.equal(lastValue('.dashboard-hero', 'grid-template-columns'), '1fr 1fr')
-  assert.match(lastValue('.dashboard-hero', 'grid-template-columns', '@media (max-width: 900px)'), /^minmax\(0, 1fr\)$/)
-  assert.equal(lastValue('.dashboard-demo', 'display', '@media (max-width: 700px)'), 'none')
+test('Hero hai cột trên desktop và rail, một cột trên mobile với minh họa còn hiện', () => {
+  const rail = '@media (min-width: 768px) and (max-width: 1120px)'
+  const mobile = '@media (max-width: 767px)'
+  const narrow = '@media (max-width: 440px)'
+  assert.equal(lastValue('.dashboard-hero', 'grid-template-columns'), 'minmax(0, 1.1fr) minmax(0, .9fr)')
+  assert.equal(lastValue('.dashboard-hero', 'min-height'), '345px')
+  assert.equal(lastValue('.dashboard-hero', 'min-height', rail), '300px')
+  assert.equal(lastValue('.dashboard-hero', 'padding'), 'clamp(24px, 4vw, 45px)')
+  assert.equal(lastValue('.dashboard-hero', 'gap'), '22px')
+  assert.equal(lastValue('.dashboard-hero', 'border-radius'), '28px')
+  assert.equal(lastValue('.dashboard-hero', 'grid-template-columns', mobile), 'minmax(0, 1fr)')
+  assert.equal(lastValue('.dashboard-hero', 'border-radius', mobile), '21px')
+  assert.equal(lastValue('.dashboard-demo-chart', 'max-width'), '450px')
+  assert.equal(lastValue('.dashboard-demo-chart', 'max-height', mobile), '220px')
+  assert.ok(!sheet.rules.some(({ selectors, declarations }) =>
+    selectors.some((selector) => selector === '.dashboard-demo' || selector === '.dashboard-demo-chart') &&
+    declarations.some(({ property, value }) => property === 'display' && value === 'none')))
+  assert.equal(lastValue('.dashboard-actions', 'grid-template-columns', narrow), 'minmax(0, 1fr)')
+  for (const selector of ['.dashboard-primary-button', '.dashboard-outline-button']) {
+    assert.equal(lastValue(selector, 'flex'), '1 1 180px')
+    assert.equal(lastValue(selector, 'min-height', '@media (max-width: 700px)'), '48px')
+  }
+})
+
+test('Hero giữ CTA native theo thứ tự, đích cũ và bỏ hẳn mũi tên ở CTA chính', () => {
+  withDemo((demo) => {
+    const hero = demo.closest('.dashboard-hero')
+    assert.equal(hero.querySelector('h2 span').textContent, 'chuyển động.')
+    assert.equal(hero.querySelector('.eyebrow').textContent, 'Phòng thí nghiệm thuật toán · DSA')
+    const buttons = [...hero.querySelectorAll('.dashboard-actions > button')]
+    assert.deepEqual(buttons.map((button) => [
+      button.type, button.textContent.trim(), button.dataset.dashboardTarget, button.dataset.dashboardOpen,
+    ]), [
+      ['button', 'Khám phá thư viện', 'algorithms', undefined],
+      ['button', 'Mở Bubble Sort', undefined, 'sorting:bubble'],
+    ])
+    assert.equal(buttons[0].children.length, 0, 'CTA chính chỉ chứa nội dung chữ')
+    assert.equal(lastValue('.dashboard-actions .dashboard-primary-button', 'gap'), '0')
+    assert.ok(!sheet.rules.some(({ selectors }) =>
+      selectors.some((selector) => /dashboard-primary-button.*::(?:before|after)/.test(selector))))
+    assert.ok(buttons.every((button) => !button.disabled && button.tabIndex === 0))
+  })
+})
+
+test('minh họa 3D giữ ba mặt, màu đổi chỗ và khoảng trống trên nhãn số 8', () => {
+  withDemo((demo) => {
+    const columns = [...demo.querySelectorAll('.dashboard-demo-column')]
+    assert.equal(columns.length, step.array.length)
+    columns.forEach((column, index) => {
+      const front = column.querySelector('rect.demo-bar')
+      assert.ok(column.querySelector('.demo-bar-side'))
+      assert.ok(column.querySelector('.demo-bar-top'))
+      const paint = step.swapped.includes(index) ? 'gold' : 'violet'
+      assert.equal(front.getAttribute('fill'), `url(#dashboard-bar-${paint})`)
+    })
+    for (const [id, stops] of [['violet', ['#b6a2ff', '#5a4cd4']], ['gold', ['#ffe6aa', '#d49a30']]]) {
+      assert.deepEqual([...demo.querySelectorAll(`#dashboard-bar-${id} stop`)]
+        .map((node) => node.getAttribute('stop-color')), stops)
+    }
+    const label = [...demo.querySelectorAll('.dashboard-demo-text text')].find((node) => node.textContent === '8')
+    assert.ok(label, 'SVG có nhãn 8')
+    const y = Number(label.getAttribute('y'))
+    assert.ok(y >= 18 && y < BASELINE - 8 * UNIT - 10, 'Nhãn 8 có khoảng trống so với viewBox và mặt trên')
+  })
 })
