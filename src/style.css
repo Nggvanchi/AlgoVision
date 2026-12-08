@@ -2578,6 +2578,12 @@ button.structure-card:focus-visible,
 }
 
 .dashboard-hero {
+  --hero-blue: #a6d9ffb8;
+  --hero-purple: #d7c4ffcc;
+  --hero-start: #fdfcff;
+  --hero-end: #e5e9ff;
+  --hero-accent: #5623ac;
+  --hero-description: #354363;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -2590,9 +2596,29 @@ button.structure-card:focus-visible,
   border-radius: 28px;
   background: var(--panel);
   background-image:
-    radial-gradient(ellipse at 12% 8% in srgb, light-dark(#a6d9ffb8, #254c7e9c), transparent 65%),
-    radial-gradient(ellipse at 88% 15% in srgb, light-dark(#d7c4ffcc, #5c31a478), transparent 70%),
-    linear-gradient(135deg in srgb, light-dark(#fdfcff, #181b39), light-dark(#e5e9ff, #161f44));
+    radial-gradient(ellipse at 12% 8% in srgb, var(--hero-blue), transparent 65%),
+    radial-gradient(ellipse at 88% 15% in srgb, var(--hero-purple), transparent 70%),
+    linear-gradient(135deg in srgb, var(--hero-start), var(--hero-end));
+}
+
+:root[data-theme="dark"] .dashboard-hero {
+  --hero-blue: #254c7e9c;
+  --hero-purple: #5c31a478;
+  --hero-start: #181b39;
+  --hero-end: #161f44;
+  --hero-accent: #dac5ff;
+  --hero-description: #d6def5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .dashboard-hero {
+    --hero-blue: #254c7e9c;
+    --hero-purple: #5c31a478;
+    --hero-start: #181b39;
+    --hero-end: #161f44;
+    --hero-accent: #dac5ff;
+    --hero-description: #d6def5;
+  }
 }
 
 .dashboard-hero::before {
@@ -2616,7 +2642,7 @@ button.structure-card:focus-visible,
 .dashboard-hero .eyebrow,
 .dashboard-hero h2 span {
   color: var(--av-primary-text);
-  color: light-dark(#5623ac, #dac5ff);
+  color: var(--hero-accent);
 }
 
 .dashboard-hero .eyebrow {
@@ -2637,9 +2663,12 @@ button.structure-card:focus-visible,
   max-width: 52ch;
   margin: 0 0 24px;
   color: var(--text);
-  color: light-dark(#354363, #d6def5);
   font-size: 15px;
   line-height: 1.65;
+}
+
+.dashboard-hero .dashboard-description {
+  color: var(--hero-description);
 }
 
 .dashboard-actions {

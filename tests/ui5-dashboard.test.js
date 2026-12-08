@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { Window } from 'happy-dom'
 import { contrastRatio, parseHex } from './helpers/contrast.js'
 import { parseStylesheet, readStyle, rootTokens } from './helpers/css-tokens.js'
 
@@ -23,6 +24,88 @@ function resolve(value, scheme) {
   return pair ? pair[scheme === 'dark' ? 2 : 1] : value
 }
 
+const heroSelector = '.dashboard-hero'
+const explicitDarkHero = ':root[data-theme="dark"] .dashboard-hero'
+const systemDarkHero = ':root:not([data-theme]) .dashboard-hero'
+const systemDark = '@media (prefers-color-scheme: dark)'
+const heroPalette = {
+  '--hero-blue': ['#a6d9ffb8', '#254c7e9c'],
+  '--hero-purple': ['#d7c4ffcc', '#5c31a478'],
+  '--hero-start': ['#fdfcff', '#181b39'],
+  '--hero-end': ['#e5e9ff', '#161f44'],
+  '--hero-accent': ['#5623ac', '#dac5ff'],
+  '--hero-description': ['#354363', '#d6def5'],
+}
+
+function resolvedHeroPalette(hero, prefersDark) {
+  const assignments = new Map()
+  for (const { selectors, media, declarations } of rules) {
+    if (media && !(media === systemDark && prefersDark)) continue
+
+    if (selectors.some((selector) => selector.includes('hero') && hero.ownerDocument.querySelector(selector) === hero)) {
+      for (const { property, value } of declarations) {
+        if (property in heroPalette) assignments.set(property, value)
+      }
+    }
+  }
+  return Object.fromEntries(assignments)
+}
+
+function expectedHeroPalette(scheme) {
+  return Object.fromEntries(Object.entries(heroPalette).map(([property, colors]) =>
+    [property, colors[scheme === 'dark' ? 1 : 0]]))
+}
+
+const heroGradient = [
+  'radial-gradient(ellipse at 12% 8% in srgb, var(--hero-blue), transparent 65%)',
+  'radial-gradient(ellipse at 88% 15% in srgb, var(--hero-purple), transparent 70%)',
+  'linear-gradient(135deg in srgb, var(--hero-start), var(--hero-end))',
+].join(', ')
+
+test('UI5-P5b-R1: Hero tiêu thụ token riêng và giữ precedence explicit qua hai chế độ hệ thống', () => {
+  assert.equal(value(heroSelector, 'background-image'), heroGradient,
+    'Gradient phải dùng bốn token stop của Hero theo đúng vai trò')
+  const assignments = rules.filter(({ declarations }) => declarations.some(({ property }) => property in heroPalette))
+  assert.deepEqual(assignments.map(({ selectors, media, declarations }) => ({
+    selectors, media, palette: Object.fromEntries(declarations.filter(({ property }) => property in heroPalette)
+      .map(({ property, value }) => [property, value])),
+  })), [
+    { selectors: [heroSelector], media: null, palette: expectedHeroPalette('light') },
+    { selectors: [explicitDarkHero], media: null, palette: expectedHeroPalette('dark') },
+    { selectors: [systemDarkHero], media: systemDark, palette: expectedHeroPalette('dark') },
+  ])
+
+  const declarationsFor = (selector, property) => rules.filter(({ selectors }) => selectors.includes(selector))
+    .flatMap(({ declarations }) => declarations.filter((item) => item.property === property).map(({ value }) => value))
+  assert.deepEqual(declarationsFor(heroSelector, 'background'), ['var(--panel)'])
+  assert.deepEqual(declarationsFor(heroSelector, 'background-image'), [heroGradient])
+  for (const selector of ['.dashboard-hero .eyebrow', '.dashboard-hero h2 span']) {
+    assert.deepEqual(declarationsFor(selector, 'color'), ['var(--av-primary-text)', 'var(--hero-accent)'])
+  }
+  assert.deepEqual(declarationsFor('.dashboard-description', 'color'), ['var(--text)'])
+  assert.deepEqual(declarationsFor('.dashboard-hero .dashboard-description', 'color'), ['var(--hero-description)'])
+
+  const window = new Window()
+  try {
+    const { document } = window
+    document.body.innerHTML = '<div class="dashboard-hero"></div>'
+    const hero = document.querySelector(heroSelector)
+
+    for (const explicit of [null, 'light', 'dark']) {
+      if (explicit) document.documentElement.dataset.theme = explicit
+      else delete document.documentElement.dataset.theme
+
+      for (const prefersDark of [false, true]) {
+        const scheme = explicit ?? (prefersDark ? 'dark' : 'light')
+        assert.deepEqual(resolvedHeroPalette(hero, prefersDark), expectedHeroPalette(scheme),
+          `data-theme=${explicit ?? 'unset'}, OS=${prefersDark ? 'dark' : 'light'}`)
+      }
+    }
+  } finally {
+    window.happyDOM.close()
+  }
+})
+
 test('UI5 Hero: gradient tím–xanh có fallback và giữ tương phản chữ, focus, viền CTA', () => {
   const fallback = value('.dashboard-hero', 'background')
   assert.equal(fallback, 'var(--panel)')
@@ -36,18 +119,37 @@ test('UI5 Hero: gradient tím–xanh có fallback và giữ tương phản chữ
       ['tiêu đề', 'var(--text)', 4.5],
       ['chữ nhấn', value('.dashboard-hero h2 span', 'color'), 4.5],
       ['eyebrow', value('.dashboard-hero .eyebrow', 'color'), 4.5],
-      ['mô tả', value('.dashboard-description', 'color'), 4.5],
+      ['mô tả', value('.dashboard-hero .dashboard-description', 'color'), 4.5],
       ['chữ nút viền', value(outline, 'color'), 4.5],
       ['focus', 'var(--av-focus)', 3],
       ['viền nút', borderColor([`.dashboard-actions ${outline}`], borderColor([outline])), 3],
     ]
     for (const [label, ink, minimum] of pairs) {
-      const color = resolve(ink, scheme)
+      const color = heroPaint(ink, scheme)
       assert.ok(contrastRatio(color, panel) >= minimum, `${scheme} · ${label} trên fallback`)
       assert.ok(minimumContrastOnGradient(color, bounds) >= minimum, `${scheme} · ${label} trên gradient/lưới`)
     }
     const outlineHover = resolve(value(`${outline}:hover`, 'background'), scheme)
-    assert.ok(contrastRatio(resolve(value(outline, 'color'), scheme), outlineHover) >= 4.5, `${scheme} · hover CTA phụ`)
+    const ring = resolve(value('button:focus-visible', 'outline').split(' ').at(-1), scheme)
+    const demoPanel = resolve(value('.dashboard-demo', 'background'), scheme)
+    const demoCue = resolve(value('.dashboard-demo-text', 'fill'), scheme)
+    assert.ok(contrastRatio(demoCue, demoPanel) >= 3, `${scheme}: dấu đổi chỗ dưới biểu đồ`)
+
+    for (const { name, hover, focus } of contrastStates) {
+      const text = resolve(value(outline, 'color'), scheme)
+      const border = resolve(borderColor(
+        hover ? [`.dashboard-actions ${outline}`, `${outline}:hover`] : [`.dashboard-actions ${outline}`],
+        borderColor([outline])), scheme)
+      const label = `${scheme}/${name} CTA phụ`
+      assert.ok(contrastRatio(text, hover ? outlineHover : panel) >= 4.5, `${label}: chữ trên nền đặc`)
+      if (!hover) assert.ok(minimumContrastOnGradient(text, bounds) >= 4.5, `${label}: chữ trên gradient/lưới`)
+      assert.ok(contrastRatio(border, panel) >= 3, `${label}: viền trên fallback`)
+      assert.ok(minimumContrastOnGradient(border, bounds) >= 3, `${label}: viền trên gradient/lưới`)
+      if (focus) {
+        assert.ok(contrastRatio(ring, panel) >= 3, `${label}: focus trên fallback`)
+        assert.ok(minimumContrastOnGradient(ring, bounds) >= 3, `${label}: focus trên gradient/lưới`)
+      }
+    }
   }
 })
 
@@ -70,21 +172,17 @@ function borderColor(selectors, fallback) {
     .at(-1)?.value.split(' ').at(-1) ?? fallback
 }
 
+function heroPaint(paint, scheme) {
+  const property = /^var\((--hero-[\w-]+)\)$/.exec(paint)?.[1]
+  if (!property) return resolve(paint, scheme)
+  return value(scheme === 'dark' ? explicitDarkHero : heroSelector, property)
+}
+
 function gradientBounds(scheme) {
-  const gradient = value('.dashboard-hero', 'background-image')
-  const layers = gradient.split(/, (?=(?:radial|linear)-gradient\()/)
-  const expected = [
-    ['#a6d9ffb8', '#254c7e9c'], ['#d7c4ffcc', '#5c31a478'],
-    ['#fdfcff', '#181b39'], ['#e5e9ff', '#161f44'],
-  ]
-  assert.equal(layers.length, 3)
-  for (const layer of layers.slice(0, 2)) {
-    assert.match(layer, /^radial-gradient\(ellipse at [^,]+ in srgb, light-dark\(#[\da-f]{8}, #[\da-f]{8}\), transparent \d+%\)$/i)
-  }
-  assert.match(layers[2], /^linear-gradient\(\d+deg in srgb, light-dark\(#[\da-f]{6}, #[\da-f]{6}\), light-dark\(#[\da-f]{6}, #[\da-f]{6}\)\)$/i)
-  const declared = [...gradient.matchAll(/light-dark\((#[\da-f]+), (#[\da-f]+)\)/gi)].map((match) => match.slice(1))
-  assert.deepEqual(declared, expected)
-  const [blue, purple, start, end] = declared.map((pair) => pair[scheme === 'dark' ? 1 : 0])
+  const gradient = value(heroSelector, 'background-image')
+  assert.equal(gradient, heroGradient)
+  const [blue, purple, start, end] = [...gradient.matchAll(/var\(--hero-[\w-]+\)/g)]
+    .map(([paint]) => heroPaint(paint, scheme))
   const grid = value('.dashboard-hero::before', 'background-image')
   const grids = [...grid.matchAll(/color-mix\(in srgb, (var\(--text\)) (\d+)%, transparent\)/g)]
   assert.equal(grids.length, 2)
