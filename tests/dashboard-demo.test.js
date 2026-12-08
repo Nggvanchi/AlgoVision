@@ -192,29 +192,32 @@ test('minh họa 3D giữ ba mặt, màu đổi chỗ và khoảng trống trên
 })
 
 test('R4: đường biên SVG của sáu cột đủ tương phản với fill và nền theo theme', (t) => {
-  const front = '.dashboard-demo-chart .demo-bar'
-  const explicitDark = ':root[data-theme="dark"] ' + front
-  const systemDark = ':root:not([data-theme]) ' + front
+  const scope = '.dashboard-demo-chart .demo-boundary'
+  const explicitDark = ':root[data-theme="dark"] ' + scope
+  const systemDark = ':root:not([data-theme]) ' + scope
   const mediaDark = '@media (prefers-color-scheme: dark)'
-  const stroke = lastValue(front, 'stroke')
-  assert.ok(stroke, 'Mặt trước cột cần đường biên tương phản với toàn gradient')
-  assert.equal(stroke, '#000')
-  assert.equal(lastValue(front, 'stroke-width'), '2px')
-  assert.equal(lastValue(front, 'stroke-linejoin'), 'round')
-  assert.equal(lastValue(front, 'paint-order'), 'stroke fill')
-  assert.equal(lastValue(front, 'outline'), '1px solid var(--demo-bar-halo)')
-  assert.equal(lastValue(front, 'outline-offset'), '0')
-  const haloFields = (row) => row.declarations.filter(({ property }) => property === '--demo-bar-halo')
-  const haloRules = sheet.rules.filter((row) => haloFields(row).length)
-  assert.deepEqual(haloRules.map(({ selectors, media }) => [selectors, media]), [
-    [[front], null], [[explicitDark], null], [[systemDark], mediaDark],
-  ])
-  assert.deepEqual(haloRules.map((row) => haloFields(row).map(({ value }) => value)),
-    [['transparent'], ['#f0f2fa'], ['#f0f2fa']])
+  const backdrop = '--demo-boundary-backdrop'
+  const upper = '--demo-boundary-top'
+  const palette = [backdrop, upper]
   const properties = ['stroke', 'stroke-width', 'stroke-linejoin', 'outline', 'outline-offset', 'paint-order']
+  const bands = Object.fromEntries(['inner', 'backdrop', 'top', 'side'].map((part) =>
+    [part, lastValue(scope + '-' + part, 'fill')]))
+  assert.deepEqual(bands, { inner: '#000', backdrop: `var(${backdrop})`, top: `var(${upper})`, side: '#f0f2fa' })
+  const colorFields = (row) => row.declarations.filter(({ property }) => palette.includes(property))
+  const colorRules = sheet.rules.filter((row) => colorFields(row).length)
+  assert.deepEqual(colorRules.map(({ selectors, media }) => [selectors, media]), [
+    [[scope], null], [[explicitDark], null], [[systemDark], mediaDark],
+  ])
+  assert.deepEqual(colorRules.map((row) => colorFields(row).map(({ value }) => value)),
+    [['#000', '#000'], ['#f0f2fa', '#666'], ['#f0f2fa', '#666']])
+  assert.ok(!sheet.rules.some(({ selectors, declarations }) =>
+    selectors.some((selector) => /\.demo-(?:bar|boundary)/.test(selector))
+    && declarations.some(({ property }) => properties.includes(property))))
   assert.deepEqual(sheet.rules.filter(({ selectors, declarations }) =>
-    selectors.some((s) => s.includes('.demo-bar')) && declarations.some(({ property }) => properties.includes(property)))
-    .map(({ selectors, media }) => [selectors, media]), [[[front], null]])
+    selectors.some((selector) => selector.includes('.demo-boundary'))
+    && declarations.some(({ property }) => property === 'fill')).map(({ selectors, media }) => [selectors, media]),
+  ['backdrop', 'top', 'side', 'inner'].map((part) => [[scope + '-' + part], null]))
+  const stroke = bands.inner
 
   const { tokens } = rootTokens(readStyle())
   const themed = new Map(sheet.rules.filter(({ selectors, media }) =>
@@ -242,10 +245,12 @@ test('R4: đường biên SVG của sáu cột đủ tương phản với fill v
     const svg = demo.querySelector('.dashboard-demo-chart')
     const doc = svg.ownerDocument
     const faces = [...svg.querySelectorAll('rect.demo-bar')]
-    const allMatches = [...doc.querySelectorAll(front)]
     assert.equal(faces.length, 6)
-    assert.equal(allMatches.length, 6)
-    assert.ok(allMatches.every((node, index) => node === faces[index]))
+    for (const part of ['', '-inner', '-backdrop', '-top', '-side']) {
+      const nodes = [...doc.querySelectorAll(scope + part)]
+      assert.equal(nodes.length, 6)
+      assert.ok(nodes.every((node) => svg.contains(node)), 'Chỉ áp dụng lớp viền trong SVG Hero')
+    }
     assert.equal(svg.querySelectorAll('.demo-bar-top').length, 6)
     assert.equal(svg.querySelectorAll('.demo-bar-side').length, 6)
     assert.equal(svg.getAttribute('viewBox'), '0 0 450 300')
@@ -260,28 +265,23 @@ test('R4: đường biên SVG của sáu cột đủ tương phản với fill v
       if (explicit) doc.documentElement.setAttribute('data-theme', explicit)
       else doc.documentElement.removeAttribute('data-theme')
       for (const os of ['light', 'dark']) {
-        const matched = haloRules.filter(({ selectors, media }) =>
-          (!media || os === 'dark') && selectors.some((selector) => doc.querySelector(selector) === faces[0]))
-        const halo = haloFields(matched.at(-1))[0].value
+        const matched = colorRules.filter(({ selectors, media }) =>
+          (!media || os === 'dark') && selectors.some((selector) => doc.querySelector(selector) !== null))
+        const [outside, upperBand] = colorFields(matched.at(-1)).map(({ value }) => value)
         const scheme = explicit ?? os
-        assert.equal(halo, scheme === 'dark' ? '#f0f2fa' : 'transparent', 'Theme ' + (explicit ?? 'system') + '/' + os)
-        themes.push({ explicit, os, scheme, stroke, outlineColor: halo })
+        assert.deepEqual([outside, upperBand], scheme === 'dark' ? ['#f0f2fa', '#666'] : ['#000', '#000'])
+        themes.push({ explicit, os, scheme, outside, upperBand })
       }
     }
-    const outsideExtent = 2
-    const glyphEight = [...svg.querySelectorAll('.dashboard-demo-text text')].find((node) => node.textContent === '8')
-    assert.ok(glyphEight)
-    assert.ok(Number(faces[2].getAttribute('y')) - outsideExtent - Number(glyphEight.getAttribute('y')) >= 16)
     for (const scheme of ['light', 'dark']) {
       const dark = scheme === 'dark'
-      const halo = themes.find((row) => row.explicit === scheme && row.os === 'light').outlineColor
+      const { outside, upperBand } = themes.find((row) => row.explicit === scheme && row.os === 'light')
       const panel = parseHex(resolve(lastValue('.dashboard-demo', 'background'), scheme))
       const auraRange = [panel, composite(parseHex(auraPaint), .32, panel)]
       const orbitPaint = parseHex(resolve(orbit.getAttribute('stroke'), scheme))
       const orbitRange = auraRange.map((color) => composite(orbitPaint, orbitAlpha, color))
       const planePaint = parseHex(resolve(plane.getAttribute('fill'), scheme))
       const gridPaint = parseHex(resolve(svg.querySelector('#dashboard-chart-grid path').getAttribute('stroke'), scheme))
-      const outside = dark ? halo : stroke
       const backdrop = [
         ['panel', [panel]], ['aura', auraRange], ['orbit over aura', [...auraRange, ...orbitRange]],
         ['plane and grid', [planePaint, gridPaint]],
@@ -290,7 +290,9 @@ test('R4: đường biên SVG của sáu cột đủ tương phản với fill v
         return { region, bound, ratio: contrastRatio(outside, bound) }
       })
       assert.ok(backdrop.every(({ ratio }) => ratio >= 3), scheme + ': lớp ngoài so với tất cả nền')
-      if (dark) assert.ok(contrastRatio(stroke, halo) >= 3, 'Hai lớp viền không hòa vào nhau')
+      for (const outer of [outside, upperBand, bands.side]) {
+        if (outer !== stroke) assert.ok(contrastRatio(stroke, outer) >= 3, 'Hai dải khác màu phải tách nhau')
+      }
       for (const [index, bar] of faces.entries()) {
         const kind = step.swapped.includes(index) ? 'gold' : 'violet'
         const stops = [...svg.querySelectorAll('#dashboard-bar-' + kind + ' stop')].map((node) => node.getAttribute('stop-color'))
@@ -300,29 +302,95 @@ test('R4: đường biên SVG của sáu cột đủ tương phản với fill v
         assert.ok(ratios.every((ratio) => ratio >= 3), scheme + ': lớp trong so với mọi màu nội suy')
         assert.equal(bar.getAttribute('fill'), 'url(#dashboard-bar-' + kind + ')')
         const height = Number(bar.getAttribute('height'))
-        const x = Number(bar.getAttribute('x'))
-        const width = Number(bar.getAttribute('width'))
         const radius = Number(bar.getAttribute('rx'))
         assert.equal(height, step.array[index] * UNIT)
         assert.equal(radius, 3)
         assert.ok(height - 2 * radius >= 13, 'Mép thẳng mặt trước dài ít nhất 13 đơn vị SVG')
-        if (index + 1 < faces.length) {
-          const nextX = Number(faces[index + 1].getAttribute('x'))
-          assert.ok(nextX - (x + width + 14) - 2 * outsideExtent > 0, 'Tách khỏi cột kế tiếp kể cả mặt bên')
-        }
-        const sidePaints = [...bar.parentElement.querySelectorAll('.demo-bar-top, .demo-bar-side')]
+        const [sidePaint, topPaint] = [...bar.parentElement.querySelectorAll('.demo-bar-top, .demo-bar-side')]
           .map((face) => face.getAttribute('fill'))
-        assert.deepEqual(sidePaints, kind === 'gold' ? ['#9b632e', '#fff1c5'] : ['#4943a9', '#d9cbff'])
-        receipt.push({ theme: scheme, index, value: step.array[index], kind, stops, innerStroke: stroke, outerOutline: halo,
-          innerToFillMinimum: Math.min(...ratios), outerToBackdropBounds: backdrop,
-          innerToOuter: dark ? contrastRatio(stroke, halo) : null,
-          decorativeFaces: sidePaints.map((color) => ({ color, innerRatio: contrastRatio(stroke, color),
-            outerRatio: contrastRatio(outside, color) })),
-          straightSideLength: height - 2 * radius })
+        assert.deepEqual([sidePaint, topPaint], kind === 'gold' ? ['#9b632e', '#fff1c5'] : ['#4943a9', '#d9cbff'])
+        const edgePairs = [
+          ['left', Math.min(...backdrop.map(({ ratio }) => ratio))],
+          ['bottom', Math.min(...backdrop.map(({ ratio }) => ratio))],
+          ['top', contrastRatio(upperBand, topPaint)],
+          ['right', contrastRatio(bands.side, sidePaint)],
+        ]
+        for (const [edge, ratio] of edgePairs) assert.ok(ratio >= 3, `${scheme} · cột ${index + 1} · cạnh ${edge}`)
+        const cornerPairs = [
+          ['upperLeft', outside, upperBand],
+          ['upperRight', upperBand, bands.side],
+          ['lowerRight', bands.side, outside],
+          ['lowerLeft', outside, outside],
+        ].map(([corner, a, b]) => {
+          const ratio = a === b ? null : contrastRatio(a, b)
+          if (ratio !== null) assert.ok(ratio >= 3, `${scheme} · cột ${index + 1} · góc ${corner}`)
+          return { corner, a, b, ratio }
+        })
+        receipt.push({ theme: scheme, index, value: step.array[index], kind, innerToFillMinimum: Math.min(...ratios),
+          edgePairs, cornerPairs, backdrop, upperBand, sideBand: bands.side })
       }
     }
   })
   assert.equal(themes.length, 6)
   assert.equal(receipt.length, 12)
-  if (process.env.ALGO_UI5_R4_RECEIPT === '1') t.diagnostic('UI5-R4-STATIC ' + JSON.stringify({ themes, receipt }))
+  if (process.env.ALGO_UI5_R7D_RECEIPT === '1') t.diagnostic('UI5-R7D-STATIC ' + JSON.stringify({ themes, receipt }))
+})
+
+test('R7d: biên chia vùng theo đúng đa giác mặt kề và giữ footprint của sáu cột', () => {
+  withDemo((demo) => {
+    const svg = demo.querySelector('.dashboard-demo-chart')
+    const columns = [...svg.querySelectorAll('.dashboard-demo-column')]
+    const clips = [...svg.querySelectorAll('defs clipPath')]
+    const rectGeometry = (node) => ['x', 'y', 'width', 'height', 'rx'].map((key) => Number(node.getAttribute(key)))
+    const ids = new Set()
+    assert.equal(columns.length, 6)
+    assert.equal(clips.length, columns.length, 'Mỗi cột cần một vùng cắt riêng theo mặt kề')
+    for (const [index, column] of columns.entries()) {
+      const [side, top, boundary, front] = column.children
+      const [clip] = clips[index].children
+      const [outer, inner] = boundary.children
+      const [backdrop, topBand, sideBand] = outer.children
+      assert.equal(boundary.getAttribute('class'), 'demo-boundary')
+      assert.equal(boundary.getAttribute('aria-hidden'), 'true')
+      assert.equal(side.getAttribute('class'), 'demo-bar-side')
+      assert.equal(top.getAttribute('class'), 'demo-bar-top')
+      assert.ok(front.matches('rect.demo-bar'), 'Mặt trước gốc phải được vẽ cuối để giữ toàn bộ fill')
+      assert.equal(column.children.length, 4)
+      assert.equal(boundary.children.length, 2)
+      assert.equal(outer.children.length, 3)
+      assert.equal(clips[index].children.length, 1)
+      assert.equal(clips[index].getAttribute('clipPathUnits'), 'userSpaceOnUse')
+      assert.match(clips[index].id, /^dashboard-boundary-[1-6]$/)
+      assert.equal(outer.getAttribute('clip-path'), `url(#${clips[index].id})`)
+      assert.ok(!ids.has(clips[index].id), 'Mỗi clip phải dùng một ID duy nhất')
+      ids.add(clips[index].id)
+      assert.equal(svg.ownerDocument.querySelectorAll(`[id="${clips[index].id}"]`).length, 1)
+      assert.ok(clip.matches('rect'))
+      assert.ok(backdrop.matches('rect.demo-boundary-backdrop'))
+      assert.ok(topBand.matches('path.demo-boundary-top'))
+      assert.ok(sideBand.matches('path.demo-boundary-side'))
+      assert.ok(inner.matches('rect.demo-boundary-inner'))
+      assert.deepEqual(rectGeometry(backdrop).slice(0, 4), [0, 0, 450, 300])
+      const [x, y, width, height, radius] = rectGeometry(front)
+      assert.deepEqual([x, y, width, height, radius], [53 + 60 * index, BASELINE - step.array[index] * UNIT, 38, step.array[index] * UNIT, 3])
+      assert.deepEqual(rectGeometry(inner), [x - 3, y - 3, width + 6, height + 6, radius + 3])
+      assert.deepEqual(rectGeometry(clip), [x - 6, y - 6, width + 12, height + 12, radius + 6])
+      assert.equal(top.getAttribute('d'), `M${x} ${y}l14-10h38l-14 10Z`)
+      assert.equal(side.getAttribute('d'), `M${x + width} ${y}l14-10v${height}l-14 10Z`)
+      // Hai lớp màu dùng đúng đường phân vùng mặt trên / mặt bên của BASE.
+      // Các seam ở ba góc cùng đi theo véc-tơ (14, -10), không tạo mép tiếp giáp chéo.
+      assert.equal(topBand.getAttribute('d'), top.getAttribute('d'))
+      assert.equal(sideBand.getAttribute('d'), side.getAttribute('d'))
+      assert.deepEqual([topBand, sideBand].map((node) => node.getAttributeNames().sort()), [['class', 'd'], ['class', 'd']])
+      assert.ok(x - 6 >= 0 && x + width + 14 <= 450 && y - 10 >= 0 && y + height + 6 <= 300)
+      if (index + 1 < columns.length) {
+        const nextX = Number(columns[index + 1].querySelector('rect.demo-bar').getAttribute('x'))
+        assert.equal(nextX - 6 - Math.max(x + width + 14, x + width + 6), 2)
+      }
+      const label = svg.querySelectorAll('.dashboard-demo-text text')[index]
+      // Ink nhô tối đa 0.18 đơn vị dưới baseline ở font JetBrains Mono 18px/600.
+      assert.ok(y - 10 - Number(label.getAttribute('y')) - 0.18 >= 7.82 - 1e-6)
+    }
+    assert.equal(svg.querySelectorAll('.demo-bar, .demo-bar-top, .demo-bar-side').length, 18)
+  })
 })

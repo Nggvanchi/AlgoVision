@@ -2767,25 +2767,38 @@ button.structure-card:focus-visible,
   margin-inline: auto;
 }
 
-/* Viền trong theo mặt trước. Trong Dark, viền ngoài sáng tách cột khỏi nền. */
-.dashboard-demo-chart .demo-bar {
-  --demo-bar-halo: transparent;
-  stroke: #000;
-  stroke-width: 2px;
-  stroke-linejoin: round;
-  paint-order: stroke fill;
-  outline: 1px solid var(--demo-bar-halo);
-  outline-offset: 0;
+/* Lớp ngoài đổi màu đúng chỗ tiếp giáp nền, mặt trên và mặt bên. */
+.dashboard-demo-chart .demo-boundary {
+  --demo-boundary-backdrop: #000;
+  --demo-boundary-top: #000;
 }
 
-:root[data-theme="dark"] .dashboard-demo-chart .demo-bar {
-  --demo-bar-halo: #f0f2fa;
+:root[data-theme="dark"] .dashboard-demo-chart .demo-boundary {
+  --demo-boundary-backdrop: #f0f2fa;
+  --demo-boundary-top: #666;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .dashboard-demo-chart .demo-bar {
-    --demo-bar-halo: #f0f2fa;
+  :root:not([data-theme]) .dashboard-demo-chart .demo-boundary {
+    --demo-boundary-backdrop: #f0f2fa;
+    --demo-boundary-top: #666;
   }
+}
+
+.dashboard-demo-chart .demo-boundary-backdrop {
+  fill: var(--demo-boundary-backdrop);
+}
+
+.dashboard-demo-chart .demo-boundary-top {
+  fill: var(--demo-boundary-top);
+}
+
+.dashboard-demo-chart .demo-boundary-side {
+  fill: #f0f2fa;
+}
+
+.dashboard-demo-chart .demo-boundary-inner {
+  fill: #000;
 }
 
 .dashboard-demo-text {

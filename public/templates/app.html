@@ -142,6 +142,24 @@
                         <pattern id="dashboard-chart-grid" width="20" height="16" patternUnits="userSpaceOnUse">
                             <path d="M0 16V0H20" fill="none" stroke="var(--av-border)" stroke-width="1"/>
                         </pattern>
+                        <clipPath id="dashboard-boundary-1" clipPathUnits="userSpaceOnUse">
+                            <rect x="47" y="165" width="50" height="69" rx="9"/>
+                        </clipPath>
+                        <clipPath id="dashboard-boundary-2" clipPathUnits="userSpaceOnUse">
+                            <rect x="107" y="127" width="50" height="107" rx="9"/>
+                        </clipPath>
+                        <clipPath id="dashboard-boundary-3" clipPathUnits="userSpaceOnUse">
+                            <rect x="167" y="70" width="50" height="164" rx="9"/>
+                        </clipPath>
+                        <clipPath id="dashboard-boundary-4" clipPathUnits="userSpaceOnUse">
+                            <rect x="227" y="203" width="50" height="31" rx="9"/>
+                        </clipPath>
+                        <clipPath id="dashboard-boundary-5" clipPathUnits="userSpaceOnUse">
+                            <rect x="287" y="108" width="50" height="126" rx="9"/>
+                        </clipPath>
+                        <clipPath id="dashboard-boundary-6" clipPathUnits="userSpaceOnUse">
+                            <rect x="347" y="184" width="50" height="50" rx="9"/>
+                        </clipPath>
                     </defs>
                     <g aria-hidden="true" class="dashboard-demo-plane">
                         <ellipse cx="225" cy="153" rx="214" ry="134" fill="url(#dashboard-chart-aura)"/>
@@ -153,31 +171,79 @@
                         <g class="dashboard-demo-column">
                             <path class="demo-bar-side" d="M91 171l14-10v57l-14 10Z" fill="#9b632e"/>
                             <path class="demo-bar-top" d="M53 171l14-10h38l-14 10Z" fill="#fff1c5"/>
+                            <g class="demo-boundary" aria-hidden="true">
+                                <g clip-path="url(#dashboard-boundary-1)">
+                                    <rect class="demo-boundary-backdrop" width="450" height="300"/>
+                                    <path class="demo-boundary-top" d="M53 171l14-10h38l-14 10Z"/>
+                                    <path class="demo-boundary-side" d="M91 171l14-10v57l-14 10Z"/>
+                                </g>
+                                <rect class="demo-boundary-inner" x="50" y="168" width="44" height="63" rx="6"/>
+                            </g>
                             <rect class="demo-bar is-swapped" x="53" y="171" width="38" height="57" rx="3" fill="url(#dashboard-bar-gold)"/>
                         </g>
                         <g class="dashboard-demo-column">
                             <path class="demo-bar-side" d="M151 133l14-10v95l-14 10Z" fill="#9b632e"/>
                             <path class="demo-bar-top" d="M113 133l14-10h38l-14 10Z" fill="#fff1c5"/>
+                            <g class="demo-boundary" aria-hidden="true">
+                                <g clip-path="url(#dashboard-boundary-2)">
+                                    <rect class="demo-boundary-backdrop" width="450" height="300"/>
+                                    <path class="demo-boundary-top" d="M113 133l14-10h38l-14 10Z"/>
+                                    <path class="demo-boundary-side" d="M151 133l14-10v95l-14 10Z"/>
+                                </g>
+                                <rect class="demo-boundary-inner" x="110" y="130" width="44" height="101" rx="6"/>
+                            </g>
                             <rect class="demo-bar is-swapped" x="113" y="133" width="38" height="95" rx="3" fill="url(#dashboard-bar-gold)"/>
                         </g>
                         <g class="dashboard-demo-column">
                             <path class="demo-bar-side" d="M211 76l14-10v152l-14 10Z" fill="#4943a9"/>
                             <path class="demo-bar-top" d="M173 76l14-10h38l-14 10Z" fill="#d9cbff"/>
+                            <g class="demo-boundary" aria-hidden="true">
+                                <g clip-path="url(#dashboard-boundary-3)">
+                                    <rect class="demo-boundary-backdrop" width="450" height="300"/>
+                                    <path class="demo-boundary-top" d="M173 76l14-10h38l-14 10Z"/>
+                                    <path class="demo-boundary-side" d="M211 76l14-10v152l-14 10Z"/>
+                                </g>
+                                <rect class="demo-boundary-inner" x="170" y="73" width="44" height="158" rx="6"/>
+                            </g>
                             <rect class="demo-bar" x="173" y="76" width="38" height="152" rx="3" fill="url(#dashboard-bar-violet)"/>
                         </g>
                         <g class="dashboard-demo-column">
                             <path class="demo-bar-side" d="M271 209l14-10v19l-14 10Z" fill="#4943a9"/>
                             <path class="demo-bar-top" d="M233 209l14-10h38l-14 10Z" fill="#d9cbff"/>
+                            <g class="demo-boundary" aria-hidden="true">
+                                <g clip-path="url(#dashboard-boundary-4)">
+                                    <rect class="demo-boundary-backdrop" width="450" height="300"/>
+                                    <path class="demo-boundary-top" d="M233 209l14-10h38l-14 10Z"/>
+                                    <path class="demo-boundary-side" d="M271 209l14-10v19l-14 10Z"/>
+                                </g>
+                                <rect class="demo-boundary-inner" x="230" y="206" width="44" height="25" rx="6"/>
+                            </g>
                             <rect class="demo-bar" x="233" y="209" width="38" height="19" rx="3" fill="url(#dashboard-bar-violet)"/>
                         </g>
                         <g class="dashboard-demo-column">
                             <path class="demo-bar-side" d="M331 114l14-10v114l-14 10Z" fill="#4943a9"/>
                             <path class="demo-bar-top" d="M293 114l14-10h38l-14 10Z" fill="#d9cbff"/>
+                            <g class="demo-boundary" aria-hidden="true">
+                                <g clip-path="url(#dashboard-boundary-5)">
+                                    <rect class="demo-boundary-backdrop" width="450" height="300"/>
+                                    <path class="demo-boundary-top" d="M293 114l14-10h38l-14 10Z"/>
+                                    <path class="demo-boundary-side" d="M331 114l14-10v114l-14 10Z"/>
+                                </g>
+                                <rect class="demo-boundary-inner" x="290" y="111" width="44" height="120" rx="6"/>
+                            </g>
                             <rect class="demo-bar" x="293" y="114" width="38" height="114" rx="3" fill="url(#dashboard-bar-violet)"/>
                         </g>
                         <g class="dashboard-demo-column">
                             <path class="demo-bar-side" d="M391 190l14-10v38l-14 10Z" fill="#4943a9"/>
                             <path class="demo-bar-top" d="M353 190l14-10h38l-14 10Z" fill="#d9cbff"/>
+                            <g class="demo-boundary" aria-hidden="true">
+                                <g clip-path="url(#dashboard-boundary-6)">
+                                    <rect class="demo-boundary-backdrop" width="450" height="300"/>
+                                    <path class="demo-boundary-top" d="M353 190l14-10h38l-14 10Z"/>
+                                    <path class="demo-boundary-side" d="M391 190l14-10v38l-14 10Z"/>
+                                </g>
+                                <rect class="demo-boundary-inner" x="350" y="187" width="44" height="44" rx="6"/>
+                            </g>
                             <rect class="demo-bar" x="353" y="190" width="38" height="38" rx="3" fill="url(#dashboard-bar-violet)"/>
                         </g>
                     </g>
