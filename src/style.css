@@ -2767,6 +2767,27 @@ button.structure-card:focus-visible,
   margin-inline: auto;
 }
 
+/* Viền trong theo mặt trước. Trong Dark, viền ngoài sáng tách cột khỏi nền. */
+.dashboard-demo-chart .demo-bar {
+  --demo-bar-halo: transparent;
+  stroke: #000;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  outline: 1px solid var(--demo-bar-halo);
+  outline-offset: 0;
+}
+
+:root[data-theme="dark"] .dashboard-demo-chart .demo-bar {
+  --demo-bar-halo: #f0f2fa;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .dashboard-demo-chart .demo-bar {
+    --demo-bar-halo: #f0f2fa;
+  }
+}
+
 .dashboard-demo-text {
   fill: var(--text);
   font-family: var(--font-mono);

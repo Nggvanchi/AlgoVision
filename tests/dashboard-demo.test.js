@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { Window } from 'happy-dom'
 import { readFile } from 'node:fs/promises'
 import { generateBubbleSortSteps } from '../src/algorithms/bubbleSort.js'
-import { readStyle, parseStylesheet } from './helpers/css-tokens.js'
+import { readStyle, parseStylesheet, rootTokens } from './helpers/css-tokens.js'
+import { contrastRatio, parseHex } from './helpers/contrast.js'
 
 // R4: bảng minh họa Bubble Sort ở hero Dashboard là SVG tĩnh trong template. Mọi số trên đó phải KHỚP generateBubbleSortSteps
 // (quy tắc sản phẩm: không số giả) và bảng phải gắn nhãn "Minh họa".
@@ -188,4 +189,140 @@ test('minh họa 3D giữ ba mặt, màu đổi chỗ và khoảng trống trên
     const y = Number(label.getAttribute('y'))
     assert.ok(y >= 18 && y < BASELINE - 8 * UNIT - 10, 'Nhãn 8 có khoảng trống so với viewBox và mặt trên')
   })
+})
+
+test('R4: đường biên SVG của sáu cột đủ tương phản với fill và nền theo theme', (t) => {
+  const front = '.dashboard-demo-chart .demo-bar'
+  const explicitDark = ':root[data-theme="dark"] ' + front
+  const systemDark = ':root:not([data-theme]) ' + front
+  const mediaDark = '@media (prefers-color-scheme: dark)'
+  const stroke = lastValue(front, 'stroke')
+  assert.ok(stroke, 'Mặt trước cột cần đường biên tương phản với toàn gradient')
+  assert.equal(stroke, '#000')
+  assert.equal(lastValue(front, 'stroke-width'), '2px')
+  assert.equal(lastValue(front, 'stroke-linejoin'), 'round')
+  assert.equal(lastValue(front, 'paint-order'), 'stroke fill')
+  assert.equal(lastValue(front, 'outline'), '1px solid var(--demo-bar-halo)')
+  assert.equal(lastValue(front, 'outline-offset'), '0')
+  const haloFields = (row) => row.declarations.filter(({ property }) => property === '--demo-bar-halo')
+  const haloRules = sheet.rules.filter((row) => haloFields(row).length)
+  assert.deepEqual(haloRules.map(({ selectors, media }) => [selectors, media]), [
+    [[front], null], [[explicitDark], null], [[systemDark], mediaDark],
+  ])
+  assert.deepEqual(haloRules.map((row) => haloFields(row).map(({ value }) => value)),
+    [['transparent'], ['#f0f2fa'], ['#f0f2fa']])
+  const properties = ['stroke', 'stroke-width', 'stroke-linejoin', 'outline', 'outline-offset', 'paint-order']
+  assert.deepEqual(sheet.rules.filter(({ selectors, declarations }) =>
+    selectors.some((s) => s.includes('.demo-bar')) && declarations.some(({ property }) => properties.includes(property)))
+    .map(({ selectors, media }) => [selectors, media]), [[[front], null]])
+
+  const { tokens } = rootTokens(readStyle())
+  const themed = new Map(sheet.rules.filter(({ selectors, media }) =>
+    selectors.includes(':root') && media === '@supports (color: light-dark(white, black))')
+    .flatMap(({ declarations }) => declarations.map(({ property, value }) => [property, value])))
+  function resolve(paint, scheme) {
+    const variable = /^var\((--[\w-]+)\)$/.exec(paint)
+    if (variable) return resolve(themed.get(variable[1]) ?? tokens.get(variable[1]), scheme)
+    const pair = /^light-dark\((#[\da-f]+), (#[\da-f]+)\)$/i.exec(paint)
+    return pair ? pair[scheme === 'dark' ? 2 : 1] : paint
+  }
+  // Composite alpha at the extrema, then round outward per sRGB channel.
+  function composite(foreground, alpha, background) {
+    return foreground.map((channel, i) => channel * alpha + background[i] * (1 - alpha))
+  }
+  function envelope(colors, upper) {
+    const limit = upper ? Math.max : Math.min
+    const round = upper ? Math.ceil : Math.floor
+    return '#' + [0, 1, 2].map((i) =>
+      round(limit(...colors.map((color) => color[i]))).toString(16).padStart(2, '0')).join('')
+  }
+  const themes = []
+  const receipt = []
+  withDemo((demo) => {
+    const svg = demo.querySelector('.dashboard-demo-chart')
+    const doc = svg.ownerDocument
+    const faces = [...svg.querySelectorAll('rect.demo-bar')]
+    const allMatches = [...doc.querySelectorAll(front)]
+    assert.equal(faces.length, 6)
+    assert.equal(allMatches.length, 6)
+    assert.ok(allMatches.every((node, index) => node === faces[index]))
+    assert.equal(svg.querySelectorAll('.demo-bar-top').length, 6)
+    assert.equal(svg.querySelectorAll('.demo-bar-side').length, 6)
+    assert.equal(svg.getAttribute('viewBox'), '0 0 450 300')
+    const [aura, orbit, plane] = svg.querySelector('.dashboard-demo-plane').children
+    const auraStops = [...svg.querySelectorAll('#dashboard-chart-aura stop')]
+    const auraPaint = auraStops[0].getAttribute('stop-color')
+    assert.equal(aura.getAttribute('fill'), 'url(#dashboard-chart-aura)')
+    assert.deepEqual(auraStops.map((stop) => Number(stop.getAttribute('stop-opacity'))), [.32, 0])
+    const orbitAlpha = Number(orbit.getAttribute('stroke-opacity'))
+    assert.equal(orbitAlpha, .35)
+    for (const explicit of [null, 'light', 'dark']) {
+      if (explicit) doc.documentElement.setAttribute('data-theme', explicit)
+      else doc.documentElement.removeAttribute('data-theme')
+      for (const os of ['light', 'dark']) {
+        const matched = haloRules.filter(({ selectors, media }) =>
+          (!media || os === 'dark') && selectors.some((selector) => doc.querySelector(selector) === faces[0]))
+        const halo = haloFields(matched.at(-1))[0].value
+        const scheme = explicit ?? os
+        assert.equal(halo, scheme === 'dark' ? '#f0f2fa' : 'transparent', 'Theme ' + (explicit ?? 'system') + '/' + os)
+        themes.push({ explicit, os, scheme, stroke, outlineColor: halo })
+      }
+    }
+    const outsideExtent = 2
+    const glyphEight = [...svg.querySelectorAll('.dashboard-demo-text text')].find((node) => node.textContent === '8')
+    assert.ok(glyphEight)
+    assert.ok(Number(faces[2].getAttribute('y')) - outsideExtent - Number(glyphEight.getAttribute('y')) >= 16)
+    for (const scheme of ['light', 'dark']) {
+      const dark = scheme === 'dark'
+      const halo = themes.find((row) => row.explicit === scheme && row.os === 'light').outlineColor
+      const panel = parseHex(resolve(lastValue('.dashboard-demo', 'background'), scheme))
+      const auraRange = [panel, composite(parseHex(auraPaint), .32, panel)]
+      const orbitPaint = parseHex(resolve(orbit.getAttribute('stroke'), scheme))
+      const orbitRange = auraRange.map((color) => composite(orbitPaint, orbitAlpha, color))
+      const planePaint = parseHex(resolve(plane.getAttribute('fill'), scheme))
+      const gridPaint = parseHex(resolve(svg.querySelector('#dashboard-chart-grid path').getAttribute('stroke'), scheme))
+      const outside = dark ? halo : stroke
+      const backdrop = [
+        ['panel', [panel]], ['aura', auraRange], ['orbit over aura', [...auraRange, ...orbitRange]],
+        ['plane and grid', [planePaint, gridPaint]],
+      ].map(([region, colors]) => {
+        const bound = envelope(colors, dark)
+        return { region, bound, ratio: contrastRatio(outside, bound) }
+      })
+      assert.ok(backdrop.every(({ ratio }) => ratio >= 3), scheme + ': lớp ngoài so với tất cả nền')
+      if (dark) assert.ok(contrastRatio(stroke, halo) >= 3, 'Hai lớp viền không hòa vào nhau')
+      for (const [index, bar] of faces.entries()) {
+        const kind = step.swapped.includes(index) ? 'gold' : 'violet'
+        const stops = [...svg.querySelectorAll('#dashboard-bar-' + kind + ' stop')].map((node) => node.getAttribute('stop-color'))
+        assert.deepEqual(stops, kind === 'gold' ? ['#ffe6aa', '#d49a30'] : ['#b6a2ff', '#5a4cd4'])
+        assert.deepEqual(parseHex(stops[0]).map((value, i) => value >= parseHex(stops[1])[i]), [true, true, true])
+        const ratios = stops.map((stop) => contrastRatio(stroke, stop))
+        assert.ok(ratios.every((ratio) => ratio >= 3), scheme + ': lớp trong so với mọi màu nội suy')
+        assert.equal(bar.getAttribute('fill'), 'url(#dashboard-bar-' + kind + ')')
+        const height = Number(bar.getAttribute('height'))
+        const x = Number(bar.getAttribute('x'))
+        const width = Number(bar.getAttribute('width'))
+        const radius = Number(bar.getAttribute('rx'))
+        assert.equal(height, step.array[index] * UNIT)
+        assert.equal(radius, 3)
+        assert.ok(height - 2 * radius >= 13, 'Mép thẳng mặt trước dài ít nhất 13 đơn vị SVG')
+        if (index + 1 < faces.length) {
+          const nextX = Number(faces[index + 1].getAttribute('x'))
+          assert.ok(nextX - (x + width + 14) - 2 * outsideExtent > 0, 'Tách khỏi cột kế tiếp kể cả mặt bên')
+        }
+        const sidePaints = [...bar.parentElement.querySelectorAll('.demo-bar-top, .demo-bar-side')]
+          .map((face) => face.getAttribute('fill'))
+        assert.deepEqual(sidePaints, kind === 'gold' ? ['#9b632e', '#fff1c5'] : ['#4943a9', '#d9cbff'])
+        receipt.push({ theme: scheme, index, value: step.array[index], kind, stops, innerStroke: stroke, outerOutline: halo,
+          innerToFillMinimum: Math.min(...ratios), outerToBackdropBounds: backdrop,
+          innerToOuter: dark ? contrastRatio(stroke, halo) : null,
+          decorativeFaces: sidePaints.map((color) => ({ color, innerRatio: contrastRatio(stroke, color),
+            outerRatio: contrastRatio(outside, color) })),
+          straightSideLength: height - 2 * radius })
+      }
+    }
+  })
+  assert.equal(themes.length, 6)
+  assert.equal(receipt.length, 12)
+  if (process.env.ALGO_UI5_R4_RECEIPT === '1') t.diagnostic('UI5-R4-STATIC ' + JSON.stringify({ themes, receipt }))
 })
