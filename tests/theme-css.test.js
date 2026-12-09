@@ -175,3 +175,45 @@ test('Bề mặt Palette, Dashboard và Graph giữ tương phản ở Light/Dar
     }
   }
 })
+
+test('UI5 Sorting/Searching: bề mặt thẻ và ô trung tính giữ tương phản, control giữ focus', () => {
+  const value = (selector, property) => declarationValues(css, selector, property).at(-1)
+  const scope = ':where(#sorting-section, #search-section)'
+  const stat = `${scope} .stat-card`
+  const picker = `${scope} .learning-panel-picker`
+  const controlRadius = 'var(--av-radius-control)'
+  for (const selector of ['.size-control select', '.search-toolbar input', '#search-algorithm', '.search-cell', stat]) {
+    assert.equal(value(selector, 'border-radius'), controlRadius, selector)
+  }
+  assert.equal(value('.search-cell', 'background'), 'var(--av-surface-2)')
+  assert.equal(value(stat, 'background'), 'var(--av-surface-2)')
+
+  for (const scheme of ['light', 'dark']) {
+    const paint = (selector, property) => resolve(value(selector, property), scheme)
+    const panel = color('--panel', scheme)
+    const cell = paint('.search-cell', 'background')
+    const statSurface = paint(stat, 'background')
+    const edge = resolve(value('.search-cell', 'border').split(' ').at(-1), scheme)
+    const focus = resolve(value(':focus-visible', 'outline').split(' ').at(-1), scheme)
+    for (const [foreground, background, min] of [
+      [color('--text', scheme), cell, 4.5],
+      [color('--muted', scheme), statSurface, 4.5],
+      [color('--text', scheme), statSurface, 4.5],
+      [paint(picker, 'color'), panel, 4.5],
+      [edge, cell, 3],
+      [edge, panel, 3],
+      [focus, panel, 3],
+    ]) assert.ok(contrastRatio(foreground, background) >= min, `${scheme}: ${foreground}/${background} cần đạt ${min}:1`)
+  }
+})
+
+test('UI5 Searching: viền kép của kết quả và mẫu chú giải dùng cùng cue, không cần quầng ngoài', () => {
+  const value = (selector, property) => declarationValues(css, selector, property).at(-1)
+  const cell = value('.search-cell.is-found', 'box-shadow')
+  assert.equal(cell, value('.search-legend-dot.is-found', 'box-shadow'))
+  const rings = cell.split(',').map((ring) => ring.trim())
+  assert.equal(rings.length, 2)
+  for (const ring of rings) assert.match(ring, /^inset /)
+  assert.match(value('.search-cell.is-eliminated', 'border'), /\bdashed\b/)
+  assert.equal(value('.search-cell.is-checked', 'border-style'), 'dashed')
+})
