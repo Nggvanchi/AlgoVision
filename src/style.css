@@ -1155,14 +1155,20 @@ button.structure-card:hover {
   font-size: 14px;
 }
 
-.size-control select {
+.size-control select,
+.search-toolbar input,
+#search-algorithm {
   min-height: 44px;
-  padding: 8px 12px;
   border: 1px solid var(--border-control);
-  border-radius: 7px;
+  border-radius: var(--av-radius-control);
   background: var(--panel);
   color: var(--text);
   font: inherit;
+}
+
+.size-control select,
+#search-algorithm {
+  padding: 8px 12px;
   cursor: pointer;
 }
 
@@ -1183,6 +1189,13 @@ button.structure-card:hover {
   border-bottom: 1px solid var(--border);
 }
 
+.array-bar,
+.sort-legend-swatch {
+  border: 1px solid var(--av-primary-line);
+  border-bottom: none;
+  background: var(--av-primary-text);
+}
+
 .array-bar {
   position: relative;
   display: flex;
@@ -1191,11 +1204,8 @@ button.structure-card:hover {
   justify-content: center;
   min-width: 0;
   max-width: 52px;
-  border: 1px solid var(--av-primary-line);
-  border-bottom: none;
-  border-radius: 6px 6px 0 0;
-  background: var(--av-primary-text);
-  transition: height 160ms ease, background 160ms ease;
+  border-radius: 8px 8px 0 0;
+  transition: height 160ms ease;
 }
 
 .bar-value {
@@ -1273,10 +1283,7 @@ button.structure-card:hover {
   flex: none;
   width: 10px;
   height: 18px;
-  border: 1px solid var(--av-primary-line);
-  border-bottom: none;
   border-radius: 4px 4px 0 0;
-  background: var(--av-primary-text);
 }
 
 /* Nhãn "Đang chèn" của Insertion Sort: luôn giữ chỗ để khung không đổi chiều cao giữa các bước */
@@ -1369,6 +1376,10 @@ button.structure-card:hover {
   display: grid;
   gap: var(--av-space-2);
   font-weight: 600;
+}
+
+:where(#sorting-section, #search-section) .learning-panel-picker {
+  color: var(--av-primary-text);
 }
 
 .theme-picker button,
@@ -1591,28 +1602,16 @@ button.structure-card:hover {
   font-weight: 600;
 }
 
-.search-toolbar input {
-  width: 100px;
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid var(--border-control);
-  border-radius: 8px;
-  background: var(--panel);
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
+.search-toolbar input,
 #search-algorithm {
   max-width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--border-control);
-  border-radius: 8px;
-  background: var(--card-background);
-  color: inherit;
-  font: inherit;
+}
+
+.search-toolbar input {
+  width: 100px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .search-array {
@@ -1620,6 +1619,12 @@ button.structure-card:hover {
   flex-wrap: wrap;
   gap: 8px;
   margin: 24px 0;
+}
+
+.search-cell,
+:where(#sorting-section, #search-section) .stat-card {
+  border-radius: var(--av-radius-control);
+  background: var(--av-surface-2);
 }
 
 .search-cell {
@@ -1631,17 +1636,19 @@ button.structure-card:hover {
   align-items: center;
   justify-content: center;
   border: 1px solid var(--border-control);
-  border-radius: 8px;
   font-weight: 600;
-  transition: background-color 160ms, border-color 160ms;
+}
+
+.search-comparison,
+.search-range-panel {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-secondary);
 }
 
 .search-comparison {
   margin: 20px 0;
   padding: 20px;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: var(--card-background);
 }
 
 .search-comparison h3 {
@@ -1681,9 +1688,13 @@ button.structure-card:hover {
   }
 }
 
-.search-cell.is-eliminated {
+.search-cell.is-eliminated,
+.search-legend-dot.is-eliminated {
   border: 1px dashed var(--av-text-muted);
   background: var(--av-surface-2);
+}
+
+.search-cell.is-eliminated {
   color: var(--av-text);
 }
 
@@ -1699,14 +1710,18 @@ button.structure-card:hover {
   background: #fef3c7;
   border-color: #92400e;
   color: #92400e;
-  box-shadow: inset 0 0 0 2px #92400e, 0 0 0 2px rgb(245 158 11 / 20%);
+  box-shadow: inset 0 0 0 2px #92400e;
+}
+
+.search-cell.is-found,
+.search-legend-dot.is-found {
+  border: 1px solid var(--av-success);
+  background: #dcfce7;
+  box-shadow: inset 0 0 0 2px #dcfce7, inset 0 0 0 3px var(--av-success);
 }
 
 .search-cell.is-found {
-  background: #dcfce7;
-  border-color: var(--av-success);
   color: var(--av-success);
-  box-shadow: inset 0 0 0 2px #dcfce7, inset 0 0 0 3px var(--av-success), 0 0 0 2px rgb(34 197 94 / 20%);
 }
 
 /* ▶ / ✓ ở góc trên bên trái, không đè chữ giá trị căn giữa ô (ô tối thiểu 48px). */
@@ -1755,28 +1770,14 @@ button.structure-card:hover {
   box-shadow: inset 0 0 0 3px #92400e;
 }
 
-.search-legend-dot.is-eliminated {
-  border: 1px dashed var(--av-text-muted);
-  background: var(--av-surface-2);
-}
-
 .search-legend-dot.is-checked {
   border: 1px dashed var(--av-text-muted);
   background: var(--av-surface-3);
 }
 
-.search-legend-dot.is-found {
-  border: 1px solid var(--av-success);
-  background: #dcfce7;
-  box-shadow: inset 0 0 0 2px #dcfce7, inset 0 0 0 3px var(--av-success);
-}
-
 .search-range-panel {
   margin-top: 20px;
   padding: 16px;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: var(--surface-secondary);
 }
 
 .search-range-panel h4 {
@@ -1830,14 +1831,7 @@ button.structure-card:hover {
 }
 
 #comparison-array .search-cell {
-  display: flex;
-  flex: 1 0 48px;
-  align-items: center;
-  justify-content: center;
-  min-width: 48px;
-  min-height: 56px;
   padding: 8px 4px;
-  box-sizing: border-box;
 }
 
 /* Array Visualizer */
