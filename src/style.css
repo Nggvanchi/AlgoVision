@@ -296,7 +296,9 @@ button:disabled,
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  margin-bottom: var(--space-3);
   padding: 0 var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--border);
 }
 
 /* Logo: lưới 4 ô nét mảnh màu --purple, KHÔNG nền đặc (khác icon Tổng quan: một ô lệch). */
@@ -775,6 +777,7 @@ button.structure-card {
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--panel);
+  box-shadow: var(--shadow-card);
   color: var(--text);
   text-align: left;
   cursor: pointer;
@@ -784,9 +787,15 @@ button.structure-card {
 
 .algorithm-card:hover,
 button.structure-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-control);
+  transform: translateY(-3px);
+  border-color: var(--av-primary-line);
   background: var(--panel-hover);
+  box-shadow: 0 10px 24px rgba(17, 19, 27, 0.08);
+}
+
+:root[data-motion] .algorithm-card:hover,
+:root[data-motion] button.structure-card:hover {
+  transform: none;
 }
 
 .algorithm-card.selected {
@@ -806,11 +815,11 @@ button.structure-card:hover {
 .algorithm-symbol,
 .structure-card-icon {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   place-items: center;
   border: 1px solid var(--border-control);
-  border-radius: 9px;
+  border-radius: 11px;
   background: var(--av-nav-active-bg);
   color: var(--av-primary-text);
   font-size: 20px;
@@ -1054,11 +1063,14 @@ button.structure-card:hover {
   /* Giữ chỗ cho thanh cuộn kiểu cổ điển (15px trên Chrome Windows ở 360px): nếu không, overflow: hidden làm nó biến mất và nội dung giật ngang 15px. */
   html {
     scrollbar-gutter: stable;
+    scroll-padding-top: 64px;
   }
 
   .main-content {
     margin-left: 0;
     padding: 0 18px;
+    /* Drawer-shell nằm ngoài luồng, chừa chỗ cho mobile-bar sticky. */
+    padding-top: 64px;
   }
 
   .topbar {
@@ -3036,11 +3048,15 @@ button.dashboard-card:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button.dashboard-card {
+  button.dashboard-card,
+  .algorithm-card,
+  button.structure-card {
     transition: none;
   }
 
-  button.dashboard-card:hover {
+  button.dashboard-card:hover,
+  .algorithm-card:hover,
+  button.structure-card:hover {
     transform: none;
   }
 }
@@ -3096,13 +3112,13 @@ button.dashboard-card:hover {
 .library-chip,
 .library-tab {
   min-height: 44px;
-  padding: 0 16px;
   background: transparent;
   cursor: pointer;
 }
 
 .dashboard-chip,
 .library-chip {
+  padding: 0 16px;
   border: 1px solid var(--border-control);
   border-radius: 999px;
   color: var(--text);
@@ -3113,7 +3129,8 @@ button.dashboard-card:hover {
 }
 
 .dashboard-chip:hover,
-.library-chip:hover {
+.library-chip:hover,
+#global-search-open:hover {
   border-color: var(--av-primary-line);
   background: var(--av-surface-2);
 }
@@ -3161,27 +3178,32 @@ button.dashboard-card:hover {
 /* Thư viện (R5a): thanh tab, panel Giải thuật, nhãn kiểu của thẻ duyệt đồ thị */
 .library-tabs {
   display: flex;
-  gap: 4px;
+  gap: 8px;
   margin-bottom: 16px;
   border-bottom: 1px solid var(--border);
 }
 
 .library-tab {
+  padding: 0 18px;
   border: 0;
   border-bottom: 2px solid transparent;
+  border-radius: 10px 10px 0 0;
   color: var(--muted);
   font-weight: 600;
   font-size: 14px;
   line-height: 1.5;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
 }
 
 .library-tab:hover {
   color: var(--text);
+  background: var(--av-surface-2);
 }
 
 .library-tab[aria-selected="true"] {
   border-bottom-color: var(--av-primary-line);
   color: var(--text);
+  font-weight: 700;
 }
 
 #algorithm-panel {
@@ -3201,8 +3223,13 @@ button.dashboard-card:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
-  margin-bottom: 16px;
+  gap: 10px 16px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid var(--av-border);
+  border-radius: 18px;
+  background: var(--av-surface-1);
+  box-shadow: var(--shadow-card);
 }
 
 .library-search {
@@ -3212,8 +3239,6 @@ button.dashboard-card:hover {
 
 .library-search-input,
 #global-search {
-  border: 1px solid var(--border-control);
-  border-radius: var(--av-radius-control);
   background: var(--panel);
   color: var(--text);
 }
@@ -3224,6 +3249,8 @@ button.dashboard-card:hover {
   min-height: 44px;
   max-width: 420px;
   padding: 0 14px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--av-radius-control);
   font: inherit;
   font-size: 14px;
   line-height: 1.5;
@@ -3235,24 +3262,61 @@ button.dashboard-card:hover {
 }
 
 #global-search {
-  width: min(32rem, calc(100% - 2rem));
-  max-height: calc(100dvh - 2rem);
-  padding: var(--av-space-4);
+  width: min(34rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 3rem);
+  padding: 20px;
+  border: 1px solid var(--av-border);
+  border-radius: 22px;
+  box-shadow: 0 24px 48px rgba(11, 13, 23, 0.28);
   overflow: auto;
 }
 
 #global-search::backdrop {
-  background: rgba(5, 5, 10, 0.58);
+  background: rgba(11, 13, 23, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.global-search-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+#global-search-title {
+  margin: 0;
+  font-size: var(--av-fs-card);
 }
 
 #global-search-open {
   display: inline-flex;
   align-items: center;
   gap: var(--av-space-2);
+  background: var(--av-surface-1);
+  box-shadow: var(--shadow-card);
+}
+
+#global-search-open kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--av-border);
+  border-radius: 6px;
+  background: var(--av-surface-2);
+  color: var(--av-text-muted);
+  font-size: var(--av-fs-label);
+  font-weight: 600;
 }
 
 #global-search-query {
   max-width: none;
+  min-height: 46px;
+  padding: 0 16px;
+}
+
+#global-search-query,
+#global-search-results button {
+  border-radius: 12px;
+  background: var(--av-surface-2);
 }
 
 #global-search [role="status"] {
@@ -3260,13 +3324,18 @@ button.dashboard-card:hover {
   margin-block: var(--av-space-2);
 }
 
+/* Kết quả dùng dashboard-chip, kế thừa viền --border-control và chữ. */
 #global-search-results button {
+  width: 100%;
+  padding: 10px 14px;
   text-align: start;
-  border-radius: var(--av-radius-control);
 }
 
-#global-search-close {
-  margin-top: var(--av-space-3);
+#global-search-results button:hover,
+#global-search-results button:focus-visible {
+  border-color: var(--av-primary-line);
+  background: var(--av-nav-active-bg);
+  color: var(--av-nav-active-text);
 }
 
 #global-search-results {
@@ -3301,9 +3370,9 @@ button.dashboard-card:hover {
 
 .library-empty {
   background: var(--panel);
-  padding: 32px 16px;
+  padding: 36px 20px;
   border: 1px dashed var(--av-border-dashed);
-  border-radius: 16px;
+  border-radius: 20px;
   color: var(--muted);
   text-align: center;
 }
