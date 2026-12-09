@@ -3,8 +3,8 @@
 ## Trạng thái và thứ tự triển khai
 
 - UI5-P4 đã được owner nghiệm thu production trong phạm vi Sorting/Searching. Đối chiếu [BASE và số đo](development-baseline.md#base-ui5-p4).
-- RC đã đóng trong phạm vi kỹ thuật và desktop. Studio Foundation là thay đổi bố cục riêng cho Sorting/Searching. [Hợp đồng Studio](design/current.md)
-- P5–P9 tiếp tục theo các mốc UI5 đã duyệt. Visual Fidelity và P5c vẫn là gate. [Việc mở và residual](backlog.md#việc-còn-mở)
+- RC đã đóng trong phạm vi kỹ thuật và desktop. UI5-FINAL-1 tích hợp Studio R4 vào PR #174 với bố cục dùng chung và palette Slate/Cyan. [Hợp đồng Studio](design/current.md)
+- Bảo lưu UI5-P5R BLOCKED và P5c 2 PASS, 3 FAIL, 3 NOT VERIFIED. UI5-FINAL-2 kiểm runtime và Visual Fidelity trước merge. [Việc mở và residual](backlog.md#việc-còn-mở)
 - GH và release giữ chuỗi phụ thuộc C4 → C5 → UI3 acceptance → GH → FC.
 
 ### Prototype Fidelity Contract (owner approved)

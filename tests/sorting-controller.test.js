@@ -959,8 +959,9 @@ test('Studio Sorting: cả ba thuật toán giữ giá trị, chỉ số và cue
         assert.ok(bars.length > 0)
         for (const [index, bar] of bars.entries()) {
           assert.equal(bar.dataset.index, String(index))
-          assert.match(bar.textContent, /^\d+$/)
-          assert.deepEqual([...bar.children].map((node) => node.className), ['bar-value'])
+          assert.match(bar.querySelector('.bar-value')?.textContent ?? '', /^\d+$/)
+          assert.equal(bar.querySelector('.bar-index')?.textContent, String(index))
+          assert.deepEqual([...bar.children].map((node) => node.className), ['bar-value', 'bar-index'])
         }
       }
       assert.ok(step > 0, key)

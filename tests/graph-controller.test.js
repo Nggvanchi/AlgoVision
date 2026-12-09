@@ -1576,9 +1576,10 @@ test('Studio Graph: kéo chuột/cảm ứng và bàn phím chỉ dời lớp v�
     const captured = []
     svg.setPointerCapture = (id) => captured.push(id)
     // Mô phỏng SVG được hiển thị ở tỷ lệ 2× với gốc màn hình khác gốc viewBox.
-    svg.getScreenCTM = () => ({ inverse: () => ({
-      transformPoint: ({ x, y }) => ({ x: (x - 20) / 2, y: (y - 30) / 2 }),
-    }) })
+    // SVGMatrix của browser có hệ số affine, nhưng có thể thiếu DOMMatrix.transformPoint.
+    svg.getScreenCTM = () => ({
+      inverse: () => ({ a: 0.5, b: 0, c: 0, d: 0.5, e: -10, f: -15 }),
+    })
     function pointer(target, type, id, pointerType, x, y) {
       target.dispatchEvent(new ui.window.PointerEvent(type, {
         bubbles: true, button: 0, pointerId: id, pointerType,

@@ -304,7 +304,7 @@ function renderEdges(document, svg, step, layout) {
   }
 }
 
-// Nhãn "u"/"v" đặt phía ngoài vòng tròn, cạnh đỉnh: trạng thái có chữ, không chỉ màu.
+// Nhãn "u"/"v" đặt bên ngoài hộp đỉnh: trạng thái có chữ, không chỉ màu.
 function badgePosition(point) {
   const { center } = GRAPH_LAYOUT
   const dx = point.x - center
@@ -715,7 +715,13 @@ export function initGraph(document, options = {}) {
 
   function pointerPoint(event) {
     const matrix = svg.getScreenCTM()
-    return matrix?.inverse().transformPoint({ x: event.clientX, y: event.clientY })
+    if (!matrix) return null
+    // SVGMatrix và DOMMatrix đều có sáu hệ số affine.
+    const { a, b, c, d, e, f } = matrix.inverse()
+    const { clientX, clientY } = event
+    const x = a * clientX + c * clientY + e
+    const y = b * clientX + d * clientY + f
+    return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null
   }
 
   svg.addEventListener('pointerdown', (event) => {

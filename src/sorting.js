@@ -160,13 +160,21 @@ export function initSorting(options = {}) {
       bar.className = 'array-bar'
       bar.style.height = `${number}%`
       bar.dataset.index = index
+      const [first, second] = currentStep.swapped
+      if (index === first || index === second) {
+        const previousIndex = index === first ? second : first
+        bar.style.setProperty('--swap-columns', previousIndex - index)
+      }
 
       bar.classList.add(...getBarStateClasses(currentStep, index))
 
       value.className = 'bar-value'
       value.textContent = number
 
-      bar.appendChild(value)
+      const label = document.createElement('span')
+      label.className = 'bar-index'
+      label.textContent = String(index)
+      bar.append(value, label)
       arrayBars.appendChild(bar)
     })
   }

@@ -55,11 +55,34 @@ function curveControl(start, end) {
   }
 }
 
+// Bẻ nhẹ cạnh thẳng nếu dây cung đụng đỉnh khác. Đỉnh và topology không đổi.
+function avoidVertex(start, end, positions) {
+  const dx = end.x - start.x
+  const dy = end.y - start.y
+  const length = Math.hypot(dx, dy)
+  for (const point of Object.values(positions)) {
+    if (point === start || point === end) continue
+    const x = point.x - start.x
+    const y = point.y - start.y
+    const t = (x * dx + y * dy) / length ** 2
+    const offset = (x * dy - y * dx) / length
+    if (t <= 0 || t >= 1 || Math.abs(offset) >= 26) continue
+    const bend = offset > 0 ? -60 : 60
+    return {
+      x: round((start.x + end.x) / 2 + (dy / length) * bend),
+      y: round((start.y + end.y) / 2 - (dx / length) * bend),
+    }
+  }
+  return null
+}
+
 function layoutEdge(graph, positions, from, to, square) {
   const start = positions[from]
   const end = positions[to]
   const curved = graph.directed && graph.adjacency[to].includes(from)
-  const control = curved ? curveControl(start, end) : null
+  const control = curved
+    ? curveControl(start, end)
+    : square ? avoidVertex(start, end, positions) : null
   const radius = GRAPH_LAYOUT.vertexRadius
 
   return {

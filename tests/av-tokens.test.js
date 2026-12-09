@@ -57,10 +57,21 @@ const SPEC_TOKENS = {
   '--av-fs-code': '14px',
 }
 
-for (const [name, expected] of Object.entries(SPEC_TOKENS)) {
-  test(`token ${name} có trong :root và đúng giá trị Light v2 ${expected}`, () => {
+// Studio R4 đổi palette; giữ tên các ca lịch sử để đối chiếu identity.
+const STUDIO_COLORS = {
+  '--av-bg': '#E9EEF4', '--av-surface-2': '#E8EFF6', '--av-surface-3': '#E0F2FE',
+  '--av-border': '#CBD5E1', '--av-border-strong': '#64748B', '--av-border-dashed': '#64748B',
+  '--av-text': '#0F172A', '--av-text-muted': '#334155', '--av-text-subtle': '#475569',
+  '--av-primary': '#0369A1', '--av-primary-hover': '#075985', '--av-primary-text': '#0369A1',
+  '--av-primary-line': '#0369A1', '--av-accent': '#0369A1', '--av-accent-text': '#0369A1',
+  '--av-focus': '#0369A1', '--av-nav-active-text': '#0369A1', '--av-nav-active-bg': '#E0F2FE',
+}
+
+for (const [name, original] of Object.entries(SPEC_TOKENS)) {
+  test(`token ${name} có trong :root và đúng giá trị Light v2 ${original}`, () => {
+    const expected = STUDIO_COLORS[name] ?? original
     assert.ok(tokens.has(name), `${name} chưa được khai báo trong :root`)
-    assert.equal(tokens.get(name).toLowerCase(), expected.toLowerCase(), `${name} sai giá trị so với Light v2`)
+    assert.equal(tokens.get(name).toLowerCase(), expected.toLowerCase(), `${name} sai giá trị Studio`)
   })
 }
 

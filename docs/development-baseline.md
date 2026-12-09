@@ -2,6 +2,12 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## UI5-FINAL-1 — Budget đã duyệt
+
+- HEAD đầu vào `b6afb5b4ca706461fde873518459ee33f21a029a`, tree `ce59c3d9eaebc4218ec496a40840dba5c59362a0`, 284 file. Raw JS/CSS/WOFF2 lần lượt 156938/64984/73020 B. Regression đầu vào 2627/2627.
+- Trần candidate PR #174 tăng từ 157000/65000/175000 lên 174000/74500/175000 B. Build Cloud đo 157537/67687/73020 B. Khoảng dự phòng xấp xỉ 10% cho JS/CSS. CI tiếp tục kiểm tổng byte của các asset tương ứng và bổ sung SHA-256 cho từng WOFF2 trong output.
+- Giữ P5c 2 PASS, 3 FAIL, 3 NOT VERIFIED tại HEAD đầu vào. Runtime và Visual Fidelity của candidate chờ UI5-FINAL-2.
+
 ## BASE Studio Foundation
 
 RC đã đóng trong phạm vi kỹ thuật và desktop. BASE `29053a6c7cd73154108324b0c1472e5519b8ba6c`, tree `53873df81c72a12d6c414deb5a0f1c704d9ba2f5`. Inventory 284, regression 2623/2623. Raw JS/CSS/WOFF2 156227/64296/73020 B, trần 157000/65000/175000 B. [RC #173](https://github.com/Nggvanchi/AlgoVision/pull/173)

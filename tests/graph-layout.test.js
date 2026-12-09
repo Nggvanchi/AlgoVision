@@ -186,3 +186,19 @@ test('layout không sửa đồ thị đầu vào', () => {
 
   assert.equal(result.edges.length, 3)
 })
+
+test('Studio: cạnh đổi hướng vẽ khi đỉnh thứ ba chắn đường, giữ topology và dữ liệu', () => {
+  const graph = deepFreeze(buildGraph(true, 3, [[0, 1]]))
+  const snapshot = JSON.stringify(graph)
+  const moved = new Map([['v1', { x: 50, y: 140 }], ['v2', { x: 250, y: 140 }], ['v3', { x: 150, y: 140 }]])
+  const [edge] = layoutModule.layoutGraph(graph, moved).edges
+  assert.equal(edge.from, 'v1')
+  assert.equal(edge.to, 'v2')
+  assert.equal(edge.arrow, true)
+  assert.ok(edge.control !== null)
+  assert.ok(distance(quadraticPoint(edge.start, edge.control, edge.end, 0.5), moved.get('v3')) >= 26)
+  assert.equal(JSON.stringify(graph), snapshot)
+  const unobstructed = new Map(moved)
+  unobstructed.set('v3', { x: 150, y: 230 })
+  assert.equal(layoutModule.layoutGraph(graph, unobstructed).edges[0].control, null)
+})

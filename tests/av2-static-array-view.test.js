@@ -51,7 +51,8 @@ test('STA-09: Static Array là một màn riêng, năm ô, size/capacity cố đ
     assert.equal(find('array-static-capacity').textContent, '5')
     assert.deepEqual(cells(slots.id), ['10', '20', '30', '40', '50'])
     assert.deepEqual([...slots.querySelectorAll('.array-cell-index')].map((node) => node.textContent), ['index 0', 'index 1', 'index 2', 'index 3', 'index 4'])
-    assert.deepEqual([...panel.querySelectorAll('button')].map((node) => node.textContent.trim()), ['Access', 'Update', 'Reset'])
+    assert.ok(find('array-static-form').parentElement === panel.parentElement, 'form thuộc cùng workspace')
+    assert.deepEqual([...find('array-static-form').querySelectorAll('button')].map((node) => node.textContent.trim()), ['Access', 'Update', 'Reset'])
   })
 })
 

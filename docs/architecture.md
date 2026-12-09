@@ -36,6 +36,11 @@ Dẫn chứng dòng và số đo bên dưới thuộc mốc được ghi tại t
 Array, Stack, Queue, Linked List là module cũ (trước giai đoạn 5): không có hàm sinh bước, không có mã giả; các lớp trên không áp dụng.
 Section Sorting có `id="sorting-section"` (`app.html:203`); navigation và test tìm theo id.
 
+## Bố cục Studio
+
+- Template dùng `.studio-workspace` cho 12 màn. DOM đọc và Tab theo thao tác, khu vực mô phỏng rồi kiến thức. Canvas và Learning Panel giữ ID cũ. Bảy màn dữ liệu dùng khối kiến thức tĩnh, năm màn mô phỏng dùng bộ chọn Learning Panel.
+- Container queries quyết định một, hai hoặc ba cột. Canvas BST/Hash, khung dữ liệu dài và các bảng cuộn bên trong vùng có tên và có thể dùng bàn phím. Không đổi điều hướng hoặc lịch phát bước.
+
 ## Learning Panel
 
 - Mã giả hiển thị từng dòng bằng `renderPseudocode` (mỗi dòng một `span.pseudocode-line[data-line]`); `highlightPseudocodeLine`
@@ -178,7 +183,7 @@ Section Sorting có `id="sorting-section"` (`app.html:203`); navigation và test
   vô hướng đối xứng).
 - `src/graph-layout.js`: Studio dùng 8 slot bố cục tự do trong viewBox 300 × 300, đỉnh vuông 36 × 36 bo góc. Người dùng có thể kéo
   hoặc dùng phím mũi tên. Tọa độ nằm ở lớp hiển thị, giữ qua các bước và được đặt lại khi nạp đồ thị khác. Cạnh cắt tại biên hộp đỉnh;
-  u→v và v→u dùng hai đường cong, điểm điều khiển lệch 12 đơn vị. Nhãn 1 ở trung điểm đường vẽ biểu thị một bước đi của đồ thị đơn.
+  u→v và v→u dùng hai đường cong, điểm điều khiển lệch 12 đơn vị. Cạnh thẳng có thể uốn khi một đỉnh khác chắn đường. Nhãn 1 ở trung điểm đường vẽ biểu thị một bước đi của đồ thị đơn. Kéo đỉnh dùng sáu hệ số của ma trận SVG nghịch đảo để đổi tọa độ màn hình.
   Layout tham chiếu hình tròn (R = 115, đỉnh bán kính 18) vẫn có kiểm thử khoảng hở thẳng ≥ 33 và cong ≥ 27.
 - `src/graph.js`: `initGraph(document, { scheduler })` trả `{ loadSteps }` CHỈ DÙNG CHO TEST (nạp bước có đồ thị khác đồ thị đã chốt
   hoặc id lạ); `main.js` không dùng. Sửa đồ thị tức thì, truy vấn từng bước, chốt bằng `steps.at(-1).graph`. Select đỉnh có value là id,

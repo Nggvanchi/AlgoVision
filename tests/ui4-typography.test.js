@@ -46,7 +46,7 @@ test('thang cỡ chữ UI4-TY và token sidebar có đúng giá trị', () => {
 test('giữ bốn font face tự host, fallback và mười nơi dùng mono', () => {
   assert.equal(tokens.get('--font-ui'), "'Plus Jakarta Sans', system-ui, sans-serif")
   assert.equal(tokens.get('--font-mono'), "'JetBrains Mono', ui-monospace, monospace")
-  assert.equal(countVarUses(css, '--font-mono'), 10)
+  assert.equal(countVarUses(css, '--font-mono'), 11)
   assert.deepEqual(sheet.imports, [])
   assert.equal(sheet.fontFaces.length, 4)
   for (const [family, slug, weight] of [

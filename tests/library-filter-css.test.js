@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readStyle, parseStylesheet, rootTokens } from './helpers/css-tokens.js'
-import { contrastRatio, blend } from './helpers/contrast.js'
+import { contrastRatio } from './helpers/contrast.js'
 
 // R5b commit 3: CSS của ô tìm, chip phân loại, bộ đếm, trạng thái rỗng. Viền điều khiển dùng --border-control (quyết định 12 và 13:
 // ô tìm của Thư viện là chỗ áp đầu tiên cho ô nhập). happy-dom không tính CSS nên đọc thẳng src/style.css.
@@ -82,7 +82,7 @@ const PAIRS = [
   ['chữ ô tìm (--text) trên nền --panel', token('--text'), token('--panel'), 4.5],
   ['bộ đếm (--muted) trên nền trang', token('--muted'), token('--av-bg'), 4.5],
   ['chữ chip thường (--text) trên nền trang', token('--text'), token('--av-bg'), 4.5],
-  ['chip chọn: --av-nav-active-text trên nền chọn (--av-primary-line alpha 0,18 trên nền trang)', token('--av-nav-active-text'), blend(token('--av-primary-line'), 0.18, token('--av-bg')), 4.5],
+  ['chip chọn: --av-nav-active-text trên nền chọn (--av-primary-line alpha 0,18 trên nền trang)', token('--av-nav-active-text'), token(lastValue('.library-chip[aria-pressed="true"]', 'background').slice(4, -1)), 4.5],
   ['viền ô tìm (--border-control) trên nền --panel', token('--border-control'), token('--panel'), 3],
   ['viền chip (--border-control) trên nền trang', token('--border-control'), token('--av-bg'), 3],
 ]

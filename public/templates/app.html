@@ -1235,7 +1235,7 @@
     </div>
     </section>
 
-    <section class="visualizer-section" id="array-section" hidden>
+    <section class="visualizer-section studio-section" id="array-section" hidden>
         <button
             type="button"
             class="back-button"
@@ -1254,28 +1254,8 @@
         <span class="visualizer-tag">DATA STRUCTURES</span>
       </div>
 
-      <div id="array-legacy-panel" class="array-panel">
-        <div class="array-panel-heading">
-          <div>
-            <h4>Mảng hiện tại</h4>
-            <p>Index từ 0. Thêm, chèn, xóa tạo mảng mới O(n). Tìm: tốt nhất O(1), xấu nhất O(n); chưa tính DOM.</p>
-          </div>
-          <button type="button" id="array-reset" class="control-button">
-            Khôi phục
-          </button>
-        </div>
-
-        <div id="array-visualizer" class="array-visualizer"
-             role="group"
-             tabindex="0"
-             aria-label="Các phần tử trong mảng"></div>
-
-        <p id="array-status" class="array-status" role="status" aria-live="polite">
-          Array Visualizer đã sẵn sàng.
-        </p>
-      </div>
-
-      <div id="array-legacy-operations" class="array-operations">
+      <div class="visualizer-workspace studio-workspace">
+      <div id="array-legacy-operations" class="array-operations studio-input" role="group" aria-label="Dữ liệu và thao tác">
         <article class="array-operation-card">
           <h4>Thêm phần tử</h4>
           <p>Thêm số hữu hạn vào cuối; giữ nguyên mảng đầu vào.</p>
@@ -1320,8 +1300,32 @@
           </button>
         </article>
       </div>
+      <div id="array-legacy-panel" class="array-panel visualizer-stage">
+        <div class="array-panel-heading">
+          <div>
+            <h4>Mảng hiện tại</h4>
+          </div>
+          <button type="button" id="array-reset" class="control-button">
+            Khôi phục
+          </button>
+        </div>
+
+        <div id="array-visualizer" class="array-visualizer"
+             role="group"
+             tabindex="0"
+             aria-label="Các phần tử trong mảng"></div>
+
+        <p id="array-status" class="array-status" role="status" aria-live="polite">
+          Array Visualizer đã sẵn sàng.
+        </p>
+      </div>
+
+        <div class="studio-notes" role="group" aria-label="Nội dung học tập">
+            <p>Index từ 0. Thêm, chèn, xóa tạo mảng mới O(n). Tìm: tốt nhất O(1), xấu nhất O(n); chưa tính DOM.</p>
+        </div>
+      </div>
     </section>
-    <section class="visualizer-section" id="static-array-section" hidden>
+    <section class="visualizer-section studio-section" id="static-array-section" hidden>
       <button type="button" class="back-button" data-back-to-structures>
         ← Quay lại cấu trúc dữ liệu
       </button>
@@ -1332,19 +1336,8 @@
         </div>
         <span class="visualizer-tag">DATA STRUCTURES</span>
       </div>
-      <div id="array-static" class="array-panel">
-        <p>
-          Size: <strong id="array-static-size">5</strong> ·
-          Capacity: <strong id="array-static-capacity">5</strong> · Index: 0–4.
-        </p>
-        <p>
-          Đọc theo index và cập nhật trực tiếp trong mô hình là O(1).
-          Bản minh họa tạo snapshot mới khi cập nhật nên Update thực tế là O(n).
-          Reset và không gian lưu trữ là O(n). Các độ phức tạp trên chưa tính việc dựng DOM.
-          Mô hình giữ kích thước cố định, không mô tả cách JavaScript cấp phát bộ nhớ.
-        </p>
-        <div id="array-static-slots" role="group" aria-label="Các ô của Static Array"></div>
-        <form id="array-static-form" class="array-operation-card" novalidate>
+      <div class="visualizer-workspace studio-workspace">
+        <form id="array-static-form" class="array-operation-card studio-input" aria-label="Dữ liệu và thao tác" novalidate>
           <label for="array-static-index">Index</label>
           <input id="array-static-index" type="number" min="0" max="4" step="1" />
           <label for="array-static-value">Giá trị mới</label>
@@ -1355,10 +1348,25 @@
             <button type="reset" class="control-button">Reset</button>
           </div>
         </form>
+      <div id="array-static" class="array-panel visualizer-stage">
+        <p>
+          Size: <strong id="array-static-size">5</strong> ·
+          Capacity: <strong id="array-static-capacity">5</strong> · Index: 0–4.
+        </p>
+        <div id="array-static-slots" role="group" aria-label="Các ô của Static Array"></div>
         <p id="array-static-status" class="array-status" role="status">Static Array đã sẵn sàng.</p>
       </div>
+        <div class="studio-notes" role="group" aria-label="Nội dung học tập">
+        <p>
+          Đọc theo index và cập nhật trực tiếp trong mô hình là O(1).
+          Bản minh họa tạo snapshot mới khi cập nhật nên Update thực tế là O(n).
+          Reset và không gian lưu trữ là O(n). Các độ phức tạp trên chưa tính việc dựng DOM.
+          Mô hình giữ kích thước cố định, không mô tả cách JavaScript cấp phát bộ nhớ.
+        </p>
+        </div>
+      </div>
     </section>
-    <section class="visualizer-section" id="dynamic-array-section" hidden>
+    <section class="visualizer-section studio-section" id="dynamic-array-section" hidden>
       <button type="button" class="back-button" data-back-to-structures>
         ← Quay lại cấu trúc dữ liệu
       </button>
@@ -1369,7 +1377,13 @@
         </div>
         <span class="visualizer-tag">DATA STRUCTURES</span>
       </div>
-      <div id="array-dynamic-panel" class="array-panel">
+      <div class="visualizer-workspace studio-workspace">
+        <form id="array-dynamic-form" class="array-operation-card studio-input" aria-label="Dữ liệu và thao tác" novalidate>
+          <label for="array-dynamic-value">Giá trị cần thêm vào Dynamic Array</label>
+          <input id="array-dynamic-value" type="number" step="any" />
+          <button type="submit" class="control-button">Thêm vào cuối Dynamic Array</button>
+        </form>
+      <div id="array-dynamic-panel" class="array-panel visualizer-stage">
         <div class="array-panel-heading">
           <div>
             <h4>Dynamic Array</h4>
@@ -1378,10 +1392,6 @@
               Capacity (ô cấp phát): <span id="array-dynamic-capacity">2</span> ·
               Copy count (số ô chuyển khi resize): <span id="array-dynamic-copies">0</span>
             </p>
-            <p>
-              Append có chi phí trung bình dồn O(1) trong mô hình, resize O(n).
-              Bản minh họa sao chép snapshot ở mỗi lần thêm, nên Append thực tế là O(n).
-            </p>
           </div>
           <button type="button" id="array-dynamic-reset" class="control-button">
             Khôi phục Dynamic Array
@@ -1389,15 +1399,17 @@
         </div>
         <div id="array-dynamic-slots" role="group"
              aria-label="Các ô đã dùng và còn trống của Dynamic Array"></div>
-        <form id="array-dynamic-form" class="array-operation-card" novalidate>
-          <label for="array-dynamic-value">Giá trị cần thêm vào Dynamic Array</label>
-          <input id="array-dynamic-value" type="number" step="any" />
-          <button type="submit" class="control-button">Thêm vào cuối Dynamic Array</button>
-        </form>
         <p id="array-dynamic-status" role="status" aria-live="polite"></p>
       </div>
+        <div class="studio-notes" role="group" aria-label="Nội dung học tập">
+            <p>
+              Append có chi phí trung bình dồn O(1) trong mô hình, resize O(n).
+              Bản minh họa sao chép snapshot ở mỗi lần thêm, nên Append thực tế là O(n).
+            </p>
+        </div>
+      </div>
     </section>
-    <section class="visualizer-section" id="matrix-section" hidden>
+    <section class="visualizer-section studio-section" id="matrix-section" hidden>
       <button type="button" class="back-button" data-back-to-structures>
         ← Quay lại cấu trúc dữ liệu
       </button>
@@ -1408,21 +1420,8 @@
         </div>
         <span class="visualizer-tag">DATA STRUCTURES</span>
       </div>
-      <div id="array-matrix" class="array-panel">
-        <p>
-          Mảng phẳng theo thứ tự hàng rồi cột, với <code>index = row * 3 + column</code>.
-          Tính chỉ số và đọc/ghi trực tiếp một ô trong mô hình là O(1).
-          Kiểm tra snapshot quét tất cả các ô nên Access và Update có chi phí O(rows × columns).
-          Update sao chép snapshot, cũng tốn O(rows × columns).
-          Reset và lưu trữ là O(rows × columns).
-          Dựng DOM sau Update và Reset tốn O(rows × columns); Access không dựng lại ô.
-          Mô hình không giả định JavaScript cấp phát bộ nhớ liên tục.
-        </p>
-        <div id="array-matrix-slots" role="group" aria-label="Các ô Matrix theo tọa độ (hàng, cột)">
-          <div class="array-matrix-row"></div>
-          <div class="array-matrix-row"></div>
-        </div>
-        <form id="array-matrix-form" class="array-operation-card" novalidate>
+      <div class="visualizer-workspace studio-workspace">
+        <form id="array-matrix-form" class="array-operation-card studio-input" aria-label="Dữ liệu và thao tác" novalidate>
           <label for="array-matrix-row">Hàng (0–1)</label>
           <input id="array-matrix-row" type="number" min="0" max="1" step="1" />
           <label for="array-matrix-column">Cột (0–2)</label>
@@ -1435,10 +1434,27 @@
             <button type="reset" class="control-button">Reset</button>
           </div>
         </form>
+      <div id="array-matrix" class="array-panel visualizer-stage">
+        <div id="array-matrix-slots" role="group" aria-label="Các ô Matrix theo tọa độ (hàng, cột)">
+          <div class="array-matrix-row"></div>
+          <div class="array-matrix-row"></div>
+        </div>
         <p id="array-matrix-status" class="array-status" role="status">Matrix đã sẵn sàng.</p>
       </div>
+        <div class="studio-notes" role="group" aria-label="Nội dung học tập">
+        <p>
+          Mảng phẳng theo thứ tự hàng rồi cột, với <code>index = row * 3 + column</code>.
+          Tính chỉ số và đọc/ghi trực tiếp một ô trong mô hình là O(1).
+          Kiểm tra snapshot quét tất cả các ô nên Access và Update có chi phí O(rows × columns).
+          Update sao chép snapshot, cũng tốn O(rows × columns).
+          Reset và lưu trữ là O(rows × columns).
+          Dựng DOM sau Update và Reset tốn O(rows × columns); Access không dựng lại ô.
+          Mô hình không giả định JavaScript cấp phát bộ nhớ liên tục.
+        </p>
+        </div>
+      </div>
     </section>
-    <section class="visualizer-section" id="stack-section" hidden>
+    <section class="visualizer-section studio-section" id="stack-section" hidden>
     <button
         type="button"
         class="back-button"
@@ -1457,38 +1473,8 @@
         <span class="visualizer-tag">DATA STRUCTURES</span>
     </div>
 
-    <div class="stack-panel">
-        <div class="stack-panel-heading">
-        <div>
-            <h4>Ngăn xếp hiện tại</h4>
-            <p>TOP ở cuối mảng. Push/Pop tạo bản sao; Peek chỉ đọc. Toàn API O(n) do kiểm dữ liệu; chưa tính DOM.</p>
-        </div>
-        <button
-            type="button"
-            id="stack-reset"
-            class="control-button">
-            Khôi phục
-        </button>
-        </div>
-
-        <div
-        id="stack-visualizer"
-        class="stack-visualizer"
-        role="group"
-        tabindex="0"
-        aria-label="Các phần tử trong Stack"
-        ></div>
-
-        <p
-        id="stack-status"
-        class="array-status"
-        role="status"
-        aria-live="polite">
-        Stack Visualizer đã sẵn sàng.
-        </p>
-    </div>
-
-    <div class="stack-operations">
+      <div class="visualizer-workspace studio-workspace">
+    <div class="stack-operations studio-input" role="group" aria-label="Dữ liệu và thao tác">
         <article class="array-operation-card">
         <h4>Push — Thêm phần tử</h4>
         <p>Thêm một giá trị lên đỉnh Stack.</p>
@@ -1532,9 +1518,43 @@
         </button>
         </article>
     </div>
+    <div class="stack-panel visualizer-stage">
+        <div class="stack-panel-heading">
+        <div>
+            <h4>Ngăn xếp hiện tại</h4>
+        </div>
+        <button
+            type="button"
+            id="stack-reset"
+            class="control-button">
+            Khôi phục
+        </button>
+        </div>
+
+        <div
+        id="stack-visualizer"
+        class="stack-visualizer"
+        role="group"
+        tabindex="0"
+        aria-label="Các phần tử trong Stack"
+        ></div>
+
+        <p
+        id="stack-status"
+        class="array-status"
+        role="status"
+        aria-live="polite">
+        Stack Visualizer đã sẵn sàng.
+        </p>
+    </div>
+
+        <div class="studio-notes" role="group" aria-label="Nội dung học tập">
+            <p>TOP ở cuối mảng. Push/Pop tạo bản sao; Peek chỉ đọc. Toàn API O(n) do kiểm dữ liệu; chưa tính DOM.</p>
+        </div>
+      </div>
 
     </section>
-        <section class="visualizer-section" id="queue-section" hidden>
+        <section class="visualizer-section studio-section" id="queue-section" hidden>
             <button
                 type="button"
                 class="back-button"
@@ -1552,28 +1572,8 @@
                 </p>
             </div>
 
-            <section class="queue-panel">
-                <div class="queue-panel-heading">
-                    <div>
-                        <h4>Mô phỏng hàng đợi</h4>
-                        <p>
-                            FRONT ở đầu, REAR ở cuối. Enqueue/Dequeue tạo mảng mới; toàn API O(n) do kiểm dữ liệu/copy, chưa tính DOM.
-                        </p>
-                    </div>
-                </div>
-
-                <div
-                    id="queue-visualizer"
-                    class="queue-visualizer"
-                    role="group"
-                    tabindex="0"
-                    aria-label="Các phần tử trong Queue"></div>
-
-                <p id="queue-status" class="queue-status" role="status">
-                </p>
-            </section>
-
-            <div class="queue-operations">
+      <div class="visualizer-workspace studio-workspace">
+            <div class="queue-operations studio-input" role="group" aria-label="Dữ liệu và thao tác">
                 <article class="array-operation-card">
                     <h4>Enqueue — Thêm phần tử</h4>
                     <p>Thêm một giá trị vào cuối hàng đợi.</p>
@@ -1629,9 +1629,33 @@
                     </button>
                 </article>
             </div>
+            <section class="queue-panel visualizer-stage">
+                <div class="queue-panel-heading">
+                    <div>
+                        <h4>Mô phỏng hàng đợi</h4>
+                    </div>
+                </div>
+
+                <div
+                    id="queue-visualizer"
+                    class="queue-visualizer"
+                    role="group"
+                    tabindex="0"
+                    aria-label="Các phần tử trong Queue"></div>
+
+                <p id="queue-status" class="queue-status" role="status">
+                </p>
+            </section>
+
+        <div class="studio-notes" role="group" aria-label="Nội dung học tập">
+                        <p>
+                            FRONT ở đầu, REAR ở cuối. Enqueue/Dequeue tạo mảng mới; toàn API O(n) do kiểm dữ liệu/copy, chưa tính DOM.
+                        </p>
+        </div>
+      </div>
         </section>
 
-        <section class="visualizer-section" id="linked-list-section" hidden>
+        <section class="visualizer-section studio-section" id="linked-list-section" hidden>
         <button
             type="button"
             class="back-button"
@@ -1652,43 +1676,8 @@
             <span class="visualizer-tag">DATA STRUCTURES</span>
         </div>
 
-        <div class="linked-list-panel">
-            <div class="linked-list-panel-heading">
-                <div>
-                    <h4>Danh sách hiện tại</h4>
-                    <p>
-                        HEAD trỏ nút đầu, next cuối là NULL; index từ 0. Thêm, chèn, xóa đổi list tại chỗ; trả mảng mới O(n), chưa tính DOM.
-                    </p>
-                </div>
-
-                <button
-                    type="button"
-                    id="linked-list-reset"
-                    class="control-button"
-                >
-                    Khôi phục
-                </button>
-            </div>
-
-            <div
-                id="linked-list-visualizer"
-                class="linked-list-visualizer"
-                role="group"
-                tabindex="0"
-                aria-label="Các nút trong danh sách liên kết đơn"
-            ></div>
-
-            <p
-                id="linked-list-status"
-                class="array-status"
-                role="status"
-                aria-live="polite"
-            >
-                Linked List Visualizer đã sẵn sàng.
-            </p>
-        </div>
-
-        <div class="linked-list-operations">
+      <div class="visualizer-workspace studio-workspace">
+        <div class="linked-list-operations studio-input" role="group" aria-label="Dữ liệu và thao tác">
             <article class="array-operation-card">
                 <h4>Thêm đầu hoặc cuối</h4>
                 <p>Nối đầu O(1), tìm cuối O(n); cả hai API trả toArray nên O(n).</p>
@@ -1774,6 +1763,45 @@
                 </button>
             </article>
         </div>
+        <div class="linked-list-panel visualizer-stage">
+            <div class="linked-list-panel-heading">
+                <div>
+                    <h4>Danh sách hiện tại</h4>
+                </div>
+
+                <button
+                    type="button"
+                    id="linked-list-reset"
+                    class="control-button"
+                >
+                    Khôi phục
+                </button>
+            </div>
+
+            <div
+                id="linked-list-visualizer"
+                class="linked-list-visualizer"
+                role="group"
+                tabindex="0"
+                aria-label="Các nút trong danh sách liên kết đơn"
+            ></div>
+
+            <p
+                id="linked-list-status"
+                class="array-status"
+                role="status"
+                aria-live="polite"
+            >
+                Linked List Visualizer đã sẵn sàng.
+            </p>
+        </div>
+
+        <div class="studio-notes" role="group" aria-label="Nội dung học tập">
+                    <p>
+                        HEAD trỏ nút đầu, next cuối là NULL; index từ 0. Thêm, chèn, xóa đổi list tại chỗ; trả mảng mới O(n), chưa tính DOM.
+                    </p>
+        </div>
+      </div>
     </section>
 
     <section class="visualizer-section adaptive-visualizer" id="bst-section" hidden>
@@ -1795,20 +1823,24 @@
         <span class="visualizer-tag" id="bst-complexity">O(h)</span>
     </div>
 
-    <div class="visualizer-placeholder visualizer-workspace">
-        <div class="visualizer-stage">
+    <div class="visualizer-placeholder visualizer-workspace studio-workspace">
+        <div class="studio-input studio-operations" role="group" aria-label="Dữ liệu và thao tác">
         <div class="bst-toolbar">
         <label for="bst-operation">Thao tác</label>
         <select id="bst-operation">
+            <optgroup label="Thao tác chính">
             <option value="insert">Chèn (Insert)</option>
             <option value="search">Tìm kiếm (Search)</option>
             <option value="delete">Xóa (Delete)</option>
+            </optgroup>
+            <optgroup label="Truy vấn cây">
             <option value="inorder">Duyệt Inorder</option>
             <option value="preorder">Duyệt Preorder</option>
             <option value="postorder">Duyệt Postorder</option>
             <option value="min">Giá trị nhỏ nhất (Min)</option>
             <option value="max">Giá trị lớn nhất (Max)</option>
             <option value="height">Chiều cao (Height)</option>
+            </optgroup>
         </select>
 
         <label for="bst-value">Giá trị</label>
@@ -1843,21 +1875,8 @@
             Xóa toàn bộ cây
         </button>
         </div>
-
-        <div class="step-tools" data-step-tools>
-        <div class="step-slider">
-            <label for="bst-step-slider">Bước</label>
-            <input type="range" id="bst-step-slider" min="0" max="0" value="0" step="1" disabled data-step-slider />
-            <span class="step-label" data-step-label aria-hidden="true">Bước 0/0</span>
         </div>
-        <div class="speed-group" role="radiogroup" aria-label="Tốc độ">
-            <label class="speed-option"><input type="radio" name="bst-speed" value="0.5" /><span>0,5×</span></label>
-            <label class="speed-option"><input type="radio" name="bst-speed" value="1" checked /><span>1×</span></label>
-            <label class="speed-option"><input type="radio" name="bst-speed" value="2" /><span>2×</span></label>
-            <label class="speed-option"><input type="radio" name="bst-speed" value="4" /><span>4×</span></label>
-        </div>
-        </div>
-
+        <div class="visualizer-stage">
         <div class="bst-tree-frame" id="bst-tree-frame" role="group" aria-label="Hình vẽ cây BST" tabindex="0">
         <p class="bst-empty" id="bst-empty" hidden>Cây đang rỗng.</p>
         <svg
@@ -1880,6 +1899,7 @@
             <span><i class="bst-legend-dot is-successor"></i> Successor (nét đứt)</span>
         </div>
 
+        <div class="studio-playback" role="group" aria-label="Điều khiển mô phỏng">
         <div class="simulation-controls">
         <button class="control-button" id="bst-reset" type="button">
             Đặt lại
@@ -1900,6 +1920,20 @@
         <button class="control-button" id="bst-pause" type="button" disabled>
             Tạm dừng
         </button>
+        </div>
+        <div class="step-tools" data-step-tools>
+        <div class="step-slider">
+            <label for="bst-step-slider">Bước</label>
+            <input type="range" id="bst-step-slider" min="0" max="0" value="0" step="1" disabled data-step-slider />
+            <span class="step-label" data-step-label aria-hidden="true">Bước 0/0</span>
+        </div>
+        <div class="speed-group" role="radiogroup" aria-label="Tốc độ">
+            <label class="speed-option"><input type="radio" name="bst-speed" value="0.5" /><span>0,5×</span></label>
+            <label class="speed-option"><input type="radio" name="bst-speed" value="1" checked /><span>1×</span></label>
+            <label class="speed-option"><input type="radio" name="bst-speed" value="2" /><span>2×</span></label>
+            <label class="speed-option"><input type="radio" name="bst-speed" value="4" /><span>4×</span></label>
+        </div>
+        </div>
         </div>
 
         <p class="simulation-message" id="bst-message" aria-live="polite">
@@ -2037,8 +2071,8 @@
         <span class="visualizer-tag" id="hash-table-complexity">O(1 + α)</span>
     </div>
 
-    <div class="visualizer-placeholder visualizer-workspace">
-        <div class="visualizer-stage">
+    <div class="visualizer-placeholder visualizer-workspace studio-workspace">
+        <div class="studio-input studio-operations" role="group" aria-label="Dữ liệu và thao tác">
         <div class="bst-toolbar hash-toolbar">
         <label for="hash-table-strategy">Xử lý va chạm</label>
         <select id="hash-table-strategy">
@@ -2095,21 +2129,8 @@
             Xóa toàn bộ bảng
         </button>
         </div>
-
-        <div class="step-tools" data-step-tools>
-        <div class="step-slider">
-            <label for="hash-table-step-slider">Bước</label>
-            <input type="range" id="hash-table-step-slider" min="0" max="0" value="0" step="1" disabled data-step-slider />
-            <span class="step-label" data-step-label aria-hidden="true">Bước 0/0</span>
         </div>
-        <div class="speed-group" role="radiogroup" aria-label="Tốc độ">
-            <label class="speed-option"><input type="radio" name="hash-table-speed" value="0.5" /><span>0,5×</span></label>
-            <label class="speed-option"><input type="radio" name="hash-table-speed" value="1" checked /><span>1×</span></label>
-            <label class="speed-option"><input type="radio" name="hash-table-speed" value="2" /><span>2×</span></label>
-            <label class="speed-option"><input type="radio" name="hash-table-speed" value="4" /><span>4×</span></label>
-        </div>
-        </div>
-
+        <div class="visualizer-stage">
         <div class="hash-table-frame" id="hash-table-frame" role="group" aria-label="Hình vẽ bảng băm" tabindex="0">
         <svg
             id="hash-table-svg"
@@ -2127,6 +2148,7 @@
             <span><i class="hash-legend-box is-tombstone"></i> Tombstone: ô đã xóa (DEL, gạch chéo)</span>
         </div>
 
+        <div class="studio-playback" role="group" aria-label="Điều khiển mô phỏng">
         <div class="simulation-controls">
         <button class="control-button" id="hash-table-reset" type="button">
             Đặt lại
@@ -2147,6 +2169,20 @@
         <button class="control-button" id="hash-table-pause" type="button" disabled>
             Tạm dừng
         </button>
+        </div>
+        <div class="step-tools" data-step-tools>
+        <div class="step-slider">
+            <label for="hash-table-step-slider">Bước</label>
+            <input type="range" id="hash-table-step-slider" min="0" max="0" value="0" step="1" disabled data-step-slider />
+            <span class="step-label" data-step-label aria-hidden="true">Bước 0/0</span>
+        </div>
+        <div class="speed-group" role="radiogroup" aria-label="Tốc độ">
+            <label class="speed-option"><input type="radio" name="hash-table-speed" value="0.5" /><span>0,5×</span></label>
+            <label class="speed-option"><input type="radio" name="hash-table-speed" value="1" checked /><span>1×</span></label>
+            <label class="speed-option"><input type="radio" name="hash-table-speed" value="2" /><span>2×</span></label>
+            <label class="speed-option"><input type="radio" name="hash-table-speed" value="4" /><span>4×</span></label>
+        </div>
+        </div>
         </div>
 
         <p class="simulation-message" id="hash-table-message" aria-live="polite">
@@ -2298,8 +2334,8 @@
         <span class="visualizer-tag">GRAPH</span>
     </div>
 
-    <div class="visualizer-placeholder visualizer-workspace">
-        <div class="visualizer-stage">
+    <div class="visualizer-placeholder visualizer-workspace studio-workspace">
+        <div class="studio-input studio-operations" role="group" aria-label="Dữ liệu và thao tác">
         <div class="bst-toolbar hash-toolbar">
         <label for="graph-kind">Loại đồ thị</label>
         <select id="graph-kind">
@@ -2322,7 +2358,7 @@
         <select id="graph-target"></select>
         </div>
 
-        <div class="bst-presets graph-edit-actions">
+        <div class="bst-presets graph-edit-actions" role="group" aria-label="Chỉnh sửa đỉnh và cạnh">
         <button class="control-button" id="graph-add-vertex" type="button">Thêm đỉnh</button>
         <button class="control-button" id="graph-remove-vertex" type="button">Xóa đỉnh u</button>
         <button class="control-button" id="graph-add-edge" type="button">Thêm cạnh (u, v)</button>
@@ -2332,10 +2368,14 @@
         <div class="bst-toolbar hash-toolbar">
         <label for="graph-operation">Truy vấn</label>
         <select id="graph-operation">
+            <optgroup label="Truy vấn kề">
             <option value="has-edge" selected>Kiểm tra u kề v</option>
             <option value="neighbors">Đỉnh kề và bậc của u</option>
+            </optgroup>
+            <optgroup label="Duyệt đồ thị">
             <option value="bfs">BFS từ đỉnh nguồn s</option>
             <option value="dfs">DFS từ đỉnh nguồn s</option>
+            </optgroup>
         </select>
 
         <button class="primary-button" id="graph-apply" type="button">
@@ -2344,7 +2384,7 @@
         </div>
 
         <p class="bst-hint" id="graph-input-hint">
-            Tối đa 8 đỉnh (A–H), nhãn gắn với vị trí trên vòng tròn. Sửa đồ thị cập nhật ngay;
+            Tối đa 8 đỉnh (A–H), nhãn giữ nguyên khi kéo đỉnh sang vị trí khác. Sửa đồ thị cập nhật ngay;
             truy vấn được minh họa từng bước. Đổi loại đồ thị sẽ tạo đồ thị rỗng mới.
             BFS và DFS dùng ô chọn đỉnh thứ nhất làm đỉnh nguồn s (u và s là cùng một ô chọn).
         </p>
@@ -2364,7 +2404,41 @@
             Xóa toàn bộ
         </button>
         </div>
+        </div>
+        <div class="visualizer-stage">
+        <p>Mỗi cạnh tương ứng một bước đi (trọng số đơn vị 1). Kéo đỉnh hoặc dùng Tab để chọn đỉnh, rồi dùng các phím mũi tên để di chuyển.</p>
+        <div class="graph-frame" id="graph-frame" role="group" aria-label="Hình vẽ đồ thị" tabindex="0">
+        <svg
+            id="graph-svg"
+            class="graph-svg"
+            role="group"
+            aria-label="Đồ thị"
+            xmlns="http://www.w3.org/2000/svg"
+        ></svg>
+        </div>
 
+        <div class="studio-playback" role="group" aria-label="Điều khiển mô phỏng">
+        <div class="simulation-controls">
+        <button class="control-button" id="graph-reset" type="button">
+            Đặt lại
+        </button>
+
+        <button class="control-button" id="graph-previous" type="button" disabled>
+            ← Bước trước
+        </button>
+
+        <button class="control-button" id="graph-next" type="button" disabled>
+            Bước tiếp theo
+        </button>
+
+        <button class="primary-button" id="graph-run" type="button" disabled>
+            Chạy minh họa
+        </button>
+
+        <button class="control-button" id="graph-pause" type="button" disabled>
+            Tạm dừng
+        </button>
+        </div>
         <div class="step-tools" data-step-tools>
         <div class="step-slider">
             <label for="graph-step-slider">Bước</label>
@@ -2378,16 +2452,6 @@
             <label class="speed-option"><input type="radio" name="graph-speed" value="4" /><span>4×</span></label>
         </div>
         </div>
-
-        <p>Mỗi cạnh tương ứng một bước đi (trọng số đơn vị 1). Kéo đỉnh hoặc dùng Tab để chọn đỉnh, rồi dùng các phím mũi tên để di chuyển.</p>
-        <div class="graph-frame" id="graph-frame" role="group" aria-label="Hình vẽ đồ thị" tabindex="0">
-        <svg
-            id="graph-svg"
-            class="graph-svg"
-            role="group"
-            aria-label="Đồ thị"
-            xmlns="http://www.w3.org/2000/svg"
-        ></svg>
         </div>
 
         <section class="graph-bfs-panel" id="graph-bfs-panel" aria-label="Trạng thái BFS" hidden>
@@ -2450,27 +2514,7 @@
             <span><i class="bst-legend-dot graph-legend-open"></i> DFS: đỉnh đang mở trong ngăn xếp gọi (vòng chấm); vào/ra: mốc thời gian</span>
         </div>
 
-        <div class="simulation-controls">
-        <button class="control-button" id="graph-reset" type="button">
-            Đặt lại
-        </button>
 
-        <button class="control-button" id="graph-previous" type="button" disabled>
-            ← Bước trước
-        </button>
-
-        <button class="control-button" id="graph-next" type="button" disabled>
-            Bước tiếp theo
-        </button>
-
-        <button class="primary-button" id="graph-run" type="button" disabled>
-            Chạy minh họa
-        </button>
-
-        <button class="control-button" id="graph-pause" type="button" disabled>
-            Tạm dừng
-        </button>
-        </div>
 
         <p class="simulation-message" id="graph-message" aria-live="polite">
         Chọn đỉnh u, v để sửa đồ thị, hoặc chọn truy vấn rồi bấm Thực hiện.

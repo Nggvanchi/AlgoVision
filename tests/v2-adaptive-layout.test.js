@@ -27,7 +27,7 @@ for (const [id, expected] of Object.entries(hashes)) {
       const root = w.document.querySelector('#' + id + '-section')
       const workspace = root.querySelector('.visualizer-workspace')
       assert.ok(workspace !== null, 'cần workspace thích ứng')
-      const studio = id === 'sorting' || id === 'search'
+      const studio = true
       assert.equal(workspace.classList.contains('studio-workspace'), studio)
       const regions = [...workspace.children].map(n => n.classList.contains('studio-input') ? 'studio-input' : n.className)
       const expectedRegions = ['visualizer-stage', 'visualizer-panel']
@@ -52,6 +52,18 @@ for (const [id, expected] of Object.entries(hashes)) {
         original.querySelector('#search-array').before(
           original.querySelector('[data-step-tools]'), original.querySelector('#search-comparison'),
         )
+      }
+      // Đối chiếu controls nguyên trạng ở vị trí cũ, sau khi đã kiểm reading order Studio.
+      if (['bst', 'hash-table', 'graph'].includes(id)) {
+        const frames = { bst: '#bst-tree-frame', 'hash-table': '#hash-table-frame', graph: '#graph-frame' }
+        const copyStage = original.querySelector('.visualizer-stage')
+        const copyFrame = original.querySelector(frames[id])
+        copyStage.prepend(...original.querySelector('.studio-input').children, original.querySelector('[data-step-tools]'))
+        if (id === 'graph') original.querySelector('#graph-message').before(original.querySelector('.simulation-controls'))
+        const playback = stage.querySelector(':scope > .studio-playback')
+        assert.ok(stage.querySelector(frames[id]).compareDocumentPosition(playback) & 4)
+        assert.ok(playback.querySelector('[data-step-tools]') !== null)
+        assert.ok(copyFrame !== null)
       }
       original.querySelector('.learning-panel-picker').remove()
       for (const [i, pane] of [...original.querySelectorAll('[data-learning-pane]')].entries()) {
@@ -111,17 +123,16 @@ test('v2-3c: Grid fallback một cột, hai cột co nội dung thay vì cắt o
   assert.equal(value('.visualizer-stage', 'min-width'), '0', 'Stage phải co được')
   assert.equal(value('.visualizer-panel', 'min-width'), '0')
   const block = css.slice(css.indexOf('/* UI v2-3c:'))
-  assert.ok(!/overflow:\s*(hidden|clip)|order:|grid-auto-flow:\s*dense/.test(block), 'không che overflow hoặc đảo reading order')
+  assert.ok(!/overflow:\s*(hidden|clip)|\border:|grid-auto-flow:\s*dense/.test(block), 'không che overflow hoặc đảo reading order')
 })
 
 test('v2-3c: ngưỡng container theo nội dung, Hash có ngưỡng riêng và panel 340–380px', () => {
   assert.equal(value('.adaptive-visualizer', 'container'), 'visualizer / inline-size')
   assert.equal(value('#hash-table-section', 'container-name'), 'hash')
-  assert.match(css, /@container visualizer \(min-width: 1094px\)\s*\{\s*\.visualizer-workspace\s*\{\s*grid-template-columns: minmax\(680px, 1fr\) minmax\(340px, 380px\);/)
-  assert.match(css, /@container hash \(min-width: 1288px\)\s*\{\s*\.visualizer-workspace\s*\{\s*grid-template-columns: minmax\(874px, 1fr\) minmax\(340px, 380px\);/, 'Hash giữ ngưỡng riêng 1288px')
-  // 24px padding + 1px border mỗi cạnh: bề rộng Grid tối thiểu = 1044 / 1238px.
-  assert.equal(1094 - 50, 680 + 24 + 340)
-  assert.equal(1288 - 50, 874 + 24 + 340)
+  assert.match(css, /@container visualizer \(min-width: 1094px\)[\s\S]*?184px minmax\(0, 1fr\) minmax\(260px, 28%\)/)
+  assert.match(css, /@container hash \(min-width: 1120px\)[\s\S]*?184px minmax\(0, 1fr\)/)
+  assert.match(css, /@container hash \(min-width: 1408px\)[\s\S]*?184px minmax\(0, 1fr\) 260px/)
+  assert.ok(1408 - 50 - 184 - 260 - 32 - 18 >= 842, 'preset chaining 15 khóa vừa cột giữa')
 })
 
 test('Studio: container một, hai hoặc ba cột, không đổi thứ tự dữ liệu, canvas, playback và học tập', () => {
@@ -129,15 +140,15 @@ test('Studio: container một, hai hoặc ba cột, không đổi thứ tự d�
   assert.equal(value('.visualizer-workspace', 'grid-template-columns'), 'minmax(0, 1fr)')
   assert.equal(value('.studio-workspace', 'gap'), '16px')
   assert.equal(value('.studio-workspace > .visualizer-heading', 'grid-column'), '1 / -1')
-  assert.match(css, /@container visualizer \(min-width: 760px\)\s*\{\s*\.visualizer-workspace\.studio-workspace\s*\{\s*grid-template-columns: 184px minmax\(0, 1fr\);\s*\}\s*\.studio-workspace > \.visualizer-panel\s*\{\s*grid-column: 1 \/ -1;/)
-  assert.match(css, /grid-template-columns: minmax\(680px, 1fr\) minmax\(340px, 380px\);\s*\}\s*\.visualizer-workspace\.studio-workspace\s*\{\s*grid-template-columns: 184px minmax\(0, 1fr\) minmax\(260px, 28%\);\s*\}\s*\.studio-workspace > \.visualizer-panel\s*\{\s*grid-column: auto;/)
+  assert.match(css, /@container visualizer \(min-width: 760px\)\s*\{\s*\.visualizer-workspace\.studio-workspace\s*\{\s*grid-template-columns: 184px minmax\(0, 1fr\);\s*\}\s*\.studio-workspace > :is\(\.visualizer-panel, \.studio-notes\)\s*\{\s*grid-column: 1 \/ -1;/)
+  assert.match(css, /@container visualizer \(min-width: 1094px\)\s*\{\s*\.visualizer-workspace\.studio-workspace\s*\{\s*grid-template-columns: 184px minmax\(0, 1fr\) minmax\(260px, 28%\);\s*\}\s*\.studio-workspace > :is\(\.visualizer-panel, \.studio-notes\)\s*\{\s*grid-column: auto;/)
   assert.ok(760 - 50 - 184 - 16 >= 500)
   assert.ok(1094 - 50 - 184 - (1094 - 50) * 0.28 - 2 * 16 >= 530)
   const w = new Window()
   try {
     w.document.body.innerHTML = html
     assert.deepEqual([...w.document.querySelectorAll('.studio-workspace')].map(n => n.closest('section').id),
-      ['sorting-section', 'search-section'])
+      ['sorting', 'search', 'array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph'].map(id => id + '-section'))
     for (const [id, canvas, controls, run, slider] of [
       ['sorting', '#array-bars', ['#array-size', '#start-button'], '#run-sort', '#sort-step-slider'],
       ['search', '#search-array', ['#search-target', '#search-algorithm', '#search-new-array', '#search-compare'], '#search-run', '#search-step-slider'],
@@ -169,7 +180,15 @@ test('v2-3c: CSS thích ứng chỉ áp năm màn, legacy giữ nguyên wrapper'
   try {
     w.document.body.innerHTML = html
     assert.deepEqual([...w.document.querySelectorAll('.adaptive-visualizer')].map(n => n.id), Object.keys(hashes).map(id => id + '-section'))
-    for (const id of ['array', 'stack', 'queue', 'linked-list']) assert.ok(w.document.querySelector('#' + id + '-section .visualizer-workspace') === null)
+    for (const id of ['array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'linked-list']) {
+      const workspace = w.document.querySelector('#' + id + '-section.studio-section .visualizer-workspace')
+      assert.ok(workspace !== null, id)
+      const [controls, content, notes] = workspace.children
+      assert.equal(workspace.children.length, 3, id)
+      assert.ok(controls.matches('.studio-input') && controls.querySelector('button') !== null, id)
+      assert.ok(content.matches('.visualizer-stage') && content.querySelector('[role="status"]') !== null, id)
+      assert.ok(notes.matches('.studio-notes') && notes.textContent.trim().length > 0, id)
+    }
     for (const id of Object.keys(hashes)) {
       assert.equal(w.document.querySelectorAll('#' + id + '-section .visualizer-stage').length, 1)
       assert.equal(w.document.querySelectorAll('#' + id + '-section .visualizer-panel').length, 1)
