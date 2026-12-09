@@ -4,17 +4,16 @@ AlgoVision là website giáo dục trực quan hóa cấu trúc dữ liệu và 
 
 ## Kiến trúc và tài liệu
 
-- Đi theo luồng hiện có: cấu trúc thuần → sinh bước → bố cục → view/controller → template. Module cũ Array, Stack, Queue, Linked List chưa sinh bước.
-- Mỗi bước tương ứng một thao tác mã giả; dữ liệu trong bước là nguồn cho giao diện. Không đổi framework, không thêm dependency, không viết lại module đang chạy.
-- Đọc [kiến trúc](docs/architecture.md) trước khi sửa module; [roadmap](docs/roadmap.md) trước khi chọn giai đoạn; [backlog](docs/backlog.md) cho việc còn tồn tại; [spec UI](docs/design/spec.md) và [quyết định](docs/design/decisions.md) trước khi sửa UI.
-- Baseline lịch sử và giới hạn bundle đã duyệt: [docs/development-baseline.md](docs/development-baseline.md). Số liệu trong đó là lần đo được ghi nhận, không phải kết quả kiểm tra hiện tại.
+- Tra [kiến trúc](docs/architecture.md) trước khi sửa module và [hợp đồng giao diện](docs/design/current.md) trước khi sửa UI.
+- Kiểm [roadmap](docs/roadmap.md) trước khi chọn giai đoạn. Tra [backlog](docs/backlog.md) cho các gate và việc còn mở, [baseline](docs/development-baseline.md) cho số đo theo SHA.
 - Quy tắc chi tiết: [thuật toán](.agents/rules/algorithms.md), [test](.agents/rules/tests.md), [Windows và PowerShell](.agents/rules/cross-platform.md).
 
 ## Quy tắc sản phẩm và kỹ thuật
 
 - Trả lời bằng tiếng Việt, giải thích lý do kỹ thuật rõ ràng; báo file thay đổi, kết quả kiểm tra thực tế và vấn đề còn tồn tại.
 - Không thêm theo dõi tiến độ cá nhân, lịch sử truy cập hoặc lưu trạng thái học tập. Không dùng số giả: dữ liệu phải thật hoặc ghi rõ “Minh họa”.
-- Big-O và nội dung học thuật phải khớp implementation. Giữ bất biến bước, ID ổn định, snapshot bất biến và giới hạn số bước của generator.
+- Dữ liệu bước là nguồn cho mô phỏng. Mỗi bước tương ứng một thao tác mã giả. Giữ Big-O, nội dung học thuật, ID ổn định, snapshot bất biến và giới hạn số bước.
+- Giữ framework, dependency và các module hiện có.
 - Số test không được giảm; không sửa test để che lỗi. Bugfix dùng TDD; timer dùng scheduler giả thay vì thời gian thực.
 - Ưu tiên: đúng đắn → dễ bảo trì → dễ kiểm thử → UX → trình bày.
 - File văn bản UTF-8 không BOM, LF. Trên PowerShell 5.1 tránh redirect/`Out-File`/`Set-Content` để ghi file; dùng công cụ sửa file hoặc Node.
@@ -29,12 +28,7 @@ AlgoVision là website giáo dục trực quan hóa cấu trúc dữ liệu và 
 
 ## Lệnh dự án
 
-```powershell
-pnpm install --frozen-lockfile  # thiết lập dependencies khi đã được phép; không tự cài để chữa lỗi môi trường
-pnpm test
-pnpm build
-pnpm dev
-```
+Xem [lệnh cài và chạy](README.md#chạy-dự-án) và [lệnh kiểm thử](README.md#kiểm-thử-và-chất-lượng).
 
 Chạy skill `check` để kiểm tra trước khi báo hoàn tất/commit. Không tuyên bố test/build pass nếu chưa chạy và đọc kết quả thật. CI chạy duy nhất job `test (windows-latest)`; kết quả CI chỉ xác nhận sau khi workflow thực tế hoàn tất.
 

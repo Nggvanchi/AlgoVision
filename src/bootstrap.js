@@ -44,7 +44,7 @@ function createErrorView(root, onRetry) {
 
   screen.append(container, button)
 
-  return { screen, container, detail, button }
+  return { screen, detail, button }
 }
 
 // root: phần tử #app. start: khởi động các init* sau khi template đã dựng (main.js truyền bản thật,
