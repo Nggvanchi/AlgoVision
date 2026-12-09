@@ -111,19 +111,12 @@
     <section id="dashboard-section" class="dashboard-section" hidden>
         <div class="dashboard-hero">
             <div class="dashboard-hero-text">
-                <p class="eyebrow">KHÔNG GIAN HỌC TẬP DSA</p>
-                <h2>Nhìn thấy thuật toán chạy từng bước.</h2>
-                <p class="dashboard-description">
-                    Khám phá cách thuật toán hoạt động qua từng bước,
-                    thực hành với dữ liệu trực quan và xây dựng nền tảng
-                    tư duy giải quyết vấn đề.
-                </p>
+                <p class="eyebrow">Phòng thí nghiệm thuật toán · DSA</p>
+                <h2>Nhìn thấy dữ liệu <span>chuyển động.</span></h2>
+                <p class="dashboard-description">Khám phá cách thuật toán hoạt động, từng bước một. Thử dữ liệu của bạn, quan sát sự thay đổi và hiểu bản chất đằng sau mã nguồn.</p>
                 <div class="dashboard-actions">
-                    <button type="button" class="dashboard-primary-button" data-dashboard-target="algorithms">
-                        <span>Xem thư viện</span>
-                        <span aria-hidden="true">→</span>
-                    </button>
-                    <button type="button" class="dashboard-outline-button" data-dashboard-open="sorting:bubble">Mở trực quan hóa</button>
+                    <button type="button" class="dashboard-primary-button" data-dashboard-target="algorithms">Khám phá thư viện</button>
+                    <button type="button" class="dashboard-outline-button" data-dashboard-open="sorting:bubble">Mở Bubble Sort</button>
                 </div>
             </div>
 
@@ -132,24 +125,137 @@
                     <span>Bubble Sort · Bước 3/31</span>
                     <span class="dashboard-demo-badge">Minh họa</span>
                 </figcaption>
-                <svg class="dashboard-demo-chart" viewBox="0 0 240 130" role="img" aria-label="Minh họa Bubble Sort, bước 3 trên 31: mảng 3, 5, 8, 1, 6, 2; hai cột đầu vừa đổi chỗ.">
+                <svg class="dashboard-demo-chart" viewBox="0 0 450 300" role="img" aria-label="Minh họa Bubble Sort, bước 3 trên 31: mảng 3, 5, 8, 1, 6, 2; hai cột đầu vừa đổi chỗ.">
+                    <defs>
+                        <linearGradient id="dashboard-bar-violet" x2="0" y2="100%">
+                            <stop stop-color="#b6a2ff"/>
+                            <stop offset="1" stop-color="#5a4cd4"/>
+                        </linearGradient>
+                        <linearGradient id="dashboard-bar-gold" x2="0" y2="100%">
+                            <stop stop-color="#ffe6aa"/>
+                            <stop offset="1" stop-color="#d49a30"/>
+                        </linearGradient>
+                        <radialGradient id="dashboard-chart-aura">
+                            <stop stop-color="#b6a2ff" stop-opacity=".32"/>
+                            <stop offset="1" stop-color="#b6a2ff" stop-opacity="0"/>
+                        </radialGradient>
+                        <pattern id="dashboard-chart-grid" width="20" height="16" patternUnits="userSpaceOnUse">
+                            <path d="M0 16V0H20" fill="none" stroke="var(--av-border)" stroke-width="1"/>
+                        </pattern>
+                        <clipPath id="dashboard-boundary-1" clipPathUnits="userSpaceOnUse">
+                            <rect x="47" y="165" width="50" height="69" rx="9"/>
+                        </clipPath>
+                        <clipPath id="dashboard-boundary-2" clipPathUnits="userSpaceOnUse">
+                            <rect x="107" y="127" width="50" height="107" rx="9"/>
+                        </clipPath>
+                        <clipPath id="dashboard-boundary-3" clipPathUnits="userSpaceOnUse">
+                            <rect x="167" y="70" width="50" height="164" rx="9"/>
+                        </clipPath>
+                        <clipPath id="dashboard-boundary-4" clipPathUnits="userSpaceOnUse">
+                            <rect x="227" y="203" width="50" height="31" rx="9"/>
+                        </clipPath>
+                        <clipPath id="dashboard-boundary-5" clipPathUnits="userSpaceOnUse">
+                            <rect x="287" y="108" width="50" height="126" rx="9"/>
+                        </clipPath>
+                        <clipPath id="dashboard-boundary-6" clipPathUnits="userSpaceOnUse">
+                            <rect x="347" y="184" width="50" height="50" rx="9"/>
+                        </clipPath>
+                    </defs>
+                    <g aria-hidden="true" class="dashboard-demo-plane">
+                        <ellipse cx="225" cy="153" rx="214" ry="134" fill="url(#dashboard-chart-aura)"/>
+                        <ellipse cx="225" cy="146" rx="197" ry="72" transform="rotate(-13 225 146)" fill="none" stroke="var(--av-accent)" stroke-opacity=".35"/>
+                        <path d="M24 237h380l30-30H54Z" fill="var(--av-surface-2)" stroke="var(--av-border)"/>
+                        <path d="M24 237h380l30-30H54Z" fill="url(#dashboard-chart-grid)"/>
+                    </g>
                     <g class="dashboard-demo-bars">
-                        <rect class="demo-bar is-swapped" x="10" y="67" width="28" height="33" rx="4"/>
-                        <rect class="demo-bar is-swapped" x="50" y="45" width="28" height="55" rx="4"/>
-                        <rect class="demo-bar" x="90" y="12" width="28" height="88" rx="4"/>
-                        <rect class="demo-bar" x="130" y="89" width="28" height="11" rx="4"/>
-                        <rect class="demo-bar" x="170" y="34" width="28" height="66" rx="4"/>
-                        <rect class="demo-bar" x="210" y="78" width="28" height="22" rx="4"/>
+                        <g class="dashboard-demo-column">
+                            <path class="demo-bar-side" d="M91 171l14-10v57l-14 10Z" fill="#9b632e"/>
+                            <path class="demo-bar-top" d="M53 171l14-10h38l-14 10Z" fill="#fff1c5"/>
+                            <g class="demo-boundary" aria-hidden="true">
+                                <g clip-path="url(#dashboard-boundary-1)">
+                                    <rect class="demo-boundary-backdrop" width="450" height="300"/>
+                                    <path class="demo-boundary-top" d="M53 171l14-10h38l-14 10Z"/>
+                                    <path class="demo-boundary-side" d="M91 171l14-10v57l-14 10Z"/>
+                                </g>
+                                <rect class="demo-boundary-inner" x="50" y="168" width="44" height="63" rx="6"/>
+                            </g>
+                            <rect class="demo-bar is-swapped" x="53" y="171" width="38" height="57" rx="3" fill="url(#dashboard-bar-gold)"/>
+                        </g>
+                        <g class="dashboard-demo-column">
+                            <path class="demo-bar-side" d="M151 133l14-10v95l-14 10Z" fill="#9b632e"/>
+                            <path class="demo-bar-top" d="M113 133l14-10h38l-14 10Z" fill="#fff1c5"/>
+                            <g class="demo-boundary" aria-hidden="true">
+                                <g clip-path="url(#dashboard-boundary-2)">
+                                    <rect class="demo-boundary-backdrop" width="450" height="300"/>
+                                    <path class="demo-boundary-top" d="M113 133l14-10h38l-14 10Z"/>
+                                    <path class="demo-boundary-side" d="M151 133l14-10v95l-14 10Z"/>
+                                </g>
+                                <rect class="demo-boundary-inner" x="110" y="130" width="44" height="101" rx="6"/>
+                            </g>
+                            <rect class="demo-bar is-swapped" x="113" y="133" width="38" height="95" rx="3" fill="url(#dashboard-bar-gold)"/>
+                        </g>
+                        <g class="dashboard-demo-column">
+                            <path class="demo-bar-side" d="M211 76l14-10v152l-14 10Z" fill="#4943a9"/>
+                            <path class="demo-bar-top" d="M173 76l14-10h38l-14 10Z" fill="#d9cbff"/>
+                            <g class="demo-boundary" aria-hidden="true">
+                                <g clip-path="url(#dashboard-boundary-3)">
+                                    <rect class="demo-boundary-backdrop" width="450" height="300"/>
+                                    <path class="demo-boundary-top" d="M173 76l14-10h38l-14 10Z"/>
+                                    <path class="demo-boundary-side" d="M211 76l14-10v152l-14 10Z"/>
+                                </g>
+                                <rect class="demo-boundary-inner" x="170" y="73" width="44" height="158" rx="6"/>
+                            </g>
+                            <rect class="demo-bar" x="173" y="76" width="38" height="152" rx="3" fill="url(#dashboard-bar-violet)"/>
+                        </g>
+                        <g class="dashboard-demo-column">
+                            <path class="demo-bar-side" d="M271 209l14-10v19l-14 10Z" fill="#4943a9"/>
+                            <path class="demo-bar-top" d="M233 209l14-10h38l-14 10Z" fill="#d9cbff"/>
+                            <g class="demo-boundary" aria-hidden="true">
+                                <g clip-path="url(#dashboard-boundary-4)">
+                                    <rect class="demo-boundary-backdrop" width="450" height="300"/>
+                                    <path class="demo-boundary-top" d="M233 209l14-10h38l-14 10Z"/>
+                                    <path class="demo-boundary-side" d="M271 209l14-10v19l-14 10Z"/>
+                                </g>
+                                <rect class="demo-boundary-inner" x="230" y="206" width="44" height="25" rx="6"/>
+                            </g>
+                            <rect class="demo-bar" x="233" y="209" width="38" height="19" rx="3" fill="url(#dashboard-bar-violet)"/>
+                        </g>
+                        <g class="dashboard-demo-column">
+                            <path class="demo-bar-side" d="M331 114l14-10v114l-14 10Z" fill="#4943a9"/>
+                            <path class="demo-bar-top" d="M293 114l14-10h38l-14 10Z" fill="#d9cbff"/>
+                            <g class="demo-boundary" aria-hidden="true">
+                                <g clip-path="url(#dashboard-boundary-5)">
+                                    <rect class="demo-boundary-backdrop" width="450" height="300"/>
+                                    <path class="demo-boundary-top" d="M293 114l14-10h38l-14 10Z"/>
+                                    <path class="demo-boundary-side" d="M331 114l14-10v114l-14 10Z"/>
+                                </g>
+                                <rect class="demo-boundary-inner" x="290" y="111" width="44" height="120" rx="6"/>
+                            </g>
+                            <rect class="demo-bar" x="293" y="114" width="38" height="114" rx="3" fill="url(#dashboard-bar-violet)"/>
+                        </g>
+                        <g class="dashboard-demo-column">
+                            <path class="demo-bar-side" d="M391 190l14-10v38l-14 10Z" fill="#4943a9"/>
+                            <path class="demo-bar-top" d="M353 190l14-10h38l-14 10Z" fill="#d9cbff"/>
+                            <g class="demo-boundary" aria-hidden="true">
+                                <g clip-path="url(#dashboard-boundary-6)">
+                                    <rect class="demo-boundary-backdrop" width="450" height="300"/>
+                                    <path class="demo-boundary-top" d="M353 190l14-10h38l-14 10Z"/>
+                                    <path class="demo-boundary-side" d="M391 190l14-10v38l-14 10Z"/>
+                                </g>
+                                <rect class="demo-boundary-inner" x="350" y="187" width="44" height="44" rx="6"/>
+                            </g>
+                            <rect class="demo-bar" x="353" y="190" width="38" height="38" rx="3" fill="url(#dashboard-bar-violet)"/>
+                        </g>
                     </g>
                     <g class="dashboard-demo-text" text-anchor="middle">
-                        <text x="24" y="62">3</text>
-                        <text x="64" y="40">5</text>
-                        <text x="104" y="7">8</text>
-                        <text x="144" y="84">1</text>
-                        <text x="184" y="29">6</text>
-                        <text x="224" y="73">2</text>
-                        <text x="24" y="117">▣</text>
-                        <text x="64" y="117">▣</text>
+                        <text x="72" y="153">3</text>
+                        <text x="132" y="115">5</text>
+                        <text x="192" y="58">8</text>
+                        <text x="252" y="191">1</text>
+                        <text x="312" y="96">6</text>
+                        <text x="372" y="172">2</text>
+                        <text x="72" y="259">▣</text>
+                        <text x="132" y="259">▣</text>
                     </g>
                 </svg>
                 <p class="dashboard-demo-legend">
@@ -163,48 +269,126 @@
         <section class="dashboard-content" aria-labelledby="dashboard-featured-title">
             <div class="section-heading">
                 <div>
-                    <h3 id="dashboard-featured-title">Nội dung nổi bật</h3>
-                    <p>Ba thuật toán nên thử đầu tiên.</p>
+                    <h3 id="dashboard-featured-title">Chọn một không gian học</h3>
+                    <p>Thử giải thuật và cấu trúc dữ liệu qua từng minh họa.</p>
                 </div>
-                <button type="button" class="dashboard-text-link" data-dashboard-target="algorithms">Xem thư viện →</button>
+                <button type="button" class="dashboard-text-link" data-dashboard-target="algorithms">Tất cả chủ đề</button>
             </div>
 
             <div class="dashboard-grid">
-                <button type="button" class="dashboard-card" data-dashboard-open="sorting:bubble">
-                    <span class="card-top">
-                        <span class="difficulty easy"><span class="visually-hidden">Độ khó: </span><span class="difficulty-symbol" aria-hidden="true">●</span> CƠ BẢN</span>
-                        <span class="dashboard-card-kind">Sắp xếp</span>
+                <button type="button" class="dashboard-card bento-sorting" data-dashboard-open="sorting:bubble">
+                    <span class="bento-copy">
+                        <span class="card-top">
+                            <span class="difficulty easy"><span class="visually-hidden">Độ khó: </span><span class="difficulty-symbol" aria-hidden="true">●</span> CƠ BẢN</span>
+                            <span class="dashboard-card-kind">Sắp xếp</span>
+                        </span>
+                        <span class="dashboard-card-title">Bubble Sort</span>
+                        <span class="dashboard-card-description">So sánh các phần tử liền kề và đổi chỗ khi cần thiết.</span>
+                        <span class="card-footer">
+                            <span class="card-metric"><span>Thời gian (xấu nhất)</span><code>O(n²)</code></span>
+                            <span class="card-metric"><span>Bộ nhớ</span><code>O(1)</code></span>
+                        </span>
                     </span>
-                    <span class="dashboard-card-title">Bubble Sort</span>
-                    <span class="dashboard-card-description">So sánh các phần tử liền kề và đổi chỗ khi cần thiết.</span>
-                    <span class="card-footer">
-                        <span class="card-metric"><span>Thời gian (xấu nhất)</span><code>O(n²)</code></span>
-                        <span class="card-metric"><span>Bộ nhớ</span><code>O(1)</code></span>
+                    <span class="bento-art">
+                        <svg class="bento-diagram" viewBox="0 0 150 92" aria-hidden="true" focusable="false">
+                            <g class="bento-fill" stroke="currentColor" stroke-width="2">
+                                <rect x="7" y="62" width="16" height="24" rx="3" stroke-dasharray="3 2"/>
+                                <rect x="31" y="46" width="16" height="40" rx="3" stroke-dasharray="3 2"/>
+                                <rect x="55" y="22" width="16" height="64" rx="3"/>
+                                <rect x="79" y="78" width="16" height="8" rx="3"/>
+                                <rect x="103" y="38" width="16" height="48" rx="3"/>
+                                <rect x="127" y="70" width="16" height="16" rx="3"/>
+                            </g>
+                            <text x="15" y="57">3</text><text x="39" y="41">5</text><text x="63" y="17">8</text>
+                            <text x="87" y="73">1</text><text x="111" y="33">6</text><text x="135" y="65">2</text>
+                        </svg>
+                        <span class="bento-caption">Minh họa bước 3/31: [3, 5, 8, 1, 6, 2]. Viền đứt: hai vị trí vừa đổi chỗ.</span>
                     </span>
                 </button>
 
-                <button type="button" class="dashboard-card" data-dashboard-open="searching:binary">
-                    <span class="card-top">
-                        <span class="difficulty medium"><span class="visually-hidden">Độ khó: </span><span class="difficulty-symbol" aria-hidden="true">◐</span> TRUNG BÌNH</span>
-                        <span class="dashboard-card-kind">Tìm kiếm</span>
+                <button type="button" class="dashboard-card bento-graph" data-dashboard-open="structure:graph:bfs">
+                    <span class="bento-copy">
+                        <span class="card-top">
+                            <span class="dashboard-card-kind">Đồ thị</span>
+                        </span>
+                        <span class="dashboard-card-title">Duyệt đồ thị BFS</span>
+                        <span class="dashboard-card-description">Duyệt theo từng lớp từ đỉnh nguồn bằng hàng đợi, tìm đường đi ngắn nhất theo số cạnh trên đồ thị không trọng số.</span>
+                        <span class="card-footer">
+                            <span class="card-metric"><span>Thời gian (danh sách kề)</span><code>O(V + E)</code></span>
+                            <span class="card-metric"><span>Bộ nhớ</span><code>O(V)</code></span>
+                        </span>
                     </span>
-                    <span class="dashboard-card-title">Binary Search</span>
-                    <span class="dashboard-card-description">Chia đôi phạm vi tìm kiếm trên mảng đã được sắp xếp.</span>
-                    <span class="card-footer">
-                        <span class="card-metric"><span>Thời gian (xấu nhất)</span><code>O(log n)</code></span>
-                        <span class="card-metric"><span>Bộ nhớ</span><code>O(1)</code></span>
+                    <span class="bento-art">
+                        <svg class="bento-diagram" viewBox="0 0 120 82" aria-hidden="true" focusable="false">
+                            <g stroke="currentColor" stroke-width="2">
+                                <line x1="20" y1="32" x2="60" y2="16"/><line x1="60" y1="16" x2="100" y2="32"/>
+                                <line x1="20" y1="32" x2="60" y2="66"/><line x1="60" y1="16" x2="60" y2="66"/>
+                                <line x1="100" y1="32" x2="60" y2="66"/>
+                            </g>
+                            <g class="bento-fill" stroke="currentColor" stroke-width="2">
+                                <circle cx="20" cy="32" r="12"/><circle cx="60" cy="16" r="12"/>
+                                <circle cx="100" cy="32" r="12"/><circle cx="60" cy="66" r="12"/>
+                            </g>
+                            <text x="20" y="36">A</text><text x="60" y="20">B</text><text x="100" y="36">C</text><text x="60" y="70">D</text>
+                        </svg>
+                        <span class="bento-caption">Minh họa đồ thị vô hướng: A–B, B–C, A–D, B–D, C–D.</span>
                     </span>
                 </button>
 
-                <button type="button" class="dashboard-card" data-dashboard-open="structure:graph:bfs">
-                    <span class="card-top">
-                        <span class="dashboard-card-kind">Đồ thị</span>
+                <button type="button" class="dashboard-card bento-linear" data-dashboard-open="structure:array">
+                    <span class="bento-copy">
+                        <span class="dashboard-card-kind">Cấu trúc tuyến tính</span>
+                        <span class="dashboard-card-title">Array (Legacy)</span>
+                        <span class="dashboard-card-description">Đọc giá trị theo chỉ số và quan sát cách phần tử dịch chuyển khi chèn hoặc xóa.</span>
                     </span>
-                    <span class="dashboard-card-title">Duyệt đồ thị BFS</span>
-                    <span class="dashboard-card-description">Duyệt theo từng lớp từ đỉnh nguồn bằng hàng đợi, tìm khoảng cách ngắn nhất theo số cạnh.</span>
-                    <span class="card-footer">
-                        <span class="card-metric"><span>Thời gian (danh sách kề)</span><code>O(V + E)</code></span>
-                        <span class="card-metric"><span>Bộ nhớ</span><code>O(V)</code></span>
+                    <span class="bento-art">
+                        <svg class="bento-diagram" viewBox="0 0 144 44" aria-hidden="true" focusable="false">
+                            <g class="bento-fill" stroke="currentColor" stroke-width="2">
+                                <rect x="5" y="8" width="30" height="28" rx="4"/><rect x="40" y="8" width="30" height="28" rx="4"/>
+                                <rect x="75" y="8" width="30" height="28" rx="4"/><rect x="110" y="8" width="30" height="28" rx="4"/>
+                            </g>
+                            <text x="20" y="26">10</text><text x="55" y="26">20</text><text x="90" y="26">30</text><text x="125" y="26">40</text>
+                        </svg>
+                        <span class="bento-caption">Minh họa mảng [10, 20, 30, 40].</span>
+                    </span>
+                </button>
+
+                <button type="button" class="dashboard-card bento-bst" data-dashboard-open="structure:bst">
+                    <span class="bento-copy">
+                        <span class="dashboard-card-kind">Cây tìm kiếm</span>
+                        <span class="dashboard-card-title">Binary Search Tree</span>
+                        <span class="dashboard-card-description">So sánh với nút hiện tại để chọn nhánh trái hoặc phải khi tìm một khóa.</span>
+                    </span>
+                    <span class="bento-art">
+                        <svg class="bento-diagram" viewBox="0 0 120 82" aria-hidden="true" focusable="false">
+                            <g stroke="currentColor" stroke-width="2">
+                                <line x1="60" y1="18" x2="25" y2="62"/><line x1="60" y1="18" x2="95" y2="62"/>
+                            </g>
+                            <g class="bento-fill" stroke="currentColor" stroke-width="2">
+                                <circle cx="60" cy="18" r="14"/><circle cx="25" cy="62" r="14"/><circle cx="95" cy="62" r="14"/>
+                            </g>
+                            <text x="60" y="22">50</text><text x="25" y="66">30</text><text x="95" y="66">70</text>
+                        </svg>
+                        <span class="bento-caption">Minh họa gốc 50, trái 30, phải 70.</span>
+                    </span>
+                </button>
+
+                <button type="button" class="dashboard-card bento-hash" data-dashboard-open="structure:hash-table">
+                    <span class="bento-copy">
+                        <span class="dashboard-card-kind">Bảng băm</span>
+                        <span class="dashboard-card-title">Hash Table</span>
+                        <span class="dashboard-card-description">Với h(k) = k mod 5, hai khóa 7 và 12 về cùng ô; nối chuỗi để giữ cả hai.</span>
+                    </span>
+                    <span class="bento-art">
+                        <svg class="bento-diagram" viewBox="0 0 144 48" aria-hidden="true" focusable="false">
+                            <path d="M36 24h18m-4-4 4 4-4 4m42-4h18m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/>
+                            <g class="bento-fill" stroke="currentColor" stroke-width="2">
+                                <rect x="4" y="8" width="32" height="32" rx="4"/><rect x="60" y="8" width="32" height="32" rx="4"/>
+                                <rect x="112" y="8" width="28" height="32" rx="4"/>
+                            </g>
+                            <text x="20" y="28">2</text><text x="76" y="28">7</text><text x="126" y="28">12</text>
+                        </svg>
+                        <span class="bento-caption">Minh họa ô 2 chứa chuỗi 7 → 12.</span>
                     </span>
                 </button>
             </div>
@@ -236,6 +420,18 @@
                     </ul>
                 </div>
             </div>
+            <button type="button" class="dashboard-binary" data-dashboard-open="searching:binary">
+                <span class="card-top">
+                    <span class="difficulty medium"><span class="visually-hidden">Độ khó: </span><span class="difficulty-symbol" aria-hidden="true">◐</span> TRUNG BÌNH</span>
+                    <span class="dashboard-card-kind">Tìm kiếm</span>
+                </span>
+                <span class="dashboard-card-title">Binary Search</span>
+                <span class="dashboard-card-description">Chia đôi phạm vi tìm kiếm trên mảng đã được sắp xếp.</span>
+                <span class="card-footer">
+                    <span class="card-metric"><span>Thời gian (xấu nhất)</span><code>O(log n)</code></span>
+                    <span class="card-metric"><span>Bộ nhớ</span><code>O(1)</code></span>
+                </span>
+            </button>
         </section>
     </section>
 

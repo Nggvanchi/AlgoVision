@@ -69,13 +69,15 @@ test('giữ bốn font face tự host, fallback và mười nơi dùng mono', ()
 })
 
 test('body 16px có line-height 1.65 và các đoạn compact giữ ngoại lệ', () => {
-  for (const selector of ['.dashboard-description', '.page-description', '.learning-heading p', '.learning-block p']) {
+  for (const selector of ['.page-description', '.learning-heading p', '.learning-block p']) {
     size(selector, '16px')
     assert.equal(value(selector, 'line-height'), '1.65', `${selector} line-height`)
   }
   size(':where(.adaptive-visualizer) .visualizer-placeholder p', '14px')
   assert.equal(value(':where(.adaptive-visualizer) .visualizer-placeholder p', 'line-height'), '1.8')
   size('.array-operation-card p', '14px')
+  size('.dashboard-description', '15px')
+  assert.equal(value('.dashboard-description', 'line-height'), '1.65')
 })
 
 test('control chính dùng cỡ 14px, vẫn có vùng chạm và focus', () => {
@@ -115,9 +117,11 @@ test('heading, nhãn và metadata dùng đúng cấp typography', () => {
 })
 
 test('hero, tiêu đề trang và section theo đúng các ngưỡng shell', () => {
-  size('.dashboard-hero h2', '34px')
-  size('.dashboard-hero h2', '28px', tablet)
-  size('.dashboard-hero h2', '24px', mobile)
+  size('.dashboard-hero h2', 'clamp(30px, 4.4vw, 55px)')
+  size('.dashboard-hero h2', 'clamp(30px, 8vw, 44px)', mobile)
+  assert.equal(value('.dashboard-hero h2', 'font-weight'), '800')
+  assert.equal(value('.dashboard-hero h2', 'line-height'), '1.13')
+  assert.equal(value('.dashboard-hero h2', 'letter-spacing'), '-.055em')
   size('.page-heading h2', '28px')
   size('.page-heading h2', '24px', tablet)
   size('.page-heading h2', '24px', mobile)
@@ -142,9 +146,10 @@ test('giữ cỡ giá trị kỹ thuật và geometry của các visualizer', ()
   assert.equal(value('.queue-cell', 'flex'), '0 0 88px')
 })
 
-test('chỉ text demo, marker cố định và nhãn kỹ thuật của Graph được dưới 12px', () => {
+test('chỉ marker cố định và nhãn kỹ thuật của Graph được dưới 12px', () => {
+  size('.dashboard-demo-text', '18px')
   const allowed = [
-    ['.dashboard-demo-text', '9px'], ['.search-cell-marker', '10px'],
+    ['.search-cell-marker', '10px'],
     ['.bst-node-height', '10px'], ['.graph-entry-marker', '10px'],
     ['.graph-bfs-queue-tag', '11px'], ['.graph-dfs-stack-time', '11px'], ['.graph-dfs-stack-tag', '11px'],
   ]
