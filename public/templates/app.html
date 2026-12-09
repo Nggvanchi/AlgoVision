@@ -2624,11 +2624,13 @@
     </section>
 
     <dialog id="global-search" aria-labelledby="global-search-title">
-        <p id="global-search-title"><strong>Tìm chủ đề</strong></p>
+        <div class="global-search-head">
+            <p id="global-search-title"><strong>Tìm chủ đề</strong></p>
+            <button type="button" class="dashboard-chip" id="global-search-close">Đóng</button>
+        </div>
         <input id="global-search-query" class="library-search-input" inputmode="search" aria-labelledby="global-search-title" placeholder="Nhập tên chủ đề…" autocomplete="off">
         <p role="status"></p>
         <div id="global-search-results"></div>
-        <button type="button" class="dashboard-chip" id="global-search-close">Đóng</button>
     </dialog>
 
     <footer class="page-footer">
