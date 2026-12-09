@@ -19,8 +19,11 @@ const resolve = (color) => {
 }
 
 test('v2-3a: toolbar tự xuống hàng, input/select co được trong khung hẹp', () => {
-  assert.equal(value('.array-toolbar', 'flex-wrap'), 'wrap', 'toolbar Sorting phải tự xuống hàng')
-  assert.equal(value('.search-toolbar', 'align-items'), 'center')
+  for (const toolbar of ['.array-toolbar', '.search-toolbar']) {
+    assert.equal(value(toolbar, 'display'), 'grid', 'control Studio xếp theo hàng riêng')
+    assert.equal(value(toolbar, 'min-width'), '0', 'cột dữ liệu phải co được')
+    assert.equal(value(toolbar, 'grid-template-columns'), undefined, 'giữ một track ngầm, không ép thêm cột')
+  }
   assert.equal(value('#search-algorithm', 'max-width'), '100%', 'select Searching không vượt khung')
   assert.equal(value('.search-toolbar input', 'background'), 'var(--panel)')
   assert.equal(value('.search-toolbar input', 'color'), 'var(--text)')

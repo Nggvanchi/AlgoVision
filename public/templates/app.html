@@ -760,8 +760,7 @@
         data-back-to-sorting-algorithms>
         ← Quay lại danh sách thuật toán
     </button>
-    <div class="visualizer-placeholder visualizer-workspace">
-        <div class="visualizer-stage">
+    <div class="visualizer-placeholder visualizer-workspace studio-workspace">
         <div class="visualizer-heading">
         <div>
             <h2 id="visualizer-title">Mảng dữ liệu</h2>
@@ -773,7 +772,7 @@
         <span class="array-count" id="array-count">12 phần tử</span>
         </div>
 
-        <div class="array-toolbar">
+        <div class="array-toolbar studio-input" role="group" aria-label="Dữ liệu và thao tác">
         <label class="size-control" for="array-size">
             Số phần tử
             <select id="array-size">
@@ -791,6 +790,7 @@
         </button>
         </div>
 
+        <div class="visualizer-stage">
         <div class="array-bars" id="array-bars" role="img" aria-label="Biểu đồ các giá trị trong mảng"></div>
 
         <div class="search-legend sort-legend" id="sort-legend">
@@ -820,6 +820,7 @@
             <span class="insertion-key-note">Giá trị này được giữ riêng và chỉ được ghi vào mảng ở bước chèn.</span>
         </p>
 
+        <div class="studio-playback" role="group" aria-label="Điều khiển mô phỏng">
         <div class="simulation-controls">
         <button class="control-button" id="reset-sort" type="button">
             Đặt lại
@@ -855,6 +856,8 @@
             <label class="speed-option"><input type="radio" name="sort-speed" value="2" /><span>2×</span></label>
             <label class="speed-option"><input type="radio" name="sort-speed" value="4" /><span>4×</span></label>
         </div>
+        </div>
+
         </div>
 
         <div class="simulation-stats">
@@ -991,9 +994,8 @@
         <span class="visualizer-tag" id="search-complexity">O(n)</span>
     </div>
 
-    <div class="visualizer-placeholder visualizer-workspace">
-        <div class="visualizer-stage">
-        <div class="search-toolbar">
+    <div class="visualizer-placeholder visualizer-workspace studio-workspace">
+        <div class="search-toolbar studio-input" role="group" aria-label="Dữ liệu và thao tác">
         <label for="search-target">Giá trị cần tìm</label>
         <input
             id="search-target"
@@ -1010,47 +1012,12 @@
         <button class="primary-button" id="search-new-array" type="button">
             Tạo mảng mới
         </button>
-        <button class="primary-button" id="search-compare" type="button">
+        <button class="primary-button" id="search-compare" type="button" aria-controls="search-comparison">
             So sánh thuật toán
         </button>
         </div>
 
-        <div class="step-tools" data-step-tools>
-        <div class="step-slider">
-            <label for="search-step-slider">Bước</label>
-            <input type="range" id="search-step-slider" min="0" max="0" value="0" step="1" disabled data-step-slider />
-            <span class="step-label" data-step-label aria-hidden="true">Bước 0/0</span>
-        </div>
-        <div class="speed-group" role="radiogroup" aria-label="Tốc độ">
-            <label class="speed-option"><input type="radio" name="search-speed" value="0.5" /><span>0,5×</span></label>
-            <label class="speed-option"><input type="radio" name="search-speed" value="1" checked /><span>1×</span></label>
-            <label class="speed-option"><input type="radio" name="search-speed" value="2" /><span>2×</span></label>
-            <label class="speed-option"><input type="radio" name="search-speed" value="4" /><span>4×</span></label>
-        </div>
-        </div>
-
-        <div id="search-comparison" class="search-comparison" hidden>
-        <h3>Kết quả so sánh</h3>
-        <p data-compare-cost-note>Chỉ đếm số lần xét phần tử; không tính thời gian, copy hay sắp xếp. Linear dùng mảng hiện tại; Binary dùng bản đã sắp xếp. Khi đang chọn Binary, mảng hiện tại cũng đã được sắp xếp.</p>
-        <div id="comparison-array" role="group" aria-label="Mảng đã sắp xếp dùng để so sánh hai thuật toán" tabindex="0"></div>
-
-        <div class="comparison-grid">
-            <div class="comparison-card">
-            <h4>Linear Search</h4>
-            <p>Số lần so sánh: <strong id="linear-comparisons">0</strong></p>
-            <p>Vị trí tìm thấy: <strong id="linear-position">Chưa có</strong></p>
-            </div>
-
-            <div class="comparison-card">
-            <h4>Binary Search</h4>
-            <p>Số lần so sánh: <strong id="binary-comparisons">0</strong></p>
-            <p>Vị trí tìm thấy: <strong id="binary-position">Chưa có</strong></p>
-            </div>
-        </div>
-
-        <p id="comparison-conclusion"></p>
-        </div>
-
+        <div class="visualizer-stage">
         <div class="search-array" id="search-array"></div>
 
         <div class="search-range-panel" id="search-range-panel" hidden>
@@ -1099,6 +1066,7 @@
             </span>
         </div>
 
+        <div class="studio-playback" role="group" aria-label="Điều khiển mô phỏng">
         <div class="simulation-controls">
         <button class="control-button" id="search-reset" type="button">
             Đặt lại
@@ -1121,9 +1089,46 @@
         </button>
         </div>
 
+        <div class="step-tools" data-step-tools>
+        <div class="step-slider">
+            <label for="search-step-slider">Bước</label>
+            <input type="range" id="search-step-slider" min="0" max="0" value="0" step="1" disabled data-step-slider />
+            <span class="step-label" data-step-label aria-hidden="true">Bước 0/0</span>
+        </div>
+        <div class="speed-group" role="radiogroup" aria-label="Tốc độ">
+            <label class="speed-option"><input type="radio" name="search-speed" value="0.5" /><span>0,5×</span></label>
+            <label class="speed-option"><input type="radio" name="search-speed" value="1" checked /><span>1×</span></label>
+            <label class="speed-option"><input type="radio" name="search-speed" value="2" /><span>2×</span></label>
+            <label class="speed-option"><input type="radio" name="search-speed" value="4" /><span>4×</span></label>
+        </div>
+        </div>
+        </div>
+
         <p class="simulation-message" id="search-message" aria-live="polite">
         Nhập giá trị rồi bắt đầu tìm kiếm.
         </p>
+
+        <div id="search-comparison" class="search-comparison" hidden>
+        <h3>Kết quả so sánh</h3>
+        <p data-compare-cost-note>Chỉ đếm số lần xét phần tử; không tính thời gian, copy hay sắp xếp. Linear dùng mảng hiện tại; Binary dùng bản đã sắp xếp. Khi đang chọn Binary, mảng hiện tại cũng đã được sắp xếp.</p>
+        <div id="comparison-array" role="group" aria-label="Mảng đã sắp xếp dùng để so sánh hai thuật toán" tabindex="0"></div>
+
+        <div class="comparison-grid">
+            <div class="comparison-card">
+            <h4>Linear Search</h4>
+            <p>Số lần so sánh: <strong id="linear-comparisons">0</strong></p>
+            <p>Vị trí tìm thấy: <strong id="linear-position">Chưa có</strong></p>
+            </div>
+
+            <div class="comparison-card">
+            <h4>Binary Search</h4>
+            <p>Số lần so sánh: <strong id="binary-comparisons">0</strong></p>
+            <p>Vị trí tìm thấy: <strong id="binary-position">Chưa có</strong></p>
+            </div>
+        </div>
+
+        <p id="comparison-conclusion"></p>
+        </div>
 
         <div class="simulation-stats search-stats">
         <div class="stat-card">

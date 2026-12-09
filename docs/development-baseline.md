@@ -2,6 +2,10 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## BASE Studio Foundation
+
+RC đã đóng trong phạm vi kỹ thuật và desktop. BASE `29053a6c7cd73154108324b0c1472e5519b8ba6c`, tree `53873df81c72a12d6c414deb5a0f1c704d9ba2f5`. Inventory 284, regression 2623/2623. Raw JS/CSS/WOFF2 156227/64296/73020 B, trần 157000/65000/175000 B. [RC #173](https://github.com/Nggvanchi/AlgoVision/pull/173)
+
 ## BASE UI5-P4
 
 | Hạng mục | Giá trị |

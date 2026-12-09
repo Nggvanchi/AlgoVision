@@ -217,3 +217,23 @@ test('UI5 Searching: viền kép của kết quả và mẫu chú giải dùng c
   assert.match(value('.search-cell.is-eliminated', 'border'), /\bdashed\b/)
   assert.equal(value('.search-cell.is-checked', 'border-style'), 'dashed')
 })
+
+test('Studio: bề mặt dữ liệu và playback giữ tương phản focus, nhãn và viền control', () => {
+  const value = (selector, property) => declarationValues(css, selector, property).at(-1)
+  const focus = value(':focus-visible', 'outline').split(' ').at(-1)
+  const border = value('#search-algorithm', 'border').split(' ').at(-1)
+  for (const surface of ['.studio-input', '.studio-playback']) {
+    const background = value(surface, 'background')
+    assert.equal(background, 'var(--av-surface-2)')
+    for (const scheme of ['light', 'dark']) {
+      const bg = resolve(background, scheme)
+      for (const [paint, ratio] of [[focus, 3], [border, 3], ['var(--av-text-muted)', 4.5]]) {
+        assert.ok(contrastRatio(resolve(paint, scheme), bg) >= ratio, `${surface} ${scheme}: ${paint}`)
+      }
+    }
+  }
+  for (const selector of ['.primary-button', '.control-button', '.size-control select', '.search-toolbar input', '#search-algorithm', '.speed-option span', '.learning-panel-picker select']) {
+    assert.ok(Number.parseFloat(value(selector, 'min-height')) >= 44, selector)
+  }
+  assert.equal(value('.step-slider input[type="range"]', 'height'), '44px')
+})

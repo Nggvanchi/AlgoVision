@@ -3,6 +3,7 @@
 ## Việc còn mở
 
 - UI5 giữ [Prototype Fidelity Contract](roadmap.md#prototype-fidelity-contract-owner-approved). Visual Fidelity NOT VERIFIED. P5c bắt buộc.
+- Studio Preview Smoke cần kiểm ba Sorting, hai Searching, Comparison, 1/2/3 cột, keyboard/focus và Light/Dark/System trên trình duyệt thật. Browser QA Studio NOT VERIFIED.
 - C4 BLOCKED, P2.1 LOCKED, local config BLOCKED. GH PLANNED/DEFERRED.
 - Giữ các residual về browser/viewport, provenance, thiết bị thật, screen reader, zoom, performance, memory, billing và DEP0190 theo hồ sơ dưới đây.
 - Tra [ngân sách và receipt](development-baseline.md#base-ui5-p4) và [mapping học thuật](education/knowledge-mapping.md). Giữ academic acceptance 40/40 OP trong phạm vi cũ và RIGHTS_NOT_VERIFIED.

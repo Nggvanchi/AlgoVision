@@ -3,6 +3,7 @@
 ## Trạng thái và thứ tự triển khai
 
 - UI5-P4 đã được owner nghiệm thu production trong phạm vi Sorting/Searching. Đối chiếu [BASE và số đo](development-baseline.md#base-ui5-p4).
+- RC đã đóng trong phạm vi kỹ thuật và desktop. Studio Foundation là thay đổi bố cục riêng cho Sorting/Searching. [Hợp đồng Studio](design/current.md)
 - P5–P9 tiếp tục theo các mốc UI5 đã duyệt. Visual Fidelity và P5c vẫn là gate. [Việc mở và residual](backlog.md#việc-còn-mở)
 - GH và release giữ chuỗi phụ thuộc C4 → C5 → UI3 acceptance → GH → FC.
 
