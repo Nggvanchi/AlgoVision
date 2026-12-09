@@ -176,8 +176,10 @@ Section Sorting có `id="sorting-section"` (`app.html:203`); navigation và test
   Có hướng: Đỉnh kề chỉ liệt kê đỉnh kề ra; bậc vào tính bằng `inDegree`.
 - Bất biến: `tests/helpers/graph-step-invariants.js` (thêm: `currentEdge` là cạnh có thật, reads không giảm, `directed` không đổi,
   vô hướng đối xứng).
-- `src/graph-layout.js:2-13`: 8 slot cố định trên vòng tròn tâm (150, 150), R = 115, slot k ở góc −90° + 45°·k, đỉnh bán kính 18.
-  Cạnh cắt lùi 18px; u→v và v→u vẽ hai đường cong (điểm điều khiển lệch 12px). Cạnh thẳng cách đỉnh khác ≥ 33px, cạnh cong ≥ 27px.
+- `src/graph-layout.js`: Studio dùng 8 slot bố cục tự do trong viewBox 300 × 300, đỉnh vuông 36 × 36 bo góc. Người dùng có thể kéo
+  hoặc dùng phím mũi tên. Tọa độ nằm ở lớp hiển thị, giữ qua các bước và được đặt lại khi nạp đồ thị khác. Cạnh cắt tại biên hộp đỉnh;
+  u→v và v→u dùng hai đường cong, điểm điều khiển lệch 12 đơn vị. Nhãn 1 ở trung điểm đường vẽ biểu thị một bước đi của đồ thị đơn.
+  Layout tham chiếu hình tròn (R = 115, đỉnh bán kính 18) vẫn có kiểm thử khoảng hở thẳng ≥ 33 và cong ≥ 27.
 - `src/graph.js`: `initGraph(document, { scheduler })` trả `{ loadSteps }` CHỈ DÙNG CHO TEST (nạp bước có đồ thị khác đồ thị đã chốt
   hoặc id lạ); `main.js` không dùng. Sửa đồ thị tức thì, truy vấn từng bước, chốt bằng `steps.at(-1).graph`. Select đỉnh có value là id,
   làm mới sau mỗi lần sửa (đỉnh bị xóa về "chưa chọn"). Đổi loại đồ thị tạo đồ thị rỗng. Đang Run khóa 14 điều khiển.

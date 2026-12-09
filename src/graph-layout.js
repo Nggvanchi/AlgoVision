@@ -1,4 +1,4 @@
-// Layout xếp tròn cho Graph (hàm thuần). Đỉnh đặt theo slot trên 8 vị trí cố định nên thêm/xóa đỉnh
+// Layout thuần. Khi không có bố cục Studio, đỉnh đặt theo slot trên vòng tròn nên thêm/xóa đỉnh
 // không làm đỉnh khác đổi chỗ. Slot k ở góc -90° + 45°·k quanh tâm (150, 150), bán kính quỹ đạo 115.
 // Mọi đỉnh nằm trên một đường tròn nên dây cung giữa hai đỉnh không đi qua đỉnh thứ ba:
 // gần nhất là cạnh slot k – k+2, cách đỉnh k+1 khoảng R(1 − cos 45°) ≈ 33,7px > bán kính đỉnh 18px.
@@ -15,11 +15,19 @@ export const GRAPH_LAYOUT = {
   slotCount: 8,
 }
 
+// Sân khấu Studio: các slot ổn định, theo bố cục tự do của mẫu R4.
+const studioSlots = [[47, 61], [147, 39], [85, 164], [187, 115], [52, 253], [176, 243], [266, 182], [257, 46]]
+
 const round = (value) => Number(value.toFixed(1))
 
-function slotPosition(slot) {
+function slotPosition(slot, studio) {
   if (!Number.isInteger(slot) || slot < 0 || slot >= GRAPH_LAYOUT.slotCount) {
     throw new RangeError(`Slot ${slot} nằm ngoài ${GRAPH_LAYOUT.slotCount} vị trí của layout.`)
+  }
+
+  if (studio) {
+    const [x, y] = studioSlots[slot]
+    return { x, y }
   }
 
   const angle = (-90 + (360 / GRAPH_LAYOUT.slotCount) * slot) * (Math.PI / 180)
@@ -30,24 +38,24 @@ function slotPosition(slot) {
 }
 
 // Điểm cách `from` một đoạn `length` theo hướng tới `toward`.
-function pointToward(from, toward, length) {
+function pointToward(from, toward, length, square) {
   const dx = toward.x - from.x
   const dy = toward.y - from.y
-  const norm = Math.hypot(dx, dy)
+  const norm = (square ? Math.max(Math.abs(dx), Math.abs(dy)) : Math.hypot(dx, dy)) || 1
   return { x: round(from.x + (dx / norm) * length), y: round(from.y + (dy / norm) * length) }
 }
 
 function curveControl(start, end) {
   const dx = end.x - start.x
   const dy = end.y - start.y
-  const norm = Math.hypot(dx, dy)
+  const norm = Math.hypot(dx, dy) || 1
   return {
     x: round((start.x + end.x) / 2 + (dy / norm) * GRAPH_LAYOUT.curveOffset),
     y: round((start.y + end.y) / 2 - (dx / norm) * GRAPH_LAYOUT.curveOffset),
   }
 }
 
-function layoutEdge(graph, positions, from, to) {
+function layoutEdge(graph, positions, from, to, square) {
   const start = positions[from]
   const end = positions[to]
   const curved = graph.directed && graph.adjacency[to].includes(from)
@@ -59,8 +67,8 @@ function layoutEdge(graph, positions, from, to) {
     to,
     arrow: graph.directed,
     control,
-    start: pointToward(start, control ?? end, radius),
-    end: pointToward(end, control ?? start, radius),
+    start: pointToward(start, control ?? end, radius, square),
+    end: pointToward(end, control ?? start, radius, square),
   }
 }
 
@@ -73,9 +81,10 @@ function edgePairs(graph) {
       .map((to) => [vertex.id, to]))
 }
 
-export function layoutGraph(graph) {
+export function layoutGraph(graph, moved) {
+  const studio = moved !== undefined
   const positions = Object.fromEntries(
-    Object.values(graph.vertices).map((vertex) => [vertex.id, slotPosition(vertex.slot)]),
+    Object.values(graph.vertices).map((vertex) => [vertex.id, moved?.get(vertex.id) ?? slotPosition(vertex.slot, studio)]),
   )
 
   return {
@@ -83,6 +92,6 @@ export function layoutGraph(graph) {
     height: GRAPH_LAYOUT.size,
     vertexRadius: GRAPH_LAYOUT.vertexRadius,
     vertices: positions,
-    edges: edgePairs(graph).map(([from, to]) => layoutEdge(graph, positions, from, to)),
+    edges: edgePairs(graph).map(([from, to]) => layoutEdge(graph, positions, from, to, studio)),
   }
 }

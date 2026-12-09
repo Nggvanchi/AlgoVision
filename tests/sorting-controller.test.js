@@ -945,3 +945,25 @@ test('P2 Insertion: kiến thức không rò sang Bubble/Selection và không đ
     }
   })
 })
+
+test('Studio Sorting: cả ba thuật toán giữ giá trị, chỉ số và cue cột mà không thêm mũi tên', async () => {
+  await withSortingDom(({ document }) => {
+    const next = document.querySelector('#step-sort')
+    for (const { key } of sortingAlgorithms) {
+      clickSortingCard(document, key)
+      let step = 0
+      while (step < 8 && !next.disabled) {
+        next.click()
+        step += 1
+        const bars = [...document.querySelectorAll('.array-bar')]
+        assert.ok(bars.length > 0)
+        for (const [index, bar] of bars.entries()) {
+          assert.equal(bar.dataset.index, String(index))
+          assert.match(bar.textContent, /^\d+$/)
+          assert.deepEqual([...bar.children].map((node) => node.className), ['bar-value'])
+        }
+      }
+      assert.ok(step > 0, key)
+    }
+  })
+})
