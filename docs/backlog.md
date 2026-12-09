@@ -1,5 +1,15 @@
 # Backlog AlgoVision
 
+## Việc còn mở
+
+- UI5 giữ [Prototype Fidelity Contract](roadmap.md#prototype-fidelity-contract-owner-approved). Visual Fidelity NOT VERIFIED. P5c bắt buộc.
+- C4 BLOCKED, P2.1 LOCKED, local config BLOCKED. GH PLANNED/DEFERRED.
+- Giữ các residual về browser/viewport, provenance, thiết bị thật, screen reader, zoom, performance, memory, billing và DEP0190 theo hồ sơ dưới đây.
+- Tra [ngân sách và receipt](development-baseline.md#base-ui5-p4) và [mapping học thuật](education/knowledge-mapping.md). Giữ academic acceptance 40/40 OP trong phạm vi cũ và RIGHTS_NOT_VERIFIED.
+
+<details>
+<summary>Lịch sử FAIL, residual và các hạng mục theo mốc</summary>
+
 ## UI5-P2 — Residual và Prototype Fidelity (08/12/2026)
 
 | Hạng mục | Trạng thái và phạm vi |
@@ -497,5 +507,7 @@ Chỉ theo dõi pending tasks; scope/deliverables/exit gates tại [roadmap UI3]
 Công cụ ứng viên và nơi xử lý được tập trung tại [phân tuyến tools](roadmap.md#phân-tuyến-công-cụ-ứng-viên): source C2, test C3, QA C4, tài liệu GH, thiết kế/phần dư UI3. Ưu tiên audit cách ly và tái sử dụng công cụ hiện hữu; không tích hợp trùng hoặc mặc định cài toàn bộ. UI/UX Pro Max chỉ design/review, không production dependency.
 
 Không mở UI v3, cài skill/dependency, sửa source hoặc thay scope/gate khi chưa có plan và owner approval riêng. Trong EDU-2–4 chỉ research read-only nếu được duyệt riêng. Giữ ngân sách JS/CSS, bất biến thuật toán, khả năng bắt lỗi và chính sách không theo dõi tiến độ học tập cá nhân; phiên bản release do owner quyết định.
+
+</details>
 
 </details>

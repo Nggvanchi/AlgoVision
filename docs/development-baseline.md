@@ -2,6 +2,20 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## BASE UI5-P4
+
+| Hạng mục | Giá trị |
+| --- | --- |
+| Commit / tree | `9e7126db9d051f9c948a231a83d0cb263a575de0` / `7aa77f8cdda8f53848248b6256085cb33d74c342` |
+| Inventory / regression | 283 paths / 2623 test PASS |
+| Raw JS/CSS/WOFF2 | 156239 / 64296 / 73020 B |
+| Trần JS/CSS/WOFF2 | 157000 / 65000 / 175000 B |
+
+[PR #172](https://github.com/Nggvanchi/AlgoVision/pull/172) · [CI main](https://github.com/Nggvanchi/AlgoVision/actions/runs/48275159775). Owner nghiệm thu production có giới hạn. Số đo gắn với BASE trong bảng.
+
+<details>
+<summary>Receipt và kết quả theo mốc lịch sử</summary>
+
 ## UI5-P2 — Bento Visual Foundation: nghiệm thu và closeout (08/12/2026)
 
 - BASE `012b76d834a1569ec9e128f9d3b26ed4fd7db294`, HEAD `3bd03cb8fbfa15b1884aea0689f82cc116600573`; [PR #167](https://github.com/Nggvanchi/AlgoVision/pull/167) MERGED tại `a7231453d211a728ea33b8b5b7f85a5d84a8af57`, ordered parents BASE/HEAD, tree `c22c96be95d8ed1889987d8df523bdf51a48ce73`. Branch `feat/ui5-dashboard-bento` giữ nguyên; inventory 282, integrity 279/279, 2M/1A/0D +180/-4.
@@ -493,3 +507,5 @@ Ngưỡng trước R6a (trần riêng của `feat/controller-seek`): JS <= 150,0
 Trần cuối cho toàn Redesign (ước tính, người dùng đặt): JS <= 158 kB (gzip <= 46), CSS <= 64 kB (gzip <= 12,8). Trần của PR trước không áp cho PR sau: mỗi PR đo và đặt trần riêng.
 Ngưỡng trước `feat/controller-seek` (trần riêng của R5c): JS <= 150,0 kB (gzip <= 44,0), CSS <= 55,5 kB (gzip <= 11,0); số đo sau R5c: 1547 test, JS 149.708 B, CSS 55.079 B. Ngưỡng trước R5c (trần riêng của R5b): JS <= 150,0 kB (gzip <= 44,0), CSS <= 55,0 kB (gzip <= 11,0); số đo sau R5b: 1527 test, JS 149.716 B, CSS 54.576 B. Ngưỡng trước R5b (trần riêng của R5a): JS <= 148,0 kB (gzip <= 43,5), CSS <= 53,5 kB (gzip <= 10,5); số đo sau R5a: 1482 test, JS 147.962 B, CSS 53.226 B. Ngưỡng trước R5a (trần riêng của R4): JS <= 147,0 kB (gzip <= 43,0), CSS <= 53,0 kB (gzip <= 10,5); số đo sau R4: 1444 test, JS 146.811 B, CSS 52.667 B. Ngưỡng trước R4 (trần riêng của R3): JS <= 147,0 kB (gzip <= 43,0), CSS <= 51,0 kB (gzip <= 10,5); số đo sau R3: 1415 test, JS 146.358 B, CSS 50.399 B. Ngưỡng trước R3 (trần riêng của R2): JS <= 146,0 kB (gzip <= 42,5), CSS <= 51,0 kB (gzip <= 10,5); trước nữa (sau khi gỡ Tiến độ học tập): CSS <= 49,5 kB (gzip <= 10,0). Đã duyệt hạ ngưỡng từ mức Phase 4 (JS 160 kB / gzip 47,0; CSS 52,5 kB / gzip 10,5) vì PR `chore/remove-learning-progress` gỡ mã và CSS của tiến độ
 (JS -13,6 kB, CSS -3,1 kB so với `main` trước PR). Redesign v1.0: mỗi PR cần trần bundle riêng, duyệt ở bước lập kế hoạch; không nâng ngưỡng khi chưa được duyệt.
+
+</details>

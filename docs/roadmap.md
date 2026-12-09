@@ -1,11 +1,10 @@
 # Lộ trình AlgoVision
 
-## UI5-P2 — Bento Visual Foundation và Prototype Fidelity (08/12/2026)
+## Trạng thái và thứ tự triển khai
 
-- UI5-P0/P1 đã được owner duyệt; P2A/B/C và R1 Contrast Recovery/Budget Decision hoàn tất tích hợp. [PR #167](https://github.com/Nggvanchi/AlgoVision/pull/167) MERGED tại `a7231453d211a728ea33b8b5b7f85a5d84a8af57`, tree `c22c96be95d8ed1889987d8df523bdf51a48ce73`; [CI main #47985201513](https://github.com/Nggvanchi/AlgoVision/actions/runs/47985201513) Windows 2607/2607 PASS.
-- P2D lịch sử 4 PASS/2 FAIL/2 NOT VERIFIED; R1 sửa hai lỗi contrast B03/B05, R2 7 PASS/0 FAIL/1 NOT VERIFIED. P2Ec Production Smoke 6 PASS/0 FAIL/1 NOT VERIFIED, contrast 16/16, đối chiếu độc lập 42/42, navigation 17/17 theo evidence; owner scoped acceptance. S01/R01 response byte/hash và deployment ID từ response NOT VERIFIED.
-- Raw JS/CSS/WOFF2 156239/58559/73020 B; trần hiện hành 157000/65000/175000 B (WOFF2 từ Git tree). CSS limit 58500 → 65000 B đã được owner duyệt và tích hợp #167; không đổi cơ chế đo. P2 CLOSED — SCOPED TECHNICAL ACCEPTANCE chỉ khi PR closeout tài liệu merge và hậu kiểm PASS; chỉ nghiệm thu Bento Visual Foundation, chưa nghiệm thu Prototype Fidelity hay toàn bộ UI5.
-- Checkpoint mới này thay trạng thái kế hoạch UI5 cũ bên dưới; MA đã CLOSED theo scoped acceptance trước đó. Không sửa các verdict, số liệu, heading hoặc anchor lịch sử.
+- UI5-P4 đã được owner nghiệm thu production trong phạm vi Sorting/Searching. Đối chiếu [BASE và số đo](development-baseline.md#base-ui5-p4).
+- P5–P9 tiếp tục theo các mốc UI5 đã duyệt. Visual Fidelity và P5c vẫn là gate. [Việc mở và residual](backlog.md#việc-còn-mở)
+- GH và release giữ chuỗi phụ thuộc C4 → C5 → UI3 acceptance → GH → FC.
 
 ### Prototype Fidelity Contract (owner approved)
 
@@ -14,6 +13,16 @@
 - Dùng prototype làm visual reference, không sao chép nguyên file HTML, font base64 hoặc logic mô phỏng cũ vào production. Giữ thuật toán, snapshot, state, dữ liệu và nội dung học thuật thực của repository; đủ 10 cấu trúc và 7 giải thuật hiện hành. Không placeholder, dữ liệu giả hoặc tracking cá nhân.
 - Native-first, tái sử dụng component. Cho phép đề xuất thay đổi hợp đồng bố cục cũ hoặc nâng budget nếu cần cho fidelity/accessibility; phải có đối chiếu hợp đồng cũ/mới, exact allowlist và approval riêng trước sửa. Không làm yếu test chức năng, thuật toán, accessibility hoặc security; không bypass budget verification.
 - Mỗi phase phải đối chiếu ảnh render prototype/Preview cùng viewport, theme và trạng thái, ghi provenance, khác biệt và lý do; khác biệt đáng kể cần owner chấp nhận. Không dùng điểm tương đồng tự báo hoặc source audit thay browser evidence. Không đóng UI5 nếu chưa đạt Visual Fidelity Acceptance.
+
+<details>
+<summary>Lịch sử mốc, quyết định và phạm vi đã duyệt</summary>
+
+## UI5-P2 — Bento Visual Foundation và Prototype Fidelity (08/12/2026)
+
+- UI5-P0/P1 đã được owner duyệt; P2A/B/C và R1 Contrast Recovery/Budget Decision hoàn tất tích hợp. [PR #167](https://github.com/Nggvanchi/AlgoVision/pull/167) MERGED tại `a7231453d211a728ea33b8b5b7f85a5d84a8af57`, tree `c22c96be95d8ed1889987d8df523bdf51a48ce73`; [CI main #47985201513](https://github.com/Nggvanchi/AlgoVision/actions/runs/47985201513) Windows 2607/2607 PASS.
+- P2D lịch sử 4 PASS/2 FAIL/2 NOT VERIFIED; R1 sửa hai lỗi contrast B03/B05, R2 7 PASS/0 FAIL/1 NOT VERIFIED. P2Ec Production Smoke 6 PASS/0 FAIL/1 NOT VERIFIED, contrast 16/16, đối chiếu độc lập 42/42, navigation 17/17 theo evidence; owner scoped acceptance. S01/R01 response byte/hash và deployment ID từ response NOT VERIFIED.
+- Raw JS/CSS/WOFF2 156239/58559/73020 B; trần hiện hành 157000/65000/175000 B (WOFF2 từ Git tree). CSS limit 58500 → 65000 B đã được owner duyệt và tích hợp #167; không đổi cơ chế đo. P2 CLOSED — SCOPED TECHNICAL ACCEPTANCE chỉ khi PR closeout tài liệu merge và hậu kiểm PASS; chỉ nghiệm thu Bento Visual Foundation, chưa nghiệm thu Prototype Fidelity hay toàn bộ UI5.
+- Checkpoint mới này thay trạng thái kế hoạch UI5 cũ bên dưới; MA đã CLOSED theo scoped acceptance trước đó. Không sửa các verdict, số liệu, heading hoặc anchor lịch sử.
 
 | Mốc UI5 tiếp theo | Phạm vi (PLANNED, cần approval riêng) |
 |---|---|
@@ -718,5 +727,7 @@ UI/UX Pro Max chỉ hỗ trợ design/review, **không phải production depende
 Ưu tiên audit cách ly, công cụ hiện hữu và evidence đúng SHA/hash. Danh sách là ứng viên, **không mặc định tích hợp toàn bộ**, không thêm dependency vào runtime và không đổi CI/config trong D1. Phạm vi tools source/test/QA được giao C2/C3/C4, tài liệu giao GH; mỗi lần tích hợp cần chứng minh khoảng trống, compatibility/chi phí và approval riêng.
 
 Mọi PR cần plan và owner approval riêng. Không theo dõi tiến độ học tập cá nhân, không dùng dữ liệu giả, không tự nâng academic/rights/release gates. Phiên bản release tiếp theo do owner quyết định. C5 CLOSED chỉ là dependency, không tự cấp quyền bắt đầu UI3.
+
+</details>
 
 </details>

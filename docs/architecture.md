@@ -1,8 +1,25 @@
 # Kiến trúc AlgoVision
 
-Tài liệu tra cứu chi tiết cho người và Codex sửa một module. Hướng dẫn tổng quan nằm trong `AGENTS.md`.
-Dẫn chứng `file:dòng` ở phần module lịch sử được ghi nhận theo các lần đối chiếu nêu tại từng mục; các mô tả Sidebar/Visualizer cập nhật theo `main` tại merge R6c `e23b560` (PR #42). Khi sửa code làm lệch dòng hoặc hành vi, cập nhật dẫn chứng tương ứng.
-Phần mô tả hành vi chi tiết của từng module được duy trì cùng hướng dẫn dự án và có test tương ứng; dẫn chứng `file:dòng` chỉ gắn cho định nghĩa chính.
+## Luồng runtime
+
+```mermaid
+flowchart TD
+    M[index.html và main.js] --> B[bootstrap.js]
+    B --> T[public/templates/app.html]
+    T --> I[startApp]
+    I --> N[Theme, Learning Panel, Navigation, Sidebar, Library]
+    I --> R[visualizer-registry.js]
+    R --> C[Controller theo module]
+    C --> A[Generator và cấu trúc thuần]
+    C --> V[Layout, view và DOM]
+```
+
+- [Bootstrap](../src/bootstrap.js) tải template và khởi tạo app sau khi tải thành công. [Registry](../src/visualizer-registry.js) gọi các controller theo thứ tự hiện hành.
+- Array, Static Array, Dynamic Array và Matrix là bốn màn riêng dùng chung controller Array. Danh mục có 10 màn cấu trúc và 7 giải thuật. [Template](../public/templates/app.html)
+- Điều hướng phát `algovision:viewchange`. Năm workspace mô phỏng dùng `bindPauseOnViewChange` để tạm dừng khi rời màn. Global Search dùng lại danh mục thẻ Library và `openTopic()`. [Step tools](../src/step-tools.js) · [Navigation](../src/navigation.js) · [Library filter](../src/library-filter.js)
+- Dashboard Bento, font tự host, theme và layout hiện hành được mô tả trong [hợp đồng giao diện](design/current.md).
+
+Dẫn chứng dòng và số đo bên dưới thuộc mốc được ghi tại từng mục. Khi đổi hành vi, cập nhật dẫn chứng hiện hành tương ứng.
 
 ## Các lớp của một module (BST, Hash Table, Graph)
 
@@ -275,9 +292,14 @@ nút "Mở trực quan hóa" và "Thử lại" (class `dashboard-primary-button`
 
 **Thẻ thuật toán** (R5c, `public/templates/app.html`): badge `.difficulty.easy|medium` gồm `.visually-hidden` "Độ khó: ", `.difficulty-symbol[aria-hidden]` (● hoặc ◐) và chữ hiển thị (CƠ BẢN, TRUNG BÌNH); ○ (Khó) chưa dùng. Thanh `.complexity-bar[aria-hidden]` gồm 5 `span` (`.on` = đoạn đầy) nằm cuối `.card-footer` của 5 thẻ thuật toán thư viện; bậc: O(1)=1, O(log n)=2, O(n)=3, O(n log n)=4, O(n²)=5, `tests/library-complexity-bar.test.js` khóa số đoạn với chữ O hiển thị. `.library-legend` (ghi chú) nằm trong `.library-filters` với `data-tab="algorithms"`: `library-filter.js` dùng chung một cơ chế `[data-tab]` để hiện nhóm chip và ghi chú theo tab. Test: `tests/library-difficulty.test.js`, `library-complexity-bar.test.js`, `library-card-css.test.js`.
 
+<details>
+<summary>Dashboard và Library tại R4/R5b</summary>
+
 **Lọc thư viện** (R5b, `src/library-filter.js`): `initLibraryFilter(document)` nghe `algovision:viewchange` (đọc `detail.page`; `navigation.js` cập nhật `.library-tabs.hidden` trước khi phát sự kiện, module dựa vào thứ tự đó). Chỉ khi trang là `structures` hoặc `algorithms` và thanh tab đang hiện: ô tìm (`normalize`: hạ chữ thường, bỏ dấu, `đ` -> `d`, gộp khoảng trắng kể cả xuống dòng của template thành một dấu cách; khớp tiêu đề và mô tả của thẻ, KHÔNG khớp nhãn "Trực quan hóa" hay Big-O) AND chip phân loại (`data-category` trên 14 thẻ) ẩn thẻ bằng `hidden`, section hết thẻ ẩn bằng class `.is-filtered-out` (không dùng `hidden` của section vì `navigation.js` quản lý), bộ đếm "Hiển thị N mục" (`role="status"`), trạng thái rỗng có nút "Xóa bộ lọc". Ở mọi nơi khác (Dashboard, Sắp xếp, Tìm kiếm, màn chi tiết) `showAll()` hiện lại mọi thẻ vì các thẻ này cũng nằm trong thư viện riêng. Chip nhớ riêng từng tab, chuỗi tìm dùng chung, chỉ trong bộ nhớ. Test: `tests/library-categories.test.js`, `library-filter.test.js`, `library-filter-css.test.js`.
 
 **Dashboard** (R4, `public/templates/app.html` `#dashboard-section`, CSS `.dashboard-*`): ba khối. Hero (h2 "Nhìn thấy thuật toán chạy từng bước.", nút chính mở Bubble Sort, nút viền "Xem thư viện" viền `--border-control`, bảng SVG tĩnh Bubble Sort bước 3/31 gắn nhãn "Minh họa"; `tests/dashboard-demo.test.js` khóa mảng, chiều cao cột, cột đổi chỗ và số bước với `generateBubbleSortSteps([5,3,8,1,6,2])`; ẩn ở <= 700 px). Nội dung nổi bật (3 `button.dashboard-card`: Bubble Sort, Binary Search trùng chữ/độ khó/Big-O với thẻ thư viện, BFS không badge độ khó; `tests/dashboard-featured.test.js`). Truy cập nhanh (7 chip cấu trúc khớp 7 thẻ thư viện, 2 chip giải thuật; nhóm giải thuật ẩn ở <= 700 px). `navigation.js` có `openTopic(spec)` cho `data-dashboard-open="<loại>:<tên>[:<thao tác>]"` (`sorting:bubble`, `searching:binary`, `structure:graph:bfs`): đi qua thẻ thư viện / mục con có sẵn nên mỗi lần mở chỉ phát MỘT `viewchange`; thao tác của cấu trúc đặt bằng `#<tên>-operation` + sự kiện `change` (`tests/dashboard-open.test.js`). Luật `.dashboard-grid` 1 cột ở <= 900 px phải đứng SAU luật gốc của nó trong file CSS.
+
+</details>
 
 **Kích thước** (R3): mục chính và mục con cao tối thiểu 44px, bo 10px; nút menu 44×44px; thanh trên mobile 64px; header desktop 72px. (Trước R3: 40/36px, 56px.)
 
@@ -305,6 +327,9 @@ R2 đã xóa `--bg`, `--surface`, `--purple-soft`, `--purple-tint`, `--violet`, 
 **Tương phản** (tính từ token thật, bảng `PAIRS` trong test): chữ trắng trên `--purple` (#9B82FF) chỉ **2,99:1, bị cấm**; chữ trắng chỉ trên `--av-primary` (5,70) hoặc `--av-primary-hover` (7,10).
 `--border-control` đạt 3,61:1 trên `--av-surface-1`. Danh sách `WHITE_ON_PURPLE_KNOWN` trong test rỗng và phải khớp chính xác (thêm vi phạm mới làm test đỏ).
 
+<details>
+<summary>Số đo và font tại mốc Redesign v1</summary>
+
 **Font tự host** (`public/fonts`, 10 woff2 = 172.912 B, ngưỡng 175 kB; không còn `@import` hay yêu cầu tới `fonts.googleapis.com`/`fonts.gstatic.com`):
 - 10 `@font-face` ở đầu `style.css`, `font-display: swap`, `src: url('/fonts/...') format('woff2')`. Đường dẫn `/fonts/...` tuyệt đối vì `public/` được phục vụ ở gốc
   (dev và build, không có `vite.config`). `unicode-range` lấy từ css gốc của Google nên trình duyệt chỉ tải subset thật sự dùng.
@@ -320,6 +345,8 @@ R2 đã xóa `--bg`, `--surface`, `--purple-soft`, `--purple-tint`, `--violet`, 
 - JetBrains Mono rộng 0,6em mỗi ký tự, so với Consolas 0,5498em (+9,1%) ở bảy chỗ font mã (mã giả, nhãn `[i]` bảng băm, danh sách kề, ma trận kề và bảng mốc BFS/DFS,
   bảng độ phức tạp đồ thị, hàng đợi/thứ tự thăm, ngăn xếp DFS). Đo trước/sau (Chrome 152, Windows): R12 (chuỗi chaining 14 và 15 khóa ở 1280px) không đổi; R10 (bảng DFS ở 360px)
   bảng 257px bằng khung, không ô xuống dòng, khe nhỏ nhất giữa chữ các ô 12,98 → 11 px (360px) và 13,91 → 11,92 px (1280px), cao ô 17–19 → 19–21 px.
+
+</details>
 
 ## Cách test một module
 

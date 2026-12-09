@@ -16,7 +16,7 @@ AlgoVision giúp sinh viên quan sát cách thuật toán hoạt động, từ t
 | --- | --- |
 | Sắp xếp | Bubble Sort, Selection Sort, Insertion Sort |
 | Tìm kiếm | Linear Search, Binary Search |
-| Cấu trúc tuyến tính | Array, Stack, Queue, Singly Linked List |
+| Cấu trúc tuyến tính | Array, Static Array, Dynamic Array, Matrix, Stack, Queue, Singly Linked List |
 | Cấu trúc nâng cao | Binary Search Tree, Hash Table (separate chaining, linear probing), Graph (BFS, DFS) |
 
 - Chạy tự động, tạm dừng, tiến/lùi bước, chọn tốc độ và thanh trượt bước trên các visualizer hỗ trợ mô phỏng.
@@ -53,45 +53,18 @@ pnpm test
 pnpm build
 ```
 
-[CI main MC3](https://github.com/Nggvanchi/AlgoVision/actions/runs/46571627730) tại commit `b0fd85892469f328f376de6d7452a97c840ef3ad`: 2.466/2.466 tests trên mỗi OS Ubuntu và Windows, build và encoding PASS. Bundle raw JS 153.673 B / CSS 58.051 B (trần 154.000 / 58.500 B). Academic acceptance 40/40 thao tác trong phạm vi đã duyệt.
+Xem [baseline và kết quả CI theo SHA](docs/development-baseline.md).
+
 
 Test kiểm tra kết quả, bất biến thuật toán, mã giả và số đo, điều hướng và trạng thái giao diện. CI không thay thế kiểm thử trình duyệt hoặc nghiệm thu phát hành. C4 gốc vẫn BLOCKED; zoom 200% và screen reader chuyên sâu chưa xác minh.
 
 ## Kiến trúc
 
-```mermaid
-flowchart TD
-    M[main.js] --> B[bootstrap.js]
-    B --> T[public/templates/app.html]
-    B --> C[Khởi tạo các module]
-    C --> N[Navigation và Sidebar]
-    C --> V[Visualizer controllers]
-    V --> A[algorithms: sinh bước]
-    A --> S[structures: cấu trúc thuần]
-    V --> L[Layout và View]
-    V --> P[Learning Panel]
-    L --> D[DOM / CSS]
-    P --> D
-```
-
-Sơ đồ tổng quan luồng khởi tạo và các lớp mô phỏng; Array, Stack, Queue và Linked List hiện không có lớp sinh bước riêng.
-
-```text
-AlgoVision/
-├── public/templates/   # Template giao diện
-├── src/
-│   ├── structures/     # Cấu trúc dữ liệu thuần
-│   ├── algorithms/     # Sinh bước và mã giả
-│   └── *.js            # Khởi tạo, controller, layout, view
-├── tests/              # Kiểm thử và helper
-├── docs/               # Kiến trúc, roadmap, evidence
-├── qa/                 # Harness QA
-└── .github/            # CI và quy trình PR
-```
+Runtime tải template rồi khởi tạo các controller theo module. Xem [sơ đồ và bản đồ source](docs/architecture.md).
 
 ## Tài liệu
 
-- [Kiến trúc chi tiết](docs/architecture.md) · [Quyết định thiết kế](docs/design/decisions.md)
+- [Kiến trúc chi tiết](docs/architecture.md) · [Hợp đồng giao diện hiện hành](docs/design/current.md)
 - [Roadmap](docs/roadmap.md) · [Backlog](docs/backlog.md) · [Baseline và evidence](docs/development-baseline.md)
 - [Phạm vi phát hành gốc](docs/release/v1.0.0-scope.md) · [Mapping kiến thức](docs/education/knowledge-mapping.md)
 - [Hướng dẫn đóng góp và Codex](AGENTS.md) · [Quy tắc Git và Windows](.agents/rules/cross-platform.md)
@@ -102,6 +75,13 @@ AlgoVision/
 Giữ quy trình Plan → Approve → Implement → Verify. Không tự cài dependency hoặc sửa cấu hình khi môi trường bị chặn. Trong phiên Codex, dùng `resume-check` theo hướng dẫn dự án. Git policy parser chỉ phân loại argv, không thực thi lệnh; `no-rule` và exit 0 không phải ALLOW. M0 guard chỉ áp dụng checkpoint đã pin, không phải runtime enforcement hoặc guard dùng chung. Local config BLOCKED; LIMITED ACCEPTANCE NOT GRANTED. Không đổi trust hoặc rebaseline. **STRICT Runtime Enforcement: NOT VERIFIED — owner accepted.**
 
 Xem [README lịch sử tại baseline MC3](https://github.com/Nggvanchi/AlgoVision/blob/b0fd85892469f328f376de6d7452a97c840ef3ad/README.md#git-policy-và-checkpoint-m0) để tra cứu nguyên văn parser, guard, command và checkpoint đã pin. Các quy tắc trong AGENTS.md và security gates tiếp tục áp dụng.
+
+</details>
+
+<details>
+<summary>Số đo lịch sử tại MC3</summary>
+
+[CI main MC3](https://github.com/Nggvanchi/AlgoVision/actions/runs/46571627730) tại commit `b0fd85892469f328f376de6d7452a97c840ef3ad`: 2.466/2.466 tests trên mỗi OS Ubuntu và Windows, build và encoding PASS. Bundle raw JS 153.673 B / CSS 58.051 B (trần 154.000 / 58.500 B). Academic acceptance 40/40 thao tác trong phạm vi đã duyệt.
 
 </details>
 
