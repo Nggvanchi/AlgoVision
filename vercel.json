@@ -1,0 +1,7 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "qa/lab-2-desktop": false
+    }
+  }
+}

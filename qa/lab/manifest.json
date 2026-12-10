@@ -1,0 +1,73 @@
+{
+  "head": "2293238cb16a23d7a051d565cba4a29867faf350",
+  "tree": "abcced8689894d590db25aee5141e3067adaadaf",
+  "preview": "https://algo-vision-7f5480fct-nggvanchi-4548.vercel.app",
+  "deployment": "dpl_5KCrH9Q5BRi1g3dL7FG3K7ntqXq9",
+  "assets": [
+    [
+      "assets/index-BC4-h9Pe.css",
+      66669,
+      "987065d4988374398b2d2f20d6c41846cd43cdd5eef4b3fffe2516cf5c51a2d3"
+    ],
+    [
+      "assets/index-BDQdxZfj.js",
+      157409,
+      "015c3419f6f238b1f501833fec54283f6c019a05d39f3d97be3bbde578686d74"
+    ],
+    [
+      "favicon.svg",
+      265,
+      "5383f0091444168705cf08454381f92da563e2854c038efd56e62d83d7b34207"
+    ],
+    [
+      "fonts/OFL-JetBrainsMono.txt",
+      4399,
+      "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697"
+    ],
+    [
+      "fonts/OFL-PlusJakartaSans.txt",
+      4534,
+      "e07fd1167c2aaaa6fb965dd66e1e73b13c9c95b76b2d648b6e938780f30b37af"
+    ],
+    [
+      "fonts/jetbrains-mono-latin-variable.woff2",
+      31432,
+      "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be"
+    ],
+    [
+      "fonts/jetbrains-mono-vietnamese-variable.woff2",
+      5888,
+      "c89b9cc0bc6262bd4f8d8494b6961601f3aefa829d08c2e3635f4d501d3a47c2"
+    ],
+    [
+      "fonts/plus-jakarta-sans-latin-variable.woff2",
+      27348,
+      "153fc85b70298beeb1d61a5f723331649e7f23bb77302a66e61cb3e2fbdb5e79"
+    ],
+    [
+      "fonts/plus-jakarta-sans-vietnamese-variable.woff2",
+      8352,
+      "b275d1258601dda240fc6a1d4a6cad56e691d898f5cdf1b0e4fd6ca0022d8e40"
+    ],
+    [
+      "icons.svg",
+      5031,
+      "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a"
+    ],
+    [
+      "index.html",
+      816,
+      "80b36e997b18749b72e001218d2e4ba1612a8f570820f0ad63b9a1d353a4a41d"
+    ],
+    [
+      "licenses/Phosphor-MIT.txt",
+      1071,
+      "b5b1f1da112d18ea2147decfd48ddc1bf2b5aeb6c265381579340e95b15a2bb2"
+    ],
+    [
+      "templates/app.html",
+      135843,
+      "8c501caed1445a901ca4ea70038477b90d3d47e6da05bf048b0cd38eb5b38594"
+    ]
+  ]
+}
