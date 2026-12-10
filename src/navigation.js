@@ -102,7 +102,7 @@ export function initNavigation(document) {
   function restoreRoute() {
     const { hash } = browser.location
     // Skip link là điều hướng nội trang, giữ workspace đang mở.
-    if (hash === '#main-content') return
+    if (hash === '#main-content' || hash === '#r2-main-content') return
     const path = hash ? hash.slice(1) : '/'
     if (path === pathForView()) return
 

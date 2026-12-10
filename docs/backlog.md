@@ -1,6 +1,18 @@
 # Backlog AlgoVision
 
+> R2 migration: font source đã tích hợp trong budget, còn regression/build, browser runtime và đối chiếu 34 màn hình, restyle Dashboard/Library/custom, QA và owner acceptance. Cleanup GH/FC vẫn theo dependency và allowlist riêng.
+
 ## Việc còn mở
+
+- Font Recovery: 6/6 exact byte, Git blob SHA-1 và SHA-256 PASS; 4 WOFF2 kiểm family, wght 100–900 và tập glyph tiếng Việt theo helper. Tổng WOFF2 source 172104/175000 B (còn 2896 B). CSS local @font-face đã tích hợp, font cũ giữ nguyên; runtime và dist chưa xác minh. Node 22.16.0: 60/60 R2 non-DOM, 131/131 design-token, 620/620 meta PASS; full attempt 1650 PASS / 86 lỗi import happy-dom, build vite not found. HOLD MERGE, chưa publish/CI/deployment. Thiếu dependency/build/browser, exact commit và approval riêng; chưa mở GH/FC.
+
+- R2 QA Preparation: overlay riêng đủ 8A, self-test 19/19, chưa chạy Windows/browser. Thiếu bốn WOFF2 và hai license exact bytes, dependency pnpm/Vite/happy-dom; cần xác minh font/glyph, chốt candidate, approval publish/QA riêng và xác minh không tạo deployment ngoài ý muốn. Không thay gate LAB-2, GH hoặc FC.
+
+- R2 Validation Recovery: nguồn font OFL đã xác minh metadata, binary SHA-256/glyph coverage/build còn mở; chip dùng SVG text geometry, browser chưa kiểm. QA branch đề xuất 8A/0M/0D cần pin/approval riêng; không chạy CI hoặc deployment.
+
+- R2 source geometry: 17/17 nhóm primitive, 15/15 nội dung/vị trí chip PASS tĩnh; còn chiều rộng chip phụ thuộc font (sai khác lớn nhất 79,34375 px), font và kiểm tra browser thực tế. Skip link theo chế độ đã sửa, test DOM chưa chạy. npm registry EAI_AGAIN, build thiếu Vite; không mở gate tiếp theo.
+
+- Owner đã duyệt `src/lessons/` và manifest 84M/35A/0D; áp dụng cục bộ. Test R2 không cần DOM 33/33 PASS, meta 620/620 PASS; full suite 1623 PASS / 86 lỗi import happy-dom, chưa đạt regression. Browser/DOM bridge, font, build, budget và 34 màn hình chưa nghiệm thu. Không mở khóa GH; xem [roadmap](roadmap.md), [chỉ mục tài liệu](README.md) và [QA](../qa/README.md).
 
 - LAB-2 chờ nghiệm thu trên Preview đúng candidate Lab Desktop Only. Kiểm reflow, zoom 200%, điều hướng và khả năng bỏ qua khuyến nghị ở viewport hẹp. Các mục drawer/mobile trong biên bản cũ là lịch sử của những phiên bản tương ứng. Tiêu chí ở [roadmap](roadmap.md#lab--hoàn-thiện-ui5) và [hợp đồng](design/current.md).
 - FINAL-2 giữ HOLD. F01 (response provenance), F03 (frame hoán đổi), F06 (chèn khóa Separate Chaining), F08 (theme và thiết kế) và F09 (responsive, focus và accessibility ở FINAL-2) giữ NOT VERIFIED lịch sử. Regression tự động của Lab bổ sung oracle F03/F06. LAB-2 vẫn kiểm các khoảng trống này trong runtime.

@@ -1,5 +1,22 @@
 # Kiến trúc AlgoVision Lab
 
+## R2 — lớp bài học (migration cục bộ)
+
+`src/lessons/` chứa danh mục, adapter trace, lesson controller, shell và renderer SVG theo snapshot. `src/algorithms/r2-linear-traces.js` bổ sung bảy ví dụ tuyến tính; mười ví dụ còn lại dùng generator hiện hành. `src/main.js` kết nối lớp mới sau khi khởi tạo registry; chế độ tùy chỉnh tiếp tục dùng template và controller hiện hành. Mã giả chuyển sang tiếng Anh ở lớp trình bày, giữ chỉ số dòng. Đây là kiến trúc mã nguồn đang triển khai, chưa phải nghiệm thu runtime. Xem [hợp đồng R2](design/r2-contract.md).
+
+## Bản đồ module bài học
+
+| Module | Trách nhiệm |
+| --- | --- |
+| [catalog.js](../src/lessons/catalog.js) | 17 chủ đề, route và metadata |
+| [lesson-traces.js](../src/lessons/lesson-traces.js) | Adapter nối generator thật với bài học |
+| [lesson-controller.js](../src/lessons/lesson-controller.js) | State theo bài, playback qua simulation controller |
+| [lesson-view.js](../src/lessons/lesson-view.js) · [shell.js](../src/lessons/shell.js) | DOM, tab và lifecycle |
+| [scene.js](../src/lessons/scene.js) và `scene-*.js` | Primitive SVG theo snapshot |
+| [styles.css](../src/lessons/styles.css) · [knowledge.js](../src/lessons/knowledge.js) | Design contract và nội dung bài học |
+
+Tên `lessons` mô tả vai trò lâu dài thay vì tên phiên bản và đã được owner duyệt cho migration cục bộ. Bridge giữ một chế độ hiển thị, đồng bộ các lựa chọn Graph/BFS/DFS và Linear/Binary Search, chuyển dialog giữa hai chế độ, hủy timer bài mẫu khi rời màn và hỗ trợ tốc độ 0,5×/1×/2×/4× qua scheduler gốc. Mã nguồn và test đã bổ sung; runtime DOM/browser chưa nghiệm thu. Phần runtime Lab hiện hành bên dưới giữ nguyên bằng chứng; không suy thành nghiệm thu R2.
+
 ## Luồng runtime
 
 ```mermaid

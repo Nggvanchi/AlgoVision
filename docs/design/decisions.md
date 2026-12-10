@@ -2,6 +2,8 @@
 
 Nguồn thiết kế: `docs/design/spec.md` (chép văn bản từ `AlgoVision Spec.pdf`; ảnh artboard không có trong repo). File này ghi những quyết định đã chốt khi áp Spec vào ứng dụng hiện tại, và hai quy tắc sản phẩm của Spec cần nhớ mỗi khi sửa UI. Đọc cả hai file trước khi sửa UI.
 
+> Các quyết định v1 dưới đây là lịch sử. Hợp đồng mới xem [current.md](current.md) và [R2 contract](r2-contract.md). Tên thư mục `src/lessons/` đã được owner duyệt cho migration cục bộ; không thay đổi các quyết định lịch sử hoặc mở khóa gate.
+
 ## Hai quy tắc sản phẩm (không được vi phạm)
 
 **(a) Không theo dõi tiến độ cá nhân.** Không thêm lại Tiến độ học tập, nhãn Đã mở / Chưa mở, lịch sử truy cập, số lần truy cập, thống kê học tập, thanh tiến trình học cá nhân, "Tiếp tục học tập", khối "Lộ trình" 5 chặng (Spec mục 1, 14, 16, 17). `tests/progress-removed.test.js` canh các định danh cũ. "Tiến trình / Bước x/y" trong Visualizer là bước của thuật toán đang mô phỏng, không phải tiến độ học, và được giữ (Spec mục 10).

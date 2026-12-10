@@ -135,11 +135,24 @@ export function rootRawBlock(css) {
   return ''
 }
 
+// One-entry, process-local cache for repeated lookups on the exact same CSS text.
+// parseStylesheet() remains independent; callers only receive newly allocated value arrays.
+let lookupCss
+let lookupRules
+function rulesForLookup(css) {
+  if (lookupRules === undefined || lookupCss !== css) {
+    const rules = parseStylesheet(css).rules
+    lookupCss = css
+    lookupRules = rules
+  }
+  return lookupRules
+}
+
 // Mọi giá trị của một thuộc tính trong các luật có selector khớp đúng (so sánh sau khi gộp khoảng trắng).
 export function declarationValues(css, selector, property) {
   const wanted = selector.replace(/\s+/g, ' ')
 
-  return parseStylesheet(css).rules
+  return rulesForLookup(css)
     .filter((rule) => rule.selectors.includes(wanted))
     .flatMap((rule) => rule.declarations.filter((declaration) => declaration.property === property).map((declaration) => declaration.value))
 }

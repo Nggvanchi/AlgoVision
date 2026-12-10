@@ -1,5 +1,7 @@
 # Hợp đồng giao diện hiện hành
 
+> **R2:** Owner đã chọn PDF/HTML R2 làm hợp đồng thiết kế cho migration mới; [hợp đồng R2](r2-contract.md). Chưa phát hành hoặc nghiệm thu R2. Nội dung Lab bên dưới vẫn áp dụng cho candidate LAB-2 được bảo toàn.
+
 **Algorithm Lab** là chuẩn thiết kế đã được owner duyệt cho LAB. Nguồn là `deep-research-report.md`, 37394 B, SHA-256 `5419b6dfe475a32d13ee026aab343628f38a7a471503e71742203d065abb6e73`. Nghiệm thu Lab dựa trên tác vụ học, trạng thái render và khả năng tiếp cận theo bảng dưới đây. Tra [roadmap](../roadmap.md#lab--hoàn-thiện-ui5) để biết gate theo mốc.
 
 | Phạm vi | Hợp đồng Lab |

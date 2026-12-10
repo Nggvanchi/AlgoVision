@@ -6,6 +6,8 @@
 
 [Trải nghiệm AlgoVision Lab](https://algo-vision-gamma.vercel.app) · [Tính năng](#tính-năng) · [Chạy dự án](#chạy-dự-án) · [Kiến trúc](#kiến-trúc)
 
+> **R2 (bản migration cục bộ, chưa phát hành):** 17 bài mẫu với hai tab Thực thi / Kiến thức; mã giả tiếng Anh, diễn giải tiếng Việt. Chế độ thao tác tùy chỉnh vẫn dùng controller hiện hành, có token R2 dùng chung và nút quay lại ví dụ mẫu. Font source đã tích hợp; build, font runtime, DOM/browser và 34 màn hình còn chờ nghiệm thu; xem [checkpoint](docs/roadmap.md#r2--migration-giao-diện-owner-approved). Xem [hợp đồng R2](docs/design/r2-contract.md) và [roadmap](docs/roadmap.md). Các ảnh và liên kết production bên dưới thuộc phiên bản trước R2.
+
 AlgoVision Lab giúp sinh viên quan sát cách thuật toán hoạt động, từ từng bước thực thi và mã giả đến số đo thực tế và độ phức tạp Big-O. Website không yêu cầu tài khoản học tập và không theo dõi tiến độ cá nhân.
 
 ![Dashboard AlgoVision](docs/images/dashboard.webp)
@@ -53,16 +55,18 @@ pnpm test
 pnpm build
 ```
 
-Xem [baseline và kết quả CI theo SHA](docs/development-baseline.md).
+Xem [hướng dẫn test](tests/README.md), [QA](qa/README.md) và [baseline theo SHA](docs/development-baseline.md).
 
 
 Test kiểm tra kết quả, bất biến thuật toán, mã giả và số đo, điều hướng và trạng thái giao diện. CI không thay thế kiểm thử trình duyệt hoặc nghiệm thu phát hành. C4 gốc vẫn BLOCKED; zoom 200% và screen reader chuyên sâu chưa xác minh.
 
 ## Kiến trúc
 
-Runtime tải template rồi khởi tạo các controller theo module. Xem [sơ đồ và bản đồ source](docs/architecture.md).
+Runtime tải template, khởi tạo controller hiện hành và kết nối lớp bài học `src/lessons/` (đường dẫn đã được owner duyệt cho migration cục bộ). Xem [kiến trúc và luồng dữ liệu](docs/architecture.md).
 
 ## Tài liệu
+
+**[Mục lục tài liệu](docs/README.md)** — nơi tra cứu thống nhất kiến trúc, thiết kế, QA, học thuật và release.
 
 - [Kiến trúc chi tiết](docs/architecture.md) · [Hợp đồng giao diện hiện hành](docs/design/current.md)
 - [Roadmap](docs/roadmap.md) · [Backlog](docs/backlog.md) · [Baseline và evidence](docs/development-baseline.md)
