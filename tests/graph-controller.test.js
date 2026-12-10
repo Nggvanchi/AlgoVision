@@ -1492,7 +1492,7 @@ test('EDU4: exact copy/model, panel và query isolation list/matrix', () => {
 test('EDU4 legend: max8 mọi nguồn, exact badges, state, seek/reset và query isolation', () => {
   withGraph((ui) => {
     const ids = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8']
-    const points = [[150, 35], [231.3, 68.7], [265, 150], [231.3, 231.3], [150, 265], [68.7, 231.3], [35, 150], [68.7, 68.7]]
+    const points = [[47, 61], [147, 39], [85, 164], [187, 115], [52, 253], [176, 243], [266, 182], [257, 46]]
     for (let source = 0; source < 8; source++) for (const op of ['bfs', 'dfs']) for (const representation of ['list', 'matrix']) {
       const others = ids.filter((id) => id !== ids[source])
       const graph = buildGraph(true, 8, others.map((id) => [source, ids.indexOf(id)]))
@@ -1524,7 +1524,9 @@ test('EDU4 legend: max8 mọi nguồn, exact badges, state, seek/reset và query
         assert.deepEqual(rows(), expected, 'legend exact text/ID theo bước')
         assert.equal(ui.document.querySelectorAll('#graph-svg .graph-vertex-badge').length, 0, 'traversal không còn badge trong SVG')
         assert.equal(ui.$('#graph-svg').getAttribute('viewBox'), '0 0 300 300')
-        assert.deepEqual([...ui.document.querySelectorAll('#graph-svg .graph-vertex-circle')].map((node) => [Number(node.getAttribute('cx')), Number(node.getAttribute('cy')), Number(node.getAttribute('r'))]), points.map(([x, y]) => [x, y, 18]), 'node geometry không đổi')
+        const boxes = [...ui.document.querySelectorAll('#graph-svg .graph-vertex-box')]
+        const geometry = boxes.map((box) => ['x', 'y', 'width', 'height', 'rx'].map((attribute) => Number(box.getAttribute(attribute))))
+        assert.deepEqual(geometry, points.map(([x, y]) => [x - 18, y - 18, 36, 36, 5]), 'tâm, kích thước và bo góc đỉnh giữ nguyên qua các bước')
         assert.equal(ui.document.querySelectorAll('#graph-svg .graph-edge[marker-end]').length, 7, 'giữ đủ arrowheads')
       }
       check([[ids[source], 's']])
@@ -1558,11 +1560,101 @@ test('EDU4 legend: max8 mọi nguồn, exact badges, state, seek/reset và query
     }
     const graph = buildGraph(true, 8, [[0, 2]])
     ui.handle.loadSteps([createGraphStepFactory('has-edge', { representation: 'list', sourceId: 'v1', targetId: 'v3' })({ graph, finished: true, result: true })])
-    assert.deepEqual([...ui.document.querySelectorAll('#graph-svg .graph-vertex-badge')].map((badge) => [badge.textContent, Number(badge.getAttribute('x')), Number(badge.getAttribute('y'))]), [['u', 150, 7], ['v', 293, 150]], 'query u/v giữ vị trí gốc')
+    assert.deepEqual([...ui.document.querySelectorAll('#graph-svg .graph-vertex-badge')].map((badge) => [badge.textContent, Number(badge.getAttribute('x')), Number(badge.getAttribute('y'))]), [['u', 25.8, 42.7], ['v', 57.6, 169.9]], 'query u/v đúng vị trí theo đỉnh Studio')
     const invalid = createGraphStepFactory('bfs', { representation: 'list', sourceId: 'v99' })({ graph,
       distance: { v1: 0, v99: 3 }, visitedIds: ['v1', 'v99'], frontierIds: ['v99'], orderIds: ['v99'], currentVertexId: 'v99' })
     ui.handle.loadSteps([invalid])
     assert.deepEqual([...ui.$('#graph-bfs-badges').children].map((item) => [item.dataset.id, item.querySelector('[data-graph-badge]').textContent]), [['v1', 'd=0']], 'lọc ID lạ, không giả badge source')
     assert.equal(ui.$('#graph-bfs-badges').querySelectorAll('[aria-current]').length, 0)
+  })
+})
+
+test('Studio Graph: kéo chuột/cảm ứng và bàn phím chỉ dời lớp vẽ, cạnh và nhãn bám theo đỉnh', () => {
+  withGraph((ui) => {
+    ui.open()
+    const svg = ui.$('#graph-svg')
+    const captured = []
+    svg.setPointerCapture = (id) => captured.push(id)
+    // Mô phỏng SVG được hiển thị ở tỷ lệ 2× với gốc màn hình khác gốc viewBox.
+    // SVGMatrix của browser có hệ số affine, nhưng có thể thiếu DOMMatrix.transformPoint.
+    svg.getScreenCTM = () => ({
+      inverse: () => ({ a: 0.5, b: 0, c: 0, d: 0.5, e: -10, f: -15 }),
+    })
+    function pointer(target, type, id, pointerType, x, y) {
+      target.dispatchEvent(new ui.window.PointerEvent(type, {
+        bubbles: true, button: 0, pointerId: id, pointerType,
+        clientX: 2 * x + 20, clientY: 2 * y + 30,
+      }))
+    }
+    const rect = (label) => {
+      const node = ui.vertexByLabel(label).querySelector('.graph-vertex-box')
+      return ['x', 'y', 'width', 'height', 'rx'].map((key) => Number(node.getAttribute(key)))
+    }
+    const directed = buildGraph(true, 3, [[0, 1], [1, 0], [0, 2]])
+    const steps = bfsModule.generateGraphBfsSteps(directed, 'v1', 'list')
+    const snapshots = JSON.stringify(steps)
+    ui.handle.loadSteps(steps)
+    const before = rect('A')
+    assert.deepEqual(before, [29, 43, 36, 36, 5])
+    assert.equal(new Set(ui.vertexLabels().map((label) => {
+      const [x, y] = rect(label)
+      return (x + 18 - 150) ** 2 + (y + 18 - 150) ** 2
+    })).size, 3, 'vị trí mặc định không đồng bán kính')
+
+    const edge = (from, to) => svg.querySelector(`.graph-edge[data-from="${from}"][data-to="${to}"]`)
+    const pathData = () => edge('v1', 'v2').getAttribute('d')
+    const originalPath = pathData()
+    ui.$('#graph-run').click()
+    const pending = ui.scheduler.pendingCount
+    const beforeStep = ui.text('#graph-status')
+    const beforeReads = ui.text('#graph-reads')
+
+    pointer(ui.vertexByLabel('A'), 'pointerdown', 7, 'mouse', 50, 63)
+    pointer(svg, 'pointermove', 8, 'touch', 83, 78)
+    assert.deepEqual(rect('A'), before, 'con trỏ phụ không chiếm thao tác')
+    pointer(svg, 'pointermove', 7, 'mouse', 83, 78)
+    assert.deepEqual(rect('A'), [62, 58, 36, 36, 5], 'giữ điểm nắm lệch tâm')
+    pointer(svg, 'lostpointercapture', 7, 'mouse', 83, 78)
+    pointer(svg, 'pointermove', 7, 'mouse', 87, 83)
+    assert.deepEqual(rect('A'), [62, 58, 36, 36, 5], 'nhả capture thì dừng kéo')
+
+    pointer(ui.vertexByLabel('A'), 'pointerdown', 8, 'touch', 80, 76)
+    pointer(svg, 'pointermove', 8, 'touch', 84, 86)
+    pointer(svg, 'lostpointercapture', 8, 'touch', 84, 86)
+    assert.deepEqual(captured, [7, 8])
+
+    ui.vertexByLabel('A').focus()
+    const right = new ui.window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })
+    ui.vertexByLabel('A').dispatchEvent(right)
+    assert.ok(right.defaultPrevented)
+    assert.ok(ui.document.activeElement === ui.vertexByLabel('A'), 'giữ tiêu điểm sau khi dựng lại SVG')
+    assert.deepEqual(rect('A'), [74, 68, 36, 36, 5])
+    assert.notEqual(pathData(), originalPath)
+
+    const paths = [...svg.querySelectorAll('.graph-edge')]
+    const weights = [...svg.querySelectorAll('.graph-weight')]
+    assert.equal(weights.length, paths.length)
+    paths.forEach((path, index) => {
+      const coords = path.getAttribute('d').match(/-?\d+(?:\.\d+)?/g).map(Number)
+      const [sx, sy, , , ex, ey] = coords.length === 6 ? coords : [coords[0], coords[1], null, null, coords[2], coords[3]]
+      const [xStart, yStart] = rect(ui.vertexLabels()[Number(path.dataset.from.slice(1)) - 1])
+      const [xEnd, yEnd] = rect(ui.vertexLabels()[Number(path.dataset.to.slice(1)) - 1])
+      assert.ok(Math.abs(Math.max(Math.abs(sx - xStart - 18), Math.abs(sy - yStart - 18)) - 18) <= 0.1)
+      assert.ok(Math.abs(Math.max(Math.abs(ex - xEnd - 18), Math.abs(ey - yEnd - 18)) - 18) <= 0.1)
+      assert.match(path.getAttribute('marker-end'), /^url\(#graph-arrow(?:-current)?\)$/)
+      const wx = coords.length === 6 ? (sx + 2 * coords[2] + ex) / 4 : (sx + ex) / 2
+      const wy = coords.length === 6 ? (sy + 2 * coords[3] + ey) / 4 : (sy + ey) / 2
+      assert.ok(Math.abs(Number(weights[index].getAttribute('x')) - wx) < 1e-6)
+      assert.ok(Math.abs(Number(weights[index].getAttribute('y')) - wy) < 1e-6)
+      assert.equal(weights[index].textContent, '1')
+    })
+    assert.notEqual(edge('v1', 'v2').getAttribute('d'), edge('v2', 'v1').getAttribute('d'))
+    assert.equal(svg.querySelector('marker').getAttribute('markerUnits'), 'userSpaceOnUse')
+    assert.equal(ui.text('#graph-status'), beforeStep)
+    assert.equal(ui.text('#graph-reads'), beforeReads)
+    assert.equal(ui.scheduler.pendingCount, pending)
+    ui.scheduler.advance(SPEED)
+    assert.deepEqual(rect('A'), [74, 68, 36, 36, 5], 'tua bước không đặt lại tọa độ')
+    assert.equal(JSON.stringify(steps), snapshots)
   })
 })

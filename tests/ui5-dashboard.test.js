@@ -29,12 +29,12 @@ const explicitDarkHero = ':root[data-theme="dark"] .dashboard-hero'
 const systemDarkHero = ':root:not([data-theme]) .dashboard-hero'
 const systemDark = '@media (prefers-color-scheme: dark)'
 const heroPalette = {
-  '--hero-blue': ['#a6d9ffb8', '#254c7e9c'],
-  '--hero-purple': ['#d7c4ffcc', '#5c31a478'],
-  '--hero-start': ['#fdfcff', '#181b39'],
-  '--hero-end': ['#e5e9ff', '#161f44'],
-  '--hero-accent': ['#5623ac', '#dac5ff'],
-  '--hero-description': ['#354363', '#d6def5'],
+  '--hero-blue': ['#ddd6fe80', '#35245c80'],
+  '--hero-slate': ['#cbd5e1cc', '#33415578'],
+  '--hero-start': ['var(--av-surface-2)', '#111827'],
+  '--hero-end': ['var(--av-surface-3)', '#172235'],
+  '--hero-accent': ['var(--av-primary-hover)', 'var(--av-primary-text)'],
+  '--hero-description': ['var(--av-text-muted)', 'var(--av-text-muted)'],
 }
 
 function resolvedHeroPalette(hero, prefersDark) {
@@ -58,7 +58,7 @@ function expectedHeroPalette(scheme) {
 
 const heroGradient = [
   'radial-gradient(ellipse at 12% 8% in srgb, var(--hero-blue), transparent 65%)',
-  'radial-gradient(ellipse at 88% 15% in srgb, var(--hero-purple), transparent 70%)',
+  'radial-gradient(ellipse at 88% 15% in srgb, var(--hero-slate), transparent 70%)',
   'linear-gradient(135deg in srgb, var(--hero-start), var(--hero-end))',
 ].join(', ')
 
@@ -175,7 +175,7 @@ function borderColor(selectors, fallback) {
 function heroPaint(paint, scheme) {
   const property = /^var\((--hero-[\w-]+)\)$/.exec(paint)?.[1]
   if (!property) return resolve(paint, scheme)
-  return value(scheme === 'dark' ? explicitDarkHero : heroSelector, property)
+  return resolve(value(scheme === 'dark' ? explicitDarkHero : heroSelector, property), scheme)
 }
 
 function gradientBounds(scheme) {

@@ -19,8 +19,11 @@ const resolve = (color) => {
 }
 
 test('v2-3a: toolbar tự xuống hàng, input/select co được trong khung hẹp', () => {
-  assert.equal(value('.array-toolbar', 'flex-wrap'), 'wrap', 'toolbar Sorting phải tự xuống hàng')
-  assert.equal(value('.search-toolbar', 'align-items'), 'center')
+  for (const toolbar of ['.array-toolbar', '.search-toolbar']) {
+    assert.equal(value(toolbar, 'display'), 'grid', 'control Studio xếp theo hàng riêng')
+    assert.equal(value(toolbar, 'min-width'), '0', 'cột dữ liệu phải co được')
+    assert.equal(value(toolbar, 'grid-template-columns'), undefined, 'giữ một track ngầm, không ép thêm cột')
+  }
   assert.equal(value('#search-algorithm', 'max-width'), '100%', 'select Searching không vượt khung')
   assert.equal(value('.search-toolbar input', 'background'), 'var(--panel)')
   assert.equal(value('.search-toolbar input', 'color'), 'var(--text)')
@@ -39,13 +42,15 @@ test('workspace Sorting/Searching giữ nền và hình học, ô Searching chư
 
 test('v2-3a: nhãn cột tối thiểu 12px, ba hàng nhãn mobile nằm ngoài chân cột', () => {
   assert.equal(value('.bar-value', 'font-size'), '12px', 'nhãn cột phải đọc được ở 12px')
-  assert.equal(value('.array-bars', 'padding'), '24px 12px 56px')
-  assert.equal(value('.bar-value', 'bottom'), '-20px')
+  assert.equal(value('.array-bars', 'padding'), '64px 12px 56px')
+  assert.equal(value('.bar-value', 'bottom'), 'calc(100% + 4px)')
   assert.equal(value('.bar-value', 'top'), undefined)
+  assert.equal(value('.bar-index', 'top'), 'calc(100% + 4px)')
+  assert.equal(value('.bar-index', 'font-size'), '12px')
   const mobile = '@media (max-width: 700px)'
   assert.equal(value('.bar-value', 'font-size', mobile), undefined, 'không thu nhãn xuống 8px')
-  assert.equal(value('.array-bar:nth-child(3n + 2) .bar-value', 'bottom', mobile), '-36px')
-  assert.equal(value('.array-bar:nth-child(3n) .bar-value', 'bottom', mobile), '-52px')
+  assert.equal(value('.array-bar:nth-child(3n + 2) .bar-value', 'bottom', mobile), 'calc(100% + 20px)')
+  assert.equal(value('.array-bar:nth-child(3n) .bar-value', 'bottom', mobile), 'calc(100% + 36px)')
 })
 
 test('v2-3a: slider co được, nhãn thống kê dài không ép rộng workspace', () => {

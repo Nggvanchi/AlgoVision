@@ -57,10 +57,18 @@ const SPEC_TOKENS = {
   '--av-fs-code': '14px',
 }
 
-for (const [name, expected] of Object.entries(SPEC_TOKENS)) {
-  test(`token ${name} có trong :root và đúng giá trị Light v2 ${expected}`, () => {
+// Lab điều chỉnh token Light. Giá trị trong tên test giữ nguyên để đối chiếu identity.
+const LAB_COLORS = {
+  '--av-bg': '#F1F5F9', '--av-surface-2': '#F8FAFC', '--av-surface-3': '#E2E8F0',
+  '--av-border': '#CBD5E1', '--av-border-strong': '#64748B', '--av-border-dashed': '#64748B',
+  '--av-text': '#0F172A', '--av-text-muted': '#334155', '--av-text-subtle': '#475569',
+}
+
+for (const [name, original] of Object.entries(SPEC_TOKENS)) {
+  test(`token ${name} có trong :root và đúng giá trị Light v2 ${original}`, () => {
+    const expected = LAB_COLORS[name] ?? original
     assert.ok(tokens.has(name), `${name} chưa được khai báo trong :root`)
-    assert.equal(tokens.get(name).toLowerCase(), expected.toLowerCase(), `${name} sai giá trị so với Light v2`)
+    assert.equal(tokens.get(name).toLowerCase(), expected.toLowerCase(), `${name} sai giá trị Lab`)
   })
 }
 

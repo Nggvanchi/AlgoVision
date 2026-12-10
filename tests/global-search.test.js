@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { initLibraryFilter } from '../src/library-filter.js'
-import { createFakeMatchMedia } from './helpers/fake-media.js'
 import { createFakeScheduler } from './helpers/fake-scheduler.js'
 
 async function withSearch(run, options) {
@@ -202,19 +201,18 @@ test('Global Search: mở, gõ và Escape qua nhiều tick BFS giữ nguyên aut
   })
 })
 
-test('Global Search: drawer khóa mở dialog khi main đang inert', async () => {
-  const { matchMedia } = createFakeMatchMedia(true)
+test('Global Search: giữ guard inert và mở dialog sau khi main hết inert', async () => {
   await withSearch(({ $, window, dialog, opener, events }) => {
-    $('#sidebar-toggle').click()
+    $('#main-content').setAttribute('inert', '')
     assert.equal($('#main-content').hasAttribute('inert'), true)
     opener.dispatchEvent(new window.Event('click', { bubbles: true }))
     assert.equal(dialog.open, false)
-    $('#sidebar-close').click()
+    $('#main-content').removeAttribute('inert')
     assert.equal($('#main-content').hasAttribute('inert'), false)
     opener.click()
     assert.equal(dialog.open, true)
     assert.deepEqual(events, [])
-  }, { matchMedia })
+  })
 })
 
 test('Palette: Ctrl/Cmd+K chỉ chặn mặc định khi mở, trả focus về nút gọi', async () => {

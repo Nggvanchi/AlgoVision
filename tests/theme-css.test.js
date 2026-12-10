@@ -55,9 +55,9 @@ test('hai nút theme và motion sau breadcrumb, giữ vùng chạm và focus', (
 
 test('giá trị Light giữ đúng palette BASE khi hỗ trợ light-dark()', () => {
   const light = {
-    '--av-bg': '#f7f8fc', '--av-sidebar': '#ffffff', '--av-surface-1': '#ffffff',
-    '--av-surface-2': '#f1f3f8', '--av-surface-3': '#e8ecf3', '--av-border': '#dde2eb',
-    '--av-text': '#172033', '--av-text-muted': '#526075', '--av-text-subtle': '#5b677a',
+    '--av-bg': '#f1f5f9', '--av-sidebar': '#ffffff', '--av-surface-1': '#ffffff',
+    '--av-surface-2': '#f8fafc', '--av-surface-3': '#e2e8f0', '--av-border': '#cbd5e1',
+    '--av-text': '#0f172a', '--av-text-muted': '#334155', '--av-text-subtle': '#475569',
     '--av-primary': '#6d28d9', '--av-primary-hover': '#5b21b6', '--av-primary-text': '#6d28d9',
     '--av-primary-line': '#6d28d9', '--av-focus': '#6d28d9', '--av-accent': '#1d4ed8',
     '--av-accent-text': '#1d4ed8', '--av-success': '#166534', '--av-warning': '#a16207',
@@ -76,16 +76,16 @@ test('Dark đạt AA cho chữ, viền điều khiển, focus và cue của các
     ['chữ phụ/nền', color('--av-text-muted'), color('--av-surface-3'), 4.5],
     ['chữ nhỏ/nền', color('--av-text-subtle'), color('--av-surface-3'), 4.5],
     ['mục điều hướng đang chọn', color('--av-nav-active-text'), color('--av-nav-active-bg'), 4.5],
-    ['chữ nút chính', '#fff', color('--av-primary'), 4.5],
-    ['chữ nút chính khi hover', '#fff', color('--av-primary-hover'), 4.5],
+    ['chữ nút chính', resolve(value('.primary-button', 'color'), 'dark'), color('--av-primary'), 4.5],
+    ['chữ nút chính khi hover', resolve(value('.primary-button', 'color'), 'dark'), color('--av-primary-hover'), 4.5],
     ['viền select', color('--border-control'), panel, 3],
     ['vòng focus', color('--av-focus'), color('--av-surface-3'), 3],
     ['Sorting cue so sánh', color('--bar-cue'), value('.array-bar.is-comparing', 'background'), 3],
     ['Sorting cue đổi chỗ', color('--bar-cue'), value('.array-bar.is-swapped', 'background').split(' ').at(-1), 3],
     ['Sorting cue hoàn tất', color('--bar-cue'), value('.array-bar.is-sorted', 'background'), 3],
     ['Searching đang xét', value('.search-cell.is-current', 'color'), value('.search-cell.is-current', 'background'), 4.5],
-    ['Searching đã kiểm tra', color('--av-text-muted'), color('--av-surface-3'), 4.5],
-    ['BST/Hash/Graph đường đi', color('--av-primary-text'), panel, 3],
+    ['Searching đã kiểm tra', color('--av-accent-text'), color('--av-surface-3'), 4.5],
+    ['BST/Hash/Graph đường đi', color('--av-accent-text'), panel, 3],
     ['BST/Hash/Graph đang xét', color('--state-active'), panel, 3],
     ['BST/Hash/Graph hoàn tất', color('--av-success'), panel, 3],
     ['Graph dấu hoàn tất', color('--av-text'), blend(color('--av-success'), 0.22, panel), 4.5],
@@ -158,7 +158,7 @@ test('Bề mặt Palette, Dashboard và Graph giữ tương phản ở Light/Dar
       ['focus hộp thoại', focus, palette, 3],
       ['focus opener', focus, page, 3],
       ['mô tả Dashboard', value('.dashboard-description', 'color'), hero, 4.5],
-      ['CTA Dashboard', '#fff', color('--av-primary', scheme), 4.5],
+      ['CTA Dashboard', value('.dashboard-primary-button', 'color'), color('--av-primary', scheme), 4.5],
       ['focus CTA Dashboard', focus, hero, 3],
       ['chữ kết quả Graph', value('.stat-card strong', 'color'), panel, 4.5],
       ['viền canvas Graph', value('.graph-frame', 'border-color'), panel, 3],
@@ -216,4 +216,62 @@ test('UI5 Searching: viền kép của kết quả và mẫu chú giải dùng c
   for (const ring of rings) assert.match(ring, /^inset /)
   assert.match(value('.search-cell.is-eliminated', 'border'), /\bdashed\b/)
   assert.equal(value('.search-cell.is-checked', 'border-style'), 'dashed')
+})
+
+test('Studio: bề mặt dữ liệu và playback giữ tương phản focus, nhãn và viền control', () => {
+  const value = (selector, property) => declarationValues(css, selector, property).at(-1)
+  const focus = value(':focus-visible', 'outline').split(' ').at(-1)
+  const border = value('#search-algorithm', 'border').split(' ').at(-1)
+  for (const surface of ['.studio-input', '.studio-playback']) {
+    const background = value(surface, 'background')
+    assert.equal(background, 'var(--av-surface-2)')
+    for (const scheme of ['light', 'dark']) {
+      const bg = resolve(background, scheme)
+      for (const [paint, ratio] of [[focus, 3], [border, 3], ['var(--av-text-muted)', 4.5]]) {
+        assert.ok(contrastRatio(resolve(paint, scheme), bg) >= ratio, `${surface} ${scheme}: ${paint}`)
+      }
+    }
+  }
+  for (const selector of ['.primary-button', '.control-button', '.size-control select', '.search-toolbar input', '#search-algorithm', '.speed-option span', '.learning-panel-picker select']) {
+    assert.ok(Number.parseFloat(value(selector, 'min-height')) >= 44, selector)
+  }
+  assert.equal(value('.step-slider input[type="range"]', 'height'), '44px')
+})
+
+test('Studio dùng đúng gradient R4 cho Light, Dark và System trong mọi canvas', () => {
+  // Lab dùng surface phẳng. System lấy color-scheme từ trình duyệt, Light và Dark có ưu tiên rõ ràng.
+  assert.equal(tokens.get('--studio-canvas'), 'var(--av-surface-1)')
+  assert.equal(color('--av-surface-1', 'light'), '#ffffff')
+  assert.equal(color('--av-surface-1'), '#1e293b')
+  assert.equal(color('--av-primary'), '#a78bfa')
+  assert.equal(declarationValues(css, ':root[data-theme="light"]', 'color-scheme').at(-1), 'light')
+  assert.equal(declarationValues(css, ':root[data-theme="dark"]', 'color-scheme').at(-1), 'dark')
+  assert.ok(declarationValues(css, ':root', 'color-scheme').includes('light dark'))
+  assert.ok(contrastRatio(color('--av-text'), color('--av-surface-1')) >= 4.5)
+  for (const canvas of ['.array-bars', '.search-array', '.bst-tree-frame', '.hash-table-frame', '.graph-frame',
+    '.studio-workspace > .visualizer-stage:is(.array-panel, .stack-panel, .queue-panel, .linked-list-panel)']) {
+    assert.ok(rules.some(({ selectors, declarations }) => selectors.includes(canvas)
+      && declarations.some(({ property, value }) => property === 'background-color' && value === 'var(--studio-canvas)')), canvas)
+  }
+})
+
+test('Lab semantic palette: từng trạng thái có vai trò màu và cue hình học trên Light/Dark', () => {
+  const value = (selector, property) => declarationValues(css, selector, property).at(-1)
+  assert.equal(value('.search-cell.is-checked', 'border-style'), 'dashed')
+  assert.equal(value('.search-cell.is-eliminated', 'color'), 'var(--av-text)')
+  assert.equal(value('.hash-entry.is-path .hash-entry-box', 'stroke-dasharray'), '3 2')
+  assert.equal(value('.graph-vertex.is-visited .graph-vertex-ring', 'stroke-dasharray'), '6 3')
+  assert.equal(value('.graph-vertex-ring', 'stroke'), 'var(--av-success)')
+  assert.equal(value('.array-bar.is-swapped', 'background').split(' ').at(-1), '#e9a8ef')
+
+  for (const scheme of ['light', 'dark']) {
+    const surface = color('--av-surface-1', scheme)
+    const accent = color('--av-accent-text', scheme)
+    assert.notEqual(accent, color('--av-primary-text', scheme), 'đường đã thăm dùng Blue riêng')
+    assert.notEqual(accent, color('--av-success', scheme), 'đường đã thăm khác hoàn tất')
+    for (const token of ['--av-accent-text', '--av-warning', '--av-success', '--av-danger']) {
+      assert.ok(contrastRatio(color(token, scheme), surface) >= 3, `${scheme} ${token}`)
+    }
+    assert.ok(contrastRatio(accent, color('--av-surface-3', scheme)) >= 4.5)
+  }
 })

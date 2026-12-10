@@ -100,6 +100,7 @@ test('thứ tự tiêu đề: h2 hero, rồi h3 "Chọn một không gian học"
       'H3 Truy cập nhanh',
       'H4 Cấu trúc dữ liệu',
       'H4 Giải thuật',
+      'H3 Lộ trình học đề xuất',
     ])
     assert.ok(!/Sẽ phát triển/.test(dashboard.textContent), 'Dashboard không còn thẻ "Sẽ phát triển"')
     assert.ok(dashboard.querySelector('.dashboard-card-upcoming') === null)
@@ -132,7 +133,7 @@ test('mọi nút/thẻ data-dashboard-open trên Dashboard mở đúng MỘT mà
 
     const openers = [...dashboard.querySelectorAll('[data-dashboard-open]')]
 
-    assert.equal(openers.length, 1 + 5 + 10 + 1, 'Hero, Bento, chip cấu trúc và Binary Search')
+    assert.equal(openers.length, 1 + 5 + 10 + 1 + 3, 'Hero, Bento, chip cấu trúc, Binary Search và lộ trình')
     const targets = [...dashboard.querySelectorAll('[data-dashboard-target]')]
     assert.deepEqual(targets.map((element) => element.dataset.dashboardTarget), ['algorithms', 'algorithms', 'sorting', 'searching'])
 

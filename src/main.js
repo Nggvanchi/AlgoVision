@@ -10,10 +10,11 @@ import { initVisualizers } from './visualizer-registry.js'
 function startApp() {
   initTheme(document)
   initLearningPanels(document)
-  initNavigation(document)
+  const startRoutes = initNavigation(document)
   initSidebar(document)
   initLibraryFilter(document)
   initVisualizers(document)
+  startRoutes()
 }
 
 await bootApp(document.querySelector('#app'), { start: startApp })

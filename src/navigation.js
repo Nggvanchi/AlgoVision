@@ -10,8 +10,19 @@ const pages = {
   algorithms: { title: 'Giải thuật' },
 }
 
-const BREADCRUMB_ROOT = 'AlgoVision'
-const TITLE_SUFFIX = 'AlgoVision'
+const PRODUCT_NAME = 'AlgoVision Lab'
+
+const pagePaths = {
+  dashboard: '/', algorithms: '/algorithms', structures: '/structures',
+  sorting: '/algorithms/sorting', searching: '/algorithms/searching',
+}
+const algorithmPaths = {
+  'sorting:bubble': 'bubble-sort',
+  'sorting:selection': 'selection-sort',
+  'sorting:insertion': 'insertion-sort',
+  'searching:linear': 'linear-search',
+  'searching:binary': 'binary-search',
+}
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 
@@ -68,6 +79,51 @@ export function initNavigation(document) {
   let currentStructure = null
   // Nhãn của thuật toán/cấu trúc đang mở ở màn chi tiết (null ở thư viện và trang khác); lấy từ chính DOM, không có danh sách thứ hai.
   let currentDetail = null
+  let currentTopic = null
+  let routesEnabled = false
+  let applyingLocation = false
+  const browser = document.defaultView
+  const graphOperation = document.querySelector('#graph-operation')
+
+  function pathForView() {
+    if (Object.hasOwn(algorithmPaths, currentTopic)) return '/algorithms/' + algorithmPaths[currentTopic]
+    if (!currentStructure) return pagePaths[currentPage]
+    const operation = graphOperation?.value
+    const suffix = currentStructure === 'graph' && (operation === 'bfs' || operation === 'dfs') ? '/' + operation : ''
+    return '/structures/' + currentStructure + suffix
+  }
+
+  function writeRoute() {
+    if (!routesEnabled || applyingLocation) return
+    const hash = '#' + pathForView()
+    if (browser.location.hash !== hash) browser.history.pushState(null, '', hash)
+  }
+
+  function restoreRoute() {
+    const { hash } = browser.location
+    // Skip link là điều hướng nội trang, giữ workspace đang mở.
+    if (hash === '#main-content') return
+    const path = hash ? hash.slice(1) : '/'
+    if (path === pathForView()) return
+
+    applyingLocation = true
+    try {
+      const page = Object.keys(pagePaths).find((key) => pagePaths[key] === path)
+      const algorithm = Object.keys(algorithmPaths).find((key) => '/algorithms/' + algorithmPaths[key] === path)
+      const match = /^\/structures\/([a-z-]+)(?:\/(bfs|dfs))?$/.exec(path)
+      if (page) showPage(page)
+      else if (algorithm) openTopic(algorithm)
+      else if (match && structureSections.has(match[1]) && (!match[2] || match[1] === 'graph')) {
+        openTopic('structure:' + match[1] + (match[2] ? ':' + match[2] : ''), true)
+      } else {
+        showPage('dashboard')
+        browser.history.replaceState(null, '', '#/')
+      }
+    } finally {
+      applyingLocation = false
+    }
+  }
+
   // Tổng quan giữ tiêu đề gốc của index.html; các màn khác là "<mục cuối> - AlgoVision".
   const baseTitle = document.title
   const breadcrumb = document.querySelector('.topbar .breadcrumb')
@@ -132,7 +188,7 @@ export function initNavigation(document) {
       panel.hidden = [...panel.children].every((child) => child.hidden)
     })
 
-    const labels = [BREADCRUMB_ROOT, pages[currentPage].title]
+    const labels = [PRODUCT_NAME, pages[currentPage].title]
 
     if (currentDetail !== null) labels.push(currentDetail)
 
@@ -156,13 +212,15 @@ export function initNavigation(document) {
       )
     }
 
-    document.title = currentPage === 'dashboard' ? baseTitle : `${labels.at(-1)} - ${TITLE_SUFFIX}`
+    document.title = currentPage === 'dashboard' ? baseTitle : `${labels.at(-1)} - ${PRODUCT_NAME}`
   }
 
   // Báo cho các module mô phỏng biết màn hình vừa đổi để tự tạm dừng nếu bị ẩn.
   // topic là id chủ đề (vd 'sorting:bubble') khi mở màn chi tiết; null ở dashboard, thư viện và khi quay lại.
   function notifyViewChange(topic = null) {
+    currentTopic = topic
     renderTopbar()
+    writeRoute()
 
     const CustomEventClass = document.defaultView?.CustomEvent ?? CustomEvent
 
@@ -174,7 +232,7 @@ export function initNavigation(document) {
   }
 
   function showPage(pageName) {
-    if (!pages[pageName]) return
+    if (!Object.hasOwn(pages, pageName)) return
 
     renderPage(pageName)
     notifyViewChange()
@@ -280,20 +338,20 @@ export function initNavigation(document) {
 
   // Thẻ và chip của Dashboard mở thẳng một màn chi tiết: data-dashboard-open="<loại>:<tên>[:<thao tác>]" (sorting:bubble, searching:binary,
   // structure:graph:bfs). Đi qua chính thẻ thư viện / mục con có sẵn nên mỗi lần mở chỉ phát MỘT viewchange (topic của màn chi tiết).
-  function openTopic(spec) {
+  function openTopic(spec, fromLocation = false) {
     const [kind, name, operation] = spec.split(':')
 
     if (kind === 'structure') {
+      if (!structureSections.has(name)) return
       renderPage('structures')
-      openStructure(name)
-
-      const select = operation ? document.querySelector(`#${name}-operation`) : null
-
-      if (select) {
-        select.value = operation
-        select.dispatchEvent(new (document.defaultView?.Event ?? Event)('change', { bubbles: true }))
+      const selectedOperation = operation ?? (fromLocation && name === 'graph' ? 'has-edge' : null)
+      if (name === 'graph' && selectedOperation && graphOperation && graphOperation.value !== selectedOperation) {
+        // Đổi truy vấn qua Back/Forward vẫn dùng Pause và change của controller hiện tại.
+        if (graphOperation.disabled) document.querySelector('#graph-pause')?.click()
+        graphOperation.value = selectedOperation
+        graphOperation.dispatchEvent(new browser.Event('change', { bubbles: true }))
       }
-
+      openStructure(name)
       return
     }
 
@@ -342,7 +400,9 @@ export function initNavigation(document) {
     if (currentPage !== 'searching' || searchVisualizer.hidden) return
 
     currentDetail = searchLabel(event.target.value)
+    currentTopic = topicId('searching', event.target.value)
     renderTopbar()
+    writeRoute()
   })
 
   document
@@ -453,5 +513,17 @@ export function initNavigation(document) {
     })
   })
 
+  graphOperation?.addEventListener('change', () => {
+    if (currentStructure === 'graph') writeRoute()
+  })
+
   showPage('dashboard')
+  // Đọc URL đầu tiên sau khi registry đã gắn controller vào các thẻ.
+  return function startRoutes() {
+    routesEnabled = true
+    restoreRoute()
+    const sync = () => restoreRoute()
+    browser.addEventListener('popstate', sync)
+    browser.addEventListener('hashchange', sync)
+  }
 }

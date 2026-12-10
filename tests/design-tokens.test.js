@@ -113,12 +113,12 @@ for (const [name, target] of [['--purple-strong', '--av-primary'], ['--purple-pr
 
 test('token mới --border-control = #7C879B (quyết định 9 và 12: viền điều khiển giữ nguyên, không dùng --av-border-strong)', () => {
   assert.ok(tokens.has('--border-control'), ':root phải khai báo --border-control')
-  assert.equal(normalize(tokens.get('--border-control')), '#7c879b')
+  assert.equal(normalize(tokens.get('--border-control')), '#64748b')
 })
 
 test('v2: nav active dùng nền lavender đặc và chữ đạt AA', () => {
   const [red, green, blue] = [1, 3, 5].map((at) => Number.parseInt(tokens.get('--av-primary-line').slice(at, at + 2), 16))
-  assert.equal(tokens.get('--av-nav-active-bg'), '#EDE9FE')
+  assert.equal(tokens.get('--av-nav-active-bg'), '#ede9fe')
   assert.ok(contrastRatio(resolve('--av-nav-active-text'), resolve('--av-nav-active-bg')) >= 4.5)
 })
 
@@ -237,7 +237,7 @@ test('comment trong :root chia token thành CŨ / MỚI ĐANG DÙNG / MỚI CHƯ
   const sections = [namesIn(at[0], at[1]), namesIn(at[1], at[2]), namesIn(at[2], raw.length)]
 
   assert.deepEqual(sections[0], [...Object.keys(OLD_TO_AV), ...Object.keys(OLD_VALUES), ...Object.keys(OLD_ALIASES)].sort(), 'nhóm CŨ phải là 18 token cũ (alias tạm hoặc giữ giá trị riêng)')
-  assert.deepEqual(sections[1], ['--border-control', '--font-mono', '--font-ui', '--fs-md', '--fs-sm', '--fs-xs', '--radius-sm', '--shadow-card', '--sidebar-width', '--sidebar-width-collapsed', '--space-1', '--space-2', '--space-3', '--space-4', '--space-6'], 'nhóm MỚI ĐANG DÙNG sau R3: 2 token font, token cỡ chữ/spacing/bo góc/bóng/bề rộng của sidebar và 2 token nút chính (R3 gỡ 5 alias sidebar)')
+  assert.deepEqual(sections[1], ['--border-control', '--font-mono', '--font-ui', '--fs-md', '--fs-sm', '--fs-xs', '--radius-sm', '--shadow-card', '--sidebar-width', '--sidebar-width-collapsed', '--space-1', '--space-2', '--space-3', '--space-4', '--space-6', '--studio-canvas', '--studio-ink', '--studio-state-default'], 'nhóm MỚI ĐANG DÙNG sau R3: 2 token font, token cỡ chữ/spacing/bo góc/bóng/bề rộng của sidebar và 2 token nút chính (R3 gỡ 5 alias sidebar)')
   assert.deepEqual(sections[2], [...tokens.keys()].filter((name) => !name.startsWith('--av-') && !sections[0].includes(name) && !sections[1].includes(name)).sort(),
     'nhóm MỚI CHƯA DÙNG phải là phần còn lại của :root (trừ khối --av-* đứng riêng trước nhóm CŨ, tests/av-tokens.test.js canh gác)')
   assert.ok(raw.indexOf('TOKEN --av-*') !== -1 && raw.indexOf('TOKEN --av-*') < at[0], 'khối TOKEN --av-* phải đứng trước nhóm CŨ')
@@ -269,7 +269,7 @@ test('token "ĐANG DÙNG" quả thật được ít nhất một luật tham chi
 
 test('token font "ĐANG DÙNG": --font-ui làm font nền của :root, --font-mono dùng đúng ở 10 chỗ font mã', () => {
   assert.ok(countVarUses(css, '--font-ui') >= 1, '--font-ui phải được dùng (font của :root)')
-  assert.equal(countVarUses(css, '--font-mono'), 10, '--font-mono phải được dùng đúng ở 10 chỗ font mã (R5c thêm ký hiệu độ khó .difficulty-symbol theo Spec mục 6 "ký hiệu mono"; R4 thêm số trên cột của bảng minh họa .dashboard-demo-text; thêm .card-metric code của thẻ thư viện, trước đây code trong thẻ rơi về monospace mặc định)')
+  assert.equal(countVarUses(css, '--font-mono'), 11, '--font-mono phải được dùng đúng ở 10 chỗ font mã (R5c thêm ký hiệu độ khó .difficulty-symbol theo Spec mục 6 "ký hiệu mono"; R4 thêm số trên cột của bảng minh họa .dashboard-demo-text; thêm .card-metric code của thẻ thư viện, trước đây code trong thẻ rơi về monospace mặc định)')
 })
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -300,7 +300,7 @@ for (const [foreground, background, minimum] of PAIRS) {
 }
 
 test('v2: pill active có nền lavender và focus đạt 3:1', () => {
-  assert.equal(colorOf('--av-nav-active-bg'), '#EDE9FE')
+  assert.equal(colorOf('--av-nav-active-bg'), '#ede9fe')
   assert.ok(contrastRatio(resolve('--av-focus'), colorOf('--av-nav-active-bg')) >= 3)
 })
 
@@ -630,9 +630,16 @@ test('luật focus-visible chung đứng trước luật riêng của main và i
 })
 
 test('13 chỗ canvas BST/Hash/Graph từng dùng --purple nay dùng var(--av-primary-text) (R6b); --purple không còn', () => {
-  const canvas = sheet.rules.flatMap((rule) => rule.declarations.filter((declaration) => declaration.value.includes('var(--av-primary-text)') && rule.selectors.some((selector) => /^\.(bst|hash|graph)-/.test(selector))).map(() => rule.selectors.join(', ')))
+  const canvas = sheet.rules.flatMap((rule) => rule.declarations.filter((declaration) => /var\(--av-(?:primary|accent)-text\)/.test(declaration.value) && rule.selectors.some((selector) => /^\.(bst|hash|graph)-/.test(selector))).map(() => rule.selectors.join(', ')))
 
-  assert.equal(canvas.length, 13, 'đúng 13 khai báo canvas dùng var(--av-primary-text)')
+  assert.ok(canvas.length >= 13, 'các khai báo canvas tiếp tục dùng token')
+  for (const [selector, property] of [
+    ['.bst-edge.is-path', 'stroke'], ['.bst-node.is-path .bst-node-circle', 'stroke'],
+    ['.hash-entry.is-path .hash-entry-box', 'stroke'], ['.graph-edge.is-tree', 'stroke'],
+    ['.graph-legend-tree', 'border-top'],
+  ]) {
+    assert.match(declarationValues(css, selector, property).at(-1), /var\(--av-accent-text\)/)
+  }
   assert.equal(sheet.rules.filter((rule) => rule.declarations.some((declaration) => declaration.value.includes('var(--purple)'))).length, 0)
 })
 

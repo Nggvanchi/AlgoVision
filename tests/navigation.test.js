@@ -380,7 +380,7 @@ test('page-heading theo thư viện/chi tiết/Quay lại, kể cả xuất phá
         assert.equal(heading.hidden, true, 'mọi màn chi tiết phải ẩn giới thiệu')
         assert.equal(document.querySelector(sectionSelector).hidden, false)
         assert.ok(document.activeElement === card, 'không tự chuyển focus khi đổi heading')
-        assert.ok(document.title.endsWith(' - AlgoVision'))
+        assert.ok(document.title.endsWith(' - AlgoVision Lab'))
         assert.equal(document.querySelectorAll('.topbar [aria-current="page"]').length, 1)
         assert.equal(document.querySelectorAll('#sidebar [aria-current="page"]').length, 1)
         const back = document.querySelector(sectionSelector + ' ' + backSelector)
@@ -400,4 +400,65 @@ test('page-heading theo thư viện/chi tiết/Quay lại, kể cả xuất phá
       } finally { window.happyDOM.close() }
     }
   }
+})
+
+test('Lab deep link: khôi phục chủ đề từ URL khi khởi tạo và giữ breadcrumb của màn đích', async () => {
+  const { withFullApp } = await import('./helpers/app-dom.js')
+  for (const [hash, section, detail, select, value] of [
+    ['#/algorithms/bubble-sort', 'sorting', 'Bubble Sort'],
+    ['#/algorithms/binary-search', 'search', 'Binary Search', 'search-algorithm', 'binary'],
+    ['#/structures/static-array', 'static-array', 'Static Array'],
+    ['#/structures/bst', 'bst', 'Binary Search Tree'],
+    ['#/structures/hash-table', 'hash-table', 'Hash Table'],
+    ['#/structures/graph/bfs', 'graph', 'Graph', 'graph-operation', 'bfs'],
+  ]) {
+    await withFullApp(({ document, window }) => {
+      assert.equal(window.location.hash, hash)
+      assert.equal(document.getElementById(section + '-section').hidden, false)
+      assert.equal(document.querySelector('.breadcrumb [aria-current="page"]').textContent.trim(), detail)
+      if (select) assert.equal(document.getElementById(select).value, value)
+    }, { url: 'https://algovision.test/' + hash })
+  }
+})
+
+test('Lab deep link: History Back/Forward khôi phục workspace, pause khi rời và không lặp viewchange', async () => {
+  const { withFullApp } = await import('./helpers/app-dom.js')
+  await withFullApp(async ({ document, window, scheduler }) => {
+    const $ = (selector) => document.querySelector(selector)
+    const changes = []
+    document.addEventListener('algovision:viewchange', (event) => changes.push(event.detail.topic))
+    $('#sorting-section .playback-toggle').click()
+    assert.equal(scheduler.pendingCount, 1)
+
+    $('.nav-item[data-page="structures"]').click()
+    $('[data-structure-target="matrix"]').click()
+    assert.equal(window.location.hash, '#/structures/matrix')
+    assert.equal(scheduler.pendingCount, 0)
+    assert.deepEqual(changes, [null, 'structure:matrix'])
+
+    window.history.go(-2)
+    await window.happyDOM.waitUntilComplete()
+    assert.equal(window.location.hash, '#/algorithms/bubble-sort')
+    assert.equal($('#sorting-section').hidden, false)
+    assert.equal(scheduler.pendingCount, 0, 'quay lại không phát tự động')
+    assert.deepEqual(changes, [null, 'structure:matrix', 'sorting:bubble'])
+
+    window.history.forward()
+    await window.happyDOM.waitUntilComplete()
+    assert.equal(window.location.hash, '#/structures')
+    assert.equal($('#structure-library').hidden, false)
+    assert.deepEqual(changes, [null, 'structure:matrix', 'sorting:bubble', null])
+  }, { url: 'https://algovision.test/#/algorithms/bubble-sort' })
+})
+
+test('Lab deep link: route sai về Tổng quan, anchor skip link giữ workspace', async () => {
+  const { withFullApp } = await import('./helpers/app-dom.js')
+  await withFullApp(async ({ document, window }) => {
+    assert.equal(window.location.hash, '#/')
+    assert.equal(document.querySelector('#dashboard-section').hidden, false)
+    document.querySelector('.lab-path [data-dashboard-open="sorting:bubble"]').click()
+    window.history.replaceState(null, '', '#main-content')
+    window.dispatchEvent(new window.HashChangeEvent('hashchange'))
+    assert.equal(document.querySelector('#sorting-section').hidden, false)
+  }, { url: 'https://algovision.test/#/structures/bst/dfs' })
 })

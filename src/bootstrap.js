@@ -1,6 +1,6 @@
 export const TEMPLATE_URL = '/templates/app.html'
 
-const ERROR_TITLE = 'Không thể tải giao diện AlgoVision.'
+const ERROR_TITLE = 'Không thể tải giao diện AlgoVision Lab.'
 const ERROR_HINT = 'Kiểm tra kết nối mạng rồi thử lại.'
 
 // Tải template; mọi lỗi (mất mạng, HTTP lỗi, đọc nội dung dở dang) đều thành Error để một chỗ xử lý.

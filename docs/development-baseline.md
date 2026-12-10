@@ -2,6 +2,30 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## LAB-1 Completion — Desktop Only
+
+- BASE `76b35ccd514a6144a5af146eeec225d166a043ca`, tree `3347506b67bc8ecc7705288b45a4c86efd60d054`. [Windows CI #48456557693](https://github.com/Nggvanchi/AlgoVision/actions/runs/48456557693) của BASE ghi 2642/2642 PASS. Cloud chạy lại BASE đạt 2642/2642.
+- Candidate Completion chạy Cloud 2581/2581, fail/cancel/skip/todo đều 0; meta 620/620. Ngoại lệ Desktop Only nghỉ 63 identity mobile chuyên biệt và thêm 2 identity cho khuyến nghị không chặn điều hướng và khả năng bỏ qua. Các test chuyển đổi giữ mục tiêu desktop, keyboard, focus, layout hoặc guard còn hiệu lực.
+- Build Cloud 157409/66669/73020 B raw JS/CSS/WOFF2, dưới trần 174000/74500/175000 B. Hai build khớp 13/13 asset theo path, byte và SHA-256; bốn font giữ nguyên.
+- Kết quả DOM và CSS có phạm vi tự động. Zoom 200% và reflow trên trình duyệt thật của candidate còn chờ xác minh.
+
+## LAB-1 — Candidate AlgoVision Lab
+
+- BASE PR #174 `d50f2e513b7013d63cd49c8def1222e2270cabb6`, tree `dcd4b980982c37c09347f5f51e2c9cfe6d35323d`, 284 file. BASE Cloud/Windows 2629/2629, security/meta 620/620. [Windows CI #48380329102](https://github.com/Nggvanchi/AlgoVision/actions/runs/48380329102)
+- BASE 157537/67687/73020 B raw theo thứ tự JS/CSS/WOFF2. Candidate Cloud 161026/68457/73020 B. Trần hiện hành 174000/74500/175000 B. Bốn font WOFF2 giữ nguyên byte và SHA-256. Số liệu và verdict nghiệm thu runtime theo từng Preview ở [backlog](backlog.md#việc-còn-mở).
+- Regression Cloud 2642/2642, đủ 2629 identity BASE và 13 test bổ sung. Security/meta 620/620, fail/cancel/skip/todo đều bằng 0. Hai build Cloud khớp 13/13 asset theo path, byte và SHA-256.
+- FINAL-2 giữ HOLD lịch sử (5 PASS, 0 FAIL, 5 NOT VERIFIED) và phạm vi browser 12/12 workspace. LAB-2 chờ nghiệm thu theo research.
+
+## UI5-FINAL-1 — Budget đã duyệt
+
+- HEAD đầu vào `b6afb5b4ca706461fde873518459ee33f21a029a`, tree `ce59c3d9eaebc4218ec496a40840dba5c59362a0`, 284 file. Raw JS/CSS/WOFF2 lần lượt 156938/64984/73020 B. Regression đầu vào 2627/2627.
+- Trần candidate PR #174 tăng từ 157000/65000/175000 lên 174000/74500/175000 B. Build Cloud đo 157537/67687/73020 B. Khoảng dự phòng xấp xỉ 10% cho JS/CSS. CI tiếp tục kiểm tổng byte của các asset tương ứng và bổ sung SHA-256 cho từng WOFF2 trong output.
+- Giữ P5c 2 PASS, 3 FAIL, 3 NOT VERIFIED tại HEAD đầu vào. Runtime và Visual Fidelity của candidate chờ UI5-FINAL-2.
+
+## BASE Studio Foundation
+
+RC đã đóng trong phạm vi kỹ thuật và desktop. BASE `29053a6c7cd73154108324b0c1472e5519b8ba6c`, tree `53873df81c72a12d6c414deb5a0f1c704d9ba2f5`. Inventory 284, regression 2623/2623. Raw JS/CSS/WOFF2 156227/64296/73020 B, trần 157000/65000/175000 B. [RC #173](https://github.com/Nggvanchi/AlgoVision/pull/173)
+
 ## BASE UI5-P4
 
 | Hạng mục | Giá trị |

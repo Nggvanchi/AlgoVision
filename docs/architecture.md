@@ -1,4 +1,4 @@
-# Kiến trúc AlgoVision
+# Kiến trúc AlgoVision Lab
 
 ## Luồng runtime
 
@@ -17,7 +17,8 @@ flowchart TD
 - [Bootstrap](../src/bootstrap.js) tải template và khởi tạo app sau khi tải thành công. [Registry](../src/visualizer-registry.js) gọi các controller theo thứ tự hiện hành.
 - Array, Static Array, Dynamic Array và Matrix là bốn màn riêng dùng chung controller Array. Danh mục có 10 màn cấu trúc và 7 giải thuật. [Template](../public/templates/app.html)
 - Điều hướng phát `algovision:viewchange`. Năm workspace mô phỏng dùng `bindPauseOnViewChange` để tạm dừng khi rời màn. Global Search dùng lại danh mục thẻ Library và `openTopic()`. [Step tools](../src/step-tools.js) · [Navigation](../src/navigation.js) · [Library filter](../src/library-filter.js)
-- Dashboard Bento, font tự host, theme và layout hiện hành được mô tả trong [hợp đồng giao diện](design/current.md).
+- Sau khi controller được khởi tạo, Navigation đọc hash và đồng bộ Back/Forward. URL chỉ chứa trang/chủ đề, gồm lựa chọn BFS/DFS khi đang duyệt đồ thị. Route sai trở về Tổng quan. Skip link giữ đích focus nội trang.
+- Dashboard Utility Bento, font tự host, theme và layout hiện hành được mô tả trong [hợp đồng giao diện](design/current.md).
 
 Dẫn chứng dòng và số đo bên dưới thuộc mốc được ghi tại từng mục. Khi đổi hành vi, cập nhật dẫn chứng hiện hành tương ứng.
 
@@ -36,13 +37,20 @@ Dẫn chứng dòng và số đo bên dưới thuộc mốc được ghi tại t
 Array, Stack, Queue, Linked List là module cũ (trước giai đoạn 5): không có hàm sinh bước, không có mã giả; các lớp trên không áp dụng.
 Section Sorting có `id="sorting-section"` (`app.html:203`); navigation và test tìm theo id.
 
+## Bố cục Studio
+
+- Template dùng `.studio-workspace` cho 12 màn. DOM đọc và Tab theo thao tác, khu vực mô phỏng rồi kiến thức. Canvas và Learning Panel giữ ID cũ. Bảy màn dữ liệu dùng khối kiến thức tĩnh, năm màn mô phỏng dùng bộ chọn Learning Panel.
+- Bố cục Lab dùng Input Strip phủ ngang. Container đủ rộng mới chia canvas và Learning Panel. Canvas BST/Hash, khung dữ liệu dài và bảng dài vẫn cuộn trong vùng có tên và có thể dùng bàn phím.
+- `createPlaybackToggle` hợp nhất điểm focus Phát/Tạm dừng, dùng đúng handler Run/Pause cũ. Scheduler, seek, tùy chọn tốc độ và quy tắc tự pause khi rời màn giữ nguyên.
+
 ## Learning Panel
 
 - Mã giả hiển thị từng dòng bằng `renderPseudocode` (mỗi dòng một `span.pseudocode-line[data-line]`); `highlightPseudocodeLine`
   gắn `is-active` + `aria-current="step"`. Dùng chung cho 5 module: `sorting.js`, `searching.js`, `bst.js`, `hash-table.js`, `graph.js`.
 - Mỗi file sinh bước export mảng mã giả và dùng hằng `LINE` nội bộ; `pseudocodeLine` đếm từ 1, null = không tô
   (bước 0, bước hoàn thành của Sorting).
-- Số đo thật (so sánh, probes, reads, số lần gọi, độ sâu ngăn xếp) đọc từ bước đang hiển thị, kèm Big-O lý thuyết.
+- Số đo thật (so sánh, probes, reads, số lần gọi, độ sâu ngăn xếp) đọc từ bước đang hiển thị trong pane Trạng thái bên cạnh Big-O. Dropdown gốc mở cùng các pane ở mọi bề rộng vùng chứa.
+- Narration từ trace ngay sau canvas. Live region nằm ngoài pane và chỉ đổi nội dung khi thông điệp thay đổi.
 - Riêng BFS/DFS: giữa chừng chỉ ghi số đã đếm, bước cuối mới kết luận Big-O (`graph-bfs-view.js:189`, `graph-dfs-view.js:230`).
 - Sorting dùng `#learning-*` và bảng Big-O trong section của nó (query giới hạn trong section); Searching dùng `#search-learning-*`,
   `#search-complexity-*`, `#search-target-value`, `#search-current-value`. Lý thuyết nằm trong `algorithmConfig` (`sorting.js:71`)
@@ -176,8 +184,10 @@ Section Sorting có `id="sorting-section"` (`app.html:203`); navigation và test
   Có hướng: Đỉnh kề chỉ liệt kê đỉnh kề ra; bậc vào tính bằng `inDegree`.
 - Bất biến: `tests/helpers/graph-step-invariants.js` (thêm: `currentEdge` là cạnh có thật, reads không giảm, `directed` không đổi,
   vô hướng đối xứng).
-- `src/graph-layout.js:2-13`: 8 slot cố định trên vòng tròn tâm (150, 150), R = 115, slot k ở góc −90° + 45°·k, đỉnh bán kính 18.
-  Cạnh cắt lùi 18px; u→v và v→u vẽ hai đường cong (điểm điều khiển lệch 12px). Cạnh thẳng cách đỉnh khác ≥ 33px, cạnh cong ≥ 27px.
+- `src/graph-layout.js`: Studio dùng 8 slot bố cục tự do trong viewBox 300 × 300, đỉnh vuông 36 × 36 bo góc. Người dùng có thể kéo
+  hoặc dùng phím mũi tên. Tọa độ nằm ở lớp hiển thị, giữ qua các bước và được đặt lại khi nạp đồ thị khác. Cạnh cắt tại biên hộp đỉnh;
+  u→v và v→u dùng hai đường cong, điểm điều khiển lệch 12 đơn vị. Cạnh thẳng có thể uốn khi một đỉnh khác chắn đường. Nhãn 1 ở trung điểm đường vẽ biểu thị một bước đi của đồ thị đơn. Kéo đỉnh dùng sáu hệ số của ma trận SVG nghịch đảo để đổi tọa độ màn hình.
+  Layout tham chiếu hình tròn (R = 115, đỉnh bán kính 18) vẫn có kiểm thử khoảng hở thẳng ≥ 33 và cong ≥ 27.
 - `src/graph.js`: `initGraph(document, { scheduler })` trả `{ loadSteps }` CHỈ DÙNG CHO TEST (nạp bước có đồ thị khác đồ thị đã chốt
   hoặc id lạ); `main.js` không dùng. Sửa đồ thị tức thì, truy vấn từng bước, chốt bằng `steps.at(-1).graph`. Select đỉnh có value là id,
   làm mới sau mỗi lần sửa (đỉnh bị xóa về "chưa chọn"). Đổi loại đồ thị tạo đồ thị rỗng. Đang Run khóa 14 điều khiển.
@@ -225,20 +235,13 @@ Khóa `algovision:progress` đã ghi trong trình duyệt người dùng trướ
 - Test: `tests/library-ids.test.js`, `library-cards.test.js`, `library-structure-cards.test.js`. Phần trạng thái Đã mở/Chưa mở của Phase 4 (`library-status.js`) đã gỡ theo Spec v1.0.
 
 
-## Sidebar: nhóm, mục con, thu gọn, drawer (Redesign Phase 2, cập nhật ở R3)
+## Sidebar: nhóm, mục con và thu gọn
 
-**Cập nhật R3 (`feat/app-shell`):** điểm gãy của shell theo Spec mục 11: Mobile <= 767px (drawer), Tablet và Laptop 768–1279px (rail 72px TỰ ĐỘNG), Desktop >= 1280px (mở rộng, thu gọn bằng tay). `sidebar.js` export `DRAWER_BREAKPOINT = 767` và `RAIL_RANGE = { min: 768, max: 1279 }`; trạng thái thu gọn HIỆU LỰC = thu gọn bằng tay (nhớ trong bộ nhớ) HOẶC đang ở dải rail; nút thu gọn bị ẩn trong dải rail (CSS ẩn `.sidebar-footer`) và nếu đang giữ focus lúc bước vào rail thì focus chuyển sang mục điều hướng đang mở. Chỉ luật shell dùng 767/768; các khối `max-width: 700px` còn lại là bố cục nội dung và chưa đổi. Thêm nhãn gốc `p.nav-root-label` "HỌC TẬP" (tím nhấn, có đường kẻ chân, khác kiểu nhãn nhóm) ở đầu vùng cuộn. Breadcrumb nằm trong `<nav aria-label="Đường dẫn trang">`, gốc "AlgoVision", mục cuối `aria-current="page"`. Header 72px (mobile 64px, không ô tìm kiếm), mục nav cao 44px bo 10px (`--av-radius-control`), icon 20px, drawer `min(300px, 86vw)` dưới thanh trên 64px, lớp phủ `rgba(5, 5, 10, 0.72)`, tooltip nền `--av-text` chữ `--av-bg`. Test: `sidebar-rail.test.js` (19), `fake-media.test.js` (5; `fake-media.js` giả BỀ RỘNG và `app-dom.js` mặc định 1280px). Các dòng bên dưới ghi giá trị trước R3 ở chỗ nào lệch (700/701px, 56px, 288px, 40/36px); khi mâu thuẫn, CSS, `sidebar.js` và test là chuẩn.
+**LAB-1 Desktop Only.** Sidebar 256 px khi mở, 72 px khi thu gọn. Rail tự động áp dụng dưới 1280 px, gồm cả khi zoom làm hẹp viewport. Nút thu gọn thủ công có vùng 44 × 44 px; nếu nút đang giữ focus lúc biến mất khi chuyển vào rail, focus chuyển đến mục đang mở. Tooltip bàn phím, tên truy cập và `aria-current` tiếp tục hoạt động ở rail.
 
-Test: `tests/sidebar-structure.test.js` (DOM), `sidebar-navigation.test.js` (viewchange, aria-current), `sidebar-collapse-drawer.test.js`
-(thu gọn, tooltip, drawer; `matchMedia` giả ở `tests/helpers/fake-media.js`), `sidebar-css.test.js` (CSS thật: tương phản, kích thước, luật drawer, ngân sách bề rộng).
-Tổng 185 test cho bốn file trên (đo 2026-11-07; nhiều test sinh từ bảng).
+**HTML** (`public/templates/app.html`): skip link trước sidebar và `main`. Sidebar chứa h1, navigation landmark, nhóm THUẬT TOÁN và CẤU TRÚC DỮ LIỆU, các mục con và nút thu gọn cuối sidebar. Header duy nhất trong `main` có breadcrumb, theme, reduced motion và nút tìm chủ đề. Khuyến nghị ở viewport ≤767 px nằm trong luồng sau header. Đóng bằng nút “Bỏ qua khuyến nghị” ghi lựa chọn trong bộ nhớ và chuyển focus về “Tìm chủ đề”. Drawer modal, scroll lock và thanh trên riêng đã nghỉ sử dụng. Các quyết định trước Lab được lưu tại [lịch sử thiết kế](design/decisions.md).
 
-**HTML** (`public/templates/app.html`): `a.skip-link` rồi `.app-layout` gồm `.mobile-bar` (nút `#sidebar-toggle`: `aria-expanded`, `aria-controls="sidebar"`; chỉ hiện <= 700px),
-`aside.sidebar#sidebar`, `.sidebar-overlay` (`aria-hidden`), `main`. Thứ tự Tab: skip link, nút menu, sidebar, nội dung. Trong aside: `.brand` (h1 "AlgoVision"), rồi
-`<nav class="sidebar-nav" aria-label="Điều hướng chính">` chứa `div.sidebar-scroll[role="group"][aria-label="Danh sách mục điều hướng"]` (vùng cuộn thứ 21), rồi `.sidebar-footer`
-với nút thu gọn `#sidebar-collapse` (ngoài `<nav>`). Trong vùng cuộn: Tổng quan (`ul > li > button.nav-item[data-page]`), nhãn nhóm `p.section-label#nav-group-*` và `ul[aria-labelledby]`
-cho THUẬT TOÁN (Sắp xếp, Tìm kiếm) và CẤU TRÚC DỮ LIỆU ("Tất cả cấu trúc" + `ul.nav-sublist#structure-nav-list`). Mọi nút có `type="button"`; nhãn nằm trong `.nav-label`, icon
-`.nav-icon[aria-hidden]`. Khối "PHIÊN BẢN 0.1.0" đã bỏ (không phải dữ liệu thật). `.topbar` trong `<main>` có breadcrumb động (chữ, mục cuối đậm) do `renderTopbar()` của `navigation.js` cập nhật cùng `document.title` mỗi lần `notifyViewChange`; icon là sprite SVG tự vẽ ở đầu template (`<symbol id="icon-...">`).
+Test: `sidebar-structure.test.js`, `sidebar-navigation.test.js`, `sidebar-collapse-drawer.test.js` (các ca desktop), `sidebar-rail.test.js` (resize, focus và khuyến nghị), `sidebar-css.test.js` (bề rộng, tương phản, reduced motion).
 
 **`src/navigation.js`**
 - `openStructure(target)` (dùng chung cho thẻ ở thư viện và mục con): ẩn thư viện, hiện `#<target>-section`, đặt `currentStructure`, cập nhật điều hướng, phát ĐÚNG MỘT viewchange
@@ -255,25 +258,15 @@ cho THUẬT TOÁN (Sắp xếp, Tìm kiếm) và CẤU TRÚC DỮ LIỆU ("Tất
 | Bấm thẻ cấu trúc ở thư viện | 1 × `{structures, structure:x}` (như trước) |
 | Mục con khi đang ở thư viện, hoặc ở chi tiết cấu trúc khác | 1 × `{structures, structure:x}`, không có null xen giữa |
 | Mục con từ Tổng quan, Sắp xếp (kể cả đang chạy), Tìm kiếm | 1 × `{structures, structure:x}`; mô phỏng đã tạm dừng |
-| Bấm lại mục con của cấu trúc đang mở | 0 (drawer vẫn đóng ở mobile) |
+| Bấm lại mục con của cấu trúc đang mở | 0 |
 | Quay lại (`data-back-to-structures`) | 1 × `{structures, null}` (như trước); mục cha có `aria-current` |
 | `.nav-item` (kể cả "Tất cả cấu trúc") | 1 × `{page, null}` (như trước) |
 
-**`src/sidebar.js`** — `initSidebar(document, { matchMedia } = {})`, gọi SAU `initNavigation` (mục con do navigation sinh) (`main.js`, `withFullApp`);
-`export const DRAWER_BREAKPOINT = 767` phải bằng `@media (max-width: 767px)` của luật drawer (test so hai nơi; R3: trước là 700). Trả về `{ toggleCollapse, isCollapsed, isAutoCollapsed, openDrawer, closeDrawer, toggleDrawer, isDrawerOpen }`.
-Trạng thái (`collapsed`, `drawerOpen`) chỉ nằm trong bộ nhớ của phiên: file này không nhắc `localStorage`, `sessionStorage`, cookie, `indexedDB` (`tests/meta/no-web-storage.test.js` đọc mã nguồn: không file nào trong `src` dùng kho của trình duyệt).
-- Thu gọn (>= 768px; bằng tay từ 1280px, tự động ở 768–1279px): nút `#sidebar-collapse` đổi class `is-sidebar-collapsed` trên `.app-layout`, `aria-expanded` và nhãn "Thu gọn thanh bên" <-> "Mở rộng thanh bên". R6c bổ sung thu gọn tự động khi vào màn chi tiết Visualizer ở >=1280px nếu Sidebar trước đó đang mở. Khi rời màn chi tiết, trạng thái ban đầu được khôi phục; nếu người dùng bấm nút trong Visualizer, lựa chọn thủ công mới được giữ và không bị trạng thái tự động ghi đè. Chuyển topic Visualizer sang topic Visualizer khác không được xem là rời màn. Trạng thái thủ công/tự động chỉ ở bộ nhớ của lần chạy app, không dùng storage. CSS chỉ trong
-  `@media (min-width: 768px)`: sidebar rộng `--sidebar-width-collapsed` (72px), `.main-content` `margin-left: 72px` (luật riêng, không đụng luật `.main-content` mà test R12 đọc). Nhãn mục, chữ logo
-  (`.brand-text`, chứa h1) và nhãn nhóm ẩn bằng clip kiểu sr-only (`position: absolute; 1px; overflow: hidden; clip-path: inset(50%)`), KHÔNG `display: none`: tên truy cập, h1 và nhãn nhóm vẫn có trong cây
-  trợ năng. Nhãn nhóm thành đường kẻ; mục active giữ vạch tím và `aria-current`.
-- Tooltip khi thu gọn: MỘT phần tử `.sidebar-tooltip` (`aria-hidden`, `position: fixed`, `pointer-events: none`) do JS đặt `left`/`top` theo mép phải sidebar. Không dùng `::after` trên từng nút vì
-  `.sidebar-scroll` (overflow-y: auto kéo theo overflow-x: auto) cắt tooltip nằm trong nút. Hiện khi rê chuột hoặc focus bàn phím (`:focus-visible`), tắt khi rời, khi Escape và khi mở rộng lại.
-  Tên truy cập luôn là chữ thật trong `.nav-label`; tooltip chỉ là phần phụ.
-- Drawer (<= 767px): đóng sẵn bằng `visibility: hidden` + `transform: translateX(-100%)` (transition `visibility 0s 200ms` để trượt xong mới ẩn), nên 0 phần tử focus được trong sidebar; chỉ `.brand`
-  được `visibility: visible` riêng để h1 còn trong cây trợ năng. Cao `calc(100vh - 64px)` rồi `calc(100dvh - 64px)` (dự phòng), nằm dưới thanh trên 64px (`top: 64px`) để nút menu vẫn bấm được.
-  Mở (chỉ khi `matchMedia` hẹp): `.drawer-shell` trở thành modal dialog có tên truy cập ("Điều hướng chính") với `role="dialog"` và `aria-modal="true"`; wrapper chứa cả `.mobile-bar` (bao gồm nút `#sidebar-toggle`) và `aside#sidebar`. Nút menu đổi tên thành "Đóng menu điều hướng". Ranh giới giữ focus là `.drawer-shell`, không chỉ riêng `aside`: focus ban đầu vào `.nav-item` đầu tiên, Tab/Shift+Tab tuần tự và wrap trong các control của dialog, focus bị đưa trở lại wrapper nếu script chuyển ra ngoài.
-  `#main-content` và `.skip-link` thành `inert` khi mở. Đóng bằng nút menu, nút X, lớp phủ, Escape hoặc chọn một mục thì gỡ semantics modal/inert và trả focus về nút đã mở; riêng khi cửa sổ rộng ra qua 767px thì đóng mà KHÔNG kéo focus.
-  Nút menu dùng symbol SVG `icon-menu` và không đổi hình khi mở; khi drawer mở `<body>` có class `is-drawer-open` (khóa cuộn nền, giữ chỗ thanh cuộn). `prefers-reduced-motion` dùng luật chung sẵn có (`transition-duration: 0.01ms !important`).
+**`src/sidebar.js`** — `initSidebar(document, { matchMedia } = {})` chạy sau `initNavigation`, trả về `{ toggleCollapse, isCollapsed, isAutoCollapsed }`. `RAIL_MAX = 1279` đồng bộ với CSS ẩn nút thu gọn; `NARROW_NOTICE_MAX = 767` điều khiển khuyến nghị. Trạng thái thu gọn thủ công và bỏ qua khuyến nghị tồn tại trong bộ nhớ phiên.
+
+- Visualizer tự thu gọn khi mở từ layout desktop đang mở rộng; rời Visualizer khôi phục trạng thái thủ công. Đổi topic Visualizer giữ trạng thái. Nhãn mục và nhãn nhóm vẫn trong DOM và dùng clip khi thu gọn.
+- Tooltip là một phần tử fixed, có `aria-hidden` và `pointer-events: none`. Hiện khi rê chuột hoặc focus-visible, tắt khi rời, Escape hoặc mở rộng lại. Tên truy cập nằm trong `.nav-label`.
+- Command Palette sở hữu dialog và focus restoration riêng. Điều hướng hash, keyboard và thứ tự DOM học tập giữ nguyên. Container queries tiếp tục co canvas và Learning Panel theo vùng chứa; dropdown và playback cùng ở trong luồng.
 
 **Token đang dùng cho sidebar** (nhóm `TOKEN MỚI, ĐANG DÙNG`, 16 token sau R3; chỉ trong luật của sidebar/tooltip/nút chính, `tests/sidebar-css.test.js` canh gác không cho cỡ chữ/spacing/bo góc lan ra ngoài):
 `--font-ui`, `--font-mono`; `--sidebar-width` (256px), `--sidebar-width-collapsed` (72px); `--purple-strong`, `--purple-pressed` (nút chính, hẹn gỡ R4); `--fs-xs/sm/md`, `--space-1/2/3/4/6`, `--radius-sm`, `--shadow-card` (tooltip). Màu của sidebar dùng thẳng `--av-*` (R3 đã gỡ `--bg-sidebar`, `--surface-raised`, `--text-label`, `--purple-hover`, `--purple-active`).
@@ -301,7 +294,7 @@ nút "Mở trực quan hóa" và "Thử lại" (class `dashboard-primary-button`
 
 </details>
 
-**Kích thước** (R3): mục chính và mục con cao tối thiểu 44px, bo 10px; nút menu 44×44px; thanh trên mobile 64px; header desktop 72px. (Trước R3: 40/36px, 56px.)
+**Kích thước hiện hành.** Mục chính và mục con tối thiểu 44 px, bo 10 px. Header tối thiểu 72 px.
 
 ## Token thiết kế và font tự host (Redesign Phase 1, cập nhật ở R2)
 
@@ -359,7 +352,7 @@ R2 đã xóa `--bg`, `--surface`, `--purple-soft`, `--purple-tint`, `--violet`, 
 - Test Big-O với số cụ thể: `tests/complexity.test.js`, `bst-complexity`, `hash-table-complexity`, `hash-table-probing-complexity`,
   `graph-complexity`. Quy mô lớn: đường thẳng/sao 300 đỉnh, ma trận 50 đỉnh vì mỗi bước giữ bản sao đồ thị
   (`tests/graph-complexity.test.js:112-116,170-208,267`).
-- `tests/helpers/app-dom.js`: `withFullApp(run, { matchMedia, title })` dựng toàn bộ app như `main.js` (mọi `init*` kể cả `initSidebar`, scheduler giả; `matchMedia` giả từ `tests/helpers/fake-media.js` cho drawer; `run` nhận thêm `sidebar`) và `SCREENS` mở 15 màn hình thật bằng click; dùng cho test
+- `tests/helpers/app-dom.js`: `withFullApp(run, { matchMedia, title })` dựng toàn bộ app như `main.js` (mọi `init*` kể cả `initSidebar`, scheduler giả; `matchMedia` giả từ `tests/helpers/fake-media.js` cho rail và khuyến nghị viewport; `run` nhận thêm `sidebar`) và `SCREENS` mở 15 màn hình thật bằng click; dùng cho test
   nhìn cả trang (landmark, heading, vùng cuộn). Test của một module vẫn dùng helper riêng.
 - `deepFreeze` để bắt sửa nhầm snapshot: `tests/helpers/deep-freeze.js`, dùng ở 8 file test graph/hash; BST, Sorting, Searching chưa dùng.
 - Chốt an toàn số bước (`src/algorithms/stepLimit.js`): 7 generator có vòng `while` (BFS, DFS, Binary Search, BST Search, Insert,

@@ -5,7 +5,7 @@ import { generateInsertionSortSteps, insertionSortPseudocode } from './algorithm
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
 import { getBarStateClasses } from './sorting-bar-state.js'
-import { bindPauseOnViewChange, createStepTools, getRunLabel } from './step-tools.js'
+import { bindPauseOnViewChange, createStepTools, createPlaybackToggle, getRunLabel } from './step-tools.js'
 
 export function initSorting(options = {}) {
   const arrayBars = document.querySelector('#array-bars')
@@ -129,6 +129,7 @@ export function initSorting(options = {}) {
     },
   }
 
+  const syncToggle = createPlaybackToggle(runButton, pauseButton, stepButton)
   const stepTools = createStepTools(stepToolsRoot, { seek: (index) => simulation.seek(index) })
 
   let numbers = []
@@ -150,6 +151,8 @@ export function initSorting(options = {}) {
     return result
   }
 
+  let renderedStepIndex = -1
+
   function renderBars(currentStep) {
     arrayBars.innerHTML = ''
 
@@ -160,15 +163,32 @@ export function initSorting(options = {}) {
       bar.className = 'array-bar'
       bar.style.height = `${number}%`
       bar.dataset.index = index
-
       bar.classList.add(...getBarStateClasses(currentStep, index))
 
       value.className = 'bar-value'
       value.textContent = number
 
-      bar.appendChild(value)
+      const label = document.createElement('span')
+      label.className = 'bar-index'
+      label.textContent = String(index)
+      bar.append(value, label)
       arrayBars.appendChild(bar)
     })
+  }
+
+  function animateBars([first, second]) {
+    if (second === undefined || document.documentElement.hasAttribute('data-motion')) return
+    if (!document.defaultView.matchMedia('(prefers-reduced-motion: no-preference)').matches) return
+
+    const left = arrayBars.children[first]
+    const right = arrayBars.children[second]
+    if (typeof left.animate !== 'function') return
+
+    const shift = right.getBoundingClientRect().left - left.getBoundingClientRect().left
+    if (!shift) return
+    const options = { duration: 240, easing: 'ease-out' }
+    left.animate([{ transform: `translateX(${shift}px)` }, { transform: 'none' }], options)
+    right.animate([{ transform: `translateX(${-shift}px)` }, { transform: 'none' }], options)
   }
 
   // Chỉ bước của Insertion Sort có trường key (null ở bước đầu và bước cuối), nên trạng thái nhãn suy ra
@@ -194,7 +214,11 @@ export function initSorting(options = {}) {
       return
     }
 
-    renderBars(step)
+    if (stepIndex !== renderedStepIndex || stepIndex === 0) {
+      renderBars(step)
+      if (stepIndex === renderedStepIndex + 1) animateBars(step.swapped)
+      renderedStepIndex = stepIndex
+    }
     renderInsertionKey(step)
     highlightPseudocodeLine(learningPseudocode, step.pseudocodeLine)
 
@@ -202,12 +226,13 @@ export function initSorting(options = {}) {
     swapCount.textContent = step.swaps
     shiftCount.textContent = step.shifts ?? 0
     stepCount.textContent = `${stepIndex + 1} / ${totalSteps}`
-    simulationMessage.textContent = step.message
+    if (simulationMessage.textContent !== step.message) simulationMessage.textContent = step.message
     arrayCount.textContent = `${numbers.length} phần tử`
 
     runButton.textContent = getRunLabel(controls.runMode, `Chạy ${algorithmConfig[selectedAlgorithm].name}`)
     runButton.disabled = !controls.run
     pauseButton.disabled = !controls.pause
+    syncToggle()
     stepButton.disabled = !controls.next
     previousButton.disabled = !controls.previous
     resetButton.disabled = !controls.reset

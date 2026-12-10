@@ -18,7 +18,7 @@ export async function withFullApp(run, options = {}) {
   let scheduler
 
   try {
-    window = new Window()
+    window = new Window({ url: options.url })
     document = window.document
     scheduler = createFakeScheduler()
 
@@ -35,12 +35,13 @@ export async function withFullApp(run, options = {}) {
       import('../../src/visualizer-registry.js'),
     ])
 
-    navigation.initNavigation(document)
+    const startRoutes = navigation.initNavigation(document)
     // Mặc định giả màn hình desktop 1280px: cửa sổ happy-dom rộng 1024 nằm trong dải rail 768-1279 nên nếu dùng matchMedia thật,
     // sidebar sẽ tự thu gọn và các test cũ (mặc định "mở rộng") đổi nghĩa. Test cần bề rộng khác truyền options.matchMedia.
     const matchMedia = options.matchMedia ?? createFakeMatchMedia(DESKTOP_WIDTH).matchMedia
     const sidebar = sidebarModule.initSidebar(document, { matchMedia })
     registry.initVisualizers(document, { scheduler })
+    if (options.url) startRoutes()
 
     await run({ document, window, scheduler, sidebar })
   } catch (error) {

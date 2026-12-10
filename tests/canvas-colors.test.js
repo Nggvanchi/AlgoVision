@@ -14,7 +14,7 @@ test('R6b: màu canvas BST/Hash/Graph dùng token --av-primary-text; không còn
 test('R6b: các chỗ canvas trước đây dùng --purple nay dùng var(--av-primary-text) (đường viền nút, viền đứt khung rỗng, mũi tên)', () => {
   assert.ok((code.match(/var\(--av-primary-text\)/g) ?? []).length >= 13, 'cần >= 13 chỗ dùng token chữ nhấn (13 chỗ canvas + chỗ cũ)')
   assert.match(code, /border: 2px dashed var\(--av-primary-text\)/)
-  assert.match(code, /border: 3px dotted var\(--av-primary-text\)/)
+  assert.deepEqual(declarationValues(css, '.graph-legend-open', 'border'), ['3px dotted var(--av-accent-text)'])
 })
 
 const CONTROL_RULES = [

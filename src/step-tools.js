@@ -11,11 +11,37 @@ export function getRunLabel(runMode, startLabel = 'Chạy minh họa') {
   return startLabel
 }
 
+// Một điểm focus cho phát và tạm dừng. Hai command cũ giữ handler, trạng thái
+// disabled và nhãn theo controller. Nút chung chuyển tiếp vào command hiện hành.
+export function createPlaybackToggle(runButton, pauseButton, nextButton) {
+  const toggle = runButton.ownerDocument.createElement('button')
+  toggle.type = 'button'
+  toggle.className = 'primary-button playback-toggle'
+  toggle.dataset.playbackToggle = ''
+  nextButton.before(toggle)
+  runButton.hidden = true
+  pauseButton.hidden = true
+
+  toggle.addEventListener('click', () => {
+    const command = pauseButton.disabled ? runButton : pauseButton
+    command.click()
+  })
+
+  return () => {
+    const playing = !pauseButton.disabled
+    toggle.textContent = playing ? 'Tạm dừng' : runButton.textContent
+    toggle.disabled = !playing && runButton.disabled
+    toggle.dataset.playing = String(playing)
+  }
+}
+
 export function bindPlaybackControls(nextButton, previousButton, runButton, pauseButton, simulation) {
   nextButton.addEventListener('click', simulation.next)
   previousButton.addEventListener('click', simulation.previous)
   runButton.addEventListener('click', simulation.run)
   pauseButton.addEventListener('click', simulation.pause)
+
+  const syncToggle = createPlaybackToggle(runButton, pauseButton, nextButton)
 
   return function renderPlaybackControls(stepCount, controls) {
     const hasSteps = stepCount > 0
@@ -25,6 +51,7 @@ export function bindPlaybackControls(nextButton, previousButton, runButton, paus
     pauseButton.disabled = !controls.pause
     nextButton.disabled = !hasSteps || !controls.next
     previousButton.disabled = !controls.previous
+    syncToggle()
   }
 }
 

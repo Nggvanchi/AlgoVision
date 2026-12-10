@@ -146,7 +146,9 @@ test('MAT-14/15: bốn chế độ độc lập qua Reset và điều hướng t
 
 test('MAT-16: học liệu tách truy cập trực tiếp, validation, bản sao, Reset, lưu trữ và DOM', async () => {
   await withMatrix(({ panel }) => {
-    const text = panel.textContent
+    const notes = panel.parentElement.querySelector(':scope > .studio-notes[aria-label="Nội dung học tập"]')
+    assert.ok(notes !== null)
+    const text = notes.textContent
     assert.match(text, /index = row \* 3 \+ column/)
     assert.match(text, /đọc\/ghi trực tiếp.*O\(1\)/)
     assert.match(text, /Kiểm tra snapshot.*O\(rows × columns\)/)

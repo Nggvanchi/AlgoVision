@@ -16,7 +16,7 @@ const STRUCTURES = ['array', 'static-array', 'dynamic-array', 'matrix', 'stack',
 const SYMBOLS = [
   'icon-home', 'icon-sort', 'icon-search', 'icon-structures',
   ...STRUCTURES.map((target) => `icon-structure-${target}`),
-  'icon-chevron', 'icon-menu', 'icon-logo', 'icon-theme', 'icon-motion',
+  'icon-chevron', 'icon-logo', 'icon-theme', 'icon-motion',
 ]
 const NAV_ICON_OWNERS = [
   { name: 'Tổng quan', selector: '.nav-item[data-page="dashboard"]', symbol: 'icon-home' },
@@ -159,11 +159,10 @@ test('mọi [data-structure-target] đều có symbol (suy từ thẻ thật, kh
   })
 })
 
-test('icon nút thu gọn, nút menu và logo: svg aria-hidden với use #icon-chevron, #icon-menu, #icon-logo; không còn ký tự ‹ hay chữ "A"', async () => {
+test('icon nút thu gọn và logo: svg aria-hidden với use #icon-chevron, #icon-logo; không còn ký tự ‹ hay chữ "A"', async () => {
   await withFullApp(({ document }) => {
     const cases = [
       ['.sidebar-collapse-icon', '#icon-chevron'],
-      ['.menu-button-icon', '#icon-menu'],
       ['.brand-icon', '#icon-logo'],
     ]
 
@@ -177,13 +176,13 @@ test('icon nút thu gọn, nút menu và logo: svg aria-hidden với use #icon-c
     }
 
     assert.equal(document.querySelector('.brand-icon').getAttribute('aria-hidden') === 'true' || document.querySelector('.brand-icon svg').getAttribute('aria-hidden') === 'true', true, 'logo icon chỉ để trang trí (h1 đã là tên)')
-    assert.equal(document.querySelector('.brand h1').textContent.trim(), 'AlgoVision')
+    assert.equal(document.querySelector('.brand h1').textContent.trim(), 'AlgoVision Lab')
   })
 })
 
 test('toàn bộ sidebar và thanh trên không còn glyph icon dạng ký tự (⌂ ↕ ⌕ ▤ ↔ ⛓ ⋔ ◬ ‹ ☰ #) trong .nav-icon', async () => {
   await withFullApp(({ document }) => {
-    const leftovers = [...document.querySelectorAll('.nav-icon, .sidebar-collapse-icon, .menu-button-icon, .brand-icon')]
+    const leftovers = [...document.querySelectorAll('.nav-icon, .sidebar-collapse-icon, .brand-icon')]
       .map((element) => element.textContent.trim())
       .filter((text) => text !== '')
 
@@ -205,10 +204,9 @@ test('.nav-icon svg: fill currentColor, stroke none, cỡ 20px và mục con 16p
   assert.equal(valueOf('.nav-subitem .nav-icon svg', 'height'), '16px')
 })
 
-test('luật glyph cũ đã bỏ: .nav-icon và .nav-subitem .nav-icon không còn font-size; không còn luật .menu-button-icon::before/::after (ba vạch bằng CSS)', () => {
+test('luật glyph cũ đã bỏ: .nav-icon và .nav-subitem .nav-icon không còn font-size', () => {
   assert.equal(valueOf('.nav-icon', 'font-size'), undefined)
   assert.equal(valueOf('.nav-subitem .nav-icon', 'font-size'), undefined)
-  assert.equal(sheet.rules.some((item) => item.selectors.some((selector) => selector.includes('.menu-button-icon::'))), false)
   assert.equal(valueOf('.nav-item.active .nav-icon', 'color'), undefined, 'icon active kế thừa chữ trắng, không đặt màu riêng')
 })
 
@@ -225,8 +223,8 @@ test('icon hover: --av-primary-text trên nền hover --av-surface-2, chỉ khi 
   assert.equal(valueOf('.nav-subitem:not(.active):hover .nav-icon', 'color'), 'var(--av-primary-text)')
 })
 
-test('nút thu gọn và nút menu: fill currentColor, stroke none, cỡ 20px', () => {
-  for (const selector of ['.sidebar-collapse-icon svg', '.menu-button-icon svg']) {
+test('nút thu gọn: fill currentColor, stroke none, cỡ 20px', () => {
+  for (const selector of ['.sidebar-collapse-icon svg']) {
     assert.equal(valueOf(selector, 'fill'), 'currentColor', selector)
     assert.equal(valueOf(selector, 'stroke'), 'none', selector)
     assert.equal(valueOf(selector, 'width'), '20px', selector)
@@ -234,9 +232,9 @@ test('nút thu gọn và nút menu: fill currentColor, stroke none, cỡ 20px', 
 })
 
 test('logo .brand-icon svg: nét mảnh 1,5 màu --purple (qua currentColor), cỡ 28px', () => {
-  assert.equal(valueOf('.brand-icon svg', 'fill'), 'none')
-  assert.equal(valueOf('.brand-icon svg', 'stroke'), 'currentColor')
-  assert.equal(valueOf('.brand-icon svg', 'stroke-width'), '1.5')
+  assert.equal(valueOf('.brand-icon svg', 'fill'), 'currentColor')
+  assert.equal(valueOf('.brand-icon svg', 'stroke'), 'none')
+  assert.equal(valueOf('.brand-icon svg', 'height'), '28px')
   assert.equal(valueOf('.brand-icon svg', 'width'), '28px')
 })
 

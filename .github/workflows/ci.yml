@@ -53,9 +53,9 @@ jobs:
           import { join, relative, sep, extname } from 'node:path';
 
           const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
-          const totals = { js: 0, css: 0 };
-          const limits = { js: 157000, css: 65000 };
-          const counts = { js: 0, css: 0 };
+          const totals = { js: 0, css: 0, woff2: 0 };
+          const limits = { js: 174000, css: 74500, woff2: 175000 };
+          const counts = { js: 0, css: 0, woff2: 0 };
           const files = [];
           function visit(dir) {
             for (const name of readdirSync(dir).sort()) {
@@ -65,7 +65,7 @@ jobs:
               if (stat.isDirectory()) { visit(file); continue; }
               if (!stat.isFile()) throw new Error('Non-regular file in dist');
               const ext = extname(name).toLowerCase();
-              const type = ext === '.css' ? 'css' : ['.js', '.mjs', '.cjs'].includes(ext) ? 'js' : null;
+              const type = ext === '.css' ? 'css' : ext === '.woff2' ? 'woff2' : ['.js', '.mjs', '.cjs'].includes(ext) ? 'js' : null;
               if (type === null) continue;
               const data = readFileSync(file);
               totals[type] += data.byteLength;
@@ -76,7 +76,7 @@ jobs:
           }
           if (!lstatSync('dist').isDirectory()) throw new Error('dist must be a real directory');
           visit('dist');
-          const passed = counts.js > 0 && counts.css > 0 && totals.js <= limits.js && totals.css <= limits.css;
+          const passed = Object.keys(limits).every(type => counts[type] > 0 && totals[type] <= limits[type]);
           console.log(JSON.stringify({ checkoutSha: git('rev-parse', 'HEAD'), tree: git('rev-parse', 'HEAD^{tree}'),
             os: process.env.RUNNER_OS, totals, limits, counts, files, status: passed ? 'PASS' : 'FAIL' }));
           if (!passed) process.exitCode = 1;

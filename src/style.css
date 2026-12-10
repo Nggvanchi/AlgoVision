@@ -45,30 +45,30 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* TOKEN --av-* — Light Minimal v2: docs/design/v2-foundation.md. Giữ tên token theo vai trò và alias hiện hành. */
-  --av-bg: #F7F8FC;
+  /* TOKEN --av-* — Algorithm Lab · Neutral/Violet. Các luật bên dưới giữ tên token theo vai trò và alias hiện hành. */
+  --av-bg: #f1f5f9;
   --av-sidebar: #FFFFFF;
   --av-surface-1: #FFFFFF;
-  --av-surface-2: #F1F3F8;
-  --av-surface-3: #E8ECF3;
-  --av-border: #DDE2EB;
-  --av-border-strong: #7C879B;
-  --av-border-dashed: #7C879B;
-  --av-text: #172033;
-  --av-text-muted: #526075;
-  --av-text-subtle: #5B677A;
-  --av-primary: #6D28D9;
-  --av-primary-hover: #5B21B6;
-  --av-primary-text: #6D28D9;
-  --av-primary-line: #6D28D9;
-  --av-accent: #1D4ED8;
-  --av-accent-text: #1D4ED8;
+  --av-surface-2: #f8fafc;
+  --av-surface-3: #e2e8f0;
+  --av-border: #cbd5e1;
+  --av-border-strong: #64748b;
+  --av-border-dashed: #64748b;
+  --av-text: #0f172a;
+  --av-text-muted: #334155;
+  --av-text-subtle: #475569;
+  --av-primary: #6d28d9;
+  --av-primary-hover: #5b21b6;
+  --av-primary-text: #6d28d9;
+  --av-primary-line: #6d28d9;
+  --av-accent: #1d4ed8;
+  --av-accent-text: #1d4ed8;
   --av-success: #166534;
   --av-warning: #A16207;
   --av-danger: #B91C1C;
-  --av-focus: #6D28D9;
-  --av-nav-active-text: #6D28D9;
-  --av-nav-active-bg: #EDE9FE;
+  --av-focus: #6d28d9;
+  --av-nav-active-text: #6d28d9;
+  --av-nav-active-bg: #ede9fe;
   --av-radius-control: 10px;
   --av-space-1: 4px;
   --av-space-2: 8px;
@@ -122,6 +122,9 @@
   /* === TOKEN MỚI, ĐANG DÙNG ===
      Họ font: --font-ui là font nền của :root; --font-mono dành cho mọi chỗ hiển thị font mã (mã giả, bảng, danh sách).
      Token cỡ chữ/spacing/bo góc dưới đây chỉ dùng trong sidebar (tests/sidebar-css.test.js canh gác). */
+  --studio-ink: #fff;
+  --studio-canvas: var(--av-surface-1);
+  --studio-state-default: #64748b;
   --font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
@@ -152,7 +155,7 @@
   --shadow-card: 0 2px 8px rgba(23, 32, 51, 0.08);
 
   /* Light v2: viền điều khiển >= 3:1 trên surface sáng; viền card chỉ trang trí. */
-  --border-control: #7C879B;
+  --border-control: #64748b;
 
   /* === TOKEN MỚI, CHƯA ĐƯỢC DÙNG ===
      Chỉ ĐỊNH NGHĨA; chưa luật nào tham chiếu (tests/design-tokens.test.js canh gác). Hiện rỗng sau R4. */
@@ -166,23 +169,27 @@
 @supports (color: light-dark(white, black)) {
   :root {
     color-scheme: light dark;
-    --av-bg: light-dark(#f7f8fc, #11131b);
-    --av-surface-1: light-dark(#ffffff, #191c27);
+    --studio-ink: light-dark(#fff, #0f172a);
+    --border-control: light-dark(#64748b, #94a3b8);
+    --av-border-strong: var(--border-control);
+    --av-border-dashed: var(--border-control);
+    --av-bg: light-dark(#f1f5f9, #111827);
+    --av-surface-1: light-dark(#ffffff, #1e293b);
     --av-sidebar: var(--av-surface-1);
-    --av-surface-2: light-dark(#f1f3f8, #222635);
-    --av-surface-3: light-dark(#e8ecf3, #2d3244);
-    --av-border: light-dark(#dde2eb, #394056);
-    --av-text: light-dark(#172033, #f0f2fa);
-    --av-text-muted: light-dark(#526075, #b8c1d8);
-    --av-text-subtle: light-dark(#5b677a, #a9b5ce);
-    --av-primary: light-dark(#6d28d9, #934fe5);
-    --av-primary-hover: light-dark(#5b21b6, #8f4ce0);
-    --av-primary-text: light-dark(#6d28d9, #c9adff);
+    --av-surface-2: light-dark(#f8fafc, #273449);
+    --av-surface-3: light-dark(#e2e8f0, #182234);
+    --av-border: light-dark(#cbd5e1, #334155);
+    --av-text: light-dark(#0f172a, #f1f5f9);
+    --av-text-muted: light-dark(#334155, #cbd5e1);
+    --av-text-subtle: light-dark(#475569, #a8b8ce);
+    --av-primary: light-dark(#6d28d9, #a78bfa);
+    --av-primary-hover: light-dark(#5b21b6, #c4b5fd);
+    --av-primary-text: light-dark(#6d28d9, #c4b5fd);
     --av-primary-line: var(--av-primary-text);
     --av-focus: var(--av-primary-text);
     --av-nav-active-text: var(--av-primary-text);
-    --av-nav-active-bg: light-dark(#ede9fe, #342750);
-    --av-accent: light-dark(#1d4ed8, #91b4ff);
+    --av-nav-active-bg: light-dark(#ede9fe, #31234f);
+    --av-accent: light-dark(#1d4ed8, #93c5fd);
     --av-accent-text: var(--av-accent);
     --av-success: light-dark(#166534, #7ee2a0);
     --av-danger: light-dark(#b91c1c, #ff9a9a);
@@ -301,7 +308,7 @@ button:disabled,
   border-bottom: 1px solid var(--border);
 }
 
-/* Logo: lưới 4 ô nét mảnh màu --purple, KHÔNG nền đặc (khác icon Tổng quan: một ô lệch). */
+/* Logo Lab: biểu đồ trong khung, cùng hình với favicon. */
 .brand-icon {
   display: grid;
   flex: none;
@@ -314,11 +321,8 @@ button:disabled,
 .brand-icon svg {
   width: 28px;
   height: 28px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: currentColor;
+  stroke: none;
 }
 
 .brand h1 {
@@ -332,10 +336,6 @@ button:disabled,
   margin: var(--space-1) 0 0;
   color: var(--muted);
   font-size: var(--fs-xs);
-}
-
-.sidebar-close {
-  display: none;
 }
 
 .sidebar-nav {
@@ -385,7 +385,7 @@ button:disabled,
 }
 
 .nav-list + .section-label {
-  margin-top: var(--space-6);
+  margin-top: var(--space-4);
 }
 
 /* Nhãn gốc "HỌC TẬP" đầu danh sách (Spec mục 7): tiêu đề của cả danh sách, nên khác hẳn hai nhãn nhóm phía dưới: màu tím nhấn (--av-primary-text,
@@ -461,8 +461,7 @@ button:disabled,
 }
 
 .nav-icon svg,
-.sidebar-collapse-icon svg,
-.menu-button-icon svg {
+.sidebar-collapse-icon svg {
   fill: currentColor;
   stroke: none;
 }
@@ -476,8 +475,7 @@ button:disabled,
 }
 
 .nav-icon svg,
-.sidebar-collapse-icon svg,
-.menu-button-icon svg {
+.sidebar-collapse-icon svg {
   width: 20px;
   height: 20px;
 }
@@ -495,17 +493,6 @@ button:disabled,
   color: var(--av-primary-text);
 }
 
-/* Thanh trên chỉ có ở <= 700px (ẩn ở màn hình rộng). Nút menu là icon SVG của sprite (ba vạch), không phụ thuộc glyph của font. */
-.mobile-bar {
-  display: none;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0 var(--space-2);
-  background: var(--av-sidebar);
-  border-bottom: 1px solid var(--border);
-}
-
-.menu-button,
 .sidebar-collapse {
   display: grid;
   width: 44px;
@@ -515,25 +502,6 @@ button:disabled,
   border-radius: var(--radius-sm);
   background: transparent;
   cursor: pointer;
-}
-
-.menu-button {
-  color: var(--text);
-}
-
-.menu-button-icon {
-  display: grid;
-  place-items: center;
-}
-
-.mobile-bar-title {
-  color: var(--text);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.sidebar-overlay {
-  display: none;
 }
 
 .sidebar-footer {
@@ -571,55 +539,52 @@ button:disabled,
   visibility: visible;
 }
 
-/* Thu gọn (từ 768px: rail tự động ở 768-1279px, bằng tay từ 1280px): nhãn ẩn bằng clip kiểu sr-only, KHÔNG display: none, nên tên truy cập, h1 và nhãn nhóm vẫn
-   có trong cây trợ năng. Nhãn nhóm thành đường kẻ. .main-content viết số 72px (cùng giá trị --sidebar-width-collapsed). */
-@media (min-width: 768px) {
-  .app-layout.is-sidebar-collapsed .sidebar {
-    width: var(--sidebar-width-collapsed);
-  }
-
-  .app-layout.is-sidebar-collapsed .main-content {
-    margin-left: 72px;
-  }
-
-  .app-layout.is-sidebar-collapsed .nav-label,
-  .app-layout.is-sidebar-collapsed .brand-text,
-  .app-layout.is-sidebar-collapsed .nav-root-label,
-  .app-layout.is-sidebar-collapsed .section-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    border: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .app-layout.is-sidebar-collapsed :is(.brand, .nav-item, .nav-subitem) {
-    justify-content: center;
-    padding-right: 0;
-    padding-left: 0;
-  }
-
-  .app-layout.is-sidebar-collapsed .nav-sublist {
-    padding-left: 0;
-  }
-
-  .app-layout.is-sidebar-collapsed .nav-list[aria-labelledby] {
-    margin-top: var(--space-3);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border);
-  }
-
-  .app-layout.is-sidebar-collapsed .sidebar-collapse-icon {
-    transform: rotate(180deg);
-  }
+/* Rail giữ tên truy cập trong DOM ở mọi bề rộng. */
+.app-layout.is-sidebar-collapsed .sidebar {
+  width: var(--sidebar-width-collapsed);
 }
 
-/* Dải rail (768-1279px, Spec mục 11): sidebar luôn thu gọn do JS (sidebar.js, RAIL_RANGE); nút thu gọn không còn tác dụng nên ẩn cùng chân sidebar. */
-@media (min-width: 768px) and (max-width: 1279px) {
+.app-layout.is-sidebar-collapsed .main-content {
+  margin-left: 72px;
+}
+
+.app-layout.is-sidebar-collapsed .nav-label,
+.app-layout.is-sidebar-collapsed .brand-text,
+.app-layout.is-sidebar-collapsed .nav-root-label,
+.app-layout.is-sidebar-collapsed .section-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.app-layout.is-sidebar-collapsed :is(.brand, .nav-item, .nav-subitem) {
+  justify-content: center;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.app-layout.is-sidebar-collapsed .nav-sublist {
+  padding-left: 0;
+}
+
+.app-layout.is-sidebar-collapsed .nav-list[aria-labelledby] {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.app-layout.is-sidebar-collapsed .sidebar-collapse-icon {
+  transform: rotate(180deg);
+}
+
+/* Rail tự động dưới 1280px, kể cả khi zoom làm viewport hẹp. */
+@media (max-width: 1279px) {
   .sidebar-footer {
     display: none;
   }
@@ -957,127 +922,33 @@ button.structure-card:hover {
   }
 }
 
-/* Shell: drawer và thanh trên ở <= 767px (DRAWER_BREAKPOINT trong sidebar.js). Luật nội dung của các màn hình giữ điểm gãy 700px bên dưới. */
+.narrow-viewport-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--av-space-2) var(--av-space-4);
+  margin-block: var(--av-space-2);
+  padding: var(--av-space-2) var(--av-space-3);
+  border: 1px solid var(--av-border);
+  border-radius: var(--av-radius-control);
+  background: var(--av-surface-1);
+  color: var(--av-text);
+  overflow-wrap: anywhere;
+}
+
+.narrow-viewport-notice p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
 @media (max-width: 767px) {
-  /* Trải wrapper theo toàn chiều cao app để mobile bar sticky không bị giới hạn ở 64px của wrapper.
-     Position relative/absolute không tạo stacking context hay fixed-position containing block; aside vẫn fixed theo viewport. */
-  .app-layout {
-    position: relative;
-  }
-
-  .drawer-shell {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .mobile-bar,
-  .sidebar {
-    pointer-events: auto;
-  }
-
-  .mobile-bar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    display: flex;
-    height: 64px;
-  }
-
-  /* Drawer: trượt từ trái, nằm dưới thanh trên (☰ vẫn bấm được để đóng). Đóng thì visibility: hidden (ra khỏi thứ tự Tab
-     và cây trợ năng) sau khi trượt xong; chỉ .brand được visible riêng để h1 AlgoVision còn trong cây trợ năng. 100vh là dự phòng
-     cho trình duyệt chưa hiểu dvh. */
-  .sidebar {
-    top: 64px;
-    width: min(300px, 86vw);
-    height: calc(100vh - 64px);
-    height: calc(100dvh - 64px);
-    transform: translateX(-100%);
-    visibility: hidden;
-    transition: transform 160ms ease, visibility 0s 160ms;
-  }
-
-  .sidebar.is-open {
-    transform: none;
-    visibility: visible;
-    transition-delay: 0s;
-  }
-
-  .brand {
-    visibility: visible;
-  }
-
-  .sidebar-close {
-    display: grid;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    margin-left: auto;
-    padding: 0;
-    place-items: center;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text);
-    cursor: pointer;
-    visibility: hidden;
-    font-size: 24px;
-    line-height: 1;
-  }
-
-  .sidebar.is-open .sidebar-close {
-    visibility: visible;
-  }
-
-  .sidebar-footer {
-    display: none;
-  }
-
-  .nav-item,
-  .nav-subitem {
-    min-height: 44px;
-  }
-
-  .sidebar-overlay {
-    position: fixed;
-    inset: 64px 0 0;
-    z-index: 9;
-    display: block;
-    background: rgba(5, 5, 10, 0.72);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 160ms ease, visibility 0s 160ms;
-  }
-
-  .sidebar-overlay.is-open {
-    opacity: 1;
-    visibility: visible;
-    transition-delay: 0s;
-  }
-
-  /* Khóa cuộn nền khi drawer mở: đo trên Chrome thật, lăn chuột trên lớp phủ làm trang phía sau cuộn (scrollY 0 -> 300). */
-  body.is-drawer-open {
-    overflow: hidden;
-  }
-
-  /* Giữ chỗ cho thanh cuộn kiểu cổ điển (15px trên Chrome Windows ở 360px): nếu không, overflow: hidden làm nó biến mất và nội dung giật ngang 15px. */
-  html {
-    scrollbar-gutter: stable;
-    scroll-padding-top: 64px;
-  }
-
   .main-content {
-    margin-left: 0;
     padding: 0 18px;
-    /* Drawer-shell nằm ngoài luồng, chừa chỗ cho mobile-bar sticky. */
-    padding-top: 64px;
   }
 
   .topbar {
-    min-height: 60px;
     padding-block: var(--av-space-2);
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1136,15 +1007,9 @@ button.structure-card:hover {
 
 .array-toolbar,
 .search-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  min-width: 0;
   gap: 12px;
-}
-
-.array-toolbar {
-  justify-content: space-between;
-  margin-top: 24px;
 }
 
 .size-control {
@@ -1180,11 +1045,11 @@ button.structure-card:hover {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 8px;
+  --sort-gap: 8px;
+  gap: var(--sort-gap);
   width: 100%;
-  height: 280px;
-  margin-top: 24px;
-  padding: 24px 12px 56px;
+  height: clamp(280px, 48svh, 460px);
+  padding: 64px 12px 56px;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
 }
@@ -1193,14 +1058,14 @@ button.structure-card:hover {
 .sort-legend-swatch {
   border: 1px solid var(--av-primary-line);
   border-bottom: none;
-  background: var(--av-primary-text);
+  background: var(--studio-state-default);
+  outline: 1px solid light-dark(#0000, #9ab);
 }
 
 .array-bar {
   position: relative;
   display: flex;
   flex: 1 1 0;
-  align-items: flex-start;
   justify-content: center;
   min-width: 0;
   max-width: 52px;
@@ -1210,10 +1075,34 @@ button.structure-card:hover {
 
 .bar-value {
   position: absolute;
-  bottom: -20px;
+  bottom: calc(100% + 4px);
   color: var(--text);
   font-size: 12px;
+  font-family: var(--font-mono);
+}
+
+.bar-index {
+  position: absolute;
+  top: calc(100% + 4px);
+  color: var(--muted);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
+}
+
+.array-bars:has(.array-bar:nth-child(17)) .array-bar:nth-child(3n + 2) .bar-value {
+  bottom: calc(100% + 20px);
+}
+
+.array-bars:has(.array-bar:nth-child(17)) .array-bar:nth-child(3n) .bar-value {
+  bottom: calc(100% + 36px);
+}
+
+.array-bars:has(.array-bar:nth-child(17)) .array-bar:nth-child(3n + 2) .bar-index {
+  top: calc(100% + 20px);
+}
+
+.array-bars:has(.array-bar:nth-child(17)) .array-bar:nth-child(3n) .bar-index {
+  top: calc(100% + 36px);
 }
 
 .array-legend {
@@ -1254,26 +1143,26 @@ button.structure-card:hover {
    Nét đứt dựng bằng gradient vì outline: dashed hiện như nét liền ở cột hẹp. */
 .array-bar.is-comparing,
 .sort-legend-swatch.is-comparing {
-  border-color: var(--state-active);
-  background: #FEF3C7;
+  border-color: #123;
+  background: #eab308;
   box-shadow: inset 0 0 0 2px var(--bar-cue);
 }
 
 .array-bar.is-swapped,
 .sort-legend-swatch.is-swapped {
-  border-color: var(--av-accent);
+  border-color: #123;
   background:
     repeating-linear-gradient(to bottom, var(--bar-cue) 0 4px, transparent 4px 8px) left 1px top / 2px 100% no-repeat,
     repeating-linear-gradient(to bottom, var(--bar-cue) 0 4px, transparent 4px 8px) right 1px top / 2px 100% no-repeat,
-    #DBEAFE;
+    #e9a8ef;
   /* Cột vừa so sánh vừa đổi chỗ có cả hai lớp: đã đổi chỗ thắng, không cộng thêm vòng của đang so sánh. */
   box-shadow: none;
 }
 
 .array-bar.is-sorted,
 .sort-legend-swatch.is-sorted {
-  border-color: var(--av-success);
-  background: #DCFCE7;
+  border-color: #123;
+  background: #10b981;
   box-shadow: inset 0 0 0 1px var(--bar-cue);
 }
 
@@ -1592,10 +1481,6 @@ button.structure-card:hover {
   margin-bottom: 20px;
 }
 
-.search-toolbar {
-  margin-bottom: 24px;
-}
-
 .search-toolbar label,
 .bst-toolbar label {
   font-size: 14px;
@@ -1618,7 +1503,7 @@ button.structure-card:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 24px 0;
+  margin-bottom: 24px;
 }
 
 .search-cell,
@@ -1630,8 +1515,7 @@ button.structure-card:hover {
 .search-cell {
   position: relative;
   display: flex;
-  flex: 1 0 48px;
-  min-width: 48px;
+  flex: 0 0 48px;
   min-height: 56px;
   align-items: center;
   justify-content: center;
@@ -1701,9 +1585,9 @@ button.structure-card:hover {
 /* Trạng thái Tìm kiếm giữ cue và kích thước ô: màu chữ/viền đậm trên nền pastel, không giảm opacity. */
 .search-cell.is-checked {
   background: var(--av-surface-3);
-  border-color: var(--av-text-muted);
+  border-color: var(--av-accent-text);
   border-style: dashed;
-  color: var(--av-text-muted);
+  color: var(--av-accent-text);
 }
 
 .search-cell.is-current {
@@ -1761,7 +1645,7 @@ button.structure-card:hover {
   width: 12px;
   height: 12px;
   border-radius: 4px;
-  background: #64748b;
+  background: var(--studio-state-default);
 }
 
 /* Mẫu trong chú giải vẽ đúng kiểu viền của ô tương ứng */
@@ -1771,7 +1655,7 @@ button.structure-card:hover {
 }
 
 .search-legend-dot.is-checked {
-  border: 1px dashed var(--av-text-muted);
+  border: 1px dashed var(--av-accent-text);
   background: var(--av-surface-3);
 }
 
@@ -2026,7 +1910,7 @@ button.structure-card:hover {
 .control-button {
   line-height: 1.5;
   font-size: var(--av-fs-body-sm);
-  color: white;
+  color: var(--studio-ink);
   font-weight: 600;
   cursor: pointer;
 }
@@ -2584,12 +2468,12 @@ button.structure-card:focus-visible,
 }
 
 .dashboard-hero {
-  --hero-blue: #a6d9ffb8;
-  --hero-purple: #d7c4ffcc;
-  --hero-start: #fdfcff;
-  --hero-end: #e5e9ff;
-  --hero-accent: #5623ac;
-  --hero-description: #354363;
+  --hero-blue: #ddd6fe80;
+  --hero-slate: #cbd5e1cc;
+  --hero-start: var(--av-surface-2);
+  --hero-end: var(--av-surface-3);
+  --hero-accent: var(--av-primary-hover);
+  --hero-description: var(--av-text-muted);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -2603,27 +2487,27 @@ button.structure-card:focus-visible,
   background: var(--panel);
   background-image:
     radial-gradient(ellipse at 12% 8% in srgb, var(--hero-blue), transparent 65%),
-    radial-gradient(ellipse at 88% 15% in srgb, var(--hero-purple), transparent 70%),
+    radial-gradient(ellipse at 88% 15% in srgb, var(--hero-slate), transparent 70%),
     linear-gradient(135deg in srgb, var(--hero-start), var(--hero-end));
 }
 
 :root[data-theme="dark"] .dashboard-hero {
-  --hero-blue: #254c7e9c;
-  --hero-purple: #5c31a478;
-  --hero-start: #181b39;
-  --hero-end: #161f44;
-  --hero-accent: #dac5ff;
-  --hero-description: #d6def5;
+  --hero-blue: #35245c80;
+  --hero-slate: #33415578;
+  --hero-start: #111827;
+  --hero-end: #172235;
+  --hero-accent: var(--av-primary-text);
+  --hero-description: var(--av-text-muted);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .dashboard-hero {
-    --hero-blue: #254c7e9c;
-    --hero-purple: #5c31a478;
-    --hero-start: #181b39;
-    --hero-end: #161f44;
-    --hero-accent: #dac5ff;
-    --hero-description: #d6def5;
+    --hero-blue: #35245c80;
+    --hero-slate: #33415578;
+    --hero-start: #111827;
+    --hero-end: #172235;
+    --hero-accent: var(--av-primary-text);
+    --hero-description: var(--av-text-muted);
   }
 }
 
@@ -2695,7 +2579,7 @@ button.structure-card:focus-visible,
   border: 1px solid var(--av-primary);
   border-radius: var(--av-radius-control);
   background: var(--av-primary);
-  color: #fff;
+  color: var(--studio-ink);
   font-weight: 600;
   cursor: pointer;
   transition: background-color 160ms ease, border-color 160ms ease;
@@ -3404,27 +3288,34 @@ button.dashboard-card:hover {
     padding: 18px 12px;
   }
 
-  .array-toolbar,
-.array-legend,
+  .array-legend,
   .page-footer {
     align-items: flex-start;
     flex-direction: column;
   }
 
   .array-bars {
-    gap: 4px;
+    --sort-gap: 4px;
     height: 240px;
     padding-right: 4px;
     padding-left: 4px;
   }
 
-  /* Ba tầng nhãn giữ số 10–100 đọc được khi có 24 cột, không đổi dữ liệu hay thứ tự cột. */
+  /* Trên màn hẹp, bảo toàn ba tầng nhãn cho cả mảng 12 và 16 phần tử. */
   .array-bar:nth-child(3n + 2) .bar-value {
-    bottom: -36px;
+    bottom: calc(100% + 20px);
   }
 
   .array-bar:nth-child(3n) .bar-value {
-    bottom: -52px;
+    bottom: calc(100% + 36px);
+  }
+
+  .array-bar:nth-child(3n + 2) .bar-index {
+    top: calc(100% + 20px);
+  }
+
+  .array-bar:nth-child(3n) .bar-index {
+    top: calc(100% + 36px);
   }
 
 /* Ở màn hẹp, chú giải của Bubble và Selection (3 mục) cao hơn của Insertion (2 mục): đo Chrome 78px so với 62px ở 360px.
@@ -3603,13 +3494,13 @@ button.dashboard-card:hover {
 /* Trạng thái không chỉ dựa vào màu: cạnh đường đi đậm hơn, nút đang xét viền dày,
    nút tìm thấy có vòng kép, successor viền nét đứt. */
 .bst-edge.is-path {
-  stroke: var(--av-primary-text);
+  stroke: var(--av-accent-text);
   stroke-width: 4;
 }
 
 .bst-node-circle,
 .hash-entry-box,
-.graph-vertex-circle {
+.graph-vertex-box {
   fill: var(--panel-hover);
   stroke: var(--muted);
   stroke-width: 2;
@@ -3628,13 +3519,13 @@ button.dashboard-card:hover {
 }
 
 .bst-node.is-path .bst-node-circle {
-  stroke: var(--av-primary-text);
+  stroke: var(--av-accent-text);
 }
 
 .bst-node.is-current .bst-node-circle,
 .hash-entry.is-current .hash-entry-box,
 .graph-edge.is-current,
-.graph-vertex.is-current .graph-vertex-circle {
+.graph-vertex.is-current .graph-vertex-box {
   stroke: var(--state-active);
   stroke-width: 4;
 }
@@ -3655,7 +3546,7 @@ button.dashboard-card:hover {
 
 .bst-node.is-found .bst-node-circle,
 .hash-entry.is-found .hash-entry-box,
-.graph-vertex.is-output .graph-vertex-circle {
+.graph-vertex.is-output .graph-vertex-box {
   fill: color-mix(in srgb, var(--av-success) 22%, var(--panel));
 }
 
@@ -3677,7 +3568,7 @@ button.dashboard-card:hover {
 }
 
 .bst-legend-dot.is-path {
-  border-color: var(--av-primary-text);
+  border-color: var(--av-accent-text);
 }
 
 .bst-legend-dot.is-found,
@@ -3778,7 +3669,8 @@ button.dashboard-card:hover {
 }
 
 .hash-entry.is-path .hash-entry-box {
-  stroke: var(--av-primary-text);
+  stroke: var(--av-accent-text);
+  stroke-dasharray: 3 2;
 }
 
 .hash-legend-box {
@@ -3794,7 +3686,8 @@ button.dashboard-card:hover {
 }
 
 .hash-legend-box.is-path {
-  border-color: var(--av-primary-text);
+  border-style: dashed;
+  border-color: var(--av-accent-text);
 }
 
 .hash-legend-box.is-tombstone {
@@ -3827,6 +3720,15 @@ button.dashboard-card:hover {
   margin: 0 auto;
 }
 
+.graph-vertex {
+  touch-action: none;
+  cursor: grab;
+}
+
+.graph-vertex:focus-visible {
+  outline: 2px solid var(--av-focus);
+}
+
 .graph-empty {
   fill: var(--muted);
   font-size: 13px;
@@ -3855,6 +3757,14 @@ button.dashboard-card:hover {
   font-weight: 600;
 }
 
+.graph-weight {
+  fill: var(--text);
+  stroke: var(--panel);
+  stroke-width: 3;
+  paint-order: stroke;
+  font: 12px var(--font-mono);
+}
+
 .graph-vertex-marker {
   fill: var(--state-active);
   font-size: 12px;
@@ -3881,7 +3791,8 @@ button.dashboard-card:hover {
   margin-top: 16px;
 }
 
-.graph-representation-panel {
+.graph-representation-panel,
+.graph-bfs-panel {
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--border);
@@ -3918,14 +3829,20 @@ button.dashboard-card:hover {
   overflow-x: auto;
 }
 
-.graph-adjacency-list {
-  display: grid;
-  gap: 6px;
+.graph-adjacency-list,
+.graph-bfs-queue,
+.graph-bfs-order,
+.graph-dfs-stack {
   margin: 0;
   padding: 0;
   list-style: none;
   font-family: var(--font-mono);
   font-size: 13px;
+}
+
+.graph-adjacency-list {
+  display: grid;
+  gap: 6px;
 }
 
 .graph-list-row {
@@ -3976,13 +3893,12 @@ button.dashboard-card:hover {
   font-size: 13px;
 }
 
-.graph-matrix caption {
+.graph-matrix caption,
+.graph-complexity-table caption {
   margin-bottom: 6px;
   color: var(--muted);
-  font-family: inherit;
   font-size: 12px;
   text-align: left;
-  caption-side: top;
 }
 
 .graph-matrix th {
@@ -4018,13 +3934,6 @@ button.dashboard-card:hover {
   font-size: 13px;
 }
 
-.graph-complexity-table caption {
-  margin-bottom: 6px;
-  color: var(--muted);
-  font-size: 12px;
-  text-align: left;
-}
-
 .graph-complexity-table th,
 .graph-complexity-table td {
   padding: 8px;
@@ -4045,7 +3954,7 @@ button.dashboard-card:hover {
 
 /* BFS: cạnh cây nét liền đậm, đỉnh trong hàng đợi vòng nét đứt (không chỉ đổi màu). */
 .graph-edge.is-tree {
-  stroke: var(--av-primary-text);
+  stroke: var(--av-accent-text);
   stroke-width: 3.5;
 }
 
@@ -4062,38 +3971,31 @@ button.dashboard-card:hover {
 
 .graph-legend-queued {
   border: 2px dashed var(--state-active);
-  background: transparent;
 }
 
 /* DFS: đỉnh trong ngăn xếp gọi có vòng chấm tròn (khác vòng nét đứt của hàng đợi BFS và vòng kép của đỉnh đã đóng). */
 .graph-vertex-stack-ring {
   fill: none;
-  stroke: var(--av-primary-text);
+  stroke: var(--av-accent-text);
   stroke-width: 3;
   stroke-dasharray: 0.5 5;
   stroke-linecap: round;
 }
 
 .graph-legend-open {
-  border: 3px dotted var(--av-primary-text);
-  background: transparent;
+  border: 3px dotted var(--av-accent-text);
 }
 
 .graph-legend-tree {
   display: inline-block;
   width: 18px;
   height: 0;
-  border-top: 4px solid var(--av-primary-text);
+  border-top: 4px solid var(--av-accent-text);
   vertical-align: middle;
 }
 
 .graph-bfs-panel {
-  min-width: 0;
   margin-top: 16px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--background);
 }
 
 .graph-bfs-panel h4 {
@@ -4110,11 +4012,6 @@ button.dashboard-card:hover {
 .graph-bfs-order {
   display: flex;
   gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--font-mono);
-  font-size: 13px;
 }
 
 .graph-bfs-queue {
@@ -4129,14 +4026,22 @@ button.dashboard-card:hover {
 .graph-bfs-queue-item,
 .graph-bfs-order-item,
 .graph-bfs-queue-empty,
-.graph-bfs-order-empty {
+.graph-bfs-order-empty,
+.graph-dfs-order-item,
+.graph-dfs-order-empty {
   display: inline-flex;
-  flex-direction: column;
-  align-items: center;
   min-width: 34px;
   padding: 4px 6px;
   border: 2px solid var(--border);
   border-radius: 6px;
+}
+
+.graph-bfs-queue-item,
+.graph-bfs-order-item,
+.graph-bfs-queue-empty,
+.graph-bfs-order-empty {
+  flex-direction: column;
+  align-items: center;
 }
 
 .graph-bfs-queue-item {
@@ -4215,11 +4120,6 @@ button.dashboard-card:hover {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--font-mono);
-  font-size: 13px;
 }
 
 .graph-dfs-stack-item,
@@ -4244,19 +4144,13 @@ button.dashboard-card:hover {
 }
 
 .graph-dfs-stack-empty {
-  border-style: dotted;
   border-color: var(--border);
   color: var(--muted);
 }
 
 .graph-dfs-order-item,
 .graph-dfs-order-empty {
-  display: inline-flex;
   gap: 2px;
-  min-width: 34px;
-  padding: 4px 6px;
-  border: 2px solid var(--border);
-  border-radius: 6px;
   font-weight: 700;
 }
 
@@ -4344,6 +4238,10 @@ button.dashboard-card:hover {
   transition-property: transform;
 }
 
+.studio-section {
+  container: visualizer / inline-size;
+}
+
 #hash-table-section {
   container-name: hash;
 }
@@ -4364,16 +4262,153 @@ button.dashboard-card:hover {
   min-width: 0;
 }
 
-@container visualizer (min-width: 1094px) {
-  .visualizer-workspace {
-    grid-template-columns: minmax(680px, 1fr) minmax(340px, 380px);
+.studio-workspace {
+  gap: 16px;
+}
+
+.studio-workspace > .visualizer-heading,
+.studio-workspace > .studio-input {
+  grid-column: 1 / -1;
+}
+
+.studio-input,
+.studio-playback,
+.studio-notes,
+.studio-workspace > :is(.visualizer-panel, .studio-notes) {
+  padding: 12px;
+  border-radius: var(--av-radius-control);
+  background: var(--av-surface-2);
+}
+
+.array-bars,
+.search-array,
+.bst-tree-frame,
+.hash-table-frame,
+.graph-frame,
+.studio-workspace > .visualizer-stage:is(.array-panel, .stack-panel, .queue-panel, .linked-list-panel) {
+  background-color: var(--studio-canvas);
+}
+
+.studio-input,
+.studio-playback,
+.studio-workspace > :is(.visualizer-panel, .studio-notes) {
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.studio-operations :is(.bst-toolbar, .bst-presets) {
+  display: grid;
+  gap: 8px;
+}
+
+.studio-operations :is(input, select) {
+  width: 100%;
+}
+
+.studio-workspace > :is(.array-operations, .stack-operations, .queue-operations, .linked-list-operations) {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
+
+.studio-input .array-operation-card {
+  padding: 12px;
+}
+
+.studio-workspace :is(.array-cell, .stack-cell, .queue-cell) {
+  border-radius: var(--av-radius-control);
+}
+
+.studio-workspace :is(.array-cell-value, .stack-cell-value, .queue-cell-value, .linked-list-node-value, .search-cell, .stat-card strong) {
+  font-family: var(--font-mono);
+}
+
+.studio-workspace > .array-panel {
+  margin-top: 0;
+}
+
+.studio-workspace .graph-svg {
+  width: min(100%, 540px);
+}
+
+.studio-workspace .graph-vertex:active {
+  cursor: grabbing;
+}
+
+.studio-playback .step-tools {
+  margin-bottom: 0;
+}
+
+.studio-playback .step-slider {
+  flex-basis: 160px;
+}
+
+.studio-notes p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.studio-playback .simulation-controls {
+  margin-top: 0;
+}
+
+/* Canvas và mã giả cùng hàng khi vùng chứa đủ rộng. */
+@container visualizer (min-width: 1000px) {
+  .visualizer-workspace.studio-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 28%);
   }
 }
 
-@container hash (min-width: 1288px) {
-  .visualizer-workspace {
-    grid-template-columns: minmax(874px, 1fr) minmax(340px, 380px);
+/* Cho chuỗi băm 15 khóa đủ 842px trước khi mở cột kiến thức. */
+@container hash (min-width: 1200px) {
+  .studio-workspace {
+    grid-template-columns: minmax(0, 1fr) 260px;
   }
+}
+
+@container (min-width: 660px) {
+  .studio-workspace > :is(.array-operations, .stack-operations, .queue-operations, .linked-list-operations) {
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  }
+
+  .studio-operations :is(.bst-toolbar, .bst-presets) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .studio-operations :is(input, select) {
+    width: auto;
+  }
+}
+
+.studio-workspace .simulation-message {
+  padding: 8px 12px;
+  border-inline-start: 3px solid var(--av-primary-line);
+  background: var(--av-surface-2);
+}
+
+.studio-playback [hidden] {
+  display: none;
+}
+
+.lab-path {
+  margin-top: var(--av-space-5);
+  padding: var(--av-space-4);
+  border: 1px solid var(--av-border);
+  border-radius: var(--av-radius-control);
+  background: var(--av-surface-1);
+}
+
+.lab-path h3,
+.lab-path ol {
+  margin: 0;
+}
+
+.lab-path ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--av-space-2) var(--av-space-6);
+  padding-inline-start: var(--av-space-5);
 }
 
 .visualizer-panel .complexity-grid {
@@ -4386,4 +4421,18 @@ button.dashboard-card:hover {
     gap: var(--av-space-2);
     justify-items: start;
   }
+}
+
+.visualizer-panel .simulation-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr));
+  gap: var(--av-space-2);
+}
+
+.graph-vertex.is-visited .graph-vertex-ring {
+  stroke: var(--av-accent-text);
+  stroke-dasharray: 6 3;
+}
+
+.graph-vertex.is-visited .graph-vertex-box {
+  fill: color-mix(in srgb, var(--av-accent-text) 18%, var(--panel));
 }

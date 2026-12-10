@@ -2,11 +2,23 @@
 
 ## Trạng thái và thứ tự triển khai
 
-- UI5-P4 đã được owner nghiệm thu production trong phạm vi Sorting/Searching. Đối chiếu [BASE và số đo](development-baseline.md#base-ui5-p4).
-- P5–P9 tiếp tục theo các mốc UI5 đã duyệt. Visual Fidelity và P5c vẫn là gate. [Việc mở và residual](backlog.md#việc-còn-mở)
-- GH và release giữ chuỗi phụ thuộc C4 → C5 → UI3 acceptance → GH → FC.
+- UI5-P4 đã được owner nghiệm thu production trong phạm vi Sorting/Searching. RC đã đóng trong phạm vi kỹ thuật và desktop. [BASE và số đo](development-baseline.md#base-ui5-p4)
+- Định hướng UI5 hiện hành là **AlgoVision Lab**, theo research đã duyệt. [Hợp đồng giao diện](design/current.md)
+- Phụ thuộc phát hành giữ C4 → C5 → UI3 acceptance → GH → FC. C4 BLOCKED, P2.1 LOCKED, local config BLOCKED, RIGHTS_NOT_VERIFIED, GH DEFERRED và FC-8 LOCKED.
+
+## LAB — Hoàn thiện UI5
+
+| Mốc | Phạm vi và trạng thái |
+| --- | --- |
+| **LAB-1 Full Transformation** | Candidate cho PR #174. Thương hiệu, 12 workspace, PlaybackBar, URL hash, Dashboard và danh mục. Completion áp dụng Desktop Only và giữ reflow, keyboard và zoom. Nghiệm thu kỹ thuật theo SHA, test, budget và integrity. |
+| **LAB-2 Final Acceptance** | Chờ owner duyệt. Lab Design Acceptance theo research, xác minh Preview byte/hash, đủ 12 workspace, hoán đổi Sorting, chèn khóa mới Separate Chaining, theme/contrast, reflow desktop, zoom 200% và bàn phím. |
+| **LAB-3 Integration & Closeout** | Chờ LAB-2 và phê duyệt tích hợp riêng. Chốt evidence, CI và nghiệm thu production theo phạm vi. Sau LAB-3, trở lại AV2 để mở rộng cấu trúc dữ liệu và giải thuật. |
+
+Studio R4 và UI5-FINAL-1 là tiền thân kỹ thuật của LAB-1. UI5-FINAL-2 là lần nghiệm thu runtime lịch sử với HOLD (5 PASS, 0 FAIL, 5 NOT VERIFIED) dù đã thao tác 12/12 workspace. LAB-2 xác minh lại các khoảng trống trên candidate Lab mới. Giữ UI5-P5R BLOCKED và P5c 2 PASS, 3 FAIL, 3 NOT VERIFIED. [Việc mở và residual](backlog.md#việc-còn-mở)
 
 ### Prototype Fidelity Contract (owner approved)
+
+Hợp đồng và dẫn chứng ở mục này áp dụng cho các candidate prototype trước Lab. Lab được đánh giá theo [Algorithm Lab](design/current.md).
 
 - Chuẩn thiết kế: `AlgoVision-UI4-D2R3(2).html`, 679642 B, SHA-256 `a1effd34c75578fb97aded3efbc1d304c762612e71cf627648f1355de97094a9`; chế độ After (`data-design="after"`) là mục tiêu chính thức. Tái hiện giống hoặc gần giống nhất prototype, không chỉ lấy cảm hứng.
 - Bám sát bố cục, palette Light/Dark, typography, icon, Hero gradient/lưới kỹ thuật/minh họa, Bento Grid bất đối xứng, Library, Sidebar, Command Palette, visualizer, playback, Learning Panel và motion. Giữ Plus Jakarta Sans, JetBrains Mono, Phosphor, Light/Dark/System, reduced motion và semantic cues.

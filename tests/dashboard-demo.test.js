@@ -153,7 +153,7 @@ test('Hero giữ CTA native theo thứ tự, đích cũ và bỏ hẳn mũi tên
   withDemo((demo) => {
     const hero = demo.closest('.dashboard-hero')
     assert.equal(hero.querySelector('h2 span').textContent, 'chuyển động.')
-    assert.equal(hero.querySelector('.eyebrow').textContent, 'Phòng thí nghiệm thuật toán · DSA')
+    assert.equal(hero.querySelector('.eyebrow').textContent, 'AlgoVision Lab · Phòng thí nghiệm thuật toán')
     const buttons = [...hero.querySelectorAll('.dashboard-actions > button')]
     assert.deepEqual(buttons.map((button) => [
       button.type, button.textContent.trim(), button.dataset.dashboardTarget, button.dataset.dashboardOpen,

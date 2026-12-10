@@ -109,8 +109,8 @@ test('bấm tab Giải thuật: một viewchange, breadcrumb, tiêu đề trang,
     tab('algorithms').click()
 
     assert.deepEqual(log, [{ page: 'algorithms', topic: null }])
-    assert.deepEqual(crumbs(document), ['AlgoVision', 'Giải thuật'])
-    assert.equal(document.title, 'Giải thuật - AlgoVision')
+    assert.deepEqual(crumbs(document), ['AlgoVision Lab', 'Giải thuật'])
+    assert.equal(document.title, 'Giải thuật - AlgoVision Lab')
     assert.deepEqual([...document.querySelectorAll('[aria-current="page"]')].map((item) => item.closest('.breadcrumb') !== null), [true], 'aria-current chỉ ở breadcrumb')
     assert.equal(document.querySelectorAll('.nav-item.active').length, 0, 'sidebar không có mục active ở trang Giải thuật (D11)')
     assert.ok(document.activeElement === tab('algorithms'), 'focus phải ở tab vừa chọn')
@@ -124,8 +124,8 @@ test('bấm tab Cấu trúc dữ liệu: đồng bộ ngược lại, sidebar "T
     tab('structures').click()
 
     assert.deepEqual(log, [{ page: 'structures', topic: null }])
-    assert.deepEqual(crumbs(document), ['AlgoVision', 'Cấu trúc dữ liệu'])
-    assert.equal(document.title, 'Cấu trúc dữ liệu - AlgoVision')
+    assert.deepEqual(crumbs(document), ['AlgoVision Lab', 'Cấu trúc dữ liệu'])
+    assert.equal(document.title, 'Cấu trúc dữ liệu - AlgoVision Lab')
     assert.equal(document.querySelector('.nav-item[data-page="structures"]').getAttribute('aria-current'), 'page')
     assert.deepEqual([...document.querySelectorAll('.nav-item.active')].map((item) => item.dataset.page), ['structures'])
     assert.equal(document.querySelectorAll('[aria-current="page"]').length, 2, 'một ở sidebar, một ở breadcrumb')
@@ -140,7 +140,7 @@ test('bấm lại tab đang chọn: không phát viewchange, không đổi gì',
     tab('algorithms').click()
 
     assert.deepEqual(log, [])
-    assert.deepEqual(crumbs(document), ['AlgoVision', 'Giải thuật'])
+    assert.deepEqual(crumbs(document), ['AlgoVision Lab', 'Giải thuật'])
   })
 })
 
@@ -165,8 +165,8 @@ for (const [from, key, to] of [
       assert.deepEqual(log, [{ page: to, topic: null }])
       assert.ok(document.activeElement === tab(to), 'focus phải sang tab mới')
       assert.deepEqual(tabState(document).find((state) => state[1] === 'true'), [to, 'true', 0])
-      assert.deepEqual(crumbs(document), ['AlgoVision', title])
-      assert.equal(document.title, `${title} - AlgoVision`)
+      assert.deepEqual(crumbs(document), ['AlgoVision Lab', title])
+      assert.equal(document.title, `${title} - AlgoVision Lab`)
     })
   })
 }

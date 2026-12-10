@@ -38,7 +38,7 @@ test('R6c: placeholder Array và nút chính ở trạng thái hover đạt AA c
   const placeholder = latest('.array-operation-card input::placeholder', 'color')
   const buttonColor = latest('.primary-button', 'color')
   const hoverBackground = latest('.primary-button:hover:not(:disabled)', 'background')
-  const resolvedButtonColor = buttonColor === 'white' ? '#ffffff' : buttonColor
+  const resolvedButtonColor = buttonColor === 'white' ? '#ffffff' : resolve(buttonColor)
   const resolvedHoverBackground = tokenColor(hoverBackground.match(/--[\w-]+/)?.[0])
 
   assert.ok(contrastRatio(resolve(placeholder), resolve(latest('.array-operation-card input', 'background'))) >= AA_TEXT, 'placeholder trên nền input')
@@ -54,7 +54,7 @@ test('R6c: trạng thái tìm kiếm không làm giảm tương phản chữ b�
 
   assert.equal(latest('.search-cell.is-eliminated', 'color'), 'var(--av-text)')
   assert.equal(latest('.search-cell.is-eliminated', 'background'), 'var(--av-surface-2)')
-  assert.equal(latest('.search-cell.is-checked', 'color'), 'var(--av-text-muted)')
+  assert.equal(latest('.search-cell.is-checked', 'color'), 'var(--av-accent-text)')
 })
 
 test('R6c: viền trạng thái tìm kiếm và chỉ báo vị trí Queue đạt tương phản phi văn bản 3:1', () => {
