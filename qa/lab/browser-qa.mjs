@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, readdir, mkdtemp, rm, appendFile } from 'node:fs/promises';
-import { resolve, dirname, join, extname, relative } from 'node:path';
+import { resolve, dirname, join, extname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { createServer } from 'node:http';
@@ -19,7 +19,7 @@ const gate=async(id,name,fn)=>{
 };
 const nv=(id,name,reason)=>{results.push({id,name,status:'NOT VERIFIED',reason});emit('CASE',results.at(-1));};
 const files=async d=>(await Promise.all((await readdir(d,{withFileTypes:true})).map(async e=>{
-  const p=join(d,e.name); assert(!e.isSymbolicLink()); return e.isDirectory()?files(p):[relative(root,p)];
+  const p=join(d,e.name); assert(!e.isSymbolicLink()); return e.isDirectory()?files(p):[relative(root,p).split(sep).join('/')];
 }))).flat().sort();
 const expected=new Map(pin.assets.map(a=>[a[0],a]));
 assert.deepEqual(await files(root),[...expected.keys()].sort());

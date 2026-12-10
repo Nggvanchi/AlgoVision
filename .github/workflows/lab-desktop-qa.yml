@@ -9,14 +9,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   browser:
-    if: github.repository == 'Nggvanchi/AlgoVision' && github.event.repository.private == false && github.run_attempt == 1 && github.event.created == false && github.event.deleted == false && github.event.before == 'ab5c1ec881dc5ad6cd34cf6813a04556799a64c2'
-    runs-on: ubuntu-24.04
+    if: github.repository == 'Nggvanchi/AlgoVision' && github.event.repository.private == false && github.run_attempt == 1 && github.event.created == false && github.event.deleted == false && github.event.before == '8cde4695517ce65490015190081cd4fe8fc7da7d'
+    runs-on: windows-2025
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: 2293238cb16a23d7a051d565cba4a29867faf350
@@ -26,10 +26,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = ab5c1ec881dc5ad6cd34cf6813a04556799a64c2
-          test "$(git rev-parse HEAD^^)" = 2293238cb16a23d7a051d565cba4a29867faf350
-          test "$(git diff --name-status HEAD^ HEAD)" = "$(printf 'M\t.github/workflows/lab-desktop-qa.yml')"
-          test "$(git rev-parse 'HEAD^1^{tree}')" = 1de802ee39a6989012daea806ca631c080032ca6
+          test "$(git rev-parse HEAD^)" = 8cde4695517ce65490015190081cd4fe8fc7da7d
+          test "$(git rev-parse HEAD^^)" = ab5c1ec881dc5ad6cd34cf6813a04556799a64c2
+          test "$(git rev-parse HEAD^^^)" = 2293238cb16a23d7a051d565cba4a29867faf350
+          test "$(git diff --name-status HEAD^ HEAD)" = "$(printf 'M\t.github/workflows/lab-desktop-qa.yml\nM\tqa/lab/browser-qa.mjs')"
+          test "$(git rev-parse 'HEAD^1^{tree}')" = 8818dfd5561612a422f8543ff58db191c01841f6
           test "$(git -C candidate rev-parse HEAD)" = 2293238cb16a23d7a051d565cba4a29867faf350
           test "$(git -C candidate rev-parse 'HEAD^{tree}')" = abcced8689894d590db25aee5141e3067adaadaf
           test "$(git -C candidate ls-files | wc -l)" -eq 284
@@ -39,7 +40,7 @@ jobs:
           diff -u /tmp/lab-expected /tmp/lab-actual
           test "$(git diff --diff-filter=A --name-only 2293238cb16a23d7a051d565cba4a29867faf350 HEAD | wc -l)" -eq 8
           git diff --check 2293238cb16a23d7a051d565cba4a29867faf350 HEAD
-          echo "PROVENANCE PASS: 284/284 preserved, QA 8A, recovery 1M"
+          echo "PROVENANCE PASS: 284/284 preserved, QA 8A, Windows migration 2M"
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
         with:
           version: 11.25.0
@@ -60,9 +61,11 @@ jobs:
           node node_modules/playwright-core/cli.js install chromium
           node --check browser-qa.mjs
       - name: Browser QA (sandbox enabled)
-        run: xvfb-run -a -s "-screen 0 1600x1000x24" node qa/lab/browser-qa.mjs candidate/dist
+        shell: pwsh
+        run: node qa/lab/browser-qa.mjs candidate/dist
       - name: Preserve candidate checkout
         if: always()
+        shell: bash
         run: |
           test -z "$(git -C candidate status --porcelain --untracked-files=no)"
           test "$(git -C candidate rev-parse 'HEAD^{tree}')" = abcced8689894d590db25aee5141e3067adaadaf
