@@ -347,6 +347,7 @@ function renderVertex(document, svg, step, vertex, point, marks) {
   if (isCurrent) group.classList.add('is-current')
   if (isOutput) {
     group.classList.add('is-output')
+    if (isTraversal(step.operation) && !step.finished) group.classList.add('is-visited')
     box('graph-vertex-ring', radius + 4)
   }
   if (marks.queuedIds.has(vertex.id)) {
@@ -919,7 +920,7 @@ export function initGraph(document, options = {}) {
     renderStats(step)
     renderTraversalCost(step, snapshot.step !== null && snapshot.step !== undefined)
     renderOperationInfo(step)
-    message.textContent = step.message
+    if (message.textContent !== step.message) message.textContent = step.message
     renderControls(snapshot)
   }
 

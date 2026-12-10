@@ -2,6 +2,13 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## LAB-1 — Candidate AlgoVision Lab
+
+- BASE PR #174 `d50f2e513b7013d63cd49c8def1222e2270cabb6`, tree `dcd4b980982c37c09347f5f51e2c9cfe6d35323d`, 284 file. BASE Cloud/Windows 2629/2629, security/meta 620/620. [Windows CI #48380329102](https://github.com/Nggvanchi/AlgoVision/actions/runs/48380329102)
+- BASE 157537/67687/73020 B raw theo thứ tự JS/CSS/WOFF2. Candidate Cloud 161026/68457/73020 B. Trần hiện hành 174000/74500/175000 B. Bốn font WOFF2 giữ nguyên byte và SHA-256. Số liệu và verdict nghiệm thu runtime theo từng Preview ở [backlog](backlog.md#việc-còn-mở).
+- Regression Cloud 2642/2642, đủ 2629 identity BASE và 13 test bổ sung. Security/meta 620/620, fail/cancel/skip/todo đều bằng 0. Hai build Cloud khớp 13/13 asset theo path, byte và SHA-256.
+- FINAL-2 giữ HOLD lịch sử (5 PASS, 0 FAIL, 5 NOT VERIFIED) và phạm vi browser 12/12 workspace. LAB-2 chờ nghiệm thu theo research.
+
 ## UI5-FINAL-1 — Budget đã duyệt
 
 - HEAD đầu vào `b6afb5b4ca706461fde873518459ee33f21a029a`, tree `ce59c3d9eaebc4218ec496a40840dba5c59362a0`, 284 file. Raw JS/CSS/WOFF2 lần lượt 156938/64984/73020 B. Regression đầu vào 2627/2627.

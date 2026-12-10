@@ -2,7 +2,7 @@ import { createSimulationController } from './simulation-controller.js'
 import { generateLinearSearchSteps, linearSearchPseudocode } from './algorithms/linearSearch.js'
 import { generateBinarySearchSteps, binarySearchPseudocode } from './algorithms/binarySearch.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
-import { bindPauseOnViewChange, createStepTools, getRunLabel } from './step-tools.js'
+import { bindPauseOnViewChange, createStepTools, createPlaybackToggle, getRunLabel } from './step-tools.js'
 
 // Big-O và mô tả phải khớp generator: so sánh được đếm ở mỗi lần xét A[i] hoặc A[mid].
 const searchAlgorithmInfo = {
@@ -107,6 +107,7 @@ export function initSearching(options = {}) {
   }
 
 
+  const syncToggle = createPlaybackToggle(searchRunButton, searchPauseButton, searchNextButton)
   const stepTools = createStepTools(stepToolsRoot, { seek: (index) => simulation.seek(index) })
   const IDLE_MESSAGE = 'Nhập giá trị cần tìm, sau đó bắt đầu mô phỏng.'
   const stepGenerators = {
@@ -338,6 +339,7 @@ export function initSearching(options = {}) {
     searchRunButton.textContent = getRunLabel(controls.runMode, 'Chạy tìm kiếm')
     searchRunButton.disabled = !controls.run
     searchPauseButton.disabled = !controls.pause
+    syncToggle()
     searchNextButton.disabled = !controls.next
     searchPreviousButton.disabled = !controls.previous
   }

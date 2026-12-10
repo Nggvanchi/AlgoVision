@@ -7,8 +7,8 @@ import { readStyle, parseStylesheet } from './helpers/css-tokens.js'
 // Redesign Phase 2b + R3: .topbar có breadcrumb ĐỘNG (chữ thường, không liên kết; R3: nằm trong <nav aria-label="Đường dẫn trang">, mục cuối aria-current="page", gốc "AlgoVision") và
 // document.title theo màn hình. Nhãn trang là pages[x].title của navigation.js; nhãn chi tiết lấy từ chính DOM (h4 của thẻ thuật
 // toán, nhãn mục con của cấu trúc), nên không có danh sách thứ hai. Bảng kỳ vọng dưới đây là bảng đặc tả của test, viết tay.
-const ROOT = 'AlgoVision'
-const BASE_TITLE = 'AlgoVision - Trực quan hóa thuật toán'
+const ROOT = 'AlgoVision Lab'
+const BASE_TITLE = 'AlgoVision Lab - Trực quan hóa thuật toán'
 const SORTING = 'Thuật toán sắp xếp'
 const SEARCHING = 'Thuật toán tìm kiếm'
 const STRUCTURES = 'Cấu trúc dữ liệu'
@@ -36,7 +36,8 @@ const EXPECTED = {
 
 const textOf = (element) => element.textContent.replace(/\s+/g, ' ').trim()
 const crumbs = (document) => [...document.querySelectorAll('.topbar .breadcrumb > li')].map(textOf)
-const expectedTitle = (name) => (name === 'dashboard' ? BASE_TITLE : `${EXPECTED[name].at(-1)} - AlgoVision`)
+const historicalCrumbs = (name) => EXPECTED[name].map((label) => label === ROOT ? 'AlgoVision' : label)
+const expectedTitle = (name) => (name === 'dashboard' ? BASE_TITLE : `${EXPECTED[name].at(-1)} - AlgoVision Lab`)
 const run = (callback, options = {}) => withFullApp(callback, { title: BASE_TITLE, ...options })
 
 test('bảng kỳ vọng phủ đúng 18 màn hình của SCREENS', () => {
@@ -44,7 +45,7 @@ test('bảng kỳ vọng phủ đúng 18 màn hình của SCREENS', () => {
 })
 
 for (const screen of SCREENS) {
-  test(`màn hình "${screen.name}": breadcrumb = ${EXPECTED[screen.name].join(' / ')}; mục cuối đậm`, async () => {
+  test(`màn hình "${screen.name}": breadcrumb = ${historicalCrumbs(screen.name).join(' / ')}; mục cuối đậm`, async () => {
     await run(({ document }) => {
       screen.open(document)
 
@@ -54,7 +55,7 @@ for (const screen of SCREENS) {
     })
   })
 
-  test(`màn hình "${screen.name}": document.title = "${expectedTitle(screen.name)}"`, async () => {
+  test(`màn hình "${screen.name}": document.title = "${expectedTitle(screen.name).replace(ROOT, 'AlgoVision')}"`, async () => {
     await run(({ document }) => {
       screen.open(document)
 
@@ -95,7 +96,7 @@ test('đổi thuật toán bằng #search-algorithm ngay trong chi tiết Tìm k
     select.dispatchEvent(new document.defaultView.Event('change', { bubbles: true }))
 
     assert.equal(crumbs(document).at(-1), 'Binary Search')
-    assert.equal(document.title, 'Binary Search - AlgoVision')
+    assert.equal(document.title, 'Binary Search - AlgoVision Lab')
     assert.deepEqual(log, [], 'cập nhật breadcrumb không phát viewchange')
   })
 })
@@ -109,7 +110,7 @@ test('đổi #search-algorithm khi đang ở thư viện Tìm kiếm (chưa vào
     select.dispatchEvent(new document.defaultView.Event('change', { bubbles: true }))
 
     assert.deepEqual(crumbs(document), [ROOT, SEARCHING])
-    assert.equal(document.title, `${SEARCHING} - AlgoVision`)
+    assert.equal(document.title, `${SEARCHING} - AlgoVision Lab`)
   })
 })
 
@@ -118,7 +119,7 @@ test('Quay lại thư viện từ chi tiết: breadcrumb và title trở về m�
     document.querySelector('.nav-subitem[data-structure-nav="bst"]').click()
     document.querySelector('#bst-section [data-back-to-structures]').click()
     assert.deepEqual(crumbs(document), [ROOT, STRUCTURES])
-    assert.equal(document.title, `${STRUCTURES} - AlgoVision`)
+    assert.equal(document.title, `${STRUCTURES} - AlgoVision Lab`)
 
     document.querySelector('.nav-item[data-page="sorting"]').click()
     document.querySelector('.algorithm-card[data-algorithm="bubble"]').click()
@@ -140,7 +141,7 @@ test('mục con từ trang khác: breadcrumb và title chỉ đổi một lần 
     document.addEventListener('algovision:viewchange', observe)
     document.querySelector('.nav-subitem[data-structure-nav="graph"]').click()
 
-    assert.deepEqual(titles, ['Graph - AlgoVision'], 'chỉ một viewchange và title đã đúng ngay khi sự kiện phát ra')
+    assert.deepEqual(titles, ['Graph - AlgoVision Lab'], 'chỉ một viewchange và title đã đúng ngay khi sự kiện phát ra')
   })
 })
 

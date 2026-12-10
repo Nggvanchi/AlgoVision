@@ -29,11 +29,11 @@ const explicitDarkHero = ':root[data-theme="dark"] .dashboard-hero'
 const systemDarkHero = ':root:not([data-theme]) .dashboard-hero'
 const systemDark = '@media (prefers-color-scheme: dark)'
 const heroPalette = {
-  '--hero-blue': ['#a6d9ffb8', '#1648619c'],
+  '--hero-blue': ['#ddd6fe80', '#35245c80'],
   '--hero-slate': ['#cbd5e1cc', '#33415578'],
-  '--hero-start': ['#f8fafc', '#111827'],
-  '--hero-end': ['var(--av-surface-2)', '#172235'],
-  '--hero-accent': ['var(--av-primary-hover)', '#7dd3fc'],
+  '--hero-start': ['var(--av-surface-2)', '#111827'],
+  '--hero-end': ['var(--av-surface-3)', '#172235'],
+  '--hero-accent': ['var(--av-primary-hover)', 'var(--av-primary-text)'],
   '--hero-description': ['var(--av-text-muted)', 'var(--av-text-muted)'],
 }
 

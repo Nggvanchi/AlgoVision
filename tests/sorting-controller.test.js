@@ -639,7 +639,10 @@ test('chú giải Sắp xếp nằm ngay dưới #array-bars và trước #inser
     const legend = document.querySelector('#sort-legend')
 
     assert.ok(legend !== null, 'thiếu #sort-legend')
-    assert.equal(document.querySelector('#array-bars').nextElementSibling?.id, 'sort-legend')
+    const narration = document.querySelector('#array-bars').nextElementSibling
+    assert.equal(narration?.id, 'simulation-message')
+    assert.equal(narration.getAttribute('aria-live'), 'polite')
+    assert.equal(narration.nextElementSibling?.id, 'sort-legend')
     assert.equal(legend.nextElementSibling?.id, 'insertion-key')
   })
 })
@@ -966,5 +969,49 @@ test('Studio Sorting: cả ba thuật toán giữ giá trị, chỉ số và cue
       }
       assert.ok(step > 0, key)
     }
+  })
+})
+
+test('Lab F03: offset hoán đổi chỉ gắn khi tiến một bước và khớp vị trí của trace', async (t) => {
+  await withSortingDom(({ document, window }) => {
+    const initial = [40, 10, 30, 20]
+    clickSortingCard(document, 'bubble')
+    fixSortingArray(t, window, document, initial)
+    const steps = generateBubbleSortSteps(initial)
+    const index = steps.findIndex((step) => step.swapped.length === 2)
+    assert.ok(index > 1)
+    const slider = document.querySelector('#sort-step-slider')
+    const seek = (value) => {
+      slider.value = String(value)
+      slider.dispatchEvent(new window.Event('change', { bubbles: true }))
+    }
+    const animations = []
+    t.mock.method(window, 'matchMedia', () => ({ matches: true }))
+    t.mock.method(window.HTMLElement.prototype, 'getBoundingClientRect', function () {
+      return { left: Number(this.dataset.index) * 42 }
+    })
+    const { prototype } = window.HTMLElement
+    const previousAnimation = Object.getOwnPropertyDescriptor(prototype, 'animate')
+    Object.defineProperty(prototype, 'animate', { configurable: true, value(frames, options) {
+      animations.push([Number(this.dataset.index), frames, options])
+    } })
+    try {
+      seek(index)
+      assert.equal(animations.length, 0, 'nhảy qua nhiều bước không vẽ chuyển động sai')
+      seek(index - 1)
+      clickStep(document)
+      const [a, b] = steps[index].swapped
+      const motion = (from, to) => [from, [{ transform: `translateX(${42 * (to - from)}px)` }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }]
+      assert.deepEqual(animations, [motion(a, b), motion(b, a)])
+      document.documentElement.setAttribute('data-motion', '')
+      seek(0)
+      seek(index - 1)
+      clickStep(document)
+      assert.equal(animations.length, 2, 'reduced motion chặn animation')
+    } finally {
+      if (previousAnimation) Object.defineProperty(prototype, 'animate', previousAnimation)
+      else delete prototype.animate
+    }
+    assert.deepEqual(barValues(document).map(Number), steps[index].array)
   })
 })

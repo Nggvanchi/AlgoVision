@@ -43,6 +43,23 @@ for (const [id, expected] of Object.entries(hashes)) {
       assert.ok(panel.querySelector('pre[tabindex="0"][aria-labelledby]') !== null)
       // Chuẩn hóa đúng thay đổi đã duyệt: bỏ picker mới, tái tạo ba summary cũ để so fingerprint base.
       const original = root.cloneNode(true)
+      const canvasIds = { sorting: 'array-bars', search: 'search-array', bst: 'bst-tree-frame', 'hash-table': 'hash-table-frame', graph: 'graph-frame' }
+      const message = stage.querySelector('.simulation-message[aria-live="polite"]')
+      assert.equal(message.previousElementSibling?.id, canvasIds[id], 'giải thích trực tiếp sau canvas')
+      const metrics = panel.querySelector('[data-learning-pane="complexity"] > .simulation-stats')
+      assert.ok(metrics?.querySelector('.stat-card strong[id]'), 'số đo thật nằm trong pane Trạng thái')
+      // Đưa đúng hai khối không focus về vị trí BASE để kiểm toàn bộ ID và thuộc tính cũ.
+      const previousStage = original.querySelector('.visualizer-stage')
+      const previousMessage = original.querySelector('.simulation-message')
+      const previousMetrics = original.querySelector('[data-learning-pane="complexity"] > .simulation-stats')
+      if (id === 'sorting') previousStage.append(previousMetrics, previousMessage)
+      else if (id === 'search') {
+        original.querySelector('#search-comparison').before(previousMessage)
+        previousStage.append(previousMetrics)
+      } else {
+        previousStage.querySelector('.bst-status').before(previousMessage)
+        previousStage.append(previousMetrics)
+      }
       if (id === 'search') {
         // Kiểm thứ tự Studio riêng, rồi đưa đúng hai block về vị trí cũ cho fingerprint độc lập.
         // Toàn bộ ID và các thuộc tính control cũ vẫn được đưa vào fingerprint.
@@ -129,10 +146,9 @@ test('v2-3c: Grid fallback một cột, hai cột co nội dung thay vì cắt o
 test('v2-3c: ngưỡng container theo nội dung, Hash có ngưỡng riêng và panel 340–380px', () => {
   assert.equal(value('.adaptive-visualizer', 'container'), 'visualizer / inline-size')
   assert.equal(value('#hash-table-section', 'container-name'), 'hash')
-  assert.match(css, /@container visualizer \(min-width: 1094px\)[\s\S]*?184px minmax\(0, 1fr\) minmax\(260px, 28%\)/)
-  assert.match(css, /@container hash \(min-width: 1120px\)[\s\S]*?184px minmax\(0, 1fr\)/)
-  assert.match(css, /@container hash \(min-width: 1408px\)[\s\S]*?184px minmax\(0, 1fr\) 260px/)
-  assert.ok(1408 - 50 - 184 - 260 - 32 - 18 >= 842, 'preset chaining 15 khóa vừa cột giữa')
+  assert.match(css, /@container visualizer \(min-width: 1000px\)[\s\S]*?minmax\(0, 1fr\) minmax\(260px, 28%\)/)
+  assert.match(css, /@container hash \(min-width: 1200px\)[\s\S]*?minmax\(0, 1fr\) 260px/)
+  assert.ok(1200 - 50 - 260 - 16 - 18 >= 842, 'preset chaining 15 khóa vừa cột canvas')
 })
 
 test('Studio: container một, hai hoặc ba cột, không đổi thứ tự dữ liệu, canvas, playback và học tập', () => {
@@ -140,10 +156,9 @@ test('Studio: container một, hai hoặc ba cột, không đổi thứ tự d�
   assert.equal(value('.visualizer-workspace', 'grid-template-columns'), 'minmax(0, 1fr)')
   assert.equal(value('.studio-workspace', 'gap'), '16px')
   assert.equal(value('.studio-workspace > .visualizer-heading', 'grid-column'), '1 / -1')
-  assert.match(css, /@container visualizer \(min-width: 760px\)\s*\{\s*\.visualizer-workspace\.studio-workspace\s*\{\s*grid-template-columns: 184px minmax\(0, 1fr\);\s*\}\s*\.studio-workspace > :is\(\.visualizer-panel, \.studio-notes\)\s*\{\s*grid-column: 1 \/ -1;/)
-  assert.match(css, /@container visualizer \(min-width: 1094px\)\s*\{\s*\.visualizer-workspace\.studio-workspace\s*\{\s*grid-template-columns: 184px minmax\(0, 1fr\) minmax\(260px, 28%\);\s*\}\s*\.studio-workspace > :is\(\.visualizer-panel, \.studio-notes\)\s*\{\s*grid-column: auto;/)
-  assert.ok(760 - 50 - 184 - 16 >= 500)
-  assert.ok(1094 - 50 - 184 - (1094 - 50) * 0.28 - 2 * 16 >= 530)
+  assert.equal(value('.studio-workspace > .studio-input', 'grid-column'), '1 / -1')
+  assert.match(css, /@container visualizer \(min-width: 1000px\)\s*\{\s*\.visualizer-workspace\.studio-workspace\s*\{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(260px, 28%\);/)
+  assert.ok((1000 - 50) * 0.72 - 16 >= 530, 'canvas desktop đủ chiều rộng trước khi chia cột')
   const w = new Window()
   try {
     w.document.body.innerHTML = html
@@ -167,7 +182,7 @@ test('Studio: container một, hai hoặc ba cột, không đổi thứ tự d�
       if (id === 'search') {
         const comparison = stage.querySelector(':scope > #search-comparison')
         assert.ok(comparison !== null && comparison.hidden)
-        assert.ok(playback.nextElementSibling === stage.querySelector('#search-message'), 'giải thích bước sát playback')
+        assert.equal(stage.querySelector(canvas).nextElementSibling?.id, 'search-message', 'giải thích bước sát canvas và trước playback')
         assert.ok(playback.compareDocumentPosition(comparison) & 4, 'mở Compare không đẩy playback xuống')
         assert.equal(comparison.querySelector('#comparison-array').tabIndex, 0)
       }
@@ -218,9 +233,10 @@ test('v2-3c: Big-O Panel co theo vùng chứa, không ép bốn card hoặc đ�
         assert.ok(!['hidden', 'clip'].includes(w.getComputedStyle(card).overflowX), 'không cắt chữ để che overflow')
       }
     }
-    const stats = root.querySelector('.visualizer-stage .simulation-stats')
+    const stats = panel.querySelector('[data-learning-pane=complexity] > .simulation-stats')
     assert.ok(stats !== null)
-    assert.equal(w.getComputedStyle(stats).gridTemplateColumns, 'repeat(3, minmax(0, 1fr))', 'không đổi lưới thống kê Workspace')
+    assert.equal(w.getComputedStyle(stats).gridTemplateColumns.replace(/\s+/g, ''), 'repeat(auto-fit,minmax(min(100%,115px),1fr))', 'counters tự co trong Panel')
+    assert.deepEqual([...stats.querySelectorAll('strong[id]')].map((strong) => strong.id), ['comparison-count', 'shift-count', 'swap-count', 'step-count'])
   } finally { w.happyDOM.close() }
 })
 
@@ -240,4 +256,25 @@ test('v2-3c: mỗi chi tiết dùng h2 từ tiêu đề thật, không thêm ti�
       assert.ok(group !== null && !group.hidden && !group.hasAttribute('aria-hidden'), 'giữ cấp h3 cho nhóm mô phỏng trước h4')
     }
   } finally { w.happyDOM.close() }
+})
+
+test('Lab Learning Panel: tab dùng chung pane và số đo, điều hướng bàn phím có roving tabindex', async () => {
+  const { withFullApp } = await import('./helpers/app-dom.js')
+  await withFullApp(({ document, window }) => {
+    const panel = document.querySelector('#sorting-section .visualizer-panel')
+    const tabs = [...panel.querySelectorAll('[role="tab"]')]
+    const select = panel.querySelector('[data-learning-select]')
+    assert.deepEqual(tabs.map((tab) => tab.textContent), ['Mã giả', 'Trạng thái', 'Kiến thức'])
+    assert.deepEqual(tabs.map((tab) => tab.tabIndex), [0, -1, -1])
+    tabs[0].focus()
+    tabs[0].dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))
+    assert.equal(document.activeElement === tabs[1], true)
+    assert.equal(select.value, 'complexity')
+    assert.deepEqual(tabs.map((tab) => tab.getAttribute('aria-selected')), ['false', 'true', 'false'])
+    assert.deepEqual(tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')).hidden), [true, false, true])
+    assert.ok(document.getElementById(tabs[1].getAttribute('aria-controls')).querySelector('#comparison-count'))
+    select.value = 'knowledge'
+    select.dispatchEvent(new window.Event('change'))
+    assert.deepEqual(tabs.map((tab) => tab.tabIndex), [-1, -1, 0])
+  })
 })

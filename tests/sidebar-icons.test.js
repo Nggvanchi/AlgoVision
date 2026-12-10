@@ -177,7 +177,7 @@ test('icon nút thu gọn, nút menu và logo: svg aria-hidden với use #icon-c
     }
 
     assert.equal(document.querySelector('.brand-icon').getAttribute('aria-hidden') === 'true' || document.querySelector('.brand-icon svg').getAttribute('aria-hidden') === 'true', true, 'logo icon chỉ để trang trí (h1 đã là tên)')
-    assert.equal(document.querySelector('.brand h1').textContent.trim(), 'AlgoVision')
+    assert.equal(document.querySelector('.brand h1').textContent.trim(), 'AlgoVision Lab')
   })
 })
 
@@ -234,9 +234,9 @@ test('nút thu gọn và nút menu: fill currentColor, stroke none, cỡ 20px', 
 })
 
 test('logo .brand-icon svg: nét mảnh 1,5 màu --purple (qua currentColor), cỡ 28px', () => {
-  assert.equal(valueOf('.brand-icon svg', 'fill'), 'none')
-  assert.equal(valueOf('.brand-icon svg', 'stroke'), 'currentColor')
-  assert.equal(valueOf('.brand-icon svg', 'stroke-width'), '1.5')
+  assert.equal(valueOf('.brand-icon svg', 'fill'), 'currentColor')
+  assert.equal(valueOf('.brand-icon svg', 'stroke'), 'none')
+  assert.equal(valueOf('.brand-icon svg', 'height'), '28px')
   assert.equal(valueOf('.brand-icon svg', 'width'), '28px')
 })
 

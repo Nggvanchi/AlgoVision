@@ -280,7 +280,7 @@ test('h1 AlgoVision vẫn là h1 duy nhất, nằm trong .brand của sidebar', 
     const headings = document.querySelectorAll('h1')
 
     assert.equal(headings.length, 1)
-    assert.equal(textOf(headings[0]), 'AlgoVision')
+    assert.equal(textOf(headings[0]), 'AlgoVision Lab')
     assert.ok(headings[0].closest('.sidebar .brand') !== null)
   })
 })

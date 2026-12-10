@@ -1,12 +1,12 @@
-# AlgoVision
+# AlgoVision Lab
 
 **Học cấu trúc dữ liệu và giải thuật bằng trực quan hóa tương tác.**
 
 [![CI](https://github.com/Nggvanchi/AlgoVision/actions/workflows/ci.yml/badge.svg)](https://github.com/Nggvanchi/AlgoVision/actions/workflows/ci.yml) · [MIT License](LICENSE)
 
-[Trải nghiệm AlgoVision](https://algo-vision-gamma.vercel.app) · [Tính năng](#tính-năng) · [Chạy dự án](#chạy-dự-án) · [Kiến trúc](#kiến-trúc)
+[Trải nghiệm AlgoVision Lab](https://algo-vision-gamma.vercel.app) · [Tính năng](#tính-năng) · [Chạy dự án](#chạy-dự-án) · [Kiến trúc](#kiến-trúc)
 
-AlgoVision giúp sinh viên quan sát cách thuật toán hoạt động, từ từng bước thực thi và mã giả đến số đo thực tế và độ phức tạp Big-O. Website không yêu cầu tài khoản học tập và không theo dõi tiến độ cá nhân.
+AlgoVision Lab giúp sinh viên quan sát cách thuật toán hoạt động, từ từng bước thực thi và mã giả đến số đo thực tế và độ phức tạp Big-O. Website không yêu cầu tài khoản học tập và không theo dõi tiến độ cá nhân.
 
 ![Dashboard AlgoVision](docs/images/dashboard.webp)
 
@@ -19,9 +19,9 @@ AlgoVision giúp sinh viên quan sát cách thuật toán hoạt động, từ t
 | Cấu trúc tuyến tính | Array, Static Array, Dynamic Array, Matrix, Stack, Queue, Singly Linked List |
 | Cấu trúc nâng cao | Binary Search Tree, Hash Table (separate chaining, linear probing), Graph (BFS, DFS) |
 
-- Chạy tự động, tạm dừng, tiến/lùi bước, chọn tốc độ và thanh trượt bước trên các visualizer hỗ trợ mô phỏng.
-- Learning Panel: mã giả, kiến thức, Big-O và số đo thực tế cho Sorting, Searching, BST, Hash Table và Graph.
-- Thông báo đầu vào không hợp lệ; giao diện thích ứng với kích thước màn hình.
+- PlaybackBar với một nút Phát/Tạm dừng, tiến/lùi, thanh trượt bước và tốc độ trên các visualizer có trace.
+- Canvas và giải thích bước đi cùng mã giả, biến, số đo thực tế và Big-O cho Sorting, Searching, BST, Hash Table và Graph.
+- Light/Dark/System và bố cục thích ứng. Mở thẳng một chủ đề bằng hash, ví dụ `/#/algorithms/bubble-sort`. Dashboard gợi ý lộ trình từ Static Array đến tìm kiếm nhị phân.
 
 ![Bubble Sort và Learning Panel](docs/images/visualizer.webp)
 

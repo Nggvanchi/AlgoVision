@@ -668,3 +668,25 @@ test('Hash Learning Panel: exact cost copy, template scope và isolation chiến
     ui.cleanup()
   }
 })
+
+test('Lab F06: chèn khóa mới qua nhóm Chaining cập nhật đúng bucket, số phần tử và kết quả tra lại', () => {
+  const ui = setupHashTable()
+  try {
+    ui.open()
+    const key = 99
+    assert.equal(ui.$('#hash-table-strategy').value, 'chaining')
+    assert.equal(ui.bucketKeys(1).includes(key), false)
+    const n = Number(ui.text('#hash-table-entry-count'))
+    ui.perform('insert', key)
+    ui.nextUntilDone()
+    assert.equal(ui.bucketKeys(1).filter((value) => value === key).length, 1)
+    assert.equal(Number(ui.text('#hash-table-entry-count')), n + 1)
+    assert.equal(ui.text('#hash-table-result'), 'Đã chèn 99 vào ô 1')
+    ui.perform('search', key)
+    ui.nextUntilDone()
+    assert.ok(ui.entryByKey(key).classList.contains('is-found'))
+    assert.equal(Number(ui.text('#hash-table-entry-count')), n + 1)
+  } finally {
+    ui.cleanup()
+  }
+})

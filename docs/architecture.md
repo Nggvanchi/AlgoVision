@@ -1,4 +1,4 @@
-# Kiến trúc AlgoVision
+# Kiến trúc AlgoVision Lab
 
 ## Luồng runtime
 
@@ -17,7 +17,8 @@ flowchart TD
 - [Bootstrap](../src/bootstrap.js) tải template và khởi tạo app sau khi tải thành công. [Registry](../src/visualizer-registry.js) gọi các controller theo thứ tự hiện hành.
 - Array, Static Array, Dynamic Array và Matrix là bốn màn riêng dùng chung controller Array. Danh mục có 10 màn cấu trúc và 7 giải thuật. [Template](../public/templates/app.html)
 - Điều hướng phát `algovision:viewchange`. Năm workspace mô phỏng dùng `bindPauseOnViewChange` để tạm dừng khi rời màn. Global Search dùng lại danh mục thẻ Library và `openTopic()`. [Step tools](../src/step-tools.js) · [Navigation](../src/navigation.js) · [Library filter](../src/library-filter.js)
-- Dashboard Bento, font tự host, theme và layout hiện hành được mô tả trong [hợp đồng giao diện](design/current.md).
+- Sau khi controller được khởi tạo, Navigation đọc hash và đồng bộ Back/Forward. URL chỉ chứa trang/chủ đề, gồm lựa chọn BFS/DFS khi đang duyệt đồ thị. Route sai trở về Tổng quan. Skip link giữ đích focus nội trang.
+- Dashboard Utility Bento, font tự host, theme và layout hiện hành được mô tả trong [hợp đồng giao diện](design/current.md).
 
 Dẫn chứng dòng và số đo bên dưới thuộc mốc được ghi tại từng mục. Khi đổi hành vi, cập nhật dẫn chứng hiện hành tương ứng.
 
@@ -39,7 +40,8 @@ Section Sorting có `id="sorting-section"` (`app.html:203`); navigation và test
 ## Bố cục Studio
 
 - Template dùng `.studio-workspace` cho 12 màn. DOM đọc và Tab theo thao tác, khu vực mô phỏng rồi kiến thức. Canvas và Learning Panel giữ ID cũ. Bảy màn dữ liệu dùng khối kiến thức tĩnh, năm màn mô phỏng dùng bộ chọn Learning Panel.
-- Container queries quyết định một, hai hoặc ba cột. Canvas BST/Hash, khung dữ liệu dài và các bảng cuộn bên trong vùng có tên và có thể dùng bàn phím. Không đổi điều hướng hoặc lịch phát bước.
+- Bố cục Lab dùng Input Strip phủ ngang. Container đủ rộng mới chia canvas và Learning Panel. Canvas BST/Hash, khung dữ liệu dài và bảng dài vẫn cuộn trong vùng có tên và có thể dùng bàn phím.
+- `createPlaybackToggle` hợp nhất điểm focus Phát/Tạm dừng, dùng đúng handler Run/Pause cũ. Scheduler, seek, tùy chọn tốc độ và quy tắc tự pause khi rời màn giữ nguyên.
 
 ## Learning Panel
 
@@ -47,7 +49,8 @@ Section Sorting có `id="sorting-section"` (`app.html:203`); navigation và test
   gắn `is-active` + `aria-current="step"`. Dùng chung cho 5 module: `sorting.js`, `searching.js`, `bst.js`, `hash-table.js`, `graph.js`.
 - Mỗi file sinh bước export mảng mã giả và dùng hằng `LINE` nội bộ; `pseudocodeLine` đếm từ 1, null = không tô
   (bước 0, bước hoàn thành của Sorting).
-- Số đo thật (so sánh, probes, reads, số lần gọi, độ sâu ngăn xếp) đọc từ bước đang hiển thị, kèm Big-O lý thuyết.
+- Số đo thật (so sánh, probes, reads, số lần gọi, độ sâu ngăn xếp) đọc từ bước đang hiển thị trong pane Trạng thái bên cạnh Big-O. Desktop dùng dropdown, mobile dùng các tab bàn phím để mở cùng pane.
+- Narration từ trace ngay sau canvas. Live region nằm ngoài pane và chỉ đổi nội dung khi thông điệp thay đổi.
 - Riêng BFS/DFS: giữa chừng chỉ ghi số đã đếm, bước cuối mới kết luận Big-O (`graph-bfs-view.js:189`, `graph-dfs-view.js:230`).
 - Sorting dùng `#learning-*` và bảng Big-O trong section của nó (query giới hạn trong section); Searching dùng `#search-learning-*`,
   `#search-complexity-*`, `#search-target-value`, `#search-current-value`. Lý thuyết nằm trong `algorithmConfig` (`sorting.js:71`)

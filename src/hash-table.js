@@ -555,7 +555,7 @@ export function initHashTable(document, options = {}) {
     scrollToFocus(layout, step)
     renderStats(step)
     renderOperationInfo(step)
-    message.textContent = step.message
+    if (message.textContent !== step.message) message.textContent = step.message
     renderControls(snapshot)
   }
 

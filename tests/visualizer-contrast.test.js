@@ -54,7 +54,7 @@ test('R6c: trạng thái tìm kiếm không làm giảm tương phản chữ b�
 
   assert.equal(latest('.search-cell.is-eliminated', 'color'), 'var(--av-text)')
   assert.equal(latest('.search-cell.is-eliminated', 'background'), 'var(--av-surface-2)')
-  assert.equal(latest('.search-cell.is-checked', 'color'), 'var(--av-text-muted)')
+  assert.equal(latest('.search-cell.is-checked', 'color'), 'var(--av-accent-text)')
 })
 
 test('R6c: viền trạng thái tìm kiếm và chỉ báo vị trí Queue đạt tương phản phi văn bản 3:1', () => {

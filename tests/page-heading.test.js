@@ -39,7 +39,7 @@ test('tiêu đề trang không còn "Hiểu thuật toán qua từng bước" �
       assert.equal(heading.hidden, card !== null, `${label}: chỉ thư viện riêng hiện khối giới thiệu`)
       assert.equal(heading.querySelector('h2').textContent.trim(), 'Hiểu từng bước, nắm chắc bản chất.')
       const text = heading.textContent.replace(/\s+/g, ' ').trim()
-      assert.ok(text.includes('HỌC QUA TRỰC QUAN'))
+      assert.ok(text.includes('THƯ VIỆN ALGOVISION LAB'))
       assert.ok(text.includes('Quan sát cách dữ liệu thay đổi qua từng thao tác và khám phá logic phía sau các thuật toán và cấu trúc dữ liệu.'))
       assert.ok(!OLD_HEADING.test(text), `${label}: còn tiêu đề cũ: "${text}"`)
       assert.ok(!OLD_EYEBROW.test(text), `${label}: còn eyebrow cũ: "${text}"`)

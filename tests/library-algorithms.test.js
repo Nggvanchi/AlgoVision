@@ -66,8 +66,8 @@ test('trang Giải thuật: hiện đủ ba section thuật toán, ẩn thư vi�
     document.querySelector('[data-dashboard-target="algorithms"]').click()
 
     assert.deepEqual(visibleLibraries(document), ['#sorting-algorithm-library', '#search-algorithm-library', '#graph-algorithm-library'])
-    assert.deepEqual([...document.querySelectorAll('.breadcrumb li')].map((item) => item.textContent.trim()), ['AlgoVision', 'Giải thuật'])
-    assert.equal(document.title, 'Giải thuật - AlgoVision')
+    assert.deepEqual([...document.querySelectorAll('.breadcrumb li')].map((item) => item.textContent.trim()), ['AlgoVision Lab', 'Giải thuật'])
+    assert.equal(document.title, 'Giải thuật - AlgoVision Lab')
     assert.deepEqual(log, [{ page: 'algorithms', topic: null }])
     assert.equal(document.querySelectorAll('#algorithm-panel .algorithm-card').length, 7, '3 sắp xếp + 2 tìm kiếm + 2 duyệt đồ thị')
   })

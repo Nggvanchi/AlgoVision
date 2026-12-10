@@ -419,7 +419,7 @@ export function initBst(document, options = {}) {
     renderTree(step)
     renderStats(step)
     renderOperationInfo(step.operation, step.pseudocodeLine)
-    message.textContent = step.message
+    if (message.textContent !== step.message) message.textContent = step.message
     renderControls(snapshot)
   }
 

@@ -19,7 +19,7 @@
     <symbol id="icon-structure-graph" viewBox="0 0 256 256"><path d="M200,152a31.84,31.84,0,0,0-19.53,6.68l-23.11-18A31.65,31.65,0,0,0,160,128c0-.74,0-1.48-.08-2.21l13.23-4.41A32,32,0,1,0,168,104c0,.74,0,1.48.08,2.21l-13.23,4.41A32,32,0,0,0,128,96a32.59,32.59,0,0,0-5.27.44L115.89,81A32,32,0,1,0,96,88a32.59,32.59,0,0,0,5.27-.44l6.84,15.4a31.92,31.92,0,0,0-8.57,39.64L73.83,165.44a32.06,32.06,0,1,0,10.63,12l25.71-22.84a31.91,31.91,0,0,0,37.36-1.24l23.11,18A31.65,31.65,0,0,0,168,184a32,32,0,1,0,32-32Zm0-64a16,16,0,1,1-16,16A16,16,0,0,1,200,88ZM80,56A16,16,0,1,1,96,72,16,16,0,0,1,80,56ZM56,208a16,16,0,1,1,16-16A16,16,0,0,1,56,208Zm56-80a16,16,0,1,1,16,16A16,16,0,0,1,112,128Zm88,72a16,16,0,1,1,16-16A16,16,0,0,1,200,200Z"/></symbol>
     <symbol id="icon-chevron" viewBox="0 0 256 256"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></symbol>
     <symbol id="icon-menu" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></symbol>
-    <symbol id="icon-logo" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/><rect x="14.5" y="2.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+    <symbol id="icon-logo" viewBox="0 0 24 24"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v14h14V5H5Zm2 9h2v3H7zm4-4h2v7h-2zm4-3h2v10h-2z"/></symbol>
     <symbol id="icon-theme" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></symbol>
     <symbol id="icon-motion" viewBox="0 0 256 256"><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"/></symbol>
 </svg>
@@ -28,14 +28,14 @@
     <button class="menu-button" id="sidebar-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Mở menu điều hướng">
     <span class="menu-button-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-menu"/></svg></span>
     </button>
-    <span class="mobile-bar-title" aria-hidden="true">AlgoVision</span>
+    <span class="mobile-bar-title" aria-hidden="true">AlgoVision Lab</span>
 </div>
 
 <aside class="sidebar" id="sidebar">
     <div class="brand">
     <div class="brand-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-logo"/></svg></div>
     <div class="brand-text">
-        <h1>AlgoVision</h1>
+        <h1>AlgoVision Lab</h1>
         <p>Algorithm Visualizer</p>
     </div>
     <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Đóng điều hướng">
@@ -97,7 +97,7 @@
     <header class="topbar">
     <nav aria-label="Đường dẫn trang">
         <ol class="breadcrumb">
-            <li>AlgoVision</li>
+            <li>AlgoVision Lab</li>
             <li aria-current="page"><strong>Tổng quan</strong></li>
         </ol>
     </nav>
@@ -111,7 +111,7 @@
     <section id="dashboard-section" class="dashboard-section" hidden>
         <div class="dashboard-hero">
             <div class="dashboard-hero-text">
-                <p class="eyebrow">Phòng thí nghiệm thuật toán · DSA</p>
+                <p class="eyebrow">AlgoVision Lab · Phòng thí nghiệm thuật toán</p>
                 <h2>Nhìn thấy dữ liệu <span>chuyển động.</span></h2>
                 <p class="dashboard-description">Khám phá cách thuật toán hoạt động, từng bước một. Thử dữ liệu của bạn, quan sát sự thay đổi và hiểu bản chất đằng sau mã nguồn.</p>
                 <div class="dashboard-actions">
@@ -433,10 +433,19 @@
                 </span>
             </button>
         </section>
+        <section class="lab-path" aria-labelledby="lab-path-title">
+            <h3 id="lab-path-title">Lộ trình học đề xuất</h3>
+            <p>Bắt đầu với mảng, thử một thuật toán sắp xếp, rồi áp dụng tìm kiếm trên dữ liệu đã sắp xếp.</p>
+            <ol>
+                <li><button type="button" class="dashboard-chip" data-dashboard-open="structure:static-array">Static Array</button></li>
+                <li><button type="button" class="dashboard-chip" data-dashboard-open="sorting:bubble">Bubble Sort</button></li>
+                <li><button type="button" class="dashboard-chip" data-dashboard-open="searching:binary">Binary Search</button></li>
+            </ol>
+        </section>
     </section>
 
     <section class="page-heading">
-    <p class="eyebrow">HỌC QUA TRỰC QUAN</p>
+    <p class="eyebrow">THƯ VIỆN ALGOVISION LAB</p>
     <h2>Hiểu từng bước, nắm chắc bản chất.</h2>
     <p class="page-description">
         Quan sát cách dữ liệu thay đổi qua từng thao tác và khám phá logic phía sau các thuật toán và cấu trúc dữ liệu.
@@ -792,6 +801,9 @@
 
         <div class="visualizer-stage">
         <div class="array-bars" id="array-bars" role="img" aria-label="Biểu đồ các giá trị trong mảng"></div>
+        <p class="simulation-message" id="simulation-message" aria-live="polite">
+        Sẵn sàng bắt đầu mô phỏng.
+        </p>
 
         <div class="search-legend sort-legend" id="sort-legend">
             <span data-algorithms="bubble selection" data-state="comparing">
@@ -860,6 +872,25 @@
 
         </div>
 
+
+
+        </div>
+        <div class="visualizer-panel">
+        <label class="learning-panel-picker">Nội dung học tập
+          <select data-learning-select>
+            <option value="pseudocode" selected>Mã giả</option>
+            <option value="complexity">Trạng thái và độ phức tạp</option>
+            <option value="knowledge">Kiến thức</option>
+          </select>
+        </label>
+        <div class="learning-pane" data-learning-pane="pseudocode">
+                <article class="learning-block">
+                    <h4 id="learning-pseudocode-title">Mã giả</h4>
+                    <pre role="group" aria-labelledby="learning-pseudocode-title" tabindex="0"><code id="learning-pseudocode"></code></pre>
+                </article>
+        </div>
+
+        <div class="learning-pane" data-learning-pane="complexity" hidden>
         <div class="simulation-stats">
         <div class="stat-card">
             <span>Số lần so sánh</span>
@@ -881,28 +912,6 @@
             <strong id="step-count">0 / 0</strong>
         </div>
         </div>
-
-        <p class="simulation-message" id="simulation-message" aria-live="polite">
-        Sẵn sàng bắt đầu mô phỏng.
-        </p>
-
-        </div>
-        <div class="visualizer-panel">
-        <label class="learning-panel-picker">Nội dung học tập
-          <select data-learning-select>
-            <option value="pseudocode" selected>Mã giả</option>
-            <option value="complexity">Độ phức tạp</option>
-            <option value="knowledge">Kiến thức</option>
-          </select>
-        </label>
-        <div class="learning-pane" data-learning-pane="pseudocode">
-                <article class="learning-block">
-                    <h4 id="learning-pseudocode-title">Mã giả</h4>
-                    <pre role="group" aria-labelledby="learning-pseudocode-title" tabindex="0"><code id="learning-pseudocode"></code></pre>
-                </article>
-        </div>
-
-        <div class="learning-pane" data-learning-pane="complexity" hidden>
         <div class="complexity-panel">
         <div class="complexity-heading">
             <h4>Phân tích thuật toán</h4>
@@ -1019,6 +1028,9 @@
 
         <div class="visualizer-stage">
         <div class="search-array" id="search-array"></div>
+        <p class="simulation-message" id="search-message" aria-live="polite">
+        Nhập giá trị rồi bắt đầu tìm kiếm.
+        </p>
 
         <div class="search-range-panel" id="search-range-panel" hidden>
         <h4>Phạm vi tìm kiếm Binary Search</h4>
@@ -1104,9 +1116,6 @@
         </div>
         </div>
 
-        <p class="simulation-message" id="search-message" aria-live="polite">
-        Nhập giá trị rồi bắt đầu tìm kiếm.
-        </p>
 
         <div id="search-comparison" class="search-comparison" hidden>
         <h3>Kết quả so sánh</h3>
@@ -1130,6 +1139,24 @@
         <p id="comparison-conclusion"></p>
         </div>
 
+
+        </div>
+        <div class="visualizer-panel">
+        <label class="learning-panel-picker">Nội dung học tập
+          <select data-learning-select>
+            <option value="pseudocode" selected>Mã giả</option>
+            <option value="complexity">Trạng thái và độ phức tạp</option>
+            <option value="knowledge">Kiến thức</option>
+          </select>
+        </label>
+        <div class="learning-pane" data-learning-pane="pseudocode">
+                <article class="learning-block">
+                    <h4 id="search-learning-pseudocode-title">Mã giả</h4>
+                    <pre role="group" aria-labelledby="search-learning-pseudocode-title" tabindex="0"><code id="search-learning-pseudocode"></code></pre>
+                </article>
+        </div>
+
+        <div class="learning-pane" data-learning-pane="complexity" hidden>
         <div class="simulation-stats search-stats">
         <div class="stat-card">
             <span>Giá trị cần tìm</span>
@@ -1148,24 +1175,6 @@
             <strong id="search-result">Chưa có</strong>
         </div>
         </div>
-
-        </div>
-        <div class="visualizer-panel">
-        <label class="learning-panel-picker">Nội dung học tập
-          <select data-learning-select>
-            <option value="pseudocode" selected>Mã giả</option>
-            <option value="complexity">Độ phức tạp</option>
-            <option value="knowledge">Kiến thức</option>
-          </select>
-        </label>
-        <div class="learning-pane" data-learning-pane="pseudocode">
-                <article class="learning-block">
-                    <h4 id="search-learning-pseudocode-title">Mã giả</h4>
-                    <pre role="group" aria-labelledby="search-learning-pseudocode-title" tabindex="0"><code id="search-learning-pseudocode"></code></pre>
-                </article>
-        </div>
-
-        <div class="learning-pane" data-learning-pane="complexity" hidden>
         <div class="complexity-panel" id="search-complexity-panel">
         <div class="complexity-heading">
             <h4>Phân tích thuật toán</h4>
@@ -1887,6 +1896,9 @@
             xmlns="http://www.w3.org/2000/svg"
         ></svg>
         </div>
+        <p class="simulation-message" id="bst-message" aria-live="polite">
+        Chọn thao tác rồi bấm Thực hiện.
+        </p>
 
         <p class="bst-output" id="bst-output-row" hidden>
             Thứ tự đã thăm: <strong id="bst-output"></strong>
@@ -1936,11 +1948,28 @@
         </div>
         </div>
 
-        <p class="simulation-message" id="bst-message" aria-live="polite">
-        Chọn thao tác rồi bấm Thực hiện.
-        </p>
         <p class="bst-status" id="bst-status" aria-live="polite"></p>
 
+
+        </div>
+        <div class="visualizer-panel">
+        <div class="learning-content bst-code-panel">
+            <label class="learning-panel-picker">Nội dung học tập
+          <select data-learning-select>
+            <option value="pseudocode" selected>Mã giả</option>
+            <option value="complexity">Trạng thái và độ phức tạp</option>
+            <option value="knowledge">Kiến thức</option>
+          </select>
+        </label>
+        <div class="learning-pane" data-learning-pane="pseudocode">
+            <article class="learning-block">
+                <h4 id="bst-pseudocode-title">Mã giả: Insert</h4>
+                <pre role="group" aria-labelledby="bst-pseudocode-title" tabindex="0"><code id="bst-pseudocode"></code></pre>
+            </article>
+            </div>
+        </div>
+
+        <div class="learning-pane" data-learning-pane="complexity" hidden>
         <div class="simulation-stats bst-stats">
         <div class="stat-card">
             <span>Số nút (n)</span>
@@ -1963,26 +1992,6 @@
             <strong id="bst-result">Chưa có</strong>
         </div>
         </div>
-
-        </div>
-        <div class="visualizer-panel">
-        <div class="learning-content bst-code-panel">
-            <label class="learning-panel-picker">Nội dung học tập
-          <select data-learning-select>
-            <option value="pseudocode" selected>Mã giả</option>
-            <option value="complexity">Độ phức tạp</option>
-            <option value="knowledge">Kiến thức</option>
-          </select>
-        </label>
-        <div class="learning-pane" data-learning-pane="pseudocode">
-            <article class="learning-block">
-                <h4 id="bst-pseudocode-title">Mã giả: Insert</h4>
-                <pre role="group" aria-labelledby="bst-pseudocode-title" tabindex="0"><code id="bst-pseudocode"></code></pre>
-            </article>
-            </div>
-        </div>
-
-        <div class="learning-pane" data-learning-pane="complexity" hidden>
         <div class="complexity-panel" id="bst-complexity-panel">
         <div class="complexity-heading">
             <h4>Chi phí lõi</h4>
@@ -2140,10 +2149,13 @@
             xmlns="http://www.w3.org/2000/svg"
         ></svg>
         </div>
+        <p class="simulation-message" id="hash-table-message" aria-live="polite">
+        Chọn thao tác, nhập khóa rồi bấm Thực hiện.
+        </p>
 
         <div class="search-legend hash-legend">
             <span><i class="hash-legend-box is-current"></i> Ô / phần tử đang xét (viền dày, ▶)</span>
-            <span><i class="hash-legend-box is-path"></i> Đã so sánh (viền tím)</span>
+            <span><i class="hash-legend-box is-path"></i> Đã so sánh (viền xanh nét đứt)</span>
             <span><i class="hash-legend-box is-found"></i> Tìm thấy / vừa chèn (khung kép)</span>
             <span><i class="hash-legend-box is-tombstone"></i> Tombstone: ô đã xóa (DEL, gạch chéo)</span>
         </div>
@@ -2185,11 +2197,28 @@
         </div>
         </div>
 
-        <p class="simulation-message" id="hash-table-message" aria-live="polite">
-        Chọn thao tác, nhập khóa rồi bấm Thực hiện.
-        </p>
         <p class="bst-status" id="hash-table-status" aria-live="polite"></p>
 
+
+        </div>
+        <div class="visualizer-panel">
+        <div class="learning-content bst-code-panel">
+            <label class="learning-panel-picker">Nội dung học tập
+          <select data-learning-select>
+            <option value="pseudocode" selected>Mã giả</option>
+            <option value="complexity">Trạng thái và độ phức tạp</option>
+            <option value="knowledge">Kiến thức</option>
+          </select>
+        </label>
+        <div class="learning-pane" data-learning-pane="pseudocode">
+            <article class="learning-block">
+                <h4 id="hash-table-pseudocode-title">Mã giả: Insert (chaining)</h4>
+                <pre role="group" aria-labelledby="hash-table-pseudocode-title" tabindex="0"><code id="hash-table-pseudocode"></code></pre>
+            </article>
+            </div>
+        </div>
+
+        <div class="learning-pane" data-learning-pane="complexity" hidden>
         <div class="simulation-stats bst-stats">
         <div class="stat-card">
             <span>Số phần tử (n)</span>
@@ -2224,26 +2253,6 @@
             <strong id="hash-table-result">Chưa có</strong>
         </div>
         </div>
-
-        </div>
-        <div class="visualizer-panel">
-        <div class="learning-content bst-code-panel">
-            <label class="learning-panel-picker">Nội dung học tập
-          <select data-learning-select>
-            <option value="pseudocode" selected>Mã giả</option>
-            <option value="complexity">Độ phức tạp</option>
-            <option value="knowledge">Kiến thức</option>
-          </select>
-        </label>
-        <div class="learning-pane" data-learning-pane="pseudocode">
-            <article class="learning-block">
-                <h4 id="hash-table-pseudocode-title">Mã giả: Insert (chaining)</h4>
-                <pre role="group" aria-labelledby="hash-table-pseudocode-title" tabindex="0"><code id="hash-table-pseudocode"></code></pre>
-            </article>
-            </div>
-        </div>
-
-        <div class="learning-pane" data-learning-pane="complexity" hidden>
         <div class="complexity-panel" id="hash-table-complexity-panel">
         <div class="complexity-heading">
             <h4>Chi phí lõi và bảng</h4>
@@ -2416,6 +2425,9 @@
             xmlns="http://www.w3.org/2000/svg"
         ></svg>
         </div>
+        <p class="simulation-message" id="graph-message" aria-live="polite">
+        Chọn đỉnh u, v để sửa đồ thị, hoặc chọn truy vấn rồi bấm Thực hiện.
+        </p>
 
         <div class="studio-playback" role="group" aria-label="Điều khiển mô phỏng">
         <div class="simulation-controls">
@@ -2506,7 +2518,7 @@
 
         <div class="search-legend hash-legend">
             <span><i class="bst-legend-dot is-current"></i> Đỉnh / cạnh đang xét (viền dày, ▶)</span>
-            <span><i class="bst-legend-dot is-found"></i> Đã ghi nhận (vòng kép, ✓)</span>
+            <span><i class="bst-legend-dot is-found"></i> Đã thăm (vòng nét đứt); hoàn tất (vòng kép, ✓)</span>
             <span><i class="bst-legend-dot"></i> u, v: nhãn chữ cạnh đỉnh</span>
             <span><i class="hash-legend-box graph-legend-read"></i> Phần tử / ô đã đọc (viền nét đứt)</span>
             <span><i class="bst-legend-dot graph-legend-queued"></i> BFS: đỉnh trong hàng đợi (vòng nét đứt)</span>
@@ -2516,11 +2528,28 @@
 
 
 
-        <p class="simulation-message" id="graph-message" aria-live="polite">
-        Chọn đỉnh u, v để sửa đồ thị, hoặc chọn truy vấn rồi bấm Thực hiện.
-        </p>
         <p class="bst-status" id="graph-status" aria-live="polite"></p>
 
+
+        </div>
+        <div class="visualizer-panel">
+        <div class="learning-content bst-code-panel">
+            <label class="learning-panel-picker">Nội dung học tập
+          <select data-learning-select>
+            <option value="pseudocode" selected>Mã giả</option>
+            <option value="complexity">Trạng thái và độ phức tạp</option>
+            <option value="knowledge">Kiến thức</option>
+          </select>
+        </label>
+        <div class="learning-pane" data-learning-pane="pseudocode">
+            <article class="learning-block">
+                <h4 id="graph-pseudocode-title">Mã giả: Kiểm tra kề (danh sách kề)</h4>
+                <pre role="group" aria-labelledby="graph-pseudocode-title" tabindex="0"><code id="graph-pseudocode"></code></pre>
+            </article>
+            </div>
+        </div>
+
+        <div class="learning-pane" data-learning-pane="complexity" hidden>
         <div class="simulation-stats bst-stats">
         <div class="stat-card">
             <span>Số đỉnh (V)</span>
@@ -2551,26 +2580,6 @@
             <strong id="graph-result">Chưa có</strong>
         </div>
         </div>
-
-        </div>
-        <div class="visualizer-panel">
-        <div class="learning-content bst-code-panel">
-            <label class="learning-panel-picker">Nội dung học tập
-          <select data-learning-select>
-            <option value="pseudocode" selected>Mã giả</option>
-            <option value="complexity">Độ phức tạp</option>
-            <option value="knowledge">Kiến thức</option>
-          </select>
-        </label>
-        <div class="learning-pane" data-learning-pane="pseudocode">
-            <article class="learning-block">
-                <h4 id="graph-pseudocode-title">Mã giả: Kiểm tra kề (danh sách kề)</h4>
-                <pre role="group" aria-labelledby="graph-pseudocode-title" tabindex="0"><code id="graph-pseudocode"></code></pre>
-            </article>
-            </div>
-        </div>
-
-        <div class="learning-pane" data-learning-pane="complexity" hidden>
         <div class="complexity-panel" id="graph-complexity-panel">
         <div class="complexity-heading">
             <h4>Danh sách kề so với ma trận kề</h4>
@@ -2684,7 +2693,7 @@
     </dialog>
 
     <footer class="page-footer">
-    <span>AlgoVision · Dự án học tập cá nhân</span>
+    <span>AlgoVision Lab · Dự án học tập cá nhân</span>
     <span>Được xây dựng với JavaScript</span>
     </footer>
 </main>

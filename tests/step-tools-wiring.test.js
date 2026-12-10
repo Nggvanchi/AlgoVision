@@ -166,3 +166,37 @@ for (const clearCase of CLEARS) {
     })
   })
 }
+
+for (const module of VISUALIZER_MODULES) {
+  test(`Lab PlaybackBar ${module.name}: một điểm focus, phát/tạm dừng và tiếp tục giữ nguyên bước`, async () => {
+    await withFullApp(({ document, scheduler }) => {
+      module.start(document)
+      const $ = (selector) => document.querySelector(selector)
+      const section = $(module.section)
+      const toggles = section.querySelectorAll('.studio-playback button[data-playback-toggle]')
+      assert.equal(toggles.length, 1)
+      const [toggle] = toggles
+      assert.equal($(module.run).hidden, true)
+      assert.equal($(module.pause).hidden, true)
+      const slider = section.querySelector('[data-step-slider]')
+      toggle.focus()
+      const initial = slider.value
+      toggle.click()
+      assert.equal(toggle.textContent, 'Tạm dừng')
+      assert.equal(scheduler.pendingCount, 1)
+      assert.equal(document.activeElement === toggle, true)
+      scheduler.advance(BASE_DELAY)
+      assert.notEqual(slider.value, initial)
+      toggle.click()
+      assert.equal(toggle.textContent, 'Tiếp tục')
+      assert.equal(scheduler.pendingCount, 0)
+      const paused = slider.value
+      scheduler.advance(BASE_DELAY * 2)
+      assert.equal(slider.value, paused)
+      toggle.click()
+      assert.equal(scheduler.pendingCount, 1)
+      assert.equal(slider.value, paused)
+      toggle.click()
+    })
+  })
+}

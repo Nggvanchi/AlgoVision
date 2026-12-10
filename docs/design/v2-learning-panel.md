@@ -1,5 +1,7 @@
 # UI v2-3d.1 — Learning Panel Dropdown
 
+Mốc này ghi hợp đồng và evidence v2. Tra [hợp đồng Lab](current.md) để biết picker desktop, tab mobile và vị trí counters hiện hành.
+
 Ngày ghi nhận: 2026-11-15, Windows x64. Branch `feat/ui-v2-3d-learning-panel`,
 base `d639b42ad87e7f282950a88b653fd0030ea6350d`. Diff chưa commit, chờ review;
 browser QA bị chặn nên chưa đủ bằng chứng đóng gate.
