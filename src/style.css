@@ -338,10 +338,6 @@ button:disabled,
   font-size: var(--fs-xs);
 }
 
-.sidebar-close {
-  display: none;
-}
-
 .sidebar-nav {
   display: flex;
   flex: 1;
@@ -465,8 +461,7 @@ button:disabled,
 }
 
 .nav-icon svg,
-.sidebar-collapse-icon svg,
-.menu-button-icon svg {
+.sidebar-collapse-icon svg {
   fill: currentColor;
   stroke: none;
 }
@@ -480,8 +475,7 @@ button:disabled,
 }
 
 .nav-icon svg,
-.sidebar-collapse-icon svg,
-.menu-button-icon svg {
+.sidebar-collapse-icon svg {
   width: 20px;
   height: 20px;
 }
@@ -499,17 +493,6 @@ button:disabled,
   color: var(--av-primary-text);
 }
 
-/* Thanh trên chỉ có ở <= 700px (ẩn ở màn hình rộng). Nút menu là icon SVG của sprite (ba vạch), không phụ thuộc glyph của font. */
-.mobile-bar {
-  display: none;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0 var(--space-2);
-  background: var(--av-sidebar);
-  border-bottom: 1px solid var(--border);
-}
-
-.menu-button,
 .sidebar-collapse {
   display: grid;
   width: 44px;
@@ -519,25 +502,6 @@ button:disabled,
   border-radius: var(--radius-sm);
   background: transparent;
   cursor: pointer;
-}
-
-.menu-button {
-  color: var(--text);
-}
-
-.menu-button-icon {
-  display: grid;
-  place-items: center;
-}
-
-.mobile-bar-title {
-  color: var(--text);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.sidebar-overlay {
-  display: none;
 }
 
 .sidebar-footer {
@@ -575,55 +539,52 @@ button:disabled,
   visibility: visible;
 }
 
-/* Thu gọn (từ 768px: rail tự động ở 768-1279px, bằng tay từ 1280px): nhãn ẩn bằng clip kiểu sr-only, KHÔNG display: none, nên tên truy cập, h1 và nhãn nhóm vẫn
-   có trong cây trợ năng. Nhãn nhóm thành đường kẻ. .main-content viết số 72px (cùng giá trị --sidebar-width-collapsed). */
-@media (min-width: 768px) {
-  .app-layout.is-sidebar-collapsed .sidebar {
-    width: var(--sidebar-width-collapsed);
-  }
-
-  .app-layout.is-sidebar-collapsed .main-content {
-    margin-left: 72px;
-  }
-
-  .app-layout.is-sidebar-collapsed .nav-label,
-  .app-layout.is-sidebar-collapsed .brand-text,
-  .app-layout.is-sidebar-collapsed .nav-root-label,
-  .app-layout.is-sidebar-collapsed .section-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    border: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .app-layout.is-sidebar-collapsed :is(.brand, .nav-item, .nav-subitem) {
-    justify-content: center;
-    padding-right: 0;
-    padding-left: 0;
-  }
-
-  .app-layout.is-sidebar-collapsed .nav-sublist {
-    padding-left: 0;
-  }
-
-  .app-layout.is-sidebar-collapsed .nav-list[aria-labelledby] {
-    margin-top: var(--space-3);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border);
-  }
-
-  .app-layout.is-sidebar-collapsed .sidebar-collapse-icon {
-    transform: rotate(180deg);
-  }
+/* Rail giữ tên truy cập trong DOM ở mọi bề rộng. */
+.app-layout.is-sidebar-collapsed .sidebar {
+  width: var(--sidebar-width-collapsed);
 }
 
-/* Dải rail (768-1279px, Spec mục 11): sidebar luôn thu gọn do JS (sidebar.js, RAIL_RANGE); nút thu gọn không còn tác dụng nên ẩn cùng chân sidebar. */
-@media (min-width: 768px) and (max-width: 1279px) {
+.app-layout.is-sidebar-collapsed .main-content {
+  margin-left: 72px;
+}
+
+.app-layout.is-sidebar-collapsed .nav-label,
+.app-layout.is-sidebar-collapsed .brand-text,
+.app-layout.is-sidebar-collapsed .nav-root-label,
+.app-layout.is-sidebar-collapsed .section-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.app-layout.is-sidebar-collapsed :is(.brand, .nav-item, .nav-subitem) {
+  justify-content: center;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.app-layout.is-sidebar-collapsed .nav-sublist {
+  padding-left: 0;
+}
+
+.app-layout.is-sidebar-collapsed .nav-list[aria-labelledby] {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.app-layout.is-sidebar-collapsed .sidebar-collapse-icon {
+  transform: rotate(180deg);
+}
+
+/* Rail tự động dưới 1280px, kể cả khi zoom làm viewport hẹp. */
+@media (max-width: 1279px) {
   .sidebar-footer {
     display: none;
   }
@@ -961,127 +922,33 @@ button.structure-card:hover {
   }
 }
 
-/* Shell: drawer và thanh trên ở <= 767px (DRAWER_BREAKPOINT trong sidebar.js). Luật nội dung của các màn hình giữ điểm gãy 700px bên dưới. */
+.narrow-viewport-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--av-space-2) var(--av-space-4);
+  margin-block: var(--av-space-2);
+  padding: var(--av-space-2) var(--av-space-3);
+  border: 1px solid var(--av-border);
+  border-radius: var(--av-radius-control);
+  background: var(--av-surface-1);
+  color: var(--av-text);
+  overflow-wrap: anywhere;
+}
+
+.narrow-viewport-notice p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
 @media (max-width: 767px) {
-  /* Trải wrapper theo toàn chiều cao app để mobile bar sticky không bị giới hạn ở 64px của wrapper.
-     Position relative/absolute không tạo stacking context hay fixed-position containing block; aside vẫn fixed theo viewport. */
-  .app-layout {
-    position: relative;
-  }
-
-  .drawer-shell {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .mobile-bar,
-  .sidebar {
-    pointer-events: auto;
-  }
-
-  .mobile-bar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    display: flex;
-    height: 64px;
-  }
-
-  /* Drawer: trượt từ trái, nằm dưới thanh trên (☰ vẫn bấm được để đóng). Đóng thì visibility: hidden (ra khỏi thứ tự Tab
-     và cây trợ năng) sau khi trượt xong; chỉ .brand được visible riêng để h1 AlgoVision còn trong cây trợ năng. 100vh là dự phòng
-     cho trình duyệt chưa hiểu dvh. */
-  .sidebar {
-    top: 64px;
-    width: min(300px, 86vw);
-    height: calc(100vh - 64px);
-    height: calc(100dvh - 64px);
-    transform: translateX(-100%);
-    visibility: hidden;
-    transition: transform 160ms ease, visibility 0s 160ms;
-  }
-
-  .sidebar.is-open {
-    transform: none;
-    visibility: visible;
-    transition-delay: 0s;
-  }
-
-  .brand {
-    visibility: visible;
-  }
-
-  .sidebar-close {
-    display: grid;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    margin-left: auto;
-    padding: 0;
-    place-items: center;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text);
-    cursor: pointer;
-    visibility: hidden;
-    font-size: 24px;
-    line-height: 1;
-  }
-
-  .sidebar.is-open .sidebar-close {
-    visibility: visible;
-  }
-
-  .sidebar-footer {
-    display: none;
-  }
-
-  .nav-item,
-  .nav-subitem {
-    min-height: 44px;
-  }
-
-  .sidebar-overlay {
-    position: fixed;
-    inset: 64px 0 0;
-    z-index: 9;
-    display: block;
-    background: rgba(5, 5, 10, 0.72);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 160ms ease, visibility 0s 160ms;
-  }
-
-  .sidebar-overlay.is-open {
-    opacity: 1;
-    visibility: visible;
-    transition-delay: 0s;
-  }
-
-  /* Khóa cuộn nền khi drawer mở: đo trên Chrome thật, lăn chuột trên lớp phủ làm trang phía sau cuộn (scrollY 0 -> 300). */
-  body.is-drawer-open {
-    overflow: hidden;
-  }
-
-  /* Giữ chỗ cho thanh cuộn kiểu cổ điển (15px trên Chrome Windows ở 360px): nếu không, overflow: hidden làm nó biến mất và nội dung giật ngang 15px. */
-  html {
-    scrollbar-gutter: stable;
-    scroll-padding-top: 64px;
-  }
-
   .main-content {
-    margin-left: 0;
     padding: 0 18px;
-    /* Drawer-shell nằm ngoài luồng, chừa chỗ cho mobile-bar sticky. */
-    padding-top: 64px;
   }
 
   .topbar {
-    min-height: 60px;
     padding-block: var(--av-space-2);
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4520,8 +4387,7 @@ button.dashboard-card:hover {
   background: var(--av-surface-2);
 }
 
-.studio-playback [hidden],
-.lab-tabs {
+.studio-playback [hidden] {
   display: none;
 }
 
@@ -4543,38 +4409,6 @@ button.dashboard-card:hover {
   flex-wrap: wrap;
   gap: var(--av-space-2) var(--av-space-6);
   padding-inline-start: var(--av-space-5);
-}
-
-@media (max-width: 767px) {
-  .lab-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--av-space-1);
-    margin-bottom: var(--av-space-2);
-  }
-
-  .lab-tabs [aria-selected="true"] {
-    background: var(--av-nav-active-bg);
-    border-color: var(--av-primary-line);
-    color: var(--av-nav-active-text);
-    font-weight: 700;
-  }
-
-  .visualizer-panel:has(.lab-tabs) .learning-panel-picker {
-    display: none;
-  }
-}
-
-@media (max-width: 767px) and (min-height: 700px) {
-  .studio-playback {
-    position: sticky;
-    inset-block-end: 0;
-    z-index: 2;
-  }
-
-  .studio-workspace:focus-within .studio-playback:not(:focus-within) {
-    position: static;
-  }
 }
 
 .visualizer-panel .complexity-grid {

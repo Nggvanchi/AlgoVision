@@ -21,7 +21,7 @@ AlgoVision Lab giúp sinh viên quan sát cách thuật toán hoạt động, t�
 
 - PlaybackBar với một nút Phát/Tạm dừng, tiến/lùi, thanh trượt bước và tốc độ trên các visualizer có trace.
 - Canvas và giải thích bước đi cùng mã giả, biến, số đo thực tế và Big-O cho Sorting, Searching, BST, Hash Table và Graph.
-- Light/Dark/System và bố cục thích ứng. Mở thẳng một chủ đề bằng hash, ví dụ `/#/algorithms/bubble-sort`. Dashboard gợi ý lộ trình từ Static Array đến tìm kiếm nhị phân.
+- Light/Dark/System và bố cục desktop co theo vùng chứa. Ở viewport hẹp, khuyến nghị dùng cửa sổ rộng hơn có thể bỏ qua ngay; điều hướng và mô phỏng vẫn dùng được khi resize hoặc zoom. Mở thẳng một chủ đề bằng hash, ví dụ `/#/algorithms/bubble-sort`. Dashboard gợi ý lộ trình từ Static Array đến tìm kiếm nhị phân.
 
 ![Bubble Sort và Learning Panel](docs/images/visualizer.webp)
 

@@ -10,8 +10,8 @@
 
 | Mốc | Phạm vi và trạng thái |
 | --- | --- |
-| **LAB-1 Full Transformation** | Candidate cho PR #174. Thương hiệu, 12 workspace, PlaybackBar, URL hash, Dashboard và danh mục. Nghiệm thu kỹ thuật theo SHA, test, budget và integrity. |
-| **LAB-2 Final Acceptance** | Chờ owner duyệt. Lab Design Acceptance theo research, xác minh Preview byte/hash, đủ 12 workspace, hoán đổi Sorting, chèn khóa mới Separate Chaining, theme/contrast, responsive và bàn phím. |
+| **LAB-1 Full Transformation** | Candidate cho PR #174. Thương hiệu, 12 workspace, PlaybackBar, URL hash, Dashboard và danh mục. Completion áp dụng Desktop Only và giữ reflow, keyboard và zoom. Nghiệm thu kỹ thuật theo SHA, test, budget và integrity. |
+| **LAB-2 Final Acceptance** | Chờ owner duyệt. Lab Design Acceptance theo research, xác minh Preview byte/hash, đủ 12 workspace, hoán đổi Sorting, chèn khóa mới Separate Chaining, theme/contrast, reflow desktop, zoom 200% và bàn phím. |
 | **LAB-3 Integration & Closeout** | Chờ LAB-2 và phê duyệt tích hợp riêng. Chốt evidence, CI và nghiệm thu production theo phạm vi. Sau LAB-3, trở lại AV2 để mở rộng cấu trúc dữ liệu và giải thuật. |
 
 Studio R4 và UI5-FINAL-1 là tiền thân kỹ thuật của LAB-1. UI5-FINAL-2 là lần nghiệm thu runtime lịch sử với HOLD (5 PASS, 0 FAIL, 5 NOT VERIFIED) dù đã thao tác 12/12 workspace. LAB-2 xác minh lại các khoảng trống trên candidate Lab mới. Giữ UI5-P5R BLOCKED và P5c 2 PASS, 3 FAIL, 3 NOT VERIFIED. [Việc mở và residual](backlog.md#việc-còn-mở)

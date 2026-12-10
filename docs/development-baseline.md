@@ -2,6 +2,13 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## LAB-1 Completion — Desktop Only
+
+- BASE `76b35ccd514a6144a5af146eeec225d166a043ca`, tree `3347506b67bc8ecc7705288b45a4c86efd60d054`. [Windows CI #48456557693](https://github.com/Nggvanchi/AlgoVision/actions/runs/48456557693) của BASE ghi 2642/2642 PASS. Cloud chạy lại BASE đạt 2642/2642.
+- Candidate Completion chạy Cloud 2581/2581, fail/cancel/skip/todo đều 0; meta 620/620. Ngoại lệ Desktop Only nghỉ 63 identity mobile chuyên biệt và thêm 2 identity cho khuyến nghị không chặn điều hướng và khả năng bỏ qua. Các test chuyển đổi giữ mục tiêu desktop, keyboard, focus, layout hoặc guard còn hiệu lực.
+- Build Cloud 157409/66669/73020 B raw JS/CSS/WOFF2, dưới trần 174000/74500/175000 B. Hai build khớp 13/13 asset theo path, byte và SHA-256; bốn font giữ nguyên.
+- Kết quả DOM và CSS có phạm vi tự động. Zoom 200% và reflow trên trình duyệt thật của candidate còn chờ xác minh.
+
 ## LAB-1 — Candidate AlgoVision Lab
 
 - BASE PR #174 `d50f2e513b7013d63cd49c8def1222e2270cabb6`, tree `dcd4b980982c37c09347f5f51e2c9cfe6d35323d`, 284 file. BASE Cloud/Windows 2629/2629, security/meta 620/620. [Windows CI #48380329102](https://github.com/Nggvanchi/AlgoVision/actions/runs/48380329102)

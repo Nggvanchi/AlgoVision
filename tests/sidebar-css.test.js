@@ -4,15 +4,13 @@ import assert from 'node:assert/strict'
 import { readStyle, parseStylesheet, rootTokens, rootRawBlock } from './helpers/css-tokens.js'
 import { contrastRatio, blend } from './helpers/contrast.js'
 
-// Redesign Phase 2: CSS của sidebar. happy-dom không tính CSS nên mọi khẳng định về bố cục/tương phản/drawer đọc thẳng
+// Redesign Phase 2: CSS của sidebar. happy-dom không tính CSS nên mọi khẳng định về bố cục/tương phản đọc thẳng
 // src/style.css (parser nhỏ trong tests/helpers/css-tokens.js) và giải token về giá trị thật, không gõ chết màu trong test.
 const css = readStyle()
 const sheet = parseStylesheet(css)
 const { tokens } = rootTokens(css)
 
 const DESKTOP = null
-const MOBILE = '@media (max-width: 767px)'
-const WIDE = '@media (min-width: 768px)'
 
 const clean = (value) => value.replace(/\s+/g, ' ').trim()
 
@@ -25,10 +23,6 @@ function valueOf(selector, property, media = DESKTOP) {
   const values = rulesFor(selector, media).flatMap((rule) => rule.declarations.filter((declaration) => declaration.property === property).map((declaration) => declaration.value))
 
   return values.at(-1)
-}
-
-function allValuesOf(selector, property, media = DESKTOP) {
-  return rulesFor(selector, media).flatMap((rule) => rule.declarations.filter((declaration) => declaration.property === property).map((declaration) => declaration.value))
 }
 
 function resolveToken(name, seen = new Set()) {
@@ -112,9 +106,9 @@ test('ngân sách bề rộng ở 1280px: sidebar 256 + padding 40 cho khung b�
   assert.ok(available - 842 >= 19, 'chuỗi chaining 15 khóa rộng 842px phải còn dư ít nhất 19px')
 })
 
-test('thu gọn: chỉ trong @media (min-width: 768px); sidebar rộng --sidebar-width-collapsed, margin-left của main là số 72px bằng token', () => {
-  const width = valueOf('.app-layout.is-sidebar-collapsed .sidebar', 'width', WIDE)
-  const margin = valueOf('.app-layout.is-sidebar-collapsed .main-content', 'margin-left', WIDE)
+test('thu gọn: áp dụng cả viewport hẹp; sidebar rộng --sidebar-width-collapsed, margin-left của main là số 72px bằng token', () => {
+  const width = valueOf('.app-layout.is-sidebar-collapsed .sidebar', 'width')
+  const margin = valueOf('.app-layout.is-sidebar-collapsed .main-content', 'margin-left')
 
   assert.equal(width, 'var(--sidebar-width-collapsed)')
   assert.equal(margin, '72px')
@@ -124,11 +118,11 @@ test('thu gọn: chỉ trong @media (min-width: 768px); sidebar rộng --sidebar
 test('nút thu gọn có vùng tương tác 44 x 44px và không đổi kích thước rail', () => {
   assert.equal(requireValue('.sidebar-collapse', 'width'), '44px')
   assert.equal(requireValue('.sidebar-collapse', 'height'), '44px')
-  assert.equal(pxOf(requireValue('.app-layout.is-sidebar-collapsed .sidebar', 'width', WIDE)), 72)
+  assert.equal(pxOf(requireValue('.app-layout.is-sidebar-collapsed .sidebar', 'width')), 72)
 })
 
-test('không luật nào ngoài @media (min-width: 768px) nhắc is-sidebar-collapsed (thu gọn không ảnh hưởng drawer)', () => {
-  const outside = sheet.rules.filter((rule) => rule.media !== WIDE && rule.selectors.some((selector) => selector.includes('is-sidebar-collapsed')))
+test('rail 72px không bị media query ghi đè khi viewport hẹp', () => {
+  const outside = sheet.rules.filter((rule) => rule.media !== DESKTOP && rule.selectors.some((selector) => selector.includes('is-sidebar-collapsed')))
 
   assert.deepEqual(outside.map((rule) => rule.selectors.join(', ')), [])
 })
@@ -163,8 +157,6 @@ const TEXT_PAIRS = [
   ['icon hover --av-primary-text', () => requireValue('.nav-item:not(.active):hover .nav-icon', 'color'), () => requireValue('.nav-item:hover', 'background'), 4.5],
   ['chữ trên nút thu gọn', () => requireValue('.sidebar-collapse', 'color'), () => SIDEBAR_BG, 4.5],
   ['chữ tooltip', () => requireValue('.sidebar-tooltip', 'color'), () => requireValue('.sidebar-tooltip', 'background'), 4.5],
-  ['chữ nút ☰', () => requireValue('.menu-button', 'color'), () => requireValue('.mobile-bar', 'background'), 4.5],
-  ['chữ "AlgoVision" trên thanh trên di động', () => requireValue('.mobile-bar-title', 'color'), () => requireValue('.mobile-bar', 'background'), 4.5],
   ['logo lưới --purple trên nền sidebar', () => requireValue('.brand-icon', 'color'), () => SIDEBAR_BG, 4.5],
 ]
 
@@ -278,18 +270,6 @@ test('desktop: mục chính và mục con cao tối thiểu 44px, bo 10px (Spec 
   assert.equal(valueOf('.nav-icon svg', 'height'), '20px')
 })
 
-test('di động (<= 767px): mục chính và mục con cao tối thiểu 44px; nút ☰ rộng và cao tối thiểu 44px', () => {
-  assert.equal(pxOf(requireValue('.nav-item', 'min-height', MOBILE)), 44)
-  assert.equal(pxOf(requireValue('.nav-subitem', 'min-height', MOBILE)), 44)
-  assert.ok(pxOf(requireValue('.menu-button', 'width')) >= 44)
-  assert.ok(pxOf(requireValue('.menu-button', 'height')) >= 44)
-})
-
-test('mục điều hướng ở <= 767px xếp ngang trong drawer (không còn lưới 4 cột, không xếp dọc 10px)', () => {
-  assert.ok(valueOf('.sidebar-section', 'grid-template-columns', MOBILE) === undefined, 'lưới 4 cột của sidebar tĩnh cũ phải bỏ')
-  assert.notEqual(valueOf('.nav-item', 'flex-direction', MOBILE), 'column')
-})
-
 // ---------------------------------------------------------------------------------------------------------------------
 // Vùng cuộn
 // ---------------------------------------------------------------------------------------------------------------------
@@ -302,107 +282,13 @@ test('.sidebar-scroll: cuộn dọc (overflow-y: auto), không cuộn ngang, fle
 })
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Drawer
+// Motion
 // ---------------------------------------------------------------------------------------------------------------------
 
-test('drawer đóng: sidebar visibility hidden (ra khỏi thứ tự Tab) và trượt khỏi màn hình bằng translateX(-100%)', () => {
-  assert.equal(requireValue('.sidebar', 'visibility', MOBILE), 'hidden')
-  assert.equal(requireValue('.sidebar', 'transform', MOBILE), 'translateX(-100%)')
-  assert.equal(valueOf('.sidebar', 'display', MOBILE), undefined, 'không dùng display: none cho drawer (sẽ mất transition và cây trợ năng)')
-})
-
-test('drawer mở: .sidebar.is-open hiện lại (visibility visible, transform none)', () => {
-  assert.equal(requireValue('.sidebar.is-open', 'visibility', MOBILE), 'visible')
-  assert.equal(requireValue('.sidebar.is-open', 'transform', MOBILE), 'none')
-})
-
-test('drawer shell kéo dài bằng app-layout để mobile bar sticky không bị chặn ở 64px, không đổi containing block của aside fixed', () => {
-  assert.equal(requireValue('.app-layout', 'position', MOBILE), 'relative')
-  assert.equal(requireValue('.drawer-shell', 'position', MOBILE), 'absolute')
-  assert.equal(requireValue('.drawer-shell', 'inset', MOBILE), '0')
-  assert.equal(requireValue('.drawer-shell', 'pointer-events', MOBILE), 'none')
-  assert.equal(requireValue('.mobile-bar', 'position', MOBILE), 'sticky')
-  assert.equal(requireValue('.sidebar', 'position'), 'fixed')
-
-  for (const property of ['transform', 'contain', 'filter', 'z-index']) {
-    assert.equal(valueOf('.drawer-shell', property, MOBILE), undefined, `.drawer-shell không được đặt ${property}`)
-  }
-})
-
-test('nút X chỉ hiện và nhận focus khi drawer mở ở mobile', () => {
-  assert.equal(requireValue('.sidebar-close', 'display'), 'none', 'nút X không hiện ở desktop/tablet')
-  assert.equal(requireValue('.sidebar-close', 'display', MOBILE), 'grid')
-  assert.equal(requireValue('.sidebar-close', 'visibility', MOBILE), 'hidden', 'drawer đóng không được lộ nút X dù brand còn visible')
-  assert.equal(requireValue('.sidebar.is-open .sidebar-close', 'visibility', MOBILE), 'visible')
-  assert.equal(requireValue('.sidebar-close', 'width', MOBILE), '44px')
-  assert.equal(requireValue('.sidebar-close', 'height', MOBILE), '44px')
-})
-
-test('.sidebar-close được ẩn khỏi cây trợ năng khi Drawer đóng và hiện khi mở', () => {
-  const hidden = sheet.rules.find((rule) => rule.media === MOBILE && rule.selectors.includes('.sidebar-close'))
-  const visible = sheet.rules.find((rule) => rule.media === MOBILE && rule.selectors.includes('.sidebar.is-open .sidebar-close'))
-
-  assert.ok(hidden?.declarations.some((declaration) => declaration.property === 'visibility' && declaration.value === 'hidden'))
-  assert.ok(visible?.declarations.some((declaration) => declaration.property === 'visibility' && declaration.value === 'visible'))
-})
-
-test('chỉ .sidebar.is-open, .brand và nút X đang mở được đặt visibility: visible trong khối <= 767px', () => {
-  const visible = sheet.rules
-    .filter((rule) => rule.media === MOBILE && rule.declarations.some((declaration) => declaration.property === 'visibility' && declaration.value === 'visible'))
-    .flatMap((rule) => rule.selectors)
-    .sort()
-
-  assert.deepEqual(visible, ['.brand', '.sidebar.is-open', '.sidebar-overlay.is-open', '.sidebar.is-open .sidebar-close'].sort())
-})
-
-test('h1 AlgoVision ở trong .brand vẫn có trong cây trợ năng khi drawer đóng: .brand đặt visibility: visible riêng ở <= 767px', () => {
-  assert.equal(requireValue('.brand', 'visibility', MOBILE), 'visible')
-})
-
-test('chiều cao drawer: khai báo 100vh dự phòng TRƯỚC 100dvh (trình duyệt cũ bỏ qua dvh)', () => {
-  const heights = allValuesOf('.sidebar', 'height', MOBILE)
-
-  assert.deepEqual(heights, ['calc(100vh - 64px)', 'calc(100dvh - 64px)'])
-})
-
-test('drawer nằm dưới thanh trên 64px (Spec mục 5: header mobile 64): .sidebar top 64px; .mobile-bar cao 64px, sticky ở <= 767px và ẩn ở màn hình rộng', () => {
-  assert.equal(requireValue('.sidebar', 'top', MOBILE), '64px')
-  assert.equal(requireValue('.mobile-bar', 'height', MOBILE), '64px')
-  assert.equal(requireValue('.mobile-bar', 'display', MOBILE), 'flex')
-  assert.equal(requireValue('.mobile-bar', 'position', MOBILE), 'sticky')
-  assert.equal(requireValue('.mobile-bar', 'display'), 'none')
-})
-
-test('drawer: chiều rộng min(300px, 86vw) (Spec mục 7: 300); main không còn margin-left và padding 0 18px ở <= 767px', () => {
-  assert.equal(requireValue('.sidebar', 'width', MOBILE), 'min(300px, 86vw)')
-  assert.equal(requireValue('.main-content', 'margin-left', MOBILE), '0')
-  assert.equal(requireValue('.main-content', 'padding', MOBILE), '0 18px')
-})
-
-test('lớp phủ: ẩn và không bắt chuột khi đóng; hiện khi .is-open; ẩn hẳn ở màn hình rộng', () => {
-  assert.equal(requireValue('.sidebar-overlay', 'display'), 'none')
-  assert.equal(requireValue('.sidebar-overlay', 'display', MOBILE), 'block')
-  assert.equal(requireValue('.sidebar-overlay', 'background', MOBILE), 'rgba(5, 5, 10, 0.72)', 'lớp phủ theo Spec mục 7: rgba(5,5,10,.72)')
-  assert.equal(requireValue('.sidebar-overlay', 'inset', MOBILE), '64px 0 0', 'lớp phủ bắt đầu dưới thanh trên 64px')
-  assert.equal(requireValue('.sidebar-overlay', 'visibility', MOBILE), 'hidden')
-  assert.equal(requireValue('.sidebar-overlay.is-open', 'visibility', MOBILE), 'visible')
-  assert.ok(Number(requireValue('.sidebar-overlay.is-open', 'opacity', MOBILE)) > 0)
-})
-
-test('chuyển động của drawer: transition transform và visibility (visibility trễ để trượt xong mới ẩn), nằm dưới luật prefers-reduced-motion', () => {
-  const transition = requireValue('.sidebar', 'transition', MOBILE)
-
-  assert.match(transition, /transform/)
-  assert.match(transition, /visibility 0s/)
-
+test('reduced motion hệ thống ưu tiên hơn transition của nút thu gọn desktop', () => {
+  assert.match(requireValue('.sidebar-collapse', 'transition'), /background|color/)
   const reduced = sheet.rules.find((rule) => rule.media === '@media (prefers-reduced-motion: reduce)' && rule.selectors.includes('*'))
-
-  assert.ok(reduced !== undefined, 'thiếu luật prefers-reduced-motion cho mọi phần tử')
-  assert.ok(reduced.declarations.some((declaration) => declaration.property === 'transition-duration' && declaration.value.includes('!important')), 'reduced-motion phải ép transition-duration với !important để thắng transition của drawer')
-})
-
-test('nút thu gọn không có ở <= 767px (ẩn bằng display: none vì drawer thay thế thu gọn)', () => {
-  assert.equal(requireValue('.sidebar-footer', 'display', MOBILE), 'none')
+  assert.ok(reduced?.declarations.some(({ property, value }) => property === 'transition-duration' && value.includes('!important')))
 })
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -433,7 +319,7 @@ test('trạng thái thu gọn ẩn nhãn bằng clip kiểu sr-only, không lu�
 
 test('thu gọn: chữ của logo (.brand-text, chứa h1) và nhãn nhóm cũng ẩn bằng clip; ô "A" giữ nguyên', () => {
   const clipped = sheet.rules
-    .filter((rule) => rule.media === WIDE && rule.selectors.some((selector) => selector.includes('is-sidebar-collapsed')))
+    .filter((rule) => rule.media === DESKTOP && rule.selectors.some((selector) => selector.includes('is-sidebar-collapsed')))
     .filter((rule) => rule.declarations.some((declaration) => declaration.property === 'overflow' && declaration.value === 'hidden') && rule.declarations.some((declaration) => declaration.property === 'width' && declaration.value === '1px'))
     .flatMap((rule) => rule.selectors)
     .join(' ')
@@ -455,10 +341,9 @@ test('tooltip theo Spec mục 6: nền --av-text, chữ --av-bg, 12px đậm 600
   assert.equal(requireValue('.sidebar-tooltip', 'border-radius'), 'var(--radius-sm)')
 })
 
-test('header: .topbar cao tối thiểu 72px ở desktop (Spec mục 5), viền dưới --av-surface-3 (#1E1E2C); thanh trên mobile 64px, không có ô tìm kiếm', () => {
+test('header: .topbar cao tối thiểu 72px ở desktop (Spec mục 5), viền dưới --av-surface-3 (#1E1E2C)', () => {
   assert.equal(pxOf(requireValue('.topbar', 'min-height')), 72)
   assert.equal(requireValue('.topbar', 'border-bottom'), '1px solid var(--av-surface-3)')
-  assert.equal(requireValue('.mobile-bar', 'height', MOBILE), '64px')
 })
 
 test('tooltip: position fixed (không bị vùng cuộn cắt), không bắt chuột, ẩn mặc định, hiện bằng .is-visible', () => {
@@ -472,7 +357,7 @@ test('tooltip: position fixed (không bị vùng cuộn cắt), không bắt chu
 // Phạm vi token mới
 // ---------------------------------------------------------------------------------------------------------------------
 
-const SIDEBAR_SELECTOR = /^(\.sidebar|\.nav-|\.brand|\.section-label|\.menu-button|\.mobile-bar|\.app-layout\.is-sidebar-collapsed)/
+const SIDEBAR_SELECTOR = /^(\.sidebar|\.nav-|\.brand|\.section-label|\.app-layout\.is-sidebar-collapsed)/
 
 test('token cỡ chữ, spacing và bo góc chỉ được áp trong luật của sidebar, không lan ra phần còn lại của trang', () => {
   const stray = []
@@ -532,18 +417,8 @@ test('nút "Thử lại" (class dashboard-primary-button load-error-retry) khôn
 })
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Khóa cuộn nền và thanh cuộn tối của sidebar (Redesign Phase 2b)
+// Thanh cuộn tối của sidebar (Redesign Phase 2b)
 // ---------------------------------------------------------------------------------------------------------------------
-
-test('khóa cuộn nền không làm trang giật ngang: html có scrollbar-gutter: stable trong @media (max-width: 767px) (đo Chrome 360px: thanh cuộn 15px biến mất khi overflow hidden)', () => {
-  assert.equal(requireValue('html', 'scrollbar-gutter', MOBILE), 'stable')
-  assert.equal(valueOf('html', 'scrollbar-gutter'), undefined, 'màn hình rộng giữ hành vi mặc định')
-})
-
-test('khóa cuộn nền: body.is-drawer-open { overflow: hidden } chỉ trong @media (max-width: 767px)', () => {
-  assert.equal(requireValue('body.is-drawer-open', 'overflow', MOBILE), 'hidden')
-  assert.equal(valueOf('body.is-drawer-open', 'overflow'), undefined, 'không khóa cuộn ở màn hình rộng')
-})
 
 test('thanh cuộn tối riêng cho .sidebar-scroll: scrollbar-width thin, scrollbar-color var(--border) transparent (không áp toàn app)', () => {
   assert.equal(requireValue('.sidebar-scroll', 'scrollbar-width'), 'thin')

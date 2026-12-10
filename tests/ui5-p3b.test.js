@@ -79,12 +79,3 @@ test('UI5-P3B: nền hover của nút mở Palette thắng nền mặc định c
   assert.equal(lastValue('#global-search-open', 'background'), 'var(--av-surface-1)')
   assert.equal(lastValue('#global-search-open:hover', 'background'), lastValue('.dashboard-chip:hover', 'background'))
 })
-
-test('UI5-P3B: main mobile chừa đủ chỗ cho thanh sticky và cuộn focus phía dưới thanh', () => {
-  const mobile = '@media (max-width: 767px)'
-  const height = lastValue('.mobile-bar', 'height', mobile)
-  assert.equal(height, '64px')
-  assert.equal(lastValue('.main-content', 'padding-top', mobile), height)
-  assert.equal(lastValue('html', 'scroll-padding-top', mobile), height)
-  assert.equal(lastValue('.main-content', 'padding-top', '@media (min-width: 768px) and (max-width: 1279px)'), undefined)
-})

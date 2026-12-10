@@ -14,8 +14,6 @@ for (const section of ['sorting', 'search', 'bst', 'hash-table', 'graph']) {
       assert.deepEqual([...select.options].map(n => n.textContent), ['Mã giả', 'Trạng thái và độ phức tạp', 'Kiến thức'])
       assert.equal(select.value, 'pseudocode')
       assert.equal(panel.querySelectorAll('details,summary').length, 0)
-      assert.equal(panel.querySelectorAll('.lab-tabs[role="tablist"] > button[role="tab"]').length, 3)
-      assert.equal(panel.querySelectorAll('[role="tab"][aria-selected="true"]').length, 1)
       const panes = [...panel.querySelectorAll('[data-learning-pane]')]
       assert.deepEqual(panes.map(n => n.hidden), [false, true, true], 'mặc định chỉ hiện Mã giả')
       const nodes = panes.map(n => n.firstElementChild)

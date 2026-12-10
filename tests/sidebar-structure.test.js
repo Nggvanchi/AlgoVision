@@ -190,57 +190,12 @@ test('vùng cuộn của sidebar: div.sidebar-scroll role="group" có tên, nằ
   })
 })
 
-test('nút ☰ #sidebar-toggle: <button type="button"> đóng sẵn, aria-expanded="false", aria-controls="sidebar", nằm SAU skip link và TRƯỚC sidebar', async () => {
-  await withFullApp(({ document }) => {
-    const toggle = document.querySelector('#sidebar-toggle')
-    const order = orderOf(document)
-
-    assert.ok(toggle !== null, 'thiếu #sidebar-toggle')
-    assert.equal(toggle.tagName, 'BUTTON')
-    assert.equal(toggle.getAttribute('type'), 'button')
-    assert.equal(toggle.getAttribute('aria-expanded'), 'false')
-    assert.equal(toggle.getAttribute('aria-controls'), 'sidebar')
-    assert.equal(toggle.getAttribute('aria-label'), 'Mở menu điều hướng')
-    assert.ok(order.indexOf(document.querySelector('.skip-link')) < order.indexOf(toggle), 'skip link đứng trước nút ☰')
-    assert.ok(order.indexOf(toggle) < order.indexOf(document.querySelector('.sidebar')), 'nút ☰ đứng trước sidebar')
-    assert.ok(toggle.closest('main, aside') === null, '☰ nằm ngoài main (main bị inert khi drawer mở) và ngoài sidebar')
-  })
-})
-
-test('wrapper .drawer-shell chứa menu mobile và aside, nhưng overlay và main ở ngoài dialog subtree', async () => {
-  await withFullApp(({ document }) => {
-    const shell = document.querySelector('.drawer-shell')
-    const bar = document.querySelector('.mobile-bar')
-    const sidebar = document.querySelector('#sidebar')
-
-    assert.ok(shell !== null)
-    assert.ok(bar.parentElement === shell)
-    assert.ok(sidebar.parentElement === shell)
-    assert.ok(document.querySelector('#sidebar-toggle').closest('.drawer-shell') === shell)
-    assert.ok(document.querySelector('.sidebar-overlay').closest('.drawer-shell') === null)
-    assert.ok(document.querySelector('#main-content').closest('.drawer-shell') === null)
-    assert.equal(shell.getAttribute('tabindex'), '-1', 'wrapper phải nhận focus programmatic khi không có control nào')
-  })
-})
-
-test('nút X là button có tên truy cập và nằm bên trong aside Sidebar', async () => {
-  await withFullApp(({ document }) => {
-    const close = document.querySelector('#sidebar-close')
-
-    assert.ok(close !== null)
-    assert.equal(close.tagName, 'BUTTON')
-    assert.equal(close.getAttribute('type'), 'button')
-    assert.equal(close.getAttribute('aria-label'), 'Đóng điều hướng')
-    assert.ok(close.closest('aside#sidebar') !== null)
-  })
-})
-
-test('skip link vẫn là phần tử focus được đầu tiên và nút ☰ là phần tử focus được thứ hai', async () => {
+test('skip link vẫn là phần tử focus được đầu tiên và mục Tổng quan đứng tiếp theo', async () => {
   await withFullApp(({ document }) => {
     const focusable = [...document.querySelectorAll(FOCUSABLE)]
 
     assert.ok(focusable[0] === document.querySelector('.skip-link'), 'phần tử focus đầu tiên phải là skip link')
-    assert.ok(focusable[1] === document.querySelector('#sidebar-toggle'), 'phần tử focus thứ hai phải là nút ☰')
+    assert.ok(focusable[1] === document.querySelector('.nav-item[data-page=dashboard]'), 'sau skip link là mục Tổng quan')
   })
 })
 
@@ -265,16 +220,6 @@ test('nút thu gọn #sidebar-collapse: ở đáy sidebar, mở sẵn, aria-expa
   })
 })
 
-test('lớp phủ .sidebar-overlay có sẵn, ẩn khỏi trình đọc màn hình (aria-hidden) và không focus được', async () => {
-  await withFullApp(({ document }) => {
-    const overlay = document.querySelector('.sidebar-overlay')
-
-    assert.ok(overlay !== null, 'thiếu .sidebar-overlay')
-    assert.equal(overlay.getAttribute('aria-hidden'), 'true')
-    assert.equal(overlay.matches(FOCUSABLE), false)
-  })
-})
-
 test('h1 AlgoVision vẫn là h1 duy nhất, nằm trong .brand của sidebar', async () => {
   await withFullApp(({ document }) => {
     const headings = document.querySelectorAll('h1')
@@ -285,16 +230,12 @@ test('h1 AlgoVision vẫn là h1 duy nhất, nằm trong .brand của sidebar', 
   })
 })
 
-test('thanh trên cho di động .mobile-bar chứa nút ☰ và không chứa liên kết nào khác; .topbar trong <main> giữ nguyên', async () => {
+test('chỉ có một header, trong main, với breadcrumb và nút tìm chủ đề', async () => {
   await withFullApp(({ document }) => {
-    const bar = document.querySelector('.mobile-bar')
-
-    assert.ok(bar !== null, 'thiếu .mobile-bar')
-    assert.equal(bar.querySelectorAll(FOCUSABLE).length, 1, 'chỉ có nút ☰ focus được')
-    assert.equal(bar.querySelector('.mobile-bar-title')?.getAttribute('aria-hidden'), 'true', 'tên thương hiệu trên thanh trên chỉ để nhìn: h1 trong sidebar đã là tên trang')
-    assert.equal(bar.querySelector('.menu-button-icon')?.getAttribute('aria-hidden'), 'true', 'ba vạch chỉ để trang trí: tên nút là aria-label')
-    assert.ok(bar.querySelector('#sidebar-toggle') !== null)
-    assert.ok(document.querySelector('main .topbar') !== null, '.topbar vẫn nằm trong <main>')
+    const header = document.querySelector('main .topbar')
+    assert.ok(header !== null)
     assert.equal(document.querySelectorAll('.topbar').length, 1)
+    assert.ok(header.querySelector('.breadcrumb') !== null)
+    assert.ok(header.querySelector('#global-search-open') !== null)
   })
 })

@@ -258,23 +258,24 @@ test('v2-3c: mỗi chi tiết dùng h2 từ tiêu đề thật, không thêm ti�
   } finally { w.happyDOM.close() }
 })
 
-test('Lab Learning Panel: tab dùng chung pane và số đo, điều hướng bàn phím có roving tabindex', async () => {
+test('Lab Learning Panel: dropdown giữ số đo và thứ tự pane ở viewport hẹp', async () => {
   const { withFullApp } = await import('./helpers/app-dom.js')
+  const { createFakeMatchMedia } = await import('./helpers/fake-media.js')
   await withFullApp(({ document, window }) => {
     const panel = document.querySelector('#sorting-section .visualizer-panel')
-    const tabs = [...panel.querySelectorAll('[role="tab"]')]
     const select = panel.querySelector('[data-learning-select]')
-    assert.deepEqual(tabs.map((tab) => tab.textContent), ['Mã giả', 'Trạng thái', 'Kiến thức'])
-    assert.deepEqual(tabs.map((tab) => tab.tabIndex), [0, -1, -1])
-    tabs[0].focus()
-    tabs[0].dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))
-    assert.equal(document.activeElement === tabs[1], true)
-    assert.equal(select.value, 'complexity')
-    assert.deepEqual(tabs.map((tab) => tab.getAttribute('aria-selected')), ['false', 'true', 'false'])
-    assert.deepEqual(tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')).hidden), [true, false, true])
-    assert.ok(document.getElementById(tabs[1].getAttribute('aria-controls')).querySelector('#comparison-count'))
+    const panes = [...panel.querySelectorAll('[data-learning-pane]')]
+
+    assert.equal(panel.querySelectorAll('[role="tablist"]').length, 0)
+    select.focus()
+    select.value = 'complexity'
+    select.dispatchEvent(new window.Event('change'))
+    assert.ok(document.activeElement === select)
+    assert.deepEqual(panes.map(({ hidden }) => hidden), [true, false, true])
+    assert.ok(panes[1].querySelector('#comparison-count') !== null)
+
     select.value = 'knowledge'
     select.dispatchEvent(new window.Event('change'))
-    assert.deepEqual(tabs.map((tab) => tab.tabIndex), [-1, -1, 0])
-  })
+    assert.deepEqual(panes.map(({ hidden }) => hidden), [true, true, false])
+  }, { matchMedia: createFakeMatchMedia(640).matchMedia })
 })
