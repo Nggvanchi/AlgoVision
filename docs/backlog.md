@@ -1,6 +1,22 @@
 # Backlog AlgoVision
 
+> R2 migration: font source đã tích hợp trong budget, còn regression/build, browser runtime và đối chiếu 34 màn hình, restyle Dashboard/Library/custom, QA và owner acceptance. Cleanup GH/FC vẫn theo dependency và allowlist riêng.
+
 ## Việc còn mở
+
+- **Checkpoint 11/12/2026 — R2 Windows CI và Asset Budget Recovery (local partial, HOLD MERGE).** [Run 48660249922](https://github.com/Nggvanchi/AlgoVision/actions/runs/48660249922), job 149558922598, attempt 1; candidate `7864967781780cd6e2e1ed2591a1bf4a20fec279`, QA `82013c78b06182a828a4ba6c615c90ba8c2c2a89`. Frozen install, 2646/2646 tests, encoding 319 file và build lần 1 PASS; bước 9 FAIL JS 198770/174000 B, CSS log khoảng 79750/74500 B; WOFF2 source 172104 B, dist NV. Không có build lần 2, browser hoặc ảnh runtime. Giữ nguyên run và branch QA lịch sử; R01 PASS, R10 FAIL, 10 gate NV. Dependency khôi phục trên Windows, không phải môi trường cục bộ.
+
+- Local budget refactoring: rút gọn catalog/knowledge, bỏ lặp map dòng mã giả và adapter/menu dư thừa; 71 module JS reachable giảm source 411610 → 407078 B (không phải Vite bundle), CSS 108420 B giữ nguyên. Toàn bộ 240 bước, metadata, mã giả, narration và primitive có cùng SHA-256 theo oracle candidate; thêm một test, không bỏ test. Local 192/192 subset (61 R2 + 131 token), 620/620 meta, full attempt 1651 PASS / 86 lỗi môi trường happy-dom; Vite chưa có, build mới NV. Gộp CSS thử nghiệm bị test hiện hành từ chối và đã hoàn nguyên; không nới test. Cần tối ưu kiến trúc shell/template và CSS theo cascade, đo lại toàn bộ raw dist, không dùng code splitting để lách budget. QA diagnostics/self-test sửa ở đề xuất độc lập, chưa publish; manifest fail closed, branch mới chỉ là đề xuất, không rerun CI cũ. Giữ budget 0 đồng, C4/GH/FC và HOLD MERGE.
+
+- Font Recovery: 6/6 exact byte, Git blob SHA-1 và SHA-256 PASS; 4 WOFF2 kiểm family, wght 100–900 và tập glyph tiếng Việt theo helper. Tổng WOFF2 source 172104/175000 B (còn 2896 B). CSS local @font-face đã tích hợp, font cũ giữ nguyên; runtime và dist chưa xác minh. Node 22.16.0: 60/60 R2 non-DOM, 131/131 design-token, 620/620 meta PASS; full attempt 1650 PASS / 86 lỗi import happy-dom, build vite not found. HOLD MERGE, chưa publish/CI/deployment. Thiếu dependency/build/browser, exact commit và approval riêng; chưa mở GH/FC.
+
+- R2 QA Preparation: overlay riêng đủ 8A, self-test 19/19, chưa chạy Windows/browser. Thiếu bốn WOFF2 và hai license exact bytes, dependency pnpm/Vite/happy-dom; cần xác minh font/glyph, chốt candidate, approval publish/QA riêng và xác minh không tạo deployment ngoài ý muốn. Không thay gate LAB-2, GH hoặc FC.
+
+- R2 Validation Recovery: nguồn font OFL đã xác minh metadata, binary SHA-256/glyph coverage/build còn mở; chip dùng SVG text geometry, browser chưa kiểm. QA branch đề xuất 8A/0M/0D cần pin/approval riêng; không chạy CI hoặc deployment.
+
+- R2 source geometry: 17/17 nhóm primitive, 15/15 nội dung/vị trí chip PASS tĩnh; còn chiều rộng chip phụ thuộc font (sai khác lớn nhất 79,34375 px), font và kiểm tra browser thực tế. Skip link theo chế độ đã sửa, test DOM chưa chạy. npm registry EAI_AGAIN, build thiếu Vite; không mở gate tiếp theo.
+
+- Owner đã duyệt `src/lessons/` và manifest 84M/35A/0D; áp dụng cục bộ. Test R2 không cần DOM 33/33 PASS, meta 620/620 PASS; full suite 1623 PASS / 86 lỗi import happy-dom, chưa đạt regression. Browser/DOM bridge, font, build, budget và 34 màn hình chưa nghiệm thu. Không mở khóa GH; xem [roadmap](roadmap.md), [chỉ mục tài liệu](README.md) và [QA](../qa/README.md).
 
 - LAB-2 chờ nghiệm thu trên Preview đúng candidate Lab Desktop Only. Kiểm reflow, zoom 200%, điều hướng và khả năng bỏ qua khuyến nghị ở viewport hẹp. Các mục drawer/mobile trong biên bản cũ là lịch sử của những phiên bản tương ứng. Tiêu chí ở [roadmap](roadmap.md#lab--hoàn-thiện-ui5) và [hợp đồng](design/current.md).
 - FINAL-2 giữ HOLD. F01 (response provenance), F03 (frame hoán đổi), F06 (chèn khóa Separate Chaining), F08 (theme và thiết kế) và F09 (responsive, focus và accessibility ở FINAL-2) giữ NOT VERIFIED lịch sử. Regression tự động của Lab bổ sung oracle F03/F06. LAB-2 vẫn kiểm các khoảng trống này trong runtime.

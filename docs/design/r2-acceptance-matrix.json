@@ -1,0 +1,461 @@
+{
+  "status": "PARTIAL_LOCAL_HOLD_MERGE",
+  "base": "2293238cb16a23d7a051d565cba4a29867faf350",
+  "referenceSha256": "31589eb6799ebb798bb9b823d23c8892a2536f7aeac05ef53ba7a6f0b26d8a8c",
+  "gates": {
+    "traceMapping": "PASS_240_OF_240",
+    "browser": "BLOCKED_MANAGED_POLICY_AND_ENVIRONMENT",
+    "fullRegression": "BLOCKED_1650_PASS_86_IMPORT_ERRORS",
+    "build": "BLOCKED_MISSING_VITE_PNPM",
+    "font": "PASS_EXACT_SOURCE_BYTES_METADATA_GLYPH_SAMPLE_RUNTIME_NOT_VERIFIED",
+    "visual": "NOT_VERIFIED",
+    "publish": "NOT_AUTHORIZED",
+    "repositoryOrganization": "OWNER_APPROVED_LOCAL_PARTIAL",
+    "referencePrimitives": "PASS_17_OF_17_SCOPED_STATIC",
+    "referenceChipTextY": "PASS_15_OF_15",
+    "referenceChipWidth": "NOT_VERIFIED_FONT_DEPENDENT",
+    "skipLinkDOM": "NOT_RUN_MISSING_HAPPY_DOM",
+    "scopedNonDOM": "PASS_60_OF_60",
+    "meta": "PASS_620_OF_620",
+    "mutation": "PASS_5_OF_5"
+  },
+  "topics": [
+    {
+      "id": "array",
+      "pdfPages": [
+        1,
+        2
+      ],
+      "stepCount": 8,
+      "referenceStep": 6,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "static-array",
+      "pdfPages": [
+        3,
+        4
+      ],
+      "stepCount": 5,
+      "referenceStep": 3,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "dynamic-array",
+      "pdfPages": [
+        5,
+        6
+      ],
+      "stepCount": 7,
+      "referenceStep": 3,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "matrix",
+      "pdfPages": [
+        7,
+        8
+      ],
+      "stepCount": 6,
+      "referenceStep": 4,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "stack",
+      "pdfPages": [
+        9,
+        10
+      ],
+      "stepCount": 5,
+      "referenceStep": 3,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "queue",
+      "pdfPages": [
+        11,
+        12
+      ],
+      "stepCount": 5,
+      "referenceStep": 3,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "linked-list",
+      "pdfPages": [
+        13,
+        14
+      ],
+      "stepCount": 6,
+      "referenceStep": 3,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "bst",
+      "pdfPages": [
+        15,
+        16
+      ],
+      "stepCount": 4,
+      "referenceStep": 2,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "hash-table",
+      "pdfPages": [
+        17,
+        18
+      ],
+      "stepCount": 5,
+      "referenceStep": 4,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "graph",
+      "pdfPages": [
+        19,
+        20
+      ],
+      "stepCount": 5,
+      "referenceStep": 2,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "bubble-sort",
+      "pdfPages": [
+        21,
+        22
+      ],
+      "stepCount": 44,
+      "referenceStep": 2,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "selection-sort",
+      "pdfPages": [
+        23,
+        24
+      ],
+      "stepCount": 51,
+      "referenceStep": 5,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "insertion-sort",
+      "pdfPages": [
+        25,
+        26
+      ],
+      "stepCount": 38,
+      "referenceStep": 2,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "linear-search",
+      "pdfPages": [
+        27,
+        28
+      ],
+      "stepCount": 4,
+      "referenceStep": 3,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "binary-search",
+      "pdfPages": [
+        29,
+        30
+      ],
+      "stepCount": 4,
+      "referenceStep": 1,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "bfs",
+      "pdfPages": [
+        31,
+        32
+      ],
+      "stepCount": 20,
+      "referenceStep": 6,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    },
+    {
+      "id": "dfs",
+      "pdfPages": [
+        33,
+        34
+      ],
+      "stepCount": 23,
+      "referenceStep": 10,
+      "lineMapping": "PASS",
+      "executionVisual": "NOT_VERIFIED",
+      "knowledgeVisual": "NOT_VERIFIED",
+      "executionPrimitiveGeometry": "PASS_SCOPED_STATIC"
+    }
+  ],
+  "approvedManifestSHA256": "1da615f72c19a73755f834e5b10779fe2576f864b845e59e9f19088daf00ba19",
+  "localVerification": {
+    "node": "22.16.0",
+    "r2DependencyFree": {
+      "pass": 33,
+      "fail": 0
+    },
+    "meta": {
+      "pass": 620,
+      "fail": 0
+    },
+    "fullAttempt": {
+      "total": 1709,
+      "pass": 1623,
+      "fail": 86,
+      "failureReason": "ERR_MODULE_NOT_FOUND: happy-dom",
+      "newFailureNames": 0
+    },
+    "buildAttempt": "vite: not found",
+    "runtimeBridge": "NOT_VERIFIED_MISSING_HAPPY_DOM",
+    "visualScreensVerified": 0
+  },
+  "validationRecoveryPlanning": {
+    "status": "OWNER_APPROVED_PLANNING_ONLY_HOLD_MERGE",
+    "scopedNonDOM": {
+      "pass": 53,
+      "fail": 0
+    },
+    "meta": {
+      "pass": 620,
+      "fail": 0
+    },
+    "chipWidth": "MEASUREMENT_IMPLEMENTED_RUNTIME_NOT_VERIFIED",
+    "fontSourceCommit": "8d43b4d24a9be5cb5e958cb21cc0345df7bb542f",
+    "projectedWoff2Bytes": 172104,
+    "fontBinary": "NOT_RETRIEVED",
+    "qaBranch": "qa/r2-desktop",
+    "qaAllowlistProposed": {
+      "A": 8,
+      "M": 0,
+      "D": 0
+    },
+    "fullRegression": "BLOCKED_MISSING_DEPENDENCIES",
+    "build": "BLOCKED_MISSING_DEPENDENCIES",
+    "visualScreensVerified": 0,
+    "publish": "NOT_AUTHORIZED"
+  },
+  "qaPreparation": {
+    "status": "OWNER_APPROVED_LOCAL_PREPARATION_CANDIDATE_UNPINNED_HOLD_MERGE",
+    "qaAllowlistSHA256": "411a5144de6604485872810f1027e07f3cd0e81d7529c47cdf692670239d7529",
+    "qaOverlay": {
+      "A": 8,
+      "M": 0,
+      "D": 0
+    },
+    "qaSelfTests": {
+      "pass": 19,
+      "fail": 0,
+      "scope": "guards and loopback fixture"
+    },
+    "scopedNonDOM": {
+      "pass": 53,
+      "fail": 0
+    },
+    "meta": {
+      "pass": 620,
+      "fail": 0
+    },
+    "candidateHead": null,
+    "fontExactBytes": "BLOCKED",
+    "fullRegression": "NOT_RUN_DEPENDENCY_BLOCKED",
+    "build": "NOT_RUN_DEPENDENCY_BLOCKED",
+    "browser": "NOT_RUN",
+    "visualScreensVerified": 0,
+    "publish": "NOT_AUTHORIZED"
+  },
+  "fontRecovery": {
+    "status": "LOCAL_SOURCE_FONT_VERIFIED_RUNTIME_NOT_VERIFIED",
+    "assets": [
+      {
+        "path": "public/fonts/inter-latin-variable.woff2",
+        "bytes": 48256,
+        "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+        "gitBlobSha1": "d15208de03cd1ad7c5199f0a0ce915fe841e4722",
+        "families": [
+          "Inter"
+        ],
+        "weight": [
+          100.0,
+          900.0
+        ],
+        "glyphCount": 230
+      },
+      {
+        "path": "public/fonts/inter-vietnamese-variable.woff2",
+        "bytes": 10252,
+        "sha256": "5c66f9e07e90c6d4ac4922cc68d60de26c17b1858e677fb5e603fce3952b3ff2",
+        "gitBlobSha1": "a40c4699cb23a398332b639e0cb2291499943e11",
+        "families": [
+          "Inter"
+        ],
+        "weight": [
+          100.0,
+          900.0
+        ],
+        "glyphCount": 115
+      },
+      {
+        "path": "public/fonts/noto-sans-mono-latin-variable.woff2",
+        "bytes": 32108,
+        "sha256": "71f6c22d5dd256eaa9e48347bda6ac2c65f58980dd372ed5780fbdaca1186331",
+        "gitBlobSha1": "76c9c2638f11357175fa60117cb90113050b32d4",
+        "families": [
+          "Noto Sans Mono"
+        ],
+        "weight": [
+          100.0,
+          900.0
+        ],
+        "glyphCount": 233
+      },
+      {
+        "path": "public/fonts/noto-sans-mono-vietnamese-variable.woff2",
+        "bytes": 8468,
+        "sha256": "3075bd69d52719d6f573da7d02a83d881f50801311a13e91dc2931f1fb46d251",
+        "gitBlobSha1": "749085f7cd33c537dbdd354d79820f9b949dcf9f",
+        "families": [
+          "Noto Sans Mono"
+        ],
+        "weight": [
+          100.0,
+          900.0
+        ],
+        "glyphCount": 115
+      },
+      {
+        "path": "public/fonts/OFL-Inter.txt",
+        "bytes": 4477,
+        "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+        "gitBlobSha1": "40589daa9de8bc96606292ea0be712ff0f0626eb"
+      },
+      {
+        "path": "public/fonts/OFL-NotoSansMono.txt",
+        "bytes": 4394,
+        "sha256": "9e73c367ca79c54f9bce96d879b7a7f7fa279119ed4b3e61299f061b34f361cb",
+        "gitBlobSha1": "50107b8ca0da539ead979cec46450638f1ecc50a"
+      }
+    ],
+    "sourceWoff2Bytes": 172104,
+    "limit": 175000,
+    "scopedNonDOM": {
+      "pass": 60,
+      "fail": 0
+    },
+    "designTokens": {
+      "pass": 131,
+      "fail": 0
+    },
+    "meta": {
+      "pass": 620,
+      "fail": 0
+    },
+    "fullAttempt": {
+      "pass": 1650,
+      "fail": 86,
+      "reason": "missing happy-dom"
+    },
+    "build": "BLOCKED_VITE_NOT_FOUND",
+    "visualScreensVerified": 0,
+    "publish": "NOT_AUTHORIZED"
+  },
+  "assetBudgetRecovery": {
+    "status": "LOCAL_PARTIAL_HOLD_MERGE",
+    "historicalWindowsCI": {
+      "runId": 48660249922,
+      "jobId": 149558922598,
+      "attempt": 1,
+      "candidate": "7864967781780cd6e2e1ed2591a1bf4a20fec279",
+      "qa": "82013c78b06182a828a4ba6c615c90ba8c2c2a89",
+      "regression": {
+        "pass": 2646,
+        "fail": 0
+      },
+      "firstBuild": "PASS",
+      "JS": 198770,
+      "CSSApprox": 79750,
+      "WOFF2Source": 172104,
+      "distWOFF2": "NV",
+      "secondBuild": "NV",
+      "gateCounts": {
+        "PASS": 1,
+        "FAIL": 1,
+        "NV": 10
+      }
+    },
+    "local": {
+      "reachableJSBefore": 411610,
+      "reachableJSAfter": 407078,
+      "reachableCSSBefore": 108420,
+      "reachableCSSAfter": 108420,
+      "sourceOnly": true,
+      "exactLessonSceneParity": 240,
+      "subsetPass": 192,
+      "metaPass": 620,
+      "fullAttempt": {
+        "pass": 1651,
+        "fail": 86,
+        "reason": "Missing happy-dom"
+      },
+      "build": "BLOCKED_MISSING_VITE",
+      "rawBudget": "NOT_VERIFIED",
+      "visual": "NOT_VERIFIED",
+      "remoteWrites": 0,
+      "ciRuns": 0
+    }
+  }
+}

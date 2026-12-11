@@ -2,6 +2,32 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## R2 — Windows CI và Asset Budget Recovery (11/12/2026)
+
+**Checkpoint 11/12/2026 — R2 Windows CI và Asset Budget Recovery (local partial, HOLD MERGE).** [Run 48660249922](https://github.com/Nggvanchi/AlgoVision/actions/runs/48660249922), job 149558922598, attempt 1; candidate `7864967781780cd6e2e1ed2591a1bf4a20fec279`, QA `82013c78b06182a828a4ba6c615c90ba8c2c2a89`. Frozen install, 2646/2646 tests, encoding 319 file và build lần 1 PASS; bước 9 FAIL JS 198770/174000 B, CSS log khoảng 79750/74500 B; WOFF2 source 172104 B, dist NV. Không có build lần 2, browser hoặc ảnh runtime. Giữ nguyên run và branch QA lịch sử; R01 PASS, R10 FAIL, 10 gate NV. Dependency khôi phục trên Windows, không phải môi trường cục bộ.
+
+Local budget refactoring: rút gọn catalog/knowledge, bỏ lặp map dòng mã giả và adapter/menu dư thừa; 71 module JS reachable giảm source 411610 → 407078 B (không phải Vite bundle), CSS 108420 B giữ nguyên. Toàn bộ 240 bước, metadata, mã giả, narration và primitive có cùng SHA-256 theo oracle candidate; thêm một test, không bỏ test. Local 192/192 subset (61 R2 + 131 token), 620/620 meta, full attempt 1651 PASS / 86 lỗi môi trường happy-dom; Vite chưa có, build mới NV. Gộp CSS thử nghiệm bị test hiện hành từ chối và đã hoàn nguyên; không nới test. Cần tối ưu kiến trúc shell/template và CSS theo cascade, đo lại toàn bộ raw dist, không dùng code splitting để lách budget. QA diagnostics/self-test sửa ở đề xuất độc lập, chưa publish; manifest fail closed, branch mới chỉ là đề xuất, không rerun CI cũ. Giữ budget 0 đồng, C4/GH/FC và HOLD MERGE.
+
+## R2 — Font Recovery (10/12/2026)
+
+6/6 exact byte, Git blob SHA-1 và SHA-256 PASS; 4 WOFF2 kiểm family, wght 100–900 và tập glyph tiếng Việt theo helper. Tổng WOFF2 source 172104/175000 B (còn 2896 B). CSS local @font-face đã tích hợp, font cũ giữ nguyên; runtime và dist chưa xác minh. Node 22.16.0: 60/60 R2 non-DOM, 131/131 design-token, 620/620 meta PASS; full attempt 1650 PASS / 86 lỗi import happy-dom, build vite not found. HOLD MERGE, chưa publish/CI/deployment. Kết quả có phạm vi, không thay historical verdict.
+
+## R2 — QA Preparation & Candidate Finalization (10/12/2026)
+
+Node 22.16.0: chạy lại 53/53 R2 non-DOM, 620/620 security/meta PASS. Overlay QA 8A riêng: 19/19 self-test PASS, gồm negative guards, kiểm inventory/hash và HTTP loopback fixture, không phải browser runtime. Workflow YAML parse và syntax Node PASS; candidate chưa pin, không có CI hoặc ảnh runtime. Fontsource binary vẫn không truy xuất được; helper kiểm byte/git blob/SHA-256/fvar/cmap/OFL trước khi tích hợp, missing-input guard đã từ chối ghi. Full regression và build chưa chạy vì thiếu dependency. R11 Preview và R12 owner acceptance còn NV. HOLD MERGE.
+
+## R2 — validation recovery planning (10/12/2026)
+
+Node 22.16.0: 53/53 R2 non-DOM PASS (hai test mới đo chip), 620/620 meta PASS. Mutation padding 28→14 bị phát hiện (2 test FAIL); đã khôi phục source. SVG text measurement có fallback khi ẩn/không có geometry; listener font load được tháo khi unmount. Browser chưa chạy. Fontsource commit `8d43b4d24a9be5cb5e958cb21cc0345df7bb542f` công bố 4 WOFF2 tổng 99084 B; cộng 73020 B cũ dự kiến 172104/175000 B. Chưa kiểm byte/SHA-256 của binary hay build. Full regression và build vẫn BLOCKED theo dependency; không suy từ subset. QA chỉ lập kế hoạch; no push/CI/deployment. Giữ mọi số liệu lịch sử bên dưới.
+
+## R2 — kiểm tra hình học nguồn (10/12/2026)
+
+Đối chiếu SVG tham chiếu từ HTML đã pin SHA-256: 17/17 chủ đề đạt kiểm tra phần tử mô phỏng đã chọn (tọa độ, kích thước, fill/stroke, độ dày viền và nhãn); các cạnh BST/Graph/BFS/DFS cũng khớp. 15/15 chip khớp chữ và tọa độ dọc; chiều rộng chip vẫn là ước lượng, sai khác lớn nhất 79,34375 px tại Binary Search. Đây là so sánh primitive, không phải ảnh render hay pixel diff. 18 test mới không cần DOM, R2 subset 51/51 PASS, meta 620/620 PASS, 5/5 mutation bị phát hiện. Full attempt 1641 PASS / 86 lỗi import happy-dom, đúng danh sách lỗi trước; build lỗi vite not found. Test DOM mới cho skip link giữa bài mẫu/custom đã viết nhưng chưa chạy. npm registry lỗi EAI_AGAIN; trình duyệt có managed policy chặn URL, probe khởi động không hoàn tất, không bypass. Font variable và raw bundle budget chưa xác minh. Giữ HOLD MERGE; visual 0/34 verified.
+
+## R2 — tổ chức lại (triển khai cục bộ, 10/12/2026)
+
+Manifest 84M/35A/0D đã được owner duyệt. Test R2 không cần DOM: 33/33 PASS; security/meta 620/620 PASS. Node.js 22.16.0 full attempt: 1709 kết quả, 1623 PASS, 86 lỗi import happy-dom, cùng danh sách lỗi với bản review trước. Không suy thành full regression PASS. `npm run build` lỗi `vite: not found`; pnpm chưa có. Font, raw asset budget và visual/browser NOT VERIFIED. Không có CI/deployment mới; giữ trần 174000/74500/175000 B. Receipt và raw logs lưu ngoài repo. Không thay baseline LAB-1. Xem [test guide](../tests/README.md) và [QA evidence index](qa/README.md).
+
 ## LAB-1 Completion — Desktop Only
 
 - BASE `76b35ccd514a6144a5af146eeec225d166a043ca`, tree `3347506b67bc8ecc7705288b45a4c86efd60d054`. [Windows CI #48456557693](https://github.com/Nggvanchi/AlgoVision/actions/runs/48456557693) của BASE ghi 2642/2642 PASS. Cloud chạy lại BASE đạt 2642/2642.

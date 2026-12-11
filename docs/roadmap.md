@@ -6,6 +6,33 @@
 - Định hướng UI5 hiện hành là **AlgoVision Lab**, theo research đã duyệt. [Hợp đồng giao diện](design/current.md)
 - Phụ thuộc phát hành giữ C4 → C5 → UI3 acceptance → GH → FC. C4 BLOCKED, P2.1 LOCKED, local config BLOCKED, RIGHTS_NOT_VERIFIED, GH DEFERRED và FC-8 LOCKED.
 
+## R2 — Migration giao diện (owner approved)
+
+R2 đã được owner chọn làm hợp đồng thiết kế mới. Migration cục bộ từ candidate LAB được pin, chưa publish; 17 trace / 240 bước đã đối chiếu line mapping. Build, font, runtime và 34 ảnh còn mở. Giữ LAB-2/PR #174 nguyên trạng; GH-01–09 vẫn DEFERRED theo dependency và approval riêng. Không thay các gate lịch sử bên dưới. [Hợp đồng R2](design/r2-contract.md).
+
+**Checkpoint 10/12/2026 — Lessons & Repository Organization, owner approved, local partial.** Manifest 84M/35A/0D SHA-256 `1da615f72c19a73755f834e5b10779fe2576f864b845e59e9f19088daf00ba19`. `src/lessons/` là tên đã duyệt; cache test và chỉ mục Markdown/QA giữ trong phạm vi local. Đã bổ sung bridge đồng bộ Graph/BFS/DFS, Linear/Binary Search, trả focus, tốc độ bài mẫu và token trình bày dùng chung cho Dashboard/Library/custom. Chưa nghiệm thu DOM/browser; không mở khóa GH, C4 hoặc FC. [Chỉ mục tài liệu](README.md).
+
+**Checkpoint tiếp theo — source geometry:** đối chiếu primitive 17/17 chủ đề và chữ/vị trí 15/15 chip, 51/51 test R2 không DOM, 620/620 meta, 5/5 mutation. Không phải visual acceptance. Full attempt 1641 PASS / 86 lỗi import, build/font/browser vẫn BLOCKED; skip link đã sửa, test DOM chưa chạy. [Baseline](development-baseline.md#r2--kiểm-tra-hình-học-nguồn-10122026).
+
+**Validation Recovery Planning — owner approved (10/12/2026).** Chuẩn bị QA branch độc lập `qa/r2-desktop`, chưa tạo/publish; manifest QA 8A/0M/0D là đề xuất cần pin candidate cuối và approval riêng. Nguồn Inter/Noto Sans Mono đã pin Fontsource commit `8d43b4d24a9be5cb5e958cb21cc0345df7bb542f`, 99.084 B WOFF2 dự kiến; chưa lấy được binary, chưa build. Chip trạng thái đo text thực khi hiển thị và sau font load, 53/53 R2 subset và 620/620 meta PASS; runtime và 34 ảnh chưa xác minh. Giữ HOLD và thứ tự gate; xem [QA guide](../qa/README.md).
+
+**QA Preparation & Candidate Finalization — owner approved (10/12/2026).** Exact QA allowlist 8A/0M/0D đã duyệt cục bộ (`411a5144de6604485872810f1027e07f3cd0e81d7529c47cdf692670239d7529`). Đã chuẩn bị đủ tám file trong overlay riêng, 19/19 QA self-test PASS (guard và loopback fixture), 53/53 R2 non-DOM và 620/620 meta chạy lại PASS. Manifest candidate HEAD/tree cuối còn null, preflight từ chối chạy khi chưa pin và thiếu SHA-256 font. DNS font vẫn BLOCKED, full regression/build/browser và 34 ảnh chưa nghiệm thu. Không publish, CI hoặc deployment; giữ HOLD MERGE và dependency. [Baseline](development-baseline.md#r2--qa-preparation--candidate-finalization-10122026) · [QA guide](../qa/README.md).
+
+**Font Recovery — 10/12/2026.** 6/6 exact byte, Git blob SHA-1 và SHA-256 PASS; 4 WOFF2 kiểm family, wght 100–900 và tập glyph tiếng Việt theo helper. Tổng WOFF2 source 172104/175000 B (còn 2896 B). CSS local @font-face đã tích hợp, font cũ giữ nguyên; runtime và dist chưa xác minh. Node 22.16.0: 60/60 R2 non-DOM, 131/131 design-token, 620/620 meta PASS; full attempt 1650 PASS / 86 lỗi import happy-dom, build vite not found. HOLD MERGE, chưa publish/CI/deployment. Candidate tree local đã có đủ font; HEAD chưa tạo/pin, QA overlay chỉ cập nhật provenance và local tree, giữ fail-closed. Tiếp theo xác minh điều kiện publish/QA riêng; không mở AV2 trước acceptance.
+
+**Checkpoint 11/12/2026 — R2 Windows CI và Asset Budget Recovery (local partial, HOLD MERGE).** [Run 48660249922](https://github.com/Nggvanchi/AlgoVision/actions/runs/48660249922), job 149558922598, attempt 1; candidate `7864967781780cd6e2e1ed2591a1bf4a20fec279`, QA `82013c78b06182a828a4ba6c615c90ba8c2c2a89`. Frozen install, 2646/2646 tests, encoding 319 file và build lần 1 PASS; bước 9 FAIL JS 198770/174000 B, CSS log khoảng 79750/74500 B; WOFF2 source 172104 B, dist NV. Không có build lần 2, browser hoặc ảnh runtime. Giữ nguyên run và branch QA lịch sử; R01 PASS, R10 FAIL, 10 gate NV. Dependency khôi phục trên Windows, không phải môi trường cục bộ.
+
+Local budget refactoring: rút gọn catalog/knowledge, bỏ lặp map dòng mã giả và adapter/menu dư thừa; 71 module JS reachable giảm source 411610 → 407078 B (không phải Vite bundle), CSS 108420 B giữ nguyên. Toàn bộ 240 bước, metadata, mã giả, narration và primitive có cùng SHA-256 theo oracle candidate; thêm một test, không bỏ test. Local 192/192 subset (61 R2 + 131 token), 620/620 meta, full attempt 1651 PASS / 86 lỗi môi trường happy-dom; Vite chưa có, build mới NV. Gộp CSS thử nghiệm bị test hiện hành từ chối và đã hoàn nguyên; không nới test. Cần tối ưu kiến trúc shell/template và CSS theo cascade, đo lại toàn bộ raw dist, không dùng code splitting để lách budget. QA diagnostics/self-test sửa ở đề xuất độc lập, chưa publish; manifest fail closed, branch mới chỉ là đề xuất, không rerun CI cũ. Giữ budget 0 đồng, C4/GH/FC và HOLD MERGE.
+
+| Mốc R2 | Trạng thái tại checkpoint |
+| --- | --- |
+| R2-0 | Design/plan/allowlist OWNER APPROVED |
+| R2-1–4 | PARTIAL: 17 trace / 240 bước, source wiring, tổ chức tài liệu và QA; font source đã tích hợp, test DOM và build còn mở |
+| R2-5 | BLOCKED: thiếu happy-dom/Vite/pnpm, chưa có 34 screenshot, native zoom và browser QA hợp lệ |
+| R2-6 | HOLD: cần nghiệm thu kỹ thuật, visual, exact Preview và approval riêng trước publish/CI/merge |
+
+**Tiếp theo:** hoàn tất R2-1–5 trên môi trường đã được phép có dependency từ lockfile, kiểm raw budget và font, nghiệm thu R2; sau đó quay lại chuỗi UI5/LAB closeout theo quyết định owner, rồi lập kế hoạch AV2 mở rộng cấu trúc/giải thuật. Không coi R2 là nghiệm thu LAB-2 hoặc thay dependency C4 → C5 → UI3 acceptance → GH → FC. GH/FC vẫn DEFERRED/LOCKED. Không tự tạo phase, branch, CI hoặc deployment.
+
 ## LAB — Hoàn thiện UI5
 
 | Mốc | Phạm vi và trạng thái |

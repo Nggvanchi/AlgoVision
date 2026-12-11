@@ -102,7 +102,7 @@ export function initNavigation(document) {
   function restoreRoute() {
     const { hash } = browser.location
     // Skip link là điều hướng nội trang, giữ workspace đang mở.
-    if (hash === '#main-content') return
+    if (hash === '#main-content' || hash === '#r2-main-content') return
     const path = hash ? hash.slice(1) : '/'
     if (path === pathForView()) return
 
@@ -284,42 +284,27 @@ export function initNavigation(document) {
     return currentPage === page
   }
 
-  function showSortingDetail(algorithm) {
-    if (!enterFrom('sorting')) return
+  const detailViews = {
+    sorting: { library: sortingLibrary, visualizer: sortingVisualizer, selector: '.algorithm-card[data-algorithm' },
+    searching: { library: searchLibrary, visualizer: searchVisualizer, selector: '[data-search-algorithm' },
+  }
+  const algorithmLabel = (kind, algorithm) => textOf(document.querySelector(`${detailViews[kind].selector}="${algorithm}"] h4`), algorithm)
 
-    sortingLibrary.hidden = true
-    sortingVisualizer.hidden = false
-    currentDetail = textOf(document.querySelector(`.algorithm-card[data-algorithm="${algorithm}"] h4`), algorithm)
-    notifyViewChange(topicId('sorting', algorithm))
+  function showAlgorithmDetail(kind, algorithm) {
+    if (!enterFrom(kind)) return
+    const { library, visualizer } = detailViews[kind]
+    library.hidden = true
+    visualizer.hidden = false
+    currentDetail = algorithmLabel(kind, algorithm)
+    notifyViewChange(topicId(kind, algorithm))
   }
 
-  function showSortingLibrary() {
-    if (currentPage !== 'sorting') return
+  function showAlgorithmLibrary(kind) {
+    if (currentPage !== kind) return
     if (libraryOrigin === 'algorithms') return showPage('algorithms')
-
-    sortingVisualizer.hidden = true
-    sortingLibrary.hidden = false
-    currentDetail = null
-    notifyViewChange()
-  }
-
-  const searchLabel = (algorithm) => textOf(document.querySelector(`[data-search-algorithm="${algorithm}"] h4`), algorithm)
-
-  function showSearchingDetail(algorithm) {
-    if (!enterFrom('searching')) return
-
-    searchLibrary.hidden = true
-    searchVisualizer.hidden = false
-    currentDetail = searchLabel(algorithm)
-    notifyViewChange(topicId('searching', algorithm))
-  }
-
-  function showSearchingLibrary() {
-    if (currentPage !== 'searching') return
-    if (libraryOrigin === 'algorithms') return showPage('algorithms')
-
-    searchVisualizer.hidden = true
-    searchLibrary.hidden = false
+    const { library, visualizer } = detailViews[kind]
+    visualizer.hidden = true
+    library.hidden = false
     currentDetail = null
     notifyViewChange()
   }
@@ -369,7 +354,7 @@ export function initNavigation(document) {
   })
 
   document.querySelectorAll('.algorithm-card[data-algorithm]').forEach((card) => {
-    card.addEventListener('click', () => showSortingDetail(card.dataset.algorithm))
+    card.addEventListener('click', () => showAlgorithmDetail('sorting', card.dataset.algorithm))
   })
 
   document.querySelectorAll('[data-search-algorithm]').forEach((card) => {
@@ -391,7 +376,7 @@ export function initNavigation(document) {
         item.classList.toggle('selected', item === card)
       })
 
-      showSearchingDetail(algorithm)
+      showAlgorithmDetail('searching', algorithm)
     })
   })
 
@@ -399,7 +384,7 @@ export function initNavigation(document) {
   document.querySelector('#search-algorithm')?.addEventListener('change', (event) => {
     if (currentPage !== 'searching' || searchVisualizer.hidden) return
 
-    currentDetail = searchLabel(event.target.value)
+    currentDetail = algorithmLabel('searching', event.target.value)
     currentTopic = topicId('searching', event.target.value)
     renderTopbar()
     writeRoute()
@@ -407,11 +392,11 @@ export function initNavigation(document) {
 
   document
     .querySelector('[data-back-to-sorting-algorithms]')
-    ?.addEventListener('click', showSortingLibrary)
+    ?.addEventListener('click', () => showAlgorithmLibrary('sorting'))
 
   document
     .querySelector('[data-back-to-search-algorithms]')
-    ?.addEventListener('click', showSearchingLibrary)
+    ?.addEventListener('click', () => showAlgorithmLibrary('searching'))
 
   // Mở màn chi tiết của một cấu trúc và phát ĐÚNG MỘT viewchange (topic = structure:<tên>). Thẻ ở thư viện và mục con của
   // sidebar dùng chung hàm này. Trả về false khi không có section tương ứng (không đổi gì, không phát sự kiện).
