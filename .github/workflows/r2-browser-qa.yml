@@ -1,0 +1,82 @@
+name: R2 Desktop Browser QA
+on:
+  push:
+    branches: [qa/r2-desktop-correction]
+permissions:
+  contents: read
+concurrency:
+  group: r2-desktop-budget-recovery-once
+  cancel-in-progress: false
+jobs:
+  browser:
+    if: github.repository == 'Nggvanchi/AlgoVision' && github.event.repository.private == false && github.run_attempt == 1 && github.event.created == true && github.event.deleted == false && github.event.before == '0000000000000000000000000000000000000000'
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - name: Fail-closed provenance and local preparation guard
+        id: provenance
+        shell: pwsh
+        run: node qa/r2/browser-qa.mjs preflight
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ steps.provenance.outputs.candidate }}
+          path: candidate
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
+        with:
+          version: 12.16.1
+          run_install: false
+      - name: Harness self-test (no browser)
+        run: node qa/r2/browser-qa.mjs self-test
+      - name: Verify exact candidate checkout and font bytes
+        run: node qa/r2/browser-qa.mjs checkout candidate
+      - name: Frozen dependency install and full regression
+        working-directory: candidate
+        run: |
+          pnpm install --frozen-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm test --test-concurrency=1 --experimental-test-coverage
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node .agents/skills/check/scripts/check-encoding.mjs --all
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Record first dist inventory
+        run: node qa/r2/browser-qa.mjs dist-record candidate/dist
+      - name: Rebuild exact candidate
+        working-directory: candidate
+        run: pnpm build
+      - name: Reproducibility and raw budgets
+        run: node qa/r2/browser-qa.mjs dist-compare candidate/dist
+      - name: Install pinned browser dependency
+        working-directory: qa/r2
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node node_modules/playwright-core/cli.js install chromium
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check browser-qa.mjs
+      - name: Qualify temporary Windows desktop display
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          try {
+            Get-Command Set-DisplayResolution -ErrorAction Stop | Out-Null
+            Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Stop
+            Write-Host 'R2 DISPLAY requested 1920x1080; actual dimensions must be measured in browser.'
+          } catch {
+            Write-Warning ('R2 DISPLAY unavailable: ' + $_.Exception.Message)
+          }
+      - name: Browser QA (sandbox enabled)
+        run: node qa/r2/browser-qa.mjs browser candidate
+      - name: Preserve candidate checkout
+        if: always() && steps.provenance.outcome == 'success'
+        run: node qa/r2/browser-qa.mjs checkout candidate
