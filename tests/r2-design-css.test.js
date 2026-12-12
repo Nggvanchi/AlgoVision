@@ -50,13 +50,13 @@ test('Supplementary workspaces use the same light tokens and code colors without
   assert.doesNotMatch(css,/--(?:av-success|av-danger|av-warning|state-active|bar-cue)\s*:/)
 })
 
-// Oracle: exact pinned Fontsource commit 8d43b4d24a9be5cb5e958cb21cc0345df7bb542f.
+// Oracle: expanded Latin subsets and combined Inter OFL notices; unchanged Vietnamese and Noto license assets from pinned Fontsource commit 8d43b4d24a9be5cb5e958cb21cc0345df7bb542f.
 const pinnedAssets = [
   {
     "path": "public/fonts/inter-latin-variable.woff2",
-    "bytes": 48256,
-    "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
-    "gitBlobSha1": "d15208de03cd1ad7c5199f0a0ce915fe841e4722"
+    "bytes": 48496,
+    "sha256": "fed25046769f1e24de5e9f9953ae0ba98fb5bad59458f97297153f4e246aeb35",
+    "gitBlobSha1": "527057c43fb479d8f159014b7d7a2896a0d1160c"
   },
   {
     "path": "public/fonts/inter-vietnamese-variable.woff2",
@@ -66,9 +66,9 @@ const pinnedAssets = [
   },
   {
     "path": "public/fonts/noto-sans-mono-latin-variable.woff2",
-    "bytes": 32108,
-    "sha256": "71f6c22d5dd256eaa9e48347bda6ac2c65f58980dd372ed5780fbdaca1186331",
-    "gitBlobSha1": "76c9c2638f11357175fa60117cb90113050b32d4"
+    "bytes": 32240,
+    "sha256": "75149395c7d7560fd28e5cd781fe717922ef6fabd155404343463dcbf64a4367",
+    "gitBlobSha1": "df85da70d1bc879198e3e35f415a523c7a4da6d3"
   },
   {
     "path": "public/fonts/noto-sans-mono-vietnamese-variable.woff2",
@@ -78,9 +78,9 @@ const pinnedAssets = [
   },
   {
     "path": "public/fonts/OFL-Inter.txt",
-    "bytes": 4477,
-    "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
-    "gitBlobSha1": "40589daa9de8bc96606292ea0be712ff0f0626eb"
+    "bytes": 4550,
+    "sha256": "0231d429c37e84545903441475df4e2259d9951ed8c2e0d7180cf86257e15318",
+    "gitBlobSha1": "9757a30f5708fdf3b97ccf324e4437f1849ff8c4"
   },
   {
     "path": "public/fonts/OFL-NotoSansMono.txt",

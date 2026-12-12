@@ -457,5 +457,159 @@
       "remoteWrites": 0,
       "ciRuns": 0
     }
+  },
+  "fontExpansion": {
+    "status": "OFFLINE_FONT_TRIAL_VERIFIED_BROWSER_AND_DIST_NOT_RUN",
+    "baseCommit": "b1701f00d13b24af7625020261e8db7044b6cd3d",
+    "baseTree": "3f34d041fa8a4869dcaaa815b87377355fead29d",
+    "fontTools": "4.63.0",
+    "harfBuzz": "10.2.0",
+    "historicalFA17": "PARTIAL_UNCHANGED",
+    "sourceWoff2Bytes": 172476,
+    "limit": 175000,
+    "assets": [
+      {
+        "path": "public/fonts/inter-latin-variable.woff2",
+        "preimage": {
+          "bytes": 48256,
+          "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+          "gitBlobSha1": "d15208de03cd1ad7c5199f0a0ce915fe841e4722"
+        },
+        "postimage": {
+          "bytes": 48496,
+          "sha256": "fed25046769f1e24de5e9f9953ae0ba98fb5bad59458f97297153f4e246aeb35",
+          "gitBlobSha1": "527057c43fb479d8f159014b7d7a2896a0d1160c"
+        },
+        "upstreamSource": {
+          "bytes": 876576,
+          "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+          "gitBlobSha1": "047c92f6e2212473dc436020afed689527076d44"
+        },
+        "googleFontsCommit": "e1d6480102fed30739fead0faee463101f892c8f",
+        "upstreamCommit": "66647c0bbbe41a850d79d9c76fb13add3378940f",
+        "pinAxis": {
+          "opsz": 14
+        },
+        "added": [
+          "U+0398",
+          "U+2190",
+          "U+2192"
+        ],
+        "copyrightNotice": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
+        "license": "OFL-1.1",
+        "preservedProductionGvarCodepoints": []
+      },
+      {
+        "path": "public/fonts/noto-sans-mono-latin-variable.woff2",
+        "preimage": {
+          "bytes": 32108,
+          "sha256": "71f6c22d5dd256eaa9e48347bda6ac2c65f58980dd372ed5780fbdaca1186331",
+          "gitBlobSha1": "76c9c2638f11357175fa60117cb90113050b32d4"
+        },
+        "postimage": {
+          "bytes": 32240,
+          "sha256": "75149395c7d7560fd28e5cd781fe717922ef6fabd155404343463dcbf64a4367",
+          "gitBlobSha1": "df85da70d1bc879198e3e35f415a523c7a4da6d3"
+        },
+        "upstreamSource": {
+          "bytes": 1708408,
+          "sha256": "2cb2adb378a8f574213e23df697050b83c54c27df465a2015552740b2769a081",
+          "gitBlobSha1": "07ecc66508b893f34f09d20951039ac9c136f3b5"
+        },
+        "googleFontsCommit": "a23c2cd328ea51097b6e32d8f9e0241261e2495e",
+        "upstreamCommit": "9b7310b8f99fcd2583c49606e6aefca13a391350",
+        "pinAxis": {
+          "wdth": 100
+        },
+        "added": [
+          "U+2190",
+          "U+2192",
+          "U+2264"
+        ],
+        "copyrightNotice": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)",
+        "license": "OFL-1.1",
+        "preservedProductionGvarCodepoints": [
+          "U+002E",
+          "U+003A"
+        ]
+      }
+    ],
+    "validation": {
+      "existingGlyphWeightComparisons": 4167,
+      "instantiatedHmtxComparisons": 4167,
+      "shapingComparisons": 108324,
+      "shapingDifferences": 0,
+      "runtime": "NOT_RUN",
+      "dist": "NOT_RUN",
+      "publication": "NOT_AUTHORIZED"
+    },
+    "oflNoticeRebaseline": {
+      "status": "PASS_SCOPED_STATIC_NOTICE_PROPOSAL_DIST_NOT_RUN",
+      "license": "OFL-1.1",
+      "publicLicensePath": "public/fonts/OFL-Inter.txt",
+      "preimage": {
+        "bytes": 4477,
+        "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+        "gitBlobSha1": "40589daa9de8bc96606292ea0be712ff0f0626eb"
+      },
+      "postimage": {
+        "bytes": 4550,
+        "sha256": "0231d429c37e84545903441475df4e2259d9951ed8c2e0d7180cf86257e15318",
+        "gitBlobSha1": "9757a30f5708fdf3b97ccf324e4437f1849ff8c4"
+      },
+      "preservedBaselineNotice": "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)",
+      "addedGoogleFontsNotice": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
+      "licenseSources": [
+        {
+          "repository": "google/fonts",
+          "commit": "e1d6480102fed30739fead0faee463101f892c8f",
+          "path": "ofl/inter/OFL.txt",
+          "bytes": 4377,
+          "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+          "gitBlobSha1": "21f6aff961064c2e429f570995e446bcdd555422",
+          "notice": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
+          "reservedFontNameDeclared": false
+        },
+        {
+          "repository": "rsms/inter",
+          "commit": "66647c0bbbe41a850d79d9c76fb13add3378940f",
+          "path": "LICENSE.txt",
+          "bytes": 4380,
+          "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+          "gitBlobSha1": "9b2ca37b3ffc77391d8b2ebef4a974ef32bf46ea",
+          "notice": "Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)",
+          "reservedFontNameDeclared": false
+        },
+        {
+          "repository": "google/fonts",
+          "commit": "a23c2cd328ea51097b6e32d8f9e0241261e2495e",
+          "path": "ofl/notosansmono/OFL.txt",
+          "bytes": 4396,
+          "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+          "gitBlobSha1": "6843f31878c9945e1e71e1baa275546b4eefead8",
+          "notice": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)",
+          "reservedFontNameDeclared": false
+        },
+        {
+          "repository": "notofonts/latin-greek-cyrillic",
+          "commit": "9b7310b8f99fcd2583c49606e6aefca13a391350",
+          "path": "OFL.txt",
+          "bytes": 4396,
+          "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+          "gitBlobSha1": "6843f31878c9945e1e71e1baa275546b4eefead8",
+          "notice": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)",
+          "reservedFontNameDeclared": false
+        }
+      ],
+      "baselineLicenseBodyPreservedByteForByte": true,
+      "notoLicenseUnchanged": {
+        "path": "public/fonts/OFL-NotoSansMono.txt",
+        "bytes": 4394,
+        "sha256": "9e73c367ca79c54f9bce96d879b7a7f7fa279119ed4b3e61299f061b34f361cb",
+        "gitBlobSha1": "50107b8ca0da539ead979cec46450638f1ecc50a"
+      },
+      "distributionGate": "Verify exact public license postimage and both notices in each frozen dist, alongside the modified font assets; no publication authorized",
+      "priorStopReceiptSha256": "1995665d3c969bf4804a0803ed0cb3404f13eaeed8ec0e4fdd56cec4a76736b1"
+    }
   }
 }
