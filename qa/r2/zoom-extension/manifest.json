@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "AlgoVision R2 native zoom QA",
+  "version": "1.0.0",
+  "permissions": [
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
