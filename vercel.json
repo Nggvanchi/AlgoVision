@@ -1,0 +1,8 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "qa/r2-r09-visibility-recovery": false,
+      "qa/r2-fe01-native-visibility": false
+    }
+  }
+}

@@ -1,0 +1,4416 @@
+{
+  "schemaVersion": 1,
+  "status": "PINNED_OWNER_APPROVED_FOR_SEPARATE_QA_RUN",
+  "repository": "Nggvanchi/AlgoVision",
+  "branch": "qa/r2-fe01-native-visibility",
+  "candidate": {
+    "proposedProductionBranch": "feat/r2-design-migration",
+    "head": "b1701f00d13b24af7625020261e8db7044b6cd3d",
+    "tree": "3f34d041fa8a4869dcaaa815b87377355fead29d",
+    "inventory": 319,
+    "required": "Exact production object verified; review overlay disabled pending separate owner approval of conditional QA bytes and exception scope.",
+    "currentLocalTree": "3f34d041fa8a4869dcaaa815b87377355fead29d",
+    "currentLocalInventory": 319,
+    "approvedProductionManifestSHA256": "1da615f72c19a73755f834e5b10779fe2576f864b845e59e9f19088daf00ba19",
+    "soleParent": "2293238cb16a23d7a051d565cba4a29867faf350",
+    "actualCounts": {
+      "M": 13,
+      "A": 35,
+      "D": 0
+    },
+    "prePublishReceiptSHA256": "267a999a1d8799c114cf8abc71268770f4b398158c9058d8add8ef66915dd2bc",
+    "budgetRebaselineScope": {
+      "status": "OWNER_APPROVED_LOCAL_ONLY",
+      "baseLocalTree": "ff117b00aa073ddad6441380e19c421e30857ddb",
+      "additionalModifiedPath": ".github/workflows/ci.yml",
+      "restriction": "Only raw JS and CSS limits; original approved production manifest SHA256 retained as historical scope provenance. No remote authorization."
+    }
+  },
+  "baseLAB2": {
+    "head": "2293238cb16a23d7a051d565cba4a29867faf350",
+    "tree": "abcced8689894d590db25aee5141e3067adaadaf",
+    "qaHead": "83af5db42a6340d1818f33360a810c1507842d52",
+    "historicalRun": 48474811938
+  },
+  "paths": {
+    "A": [
+      ".github/workflows/r2-browser-qa.yml",
+      "qa/r2/browser-qa.mjs",
+      "qa/r2/manifest.json",
+      "qa/r2/package-lock.json",
+      "qa/r2/package.json",
+      "qa/r2/zoom-extension/background.js",
+      "qa/r2/zoom-extension/manifest.json",
+      "vercel.json"
+    ],
+    "M": [],
+    "D": []
+  },
+  "counts": {
+    "A": 8,
+    "M": 0,
+    "D": 0
+  },
+  "inventoryRule": "final candidate inventory + 8; every candidate blob and mode identical",
+  "pins": {
+    "runner": "windows-2025",
+    "checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "pnpmSetup": "ea17c68df8912ef543352723c149a84f56e3d413",
+    "setupNode": "949feb2413d6458794dcd2491c4babbbce0c15c1",
+    "node": "24.22.3",
+    "pnpm": "12.16.1",
+    "playwrightCore": "1.65.1",
+    "playwrightIntegrity": "sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw=="
+  },
+  "workflow": {
+    "trigger": "Single approved FE-01 branch-creation push, attempt 1. Acquire pinned browser, qualify isolated A/B controls, then run one exact production build and full Browser QA only on A/B PASS.",
+    "timeoutMinutes": 25,
+    "maxRuns": 1,
+    "permissions": {
+      "contents": "read"
+    },
+    "persistCredentials": false,
+    "cache": false,
+    "uploadArtifacts": false,
+    "deploymentEnabled": {
+      "qa/r2-r09-visibility-recovery": false
+    },
+    "security": "headful Chromium sandbox true; no no-sandbox flags, no secrets, no external preview bypass, no CSS zoom; preflight verifies native zoom and real display; C4 unchanged"
+  },
+  "budgets": {
+    "costVND": 0,
+    "JS": 200000,
+    "CSS": 82000,
+    "WOFF2": 175000
+  },
+  "gatePlan": {
+    "R01": "exact candidate ancestry/tree/paths; manifest and font provenance; preserve all historical refs",
+    "R02": "17 routes, header/dropdown, Dashboard and Library, palette, deep link, history, invalid route, both modes",
+    "R03": "loaded fonts, token and geometry verification; exact font blob+SHA256",
+    "R04": "17 traces, 240 steps, output and pseudocode state",
+    "R05": "all current operations, custom-mode state and 40 OP coverage",
+    "R06": "play/pause/reset/seek/prev/next/speed, tab/route/hidden lifecycle",
+    "R07": "34 actual browser screenshots @1440x844 CSS px, DPR recorded; source step exact; font ready; compare offline to PDF and HTML using same rendering context, log pixel/SSIM+manual review; capture not equal acceptance",
+    "R08": "system/light/dark and reduced motion, actual swap frame",
+    "R09": "native Chrome tabs zoom=2, real window at 1x/2x, reflow, focus/keyboard, contrast, controls; no claim full WCAG",
+    "R10": "full pnpm test, meta, encoding, build twice, raw budget and all dist path/size/hash parity vs loopback; stop browser if technical gate fails",
+    "R11": "exact protected Preview parity separately authorized later; NV in QA-only run",
+    "R12": "owner acceptance separate; HOLD MERGE"
+  },
+  "evidence": "No paid artifact/cache storage. Bounded screenshot log receipts base64 JPEG or PNG with SHA256, byte caps and no secrets; for pixel acceptance use lossless PNG if within cap; incomplete captures NOT VERIFIED. Separate extraction/visual review, no synthetic screenshot.",
+  "preflight": "Separate owner approval required for the exact FE-01 execution tree. Verify repository visibility, zero-cost allowance, branch absence and deployment suppression before creating the ref. Capture immediate post-ref and final deployment receipts. Prior failures remain unchanged.",
+  "approvedQAAllowlistSHA256": "d11eedb51a3106364caa15c7b5c89aa1ee0846fbc4d8e9e906af6d2eb35ff379",
+  "productionPaths": {
+    "M": [
+      ".github/workflows/ci.yml",
+      "README.md",
+      "docs/architecture.md",
+      "docs/backlog.md",
+      "docs/design/current.md",
+      "docs/design/decisions.md",
+      "docs/development-baseline.md",
+      "docs/roadmap.md",
+      "index.html",
+      "public/templates/app.html",
+      "src/learning-panel.js",
+      "src/main.js",
+      "src/navigation.js",
+      "src/sidebar.js",
+      "src/style.css",
+      "tests/a11y-headings.test.js",
+      "tests/a11y-scroll-regions.test.js",
+      "tests/a11y-skip-link.test.js",
+      "tests/app-dom-cleanup.test.js",
+      "tests/array-input-focus-css.test.js",
+      "tests/av-tokens.test.js",
+      "tests/av2-array-view.test.js",
+      "tests/av2-matrix-view.test.js",
+      "tests/av2-static-array-view.test.js",
+      "tests/canvas-colors.test.js",
+      "tests/control-button-css.test.js",
+      "tests/css-scroll-selectors.test.js",
+      "tests/dashboard-copy.test.js",
+      "tests/dashboard-demo.test.js",
+      "tests/dashboard-featured.test.js",
+      "tests/dashboard-open.test.js",
+      "tests/dead-code-removed.test.js",
+      "tests/design-tokens.test.js",
+      "tests/global-search.test.js",
+      "tests/helpers/app-dom.js",
+      "tests/helpers/css-scroll-selectors.js",
+      "tests/helpers/css-tokens.js",
+      "tests/learning-panel.test.js",
+      "tests/library-algorithms.test.js",
+      "tests/library-card-css.test.js",
+      "tests/library-cards.test.js",
+      "tests/library-categories.test.js",
+      "tests/library-complexity-bar.test.js",
+      "tests/library-css.test.js",
+      "tests/library-difficulty.test.js",
+      "tests/library-filter-css.test.js",
+      "tests/library-filter.test.js",
+      "tests/library-ids.test.js",
+      "tests/library-panels.test.js",
+      "tests/library-structure-cards.test.js",
+      "tests/library-tabs.test.js",
+      "tests/live-announcements.test.js",
+      "tests/navigation-topic.test.js",
+      "tests/navigation.test.js",
+      "tests/page-heading.test.js",
+      "tests/panel-accordion-css.test.js",
+      "tests/panel-accordion.test.js",
+      "tests/primary-button-css.test.js",
+      "tests/progress-removed.test.js",
+      "tests/sidebar-collapse-drawer.test.js",
+      "tests/sidebar-css.test.js",
+      "tests/sidebar-icons.test.js",
+      "tests/sidebar-navigation.test.js",
+      "tests/sidebar-rail.test.js",
+      "tests/sidebar-structure.test.js",
+      "tests/sidebar-topbar.test.js",
+      "tests/simulation-visibility.test.js",
+      "tests/step-tools-css.test.js",
+      "tests/step-tools-wiring.test.js",
+      "tests/template-ids.test.js",
+      "tests/template-stale-copy.test.js",
+      "tests/theme-css.test.js",
+      "tests/theme.test.js",
+      "tests/touch-targets-css.test.js",
+      "tests/ui4-typography.test.js",
+      "tests/ui5-dashboard.test.js",
+      "tests/ui5-p3b.test.js",
+      "tests/v2-adaptive-layout.test.js",
+      "tests/v2-control-transition.test.js",
+      "tests/v2-dashboard-library.test.js",
+      "tests/v2-data-structures.test.js",
+      "tests/v2-foundation.test.js",
+      "tests/v2-sorting-searching.test.js",
+      "tests/visualizer-contrast.test.js",
+      "tests/visualizer-registry.test.js"
+    ],
+    "A": [
+      "docs/README.md",
+      "docs/design/r2-acceptance-matrix.json",
+      "docs/design/r2-contract.md",
+      "docs/qa/README.md",
+      "public/fonts/OFL-Inter.txt",
+      "public/fonts/OFL-NotoSansMono.txt",
+      "public/fonts/inter-latin-variable.woff2",
+      "public/fonts/inter-vietnamese-variable.woff2",
+      "public/fonts/noto-sans-mono-latin-variable.woff2",
+      "public/fonts/noto-sans-mono-vietnamese-variable.woff2",
+      "qa/README.md",
+      "src/algorithms/r2-linear-traces.js",
+      "src/lessons/catalog.js",
+      "src/lessons/knowledge.js",
+      "src/lessons/lesson-controller.js",
+      "src/lessons/lesson-traces.js",
+      "src/lessons/lesson-view.js",
+      "src/lessons/scene-hash.js",
+      "src/lessons/scene-linear.js",
+      "src/lessons/scene-sort-search.js",
+      "src/lessons/scene-tree-graph.js",
+      "src/lessons/scene.js",
+      "src/lessons/shell.js",
+      "src/lessons/styles.css",
+      "tests/README.md",
+      "tests/fixtures/r2-reference.json",
+      "tests/r2-a11y.test.js",
+      "tests/r2-catalog.test.js",
+      "tests/r2-design-css.test.js",
+      "tests/r2-lesson-controller.test.js",
+      "tests/r2-lesson-traces.test.js",
+      "tests/r2-linear-traces.test.js",
+      "tests/r2-preservation.test.js",
+      "tests/r2-scene.test.js",
+      "tests/r2-shell.test.js"
+    ],
+    "D": []
+  },
+  "fontProvenance": {
+    "status": "VERIFIED_LOCAL_AND_REMOTE_EXACT_BYTES_RUNTIME_PENDING",
+    "sourceRepository": "fontsource/font-files",
+    "sourceCommit": "8d43b4d24a9be5cb5e958cb21cc0345df7bb542f",
+    "license": "OFL-1.1",
+    "files": [
+      {
+        "source": "https://raw.githubusercontent.com/fontsource/font-files/8d43b4d24a9be5cb5e958cb21cc0345df7bb542f/fonts/variable/inter/files/inter-latin-wght-normal.woff2",
+        "destination": "public/fonts/inter-latin-variable.woff2",
+        "gitBlobSha1": "d15208de03cd1ad7c5199f0a0ce915fe841e4722",
+        "bytes": 48256,
+        "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+      },
+      {
+        "source": "https://raw.githubusercontent.com/fontsource/font-files/8d43b4d24a9be5cb5e958cb21cc0345df7bb542f/fonts/variable/inter/files/inter-vietnamese-wght-normal.woff2",
+        "destination": "public/fonts/inter-vietnamese-variable.woff2",
+        "gitBlobSha1": "a40c4699cb23a398332b639e0cb2291499943e11",
+        "bytes": 10252,
+        "sha256": "5c66f9e07e90c6d4ac4922cc68d60de26c17b1858e677fb5e603fce3952b3ff2"
+      },
+      {
+        "source": "https://raw.githubusercontent.com/fontsource/font-files/8d43b4d24a9be5cb5e958cb21cc0345df7bb542f/fonts/variable/noto-sans-mono/files/noto-sans-mono-latin-wght-normal.woff2",
+        "destination": "public/fonts/noto-sans-mono-latin-variable.woff2",
+        "gitBlobSha1": "76c9c2638f11357175fa60117cb90113050b32d4",
+        "bytes": 32108,
+        "sha256": "71f6c22d5dd256eaa9e48347bda6ac2c65f58980dd372ed5780fbdaca1186331"
+      },
+      {
+        "source": "https://raw.githubusercontent.com/fontsource/font-files/8d43b4d24a9be5cb5e958cb21cc0345df7bb542f/fonts/variable/noto-sans-mono/files/noto-sans-mono-vietnamese-wght-normal.woff2",
+        "destination": "public/fonts/noto-sans-mono-vietnamese-variable.woff2",
+        "gitBlobSha1": "749085f7cd33c537dbdd354d79820f9b949dcf9f",
+        "bytes": 8468,
+        "sha256": "3075bd69d52719d6f573da7d02a83d881f50801311a13e91dc2931f1fb46d251"
+      }
+    ],
+    "licenses": [
+      {
+        "source": "https://raw.githubusercontent.com/fontsource/font-files/8d43b4d24a9be5cb5e958cb21cc0345df7bb542f/fonts/variable/inter/LICENSE",
+        "destination": "public/fonts/OFL-Inter.txt",
+        "gitBlobSha1": "40589daa9de8bc96606292ea0be712ff0f0626eb",
+        "bytes": 4477,
+        "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+      },
+      {
+        "source": "https://raw.githubusercontent.com/fontsource/font-files/8d43b4d24a9be5cb5e958cb21cc0345df7bb542f/fonts/variable/noto-sans-mono/LICENSE",
+        "destination": "public/fonts/OFL-NotoSansMono.txt",
+        "gitBlobSha1": "50107b8ca0da539ead979cec46450638f1ecc50a",
+        "bytes": 4394,
+        "sha256": "9e73c367ca79c54f9bce96d879b7a7f7fa279119ed4b3e61299f061b34f361cb"
+      }
+    ],
+    "existingWoff2Bytes": 73020,
+    "additionalWoff2Bytes": 99084,
+    "projectedWoff2Bytes": 172104,
+    "limit": 175000,
+    "remaining": 2896,
+    "verificationRequired": [
+      "Retrieve exact bytes over authorized network; compare size and Git blob SHA-1 (including blob header), calculate SHA-256.",
+      "Verify WOFF2 signature, family, wght axis and Vietnamese coverage, and exact license bytes; preserve RFN notices.",
+      "Use upstream CSS unicode ranges; local @font-face only, no CDN or new runtime dependency.",
+      "Check loaded font and glyph fallback in browser; count all dist WOFF2."
+    ],
+    "blocker": "Candidate bytes verified; dist/browser still not verified."
+  },
+  "historicalR2": {
+    "candidate": "7864967781780cd6e2e1ed2591a1bf4a20fec279",
+    "qaHead": "82013c78b06182a828a4ba6c615c90ba8c2c2a89",
+    "qaBranch": "qa/r2-desktop",
+    "runId": 48660249922,
+    "jobId": 149558922598,
+    "attempt": 1,
+    "verdict": "FAIL_RAW_JS_BUDGET_HOLD_MERGE",
+    "doNotUpdateOrRerun": true
+  },
+  "previousQAAllowlistSHA256": "411a5144de6604485872810f1027e07f3cd0e81d7529c47cdf692670239d7529",
+  "productionExactFiles": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "mode": "100644",
+      "bytes": 3819,
+      "sha256": "94bec790c6edccaf938ffa4afbbeebc4bcc101f51be615bbc17e524e83008e28",
+      "blob": "4cc13e6d95924ed64681ef6587d1de8dfdf12e6c",
+      "status": "M"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "bytes": 6227,
+      "sha256": "0a2dad5b762cdb05ee7a68fd66d7f0b98d4c812159fa4999be7e1c05ceb3b339",
+      "blob": "2cec58cf5b5985faf2861cec32be125fa4a7509e",
+      "status": "M"
+    },
+    {
+      "path": "docs/architecture.md",
+      "mode": "100644",
+      "bytes": 55923,
+      "sha256": "65e871f885fd317fb7ced78f4dd08d4169bef8aeae7aafcbcad7cdb704f53c1a",
+      "blob": "6054726f977bc009e84a7c3b83803a4a819fdba3",
+      "status": "M"
+    },
+    {
+      "path": "docs/backlog.md",
+      "mode": "100644",
+      "bytes": 87708,
+      "sha256": "997070987ce15c6a3be21a144abb41a864e3ad32a8d852d93e79ec02f898d992",
+      "blob": "bdfdd3be9be536b8a4d69f46dda454c1941542b9",
+      "status": "M"
+    },
+    {
+      "path": "docs/design/current.md",
+      "mode": "100644",
+      "bytes": 4150,
+      "sha256": "d530558bde93ea56ad8af08c11014b76b4d527e1ce85471d7dc87fa2ff83673c",
+      "blob": "2789bb8ec6e06422865966fb38aa409f08d2a43b",
+      "status": "M"
+    },
+    {
+      "path": "docs/design/decisions.md",
+      "mode": "100644",
+      "bytes": 19339,
+      "sha256": "80a8117983e9e5e6059779cb8209329536bcd6b6b635fd7508781a46ffd4fc7a",
+      "blob": "89245e5ce7b9950900ecdcec2b5533648a3f5c4c",
+      "status": "M"
+    },
+    {
+      "path": "docs/development-baseline.md",
+      "mode": "100644",
+      "bytes": 94976,
+      "sha256": "26827c104e0420f4e2063a94d0008552a0e34f9af509e25863c84b67808f5528",
+      "blob": "b3b1308b71c7a77120c1e87f6408dcb57cd913e6",
+      "status": "M"
+    },
+    {
+      "path": "docs/roadmap.md",
+      "mode": "100644",
+      "bytes": 118003,
+      "sha256": "0522d420568b7907c49566b9ee3b1158a7b5dd4766c57e2a359c7b86e2bff96c",
+      "blob": "4a2a38b4cc8be594fa96192dd945ec0c860d70ba",
+      "status": "M"
+    },
+    {
+      "path": "src/main.js",
+      "mode": "100644",
+      "bytes": 765,
+      "sha256": "d1f6ee6f22b56f2bb52414c1bbf895b2527f648fca42678f1808dfd3774237ae",
+      "blob": "66465991cdac50ff3aef1c46c771818940912a65",
+      "status": "M"
+    },
+    {
+      "path": "src/navigation.js",
+      "mode": "100644",
+      "bytes": 20214,
+      "sha256": "3d824005b68668fa569cff4f46e983e4ab4a63965a3be9fcf8585e782ed855d9",
+      "blob": "89eb8b6dfa6b15baad96cb4b73e12ead11e1d342",
+      "status": "M"
+    },
+    {
+      "path": "src/style.css",
+      "mode": "100644",
+      "bytes": 93569,
+      "sha256": "8ae1346a08b2fd1b64190be4c0e32311f805085413c68cc5355ea9c400ed00e2",
+      "blob": "254173aa30de7259316d39a485c9575b89e4e800",
+      "status": "M"
+    },
+    {
+      "path": "tests/design-tokens.test.js",
+      "mode": "100644",
+      "bytes": 45112,
+      "sha256": "0c842ac888fe0350cb61fdf88975b0bc78fec43b171e7669fc172bd2519a840a",
+      "blob": "db676bd4924ac8ef4d8cc4d140e4ae4814801ec2",
+      "status": "M"
+    },
+    {
+      "path": "tests/helpers/css-tokens.js",
+      "mode": "100644",
+      "bytes": 7039,
+      "sha256": "d79066afc6f4bdfbed5b00f617ee631f9290959911d7355579f8d43104cf7679",
+      "blob": "c149ba4f4710ce549c781a1dbe200e4c374277a9",
+      "status": "M"
+    },
+    {
+      "path": "docs/README.md",
+      "mode": "100644",
+      "bytes": 3404,
+      "sha256": "af2b6b9242083f80e22ea441611ab7fbe56c66ce5fd319f8824a7f85b1c42711",
+      "blob": "7f49e078fb4f7b392852716cdb0d86911e67048a",
+      "status": "A"
+    },
+    {
+      "path": "docs/design/r2-acceptance-matrix.json",
+      "mode": "100644",
+      "bytes": 11928,
+      "sha256": "835bc6f5bd2aab908337785afdac9c3673d21c692a85bfee05989c4ebc478920",
+      "blob": "4c665ccf3304cb85055859096195cc5c521bfa3e",
+      "status": "A"
+    },
+    {
+      "path": "docs/design/r2-contract.md",
+      "mode": "100644",
+      "bytes": 8944,
+      "sha256": "334ea3a89f66dc1fa23acb263603d58c25efa0755ca92791fb6c14c9a300455b",
+      "blob": "c7561ac69a2317cf92a80b9df7fa5738f85a12ec",
+      "status": "A"
+    },
+    {
+      "path": "docs/qa/README.md",
+      "mode": "100644",
+      "bytes": 5161,
+      "sha256": "248d3708db96cb455edd76881251ce1b143fadd91f1aa7b0d9dd17387bbab194",
+      "blob": "a15ad30db311d151c84a32fae018065b88464ae9",
+      "status": "A"
+    },
+    {
+      "path": "public/fonts/OFL-Inter.txt",
+      "mode": "100644",
+      "bytes": 4477,
+      "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+      "blob": "40589daa9de8bc96606292ea0be712ff0f0626eb",
+      "status": "A"
+    },
+    {
+      "path": "public/fonts/OFL-NotoSansMono.txt",
+      "mode": "100644",
+      "bytes": 4394,
+      "sha256": "9e73c367ca79c54f9bce96d879b7a7f7fa279119ed4b3e61299f061b34f361cb",
+      "blob": "50107b8ca0da539ead979cec46450638f1ecc50a",
+      "status": "A"
+    },
+    {
+      "path": "public/fonts/inter-latin-variable.woff2",
+      "mode": "100644",
+      "bytes": 48256,
+      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "blob": "d15208de03cd1ad7c5199f0a0ce915fe841e4722",
+      "status": "A"
+    },
+    {
+      "path": "public/fonts/inter-vietnamese-variable.woff2",
+      "mode": "100644",
+      "bytes": 10252,
+      "sha256": "5c66f9e07e90c6d4ac4922cc68d60de26c17b1858e677fb5e603fce3952b3ff2",
+      "blob": "a40c4699cb23a398332b639e0cb2291499943e11",
+      "status": "A"
+    },
+    {
+      "path": "public/fonts/noto-sans-mono-latin-variable.woff2",
+      "mode": "100644",
+      "bytes": 32108,
+      "sha256": "71f6c22d5dd256eaa9e48347bda6ac2c65f58980dd372ed5780fbdaca1186331",
+      "blob": "76c9c2638f11357175fa60117cb90113050b32d4",
+      "status": "A"
+    },
+    {
+      "path": "public/fonts/noto-sans-mono-vietnamese-variable.woff2",
+      "mode": "100644",
+      "bytes": 8468,
+      "sha256": "3075bd69d52719d6f573da7d02a83d881f50801311a13e91dc2931f1fb46d251",
+      "blob": "749085f7cd33c537dbdd354d79820f9b949dcf9f",
+      "status": "A"
+    },
+    {
+      "path": "qa/README.md",
+      "mode": "100644",
+      "bytes": 5430,
+      "sha256": "9ab8a14651ce487963153de33a07b85211d18119bd004bfbe89894db140f23d0",
+      "blob": "81e782139a48cfc2837a4e8baecf2b17b38ab016",
+      "status": "A"
+    },
+    {
+      "path": "src/algorithms/r2-linear-traces.js",
+      "mode": "100644",
+      "bytes": 9639,
+      "sha256": "4423e85e29d51896864ebd9dcb78991cceec55459200fcbb98ece86e94ffea65",
+      "blob": "cb7cdf637fc588b7e1163ddc1e3694aab02d7173",
+      "status": "A"
+    },
+    {
+      "path": "src/lessons/catalog.js",
+      "mode": "100644",
+      "bytes": 1680,
+      "sha256": "975c80fd075442991a97fa3c357e64f619b37389cb510092e2e3e2109d0e5ab1",
+      "blob": "c73ceff1d82102be8274b7eb2311ec7b99b64598",
+      "status": "A"
+    },
+    {
+      "path": "src/lessons/knowledge.js",
+      "mode": "100644",
+      "bytes": 9223,
+      "sha256": "3bdb20056a1aab4e2bf7fc33d5556ee12460bc8f0aed6b11caf8759914c48d51",
+      "blob": "1316de533aad928413741fc2b41a6d312e888b3c",
+      "status": "A"
+    },
+    {
+      "path": "src/lessons/lesson-controller.js",
+      "mode": "100644",
+      "bytes": 2396,
+      "sha256": "2742d3c1f6f0e3f03bc64303de568dc69a21e4e6a1e6dc225d53093b6c68edc3",
+      "blob": "b6154bd18f13b0e124e0695e113f88a0fc246272",
+      "status": "A"
+    },
+    {
+      "path": "src/lessons/lesson-traces.js",
+      "mode": "100644",
+      "bytes": 5462,
+      "sha256": "4602c5e29b536156f70dca76d6f7cbc433ce340800b08ae935d6b9ddba81caca",
+      "blob": "a67939e4c1304c5a10c131317e86eb692a232080",
+      "status": "A"
+    },
+    {
+      "path": "src/lessons/lesson-view.js",
+      "mode": "100644",
+      "bytes": 2835,
+      "sha256": "bbb4fd422aa58c63466c89f3341186278b9b0379e7aa5f5324df801435883c5e",
+      "blob": "3ddcddb4933e8fd45cf31fd1324ac30f947d4a8d",
+      "status": "A"
+    },
+    {
+      "path": "src/lessons/scene-hash.js",
+      "mode": "100644",
+      "bytes": 1030,
+      "sha256": "8cbdba3fd21385c289695b39e75fc6651cddce3c7adf2e35b086ea36b6808d7d",
+      "blob": "363b62cb8bf4969a6dcd685e07b53b4b4d8cff90",
+      "status": "A"
+    },
+    {
+      "path": "src/lessons/scene-linear.js",
+      "mode": "100644",
+      "bytes": 6834,
+      "sha256": "12710613937b2f7e6a7f2c5f3c4db99abb72ebb3e2ffc958b20c78ce2e1f6ef9",
+      "blob": "f7aad88455cf8f83af8b734967d425f2a506f57d",
+      "status": "A"
+    },
+    {
+      "path": "src/lessons/scene-sort-search.js",
+      "mode": "100644",
+      "bytes": 1748,
+      "sha256": "284761998be68583afa42ff4d332dc491f4b0d49f8b597f6c2904b1fc3d174b8",
+      "blob": "281016342b49e3a49aaf732e8e7de15c5150706e",
+      "status": "A"
+    },
+    {
+      "path": "src/lessons/scene-tree-graph.js",
+      "mode": "100644",
+      "bytes": 2885,
+      "sha256": "b1e278f426b54718182a9fd8b28327a4a8a3f8d7d7bf20adb04d5241791fb595",
+      "blob": "98855e5d7939a951e7e731b9504c2bf0c4f8bb51",
+      "status": "A"
+    },
+    {
+      "path": "src/lessons/scene.js",
+      "mode": "100644",
+      "bytes": 1823,
+      "sha256": "818a4aa23e46c2682c3c31efd8a50b5a1b34f037acaa6e1e1e8bcc5dc2f10839",
+      "blob": "c3ff9e58b4223eec3e94400a21eb614f5f9b4d3f",
+      "status": "A"
+    },
+    {
+      "path": "src/lessons/shell.js",
+      "mode": "100644",
+      "bytes": 15552,
+      "sha256": "c90caaa5249a002370d7ecf50cb6083df1001f3872d1fb53f6ffc40c8e45c65b",
+      "blob": "8137591b5b0cc6e8f881c84cbb4cb732d28dc709",
+      "status": "A"
+    },
+    {
+      "path": "src/lessons/styles.css",
+      "mode": "100644",
+      "bytes": 15393,
+      "sha256": "7632bc06582919712bb878319fc01eaa0b4eb11b35581574f8b6ab300afd0f4e",
+      "blob": "1c77076d388beacc38162e556485282e3109f0d0",
+      "status": "A"
+    },
+    {
+      "path": "tests/README.md",
+      "mode": "100644",
+      "bytes": 3914,
+      "sha256": "2477434f314bac3abad94a5d2e0bafd98846db5165f97fa8f73c4e00b1da4be9",
+      "blob": "0a5c0fe385bf64bb60a5f854f1c16c8d7c8011b8",
+      "status": "A"
+    },
+    {
+      "path": "tests/fixtures/r2-reference.json",
+      "mode": "100644",
+      "bytes": 84110,
+      "sha256": "c9312bfcdbe0859022db6d98e19896310ea5b3fcbfdd5c659ed8812ceb982b55",
+      "blob": "aae00a968bb4b8e446bb8ff288394a8248802f49",
+      "status": "A"
+    },
+    {
+      "path": "tests/r2-a11y.test.js",
+      "mode": "100644",
+      "bytes": 1193,
+      "sha256": "17f6a5978879d311065e541ff41942119575f0b57dc343a86cdea317b6cd2fcd",
+      "blob": "226d1f78fcc76c88d6f6e49b0b2cea1b531d54d9",
+      "status": "A"
+    },
+    {
+      "path": "tests/r2-catalog.test.js",
+      "mode": "100644",
+      "bytes": 2753,
+      "sha256": "9faa940b4fdbeaf8acb54dab33c6a1a9fa14942eecf708a51ce48418d6b57ea8",
+      "blob": "3dbe16a6c6115a906c30cce9afbfaa11af16c4cc",
+      "status": "A"
+    },
+    {
+      "path": "tests/r2-design-css.test.js",
+      "mode": "100644",
+      "bytes": 6565,
+      "sha256": "6e99b355307f6b0b22b02a8f955ecd5dda1c38859d5ea4cf4a846b370559f859",
+      "blob": "c519f555ba400cdf6eca7f1c790479dd85f30bdb",
+      "status": "A"
+    },
+    {
+      "path": "tests/r2-lesson-controller.test.js",
+      "mode": "100644",
+      "bytes": 2885,
+      "sha256": "728fcde29f4cdebb92eef9d62fe4ae43946c3c364b90b2bcf49e3d9a6383ce19",
+      "blob": "1e7cd1f783b32c2bc9f5d75d14d0f151bb887b35",
+      "status": "A"
+    },
+    {
+      "path": "tests/r2-lesson-traces.test.js",
+      "mode": "100644",
+      "bytes": 2199,
+      "sha256": "a00561d291913506c68ffc0a244dadd09a4176a073490d8b9b3188b9536fd9a5",
+      "blob": "015f6bbc9cd18ca0d7d74e71a2aeb022d3eb9b8f",
+      "status": "A"
+    },
+    {
+      "path": "tests/r2-linear-traces.test.js",
+      "mode": "100644",
+      "bytes": 6150,
+      "sha256": "387c033d33f42675d1186fac7c7567186ac68de0102cda82349659d6b2f1bdf1",
+      "blob": "926d7104ec1aae83eaf7c54edf47e7acf1cc156b",
+      "status": "A"
+    },
+    {
+      "path": "tests/r2-preservation.test.js",
+      "mode": "100644",
+      "bytes": 5428,
+      "sha256": "88fe82c7abe1183b48eb68fdcc749ab46032709571850bc61836d47d8357a835",
+      "blob": "9c454b1940456650ccb6ef36ff9f10fecb16437b",
+      "status": "A"
+    },
+    {
+      "path": "tests/r2-scene.test.js",
+      "mode": "100644",
+      "bytes": 22944,
+      "sha256": "297fa3122a2566b9fca04fe4c9602985afb506d80cfd8ffcee864a1e322b398a",
+      "blob": "c3b8e4b5414b6da74aa0f1166194e4f38ed6c315",
+      "status": "A"
+    },
+    {
+      "path": "tests/r2-shell.test.js",
+      "mode": "100644",
+      "bytes": 7941,
+      "sha256": "40f806df6271e6549d3a8d8e4a6a327a731c27e73e623c7d66fcdcf8c496a3ec",
+      "blob": "a2ab9a35579e1692b4c8ccb794409caa266b6148",
+      "status": "A"
+    }
+  ],
+  "productionExactPaths": {
+    "M": [
+      ".github/workflows/ci.yml",
+      "README.md",
+      "docs/architecture.md",
+      "docs/backlog.md",
+      "docs/design/current.md",
+      "docs/design/decisions.md",
+      "docs/development-baseline.md",
+      "docs/roadmap.md",
+      "src/main.js",
+      "src/navigation.js",
+      "src/style.css",
+      "tests/design-tokens.test.js",
+      "tests/helpers/css-tokens.js"
+    ],
+    "A": [
+      "docs/README.md",
+      "docs/design/r2-acceptance-matrix.json",
+      "docs/design/r2-contract.md",
+      "docs/qa/README.md",
+      "public/fonts/OFL-Inter.txt",
+      "public/fonts/OFL-NotoSansMono.txt",
+      "public/fonts/inter-latin-variable.woff2",
+      "public/fonts/inter-vietnamese-variable.woff2",
+      "public/fonts/noto-sans-mono-latin-variable.woff2",
+      "public/fonts/noto-sans-mono-vietnamese-variable.woff2",
+      "qa/README.md",
+      "src/algorithms/r2-linear-traces.js",
+      "src/lessons/catalog.js",
+      "src/lessons/knowledge.js",
+      "src/lessons/lesson-controller.js",
+      "src/lessons/lesson-traces.js",
+      "src/lessons/lesson-view.js",
+      "src/lessons/scene-hash.js",
+      "src/lessons/scene-linear.js",
+      "src/lessons/scene-sort-search.js",
+      "src/lessons/scene-tree-graph.js",
+      "src/lessons/scene.js",
+      "src/lessons/shell.js",
+      "src/lessons/styles.css",
+      "tests/README.md",
+      "tests/fixtures/r2-reference.json",
+      "tests/r2-a11y.test.js",
+      "tests/r2-catalog.test.js",
+      "tests/r2-design-css.test.js",
+      "tests/r2-lesson-controller.test.js",
+      "tests/r2-lesson-traces.test.js",
+      "tests/r2-linear-traces.test.js",
+      "tests/r2-preservation.test.js",
+      "tests/r2-scene.test.js",
+      "tests/r2-shell.test.js"
+    ],
+    "D": []
+  },
+  "historicalFrameOracle": {
+    "sourceTree": "7bf6a293151ad8c01f78239c2db4a55ca1ed65d8",
+    "scope": "Historical renderer regression, not independent academic oracle. Status chip measured width excluded. Independent reference fixture messages checked with explicit historical wording exceptions.",
+    "frames": {
+      "array": [
+        {
+          "message": "Chèn 15 vào chỉ số 1.",
+          "hash": "c3020be91947b4429c8f6737d94d5e0704d9e0baf93b229eca83777c698f5183"
+        },
+        {
+          "message": "Sao chép dãy trước khi chèn.",
+          "hash": "c3020be91947b4429c8f6737d94d5e0704d9e0baf93b229eca83777c698f5183"
+        },
+        {
+          "message": "Dịch 50 từ chỉ số 4 sang 5.",
+          "hash": "52ed501cfd4c8c8bba59e595bc508722608dfe2c1afd2695249304db5498bd62"
+        },
+        {
+          "message": "Dịch 40 từ chỉ số 3 sang 4.",
+          "hash": "0fd1fda2d9308b858744b8f948b16858b00c72be3a5ae546a2f07e88fb1b9106"
+        },
+        {
+          "message": "Dịch 30 từ chỉ số 2 sang 3.",
+          "hash": "17e7bf0ff89a3389e8a3a81235aba705f4bd1a56654b9c55da0a73c9bb6c2081"
+        },
+        {
+          "message": "Dịch 20 từ chỉ số 1 sang 2.",
+          "hash": "c2ab91fd03593542fde57da125f66cb4ac3e01abd772371f0271c5fcc82f7f58"
+        },
+        {
+          "message": "Ghi 15 vào vị trí vừa mở.",
+          "hash": "9a249182a21bce0ed4cdcab2bb099c8ed0b91fecfc07fb8c9c3c31d8e9f1c84e"
+        },
+        {
+          "message": "Trả về dãy 6 phần tử.",
+          "hash": "e63299196b331e407b33bba122bcd941523427e5b3f0a9289f1bf7583049fdb4"
+        }
+      ],
+      "static-array": [
+        {
+          "message": "Ghi 99 tại chỉ số 2.",
+          "hash": "c3020be91947b4429c8f6737d94d5e0704d9e0baf93b229eca83777c698f5183"
+        },
+        {
+          "message": "Chỉ số 2 nằm trong miền 0–4.",
+          "hash": "322b3b3a717743b98b526d8c6bdbc5c512d8f7c5d1a0e6889b2d6eef245775b6"
+        },
+        {
+          "message": "Tạo bản sao 5 ô.",
+          "hash": "f61576654fb6408d455b33f584c7bcaed3040a73606397015b80bf5917d09ad6"
+        },
+        {
+          "message": "Đổi ô tại chỉ số 2 từ 30 thành 99.",
+          "hash": "b345a064e2b712ff727498a7dae8bc4dec3445a4bdc5cc5f1060e2b89e6282f4"
+        },
+        {
+          "message": "Kích thước và sức chứa vẫn bằng 5.",
+          "hash": "864c89b9886b83e43adf3bef222a742aa1e59345d1e257a6c69d326188c43077"
+        }
+      ],
+      "dynamic-array": [
+        {
+          "message": "Thêm 30 vào mảng động.",
+          "hash": "6ce275fa7795b2a24079a7244a134cc85d2bea243cc569d5e9ef03529e335059"
+        },
+        {
+          "message": "Mảng đã đầy; cần tăng sức chứa.",
+          "hash": "70f6928a77f1a77b14cbce73988155453ec05ab1127e54308ffbc4372eb04d26"
+        },
+        {
+          "message": "Cấp phát vùng mới có 4 ô.",
+          "hash": "505176e85f8eebc9bfac703ae375b488acb92647e24c63b710f19b6db675e201"
+        },
+        {
+          "message": "Sao chép 2 giá trị vào vùng mới.",
+          "hash": "0043d96e82ef79badbd4fd45991f718f3f88ccf269a23bbd68c5df8c8be63381"
+        },
+        {
+          "message": "Vùng mới trở thành vùng lưu trữ hiện tại.",
+          "hash": "8301335dfa283717be9f6d5b69ed0f61881a6373b743df5c6c037a03fb54bdbd"
+        },
+        {
+          "message": "Ghi 30 vào chỉ số 2.",
+          "hash": "5089e9dfc0af3dbaba3d39ba817e8e04a68be6dfe8ac61fa87f24e13f30266ea"
+        },
+        {
+          "message": "Mảng dùng 3 trong 4 ô.",
+          "hash": "385d1a10612e75988efa75e99bf2f7d188c9a023970479b1465c57637d9f81d8"
+        }
+      ],
+      "matrix": [
+        {
+          "message": "Chuẩn bị cập nhật hàng 1, cột 2.",
+          "hash": "5227d96592bf2efbe998f7472d3650becd1bab93cd0fa53bed2e302662c7e2d7"
+        },
+        {
+          "message": "Hàng 1, cột 2 thuộc lưới 2 × 3.",
+          "hash": "7d634b3cbe61c7259f7b16aac9846348a09def93fe8127c6fb7aa2e670fe7c16"
+        },
+        {
+          "message": "Tính chỉ số tuyến tính: 1 × 3 + 2 = 5.",
+          "hash": "0ad8154d16ea875b0b028e905302e21731a21d780ddedbc9fa4c683e690a52c8"
+        },
+        {
+          "message": "Sao chép dữ liệu trước khi ghi.",
+          "hash": "5227d96592bf2efbe998f7472d3650becd1bab93cd0fa53bed2e302662c7e2d7"
+        },
+        {
+          "message": "Ghi 99 vào ô [1, 2].",
+          "hash": "f0d7c5319cd895bbc79224603e02f67198fff8a156149e6e5db3c8e535ea1eb2"
+        },
+        {
+          "message": "Trả về ma trận đã cập nhật.",
+          "hash": "caeb398f13934fe9335d51d98a1a159e18b70992264e03de324e6e5c7f0d3c9a"
+        }
+      ],
+      "stack": [
+        {
+          "message": "Thêm 40 vào đỉnh ngăn xếp.",
+          "hash": "162dd04a6978cb12aee3969d5fb3b84b7ff8749b7b518c6d9534fd91b0287967"
+        },
+        {
+          "message": "Các phần tử và giá trị 40 hợp lệ.",
+          "hash": "162dd04a6978cb12aee3969d5fb3b84b7ff8749b7b518c6d9534fd91b0287967"
+        },
+        {
+          "message": "Sao chép ngăn xếp hiện tại.",
+          "hash": "162dd04a6978cb12aee3969d5fb3b84b7ff8749b7b518c6d9534fd91b0287967"
+        },
+        {
+          "message": "40 trở thành đỉnh mới.",
+          "hash": "a2236cad9a81cdebef6a856ee456d516dc99293c35d8b781cc2a7441e31ad12c"
+        },
+        {
+          "message": "Trả về ngăn xếp có 4 phần tử.",
+          "hash": "72a53f57962f37e57366cc0d0216ad94ff8bc734c324f24c6d0124103ea4b899"
+        }
+      ],
+      "queue": [
+        {
+          "message": "Lấy phần tử đầu khỏi hàng đợi.",
+          "hash": "ef1285e49d999d8d5c29fa79254bbe5468c541056c295aea449118a2ee239267"
+        },
+        {
+          "message": "Hàng đợi có 3 phần tử.",
+          "hash": "ef1285e49d999d8d5c29fa79254bbe5468c541056c295aea449118a2ee239267"
+        },
+        {
+          "message": "Ghi nhớ giá trị đầu hàng là 10.",
+          "hash": "d05a518c325cfb5f61e1db727cf6ad560295325bd72742741ec169bae0e60d87"
+        },
+        {
+          "message": "Hàng còn 20 và 30; Front chuyển đến 20.",
+          "hash": "54b95a3bf0d05d4e294f2906a8800c570731bd6050d52c2bc7ba41c0cd172e46"
+        },
+        {
+          "message": "Trả về hàng mới và phần tử đã lấy: 10.",
+          "hash": "e68321247f7733e20ca5adfdc4d0518135a2a9f465557512c4c2ab51aef6d3a1"
+        }
+      ],
+      "linked-list": [
+        {
+          "message": "Chèn 15 ở chỉ số 1.",
+          "hash": "a2969b04935c46577c3b49d50c7ecb967d4eda3da0af00639e4a34f08f2d0faa"
+        },
+        {
+          "message": "Chọn nút 10 làm prev.",
+          "hash": "170505d3fef59cf08f7b5b50bf898c76ac5ae6bd513ff9d40a904a833ffea54c"
+        },
+        {
+          "message": "Tạo nút 15 bên ngoài chuỗi.",
+          "hash": "4ece11d4dbe000bebc876f071eac234c6d2d21b507de3804b933e656c039102c"
+        },
+        {
+          "message": "Nối next của 15 đến 20 trước.",
+          "hash": "095e3366b335bf2ced4fbe8738b90fa0af17c75ee6287a5620bfe84e968a6aa7"
+        },
+        {
+          "message": "Nối 10 đến 15. Chuỗi chính đã liền mạch.",
+          "hash": "90b7a37e99aced745a96b1d597dc71cfd590b53f145350f02d53f1dda81dcccf"
+        },
+        {
+          "message": "Cập nhật kích thước thành 4.",
+          "hash": "1acee832c7339016782ca056a313192d61e59288b2fbd9c663fbba8efd397c4c"
+        }
+      ],
+      "bst": [
+        {
+          "message": "Bắt đầu tìm 30 từ gốc.",
+          "hash": "9661ada65b12098baf745f3b4eb12cdbcbe0cb5cf0592bc04ed6b7ad040d2be5"
+        },
+        {
+          "message": "30 nhỏ hơn 40 nên đi sang con trái.",
+          "hash": "4381413add9a39f2d7f71b547acb806ddd79384fa9f771f05997f0312d49fbc0"
+        },
+        {
+          "message": "30 lớn hơn 20 nên đi sang con phải.",
+          "hash": "a05fe9d03803db362aca2485f25357269f9983c45b1360cd71e4b08359ccac2c"
+        },
+        {
+          "message": "Đã tìm thấy 30.",
+          "hash": "4b3070e6bf40fe7b7a21c8f8e0486a3ceed98e3300b04556d0d8fa21f2db6365"
+        }
+      ],
+      "hash-table": [
+        {
+          "message": "Bắt đầu chèn khóa 12.",
+          "hash": "2d33a6984c27f20afd5328c47f9d1df3e25d2ce611f1bf253a33cf0c73e4f2b9"
+        },
+        {
+          "message": "12 mod 5 = 2, xét ô 2.",
+          "hash": "2af94bfba96b0f529b990b397e3751043bb6b9427b6b57c1a94592deea398f19"
+        },
+        {
+          "message": "So sánh 12 với 2: khác, xét phần tử tiếp theo.",
+          "hash": "22d754c11d0e61eab9c6dac68cda5ffc31858e860769d54ce8ef4720e44efb37"
+        },
+        {
+          "message": "So sánh 12 với 7: khác, xét phần tử tiếp theo.",
+          "hash": "c3a1d373dbe1140d8fdfe13b0268079c9638f5c93e96dd4cdb326b7e7cf44dd6"
+        },
+        {
+          "message": "Không có khóa nào bằng 12. Thêm 12 vào cuối chain của ô 2.",
+          "hash": "6d8406914f5ae9b04d5c0ac340f60be96c3bcf1a9a38520af66184cd5c92bf28"
+        }
+      ],
+      "graph": [
+        {
+          "message": "Liệt kê đỉnh kề của A bằng danh sách kề.",
+          "hash": "2a127a1251ccd44e8ef880df605dddeb1c5b63f51cbce172ded0c790f6ccbefd"
+        },
+        {
+          "message": "Khởi tạo deg = 0, bắt đầu duyệt Adj[A].",
+          "hash": "2a127a1251ccd44e8ef880df605dddeb1c5b63f51cbce172ded0c790f6ccbefd"
+        },
+        {
+          "message": "Ghi nhận B: deg = 1.",
+          "hash": "7a856073d4fb33e2026db940ac48c12f8b24868702ba7c435ac82d888b3ab5bb"
+        },
+        {
+          "message": "Ghi nhận C: deg = 2.",
+          "hash": "7820121303269f2acfa7a76b7c338f6a4102f5d141f1971e239fe216d811704a"
+        },
+        {
+          "message": "Đỉnh kề của A: B, C; deg = 2 (đã đọc 2).",
+          "hash": "95bf85f81817aa03841486de4ab775077cc2a9d36ed42b389c4399bec7d37ad7"
+        }
+      ],
+      "bubble-sort": [
+        {
+          "message": "Mảng ban đầu. Sẵn sàng bắt đầu Bubble Sort.",
+          "hash": "f2600b410e54e1828b229baab788d9c92a9c355753a4bf1e33aa2fd05c111e72"
+        },
+        {
+          "message": "So sánh 48 và 24.",
+          "hash": "418a8bdc467deb471bd69d85fe8fa49547df0ff576b40af77c15d82f72e942ca"
+        },
+        {
+          "message": "Đổi chỗ 48 và 24 vì thứ tự chưa đúng.",
+          "hash": "b4052c0f1e572ca68ef48ca8a664b9cd0444ea5d7f74240b49f6306ded3a35d5"
+        },
+        {
+          "message": "So sánh 48 và 36.",
+          "hash": "8f3c872c894c236508d26113450f1d2c624fb608a848dcffac077ab67d895c87"
+        },
+        {
+          "message": "Đổi chỗ 48 và 36 vì thứ tự chưa đúng.",
+          "hash": "fbf170eb568e193c665532cda81d6d2bbdaff11fb1e00fca6e8283d49c93eb86"
+        },
+        {
+          "message": "So sánh 48 và 12.",
+          "hash": "b7300f919717ebd245c42ec0dcb670e6aaf2292e467e5b614701df6b602aa901"
+        },
+        {
+          "message": "Đổi chỗ 48 và 12 vì thứ tự chưa đúng.",
+          "hash": "2ed2e58de98f04765991f699b768317a16eb77a0eb5e889053222117df5e1dc5"
+        },
+        {
+          "message": "So sánh 48 và 60.",
+          "hash": "85521ba6c48b7793b0dfe244e515adec862b912bf6521cbcca806575e9ac86b2"
+        },
+        {
+          "message": "So sánh 60 và 42.",
+          "hash": "409d8fe4d31a270ff08f66706ea2f07e66077f74fa69fbaf1f11256ea174c78d"
+        },
+        {
+          "message": "Đổi chỗ 60 và 42 vì thứ tự chưa đúng.",
+          "hash": "92b0b38975d751a43d18da9bcd7c540f8c38cd7acf7905dbcc8b3cf0a5756795"
+        },
+        {
+          "message": "So sánh 60 và 30.",
+          "hash": "1e2e4f02a7e8df33f858228d68b63b2a393ca5f08f064db609be505dcf882b09"
+        },
+        {
+          "message": "Đổi chỗ 60 và 30 vì thứ tự chưa đúng.",
+          "hash": "b8b36b706e01633ee6e9a35113e3a6d6f00934de9eeb05111bfacbebeeabaea0"
+        },
+        {
+          "message": "So sánh 60 và 54.",
+          "hash": "ff8181ca913685ec1ecdcd795abd9806a5f351ef1102c86258d3c42bec3d5291"
+        },
+        {
+          "message": "Đổi chỗ 60 và 54 vì thứ tự chưa đúng.",
+          "hash": "09e6f813065ef2f7a69212fd7eff209138ba44414776b1eabfc680ecbf8a742a"
+        },
+        {
+          "message": "Kết thúc lượt 1. Phần tử lớn nhất của phần chưa sắp xếp đã về đúng vị trí.",
+          "hash": "7fea868d537dc5d40aa352b6da4be524b0a1f3de6c8c95c3f05bf4994b347003"
+        },
+        {
+          "message": "So sánh 24 và 36.",
+          "hash": "1ecacf06928c2b678d7b2c88b9362a79612571d222c4ff23876d3c6ae417b292"
+        },
+        {
+          "message": "So sánh 36 và 12.",
+          "hash": "da0af38b293ab80bcfed8bc6bf024ad5859b322498d028ce8898995918a4dd7a"
+        },
+        {
+          "message": "Đổi chỗ 36 và 12 vì thứ tự chưa đúng.",
+          "hash": "5cdbcbc1515bc952ea94e2937eb28be570f1ea2c235fa305017bb3cbbf857b46"
+        },
+        {
+          "message": "So sánh 36 và 48.",
+          "hash": "f786fcc3c5a3a14cfebc545e86981616d1c4b6a697593d86b52b6094f752f886"
+        },
+        {
+          "message": "So sánh 48 và 42.",
+          "hash": "e2bf474465728321ac129db4d362205cdbfa54084028cfb0fb8c303ea7eafcc0"
+        },
+        {
+          "message": "Đổi chỗ 48 và 42 vì thứ tự chưa đúng.",
+          "hash": "2a130c88aa129995c3a10764f798cc9a00322ed8ef7f063f9da4183c94564e05"
+        },
+        {
+          "message": "So sánh 48 và 30.",
+          "hash": "226f8fc786668f31c3f22bc32c2c27bc6520611398cf35164e9ab63c35e52ce9"
+        },
+        {
+          "message": "Đổi chỗ 48 và 30 vì thứ tự chưa đúng.",
+          "hash": "0003ab897b6015462049e2294490d268b5239f0ab1fd47d1d0e57d2a787c8777"
+        },
+        {
+          "message": "So sánh 48 và 54.",
+          "hash": "09702519dfe8ac132e942a38b7d2744a13a89e72c14d36bef57330e7172505f3"
+        },
+        {
+          "message": "Kết thúc lượt 2. Phần tử lớn nhất của phần chưa sắp xếp đã về đúng vị trí.",
+          "hash": "4d9f18b252ce0d815672379466a1a1bb5b3619c6df74bb5922b2730f4392f0ef"
+        },
+        {
+          "message": "So sánh 24 và 12.",
+          "hash": "4143ca8d5e684e5e0ac5507b600d5991b08fee0b93b884c2c83483346ba0b23e"
+        },
+        {
+          "message": "Đổi chỗ 24 và 12 vì thứ tự chưa đúng.",
+          "hash": "bc926049f0e287a7125ffa9f660ca8a6ac891baa79f84ed62aeb91a378e2de52"
+        },
+        {
+          "message": "So sánh 24 và 36.",
+          "hash": "fe7ac8f10a8c7aa10073fb797bc7faf5498eba472850edd13e2535a034f546f2"
+        },
+        {
+          "message": "So sánh 36 và 42.",
+          "hash": "cd3c244a04de51d82791b9d3dec4ac76b157c6af52b9a0412d057b97a792fbdc"
+        },
+        {
+          "message": "So sánh 42 và 30.",
+          "hash": "4a05c7882cfc1f88d55a11f2951b7078b290fa927055d05cc551e0781daf5ba4"
+        },
+        {
+          "message": "Đổi chỗ 42 và 30 vì thứ tự chưa đúng.",
+          "hash": "3ab27eaa17c9d39fe23d398530b468ff538d697b4b24df967ec3abc2924d1ade"
+        },
+        {
+          "message": "So sánh 42 và 48.",
+          "hash": "7d092313a912600259b85277208ff16113146978f30b848dc12352e2e54c3986"
+        },
+        {
+          "message": "Kết thúc lượt 3. Phần tử lớn nhất của phần chưa sắp xếp đã về đúng vị trí.",
+          "hash": "9409c290c68a5a7b6f3365bb9c6caa32ce0c1a1ed7f1d50c2005690fededc700"
+        },
+        {
+          "message": "So sánh 12 và 24.",
+          "hash": "cb04dfad9ac16c75762124e377f892b2195a8597ed0ee704a9ddf69dbd6876f3"
+        },
+        {
+          "message": "So sánh 24 và 36.",
+          "hash": "16b9cf316aa17b6a56cb4f95de91d03b98386fc447217c4ea6f823b6d9f1564e"
+        },
+        {
+          "message": "So sánh 36 và 30.",
+          "hash": "2cb2e3031ceb054f6d204371de99d1898ba7b547157fc28f1ad551a09c36ae40"
+        },
+        {
+          "message": "Đổi chỗ 36 và 30 vì thứ tự chưa đúng.",
+          "hash": "6a76b0be2c7b43a791826a07404b99e0c93b5c4eca07a5ef975b175dd4279e7a"
+        },
+        {
+          "message": "So sánh 36 và 42.",
+          "hash": "ecfbff56b46606c1595b0ac734a50a8466c75d62c4b069c51297d64beaf60375"
+        },
+        {
+          "message": "Kết thúc lượt 4. Phần tử lớn nhất của phần chưa sắp xếp đã về đúng vị trí.",
+          "hash": "a2f60e4cf79bcdc358382424abbbe216a6c1b35ce19cd337b0f9165608c5a9d2"
+        },
+        {
+          "message": "So sánh 12 và 24.",
+          "hash": "430dd26a44339488e1479d70420b14c7d8f20b88ccc37e8a8873acb268878fdd"
+        },
+        {
+          "message": "So sánh 24 và 30.",
+          "hash": "47c5a28b5b0a5f70ba2fd85c43673c4329fa437133f7e2de09252ebfe3cff6d5"
+        },
+        {
+          "message": "So sánh 30 và 36.",
+          "hash": "b137f333ff5c561948ec28a85b3feb1e03e3160c286a0336ec50a26c07b5ab26"
+        },
+        {
+          "message": "Kết thúc lượt 5. Không có lần đổi chỗ nào nên mảng đã có thứ tự, dừng sớm.",
+          "hash": "72ef30330f38236f1dee72392daddebe65cff5b63bf7ef486a1f25b28abc8600"
+        },
+        {
+          "message": "Hoàn thành! Mảng đã được sắp xếp theo thứ tự tăng dần.",
+          "hash": "72ef30330f38236f1dee72392daddebe65cff5b63bf7ef486a1f25b28abc8600"
+        }
+      ],
+      "selection-sort": [
+        {
+          "message": "Mảng ban đầu. Sẵn sàng bắt đầu Selection Sort.",
+          "hash": "f2600b410e54e1828b229baab788d9c92a9c355753a4bf1e33aa2fd05c111e72"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 48 (vị trí 1) với 24 (vị trí 2).",
+          "hash": "418a8bdc467deb471bd69d85fe8fa49547df0ff576b40af77c15d82f72e942ca"
+        },
+        {
+          "message": "Tìm thấy 24 (vị trí 2) nhỏ hơn 48: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 1 và vị trí nhỏ nhất mới 2.",
+          "hash": "5b4ce80aebae8ee32d8ce89fd4f8e6e2dc5696dc5f4cb35fa3891eeecdba4a24"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 36 (vị trí 3).",
+          "hash": "af307f062d969ebe92ecff854d6f98d8425f0ec726142566ac61454db3d6d549"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 12 (vị trí 4).",
+          "hash": "35ebf344bf7e08c8013efb2d17b51d5a4aa9bba983ca60b6446af382627c5c3e"
+        },
+        {
+          "message": "Tìm thấy 12 (vị trí 4) nhỏ hơn 24: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 1 và vị trí nhỏ nhất mới 4.",
+          "hash": "9fe3feb7bd86e4f7a91a73efe02955bd864ebc21ba399b56f7583aa22e13f29c"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 12 (vị trí 4) với 60 (vị trí 5).",
+          "hash": "8bd0d08a84d38466ee392b7cb5ada418dda951e9c4c1fd38ea2e3b31aae0ab43"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 12 (vị trí 4) với 42 (vị trí 6).",
+          "hash": "57f8359b9dd846e72e025dcf304bb91bbb909a56624475b531201d7200009f25"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 12 (vị trí 4) với 30 (vị trí 7).",
+          "hash": "ee5ed94958461acaf58c10e8dfdf409b7b2e79f6c82171fc8d6c3eab80f3ec97"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 12 (vị trí 4) với 54 (vị trí 8).",
+          "hash": "f7297cd3647f62bf5f9b776ef0e471c6342b1e3a459296f5ccff9846194e1362"
+        },
+        {
+          "message": "Đưa giá trị nhỏ nhất 12 về vị trí 1.",
+          "hash": "0245425929dd683895f590642194571c66ef3c4603ad14ea96c6207f62c68fe0"
+        },
+        {
+          "message": "Vị trí 1 đã được xác định đúng.",
+          "hash": "9f088fc225490f10e3150d74e1b85d7ed47f67b8829821823818d1576316ff9c"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 36 (vị trí 3).",
+          "hash": "2c176d4e922748faad28288dd56610500e342028404fd0643dc58c0cf8880ce7"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 48 (vị trí 4).",
+          "hash": "68171bbd8f14e5625d12a25f21e385d73c6065d9c1e340165f9562c88caa558d"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 60 (vị trí 5).",
+          "hash": "d68a702ab2938acd79dbebf1346b2d8eaea449a187233b502904b6e18e0fd4f4"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 42 (vị trí 6).",
+          "hash": "68683102438a50086c076f984df1f4f568756bed152329d2920db7188c6f347b"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 30 (vị trí 7).",
+          "hash": "040312521e388cfc6b746fcbacf93b7226947dd7841adaab871eb45c9800d4a0"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 54 (vị trí 8).",
+          "hash": "5f60690b9177e216da9ffce7c0420913413505216df084c4f6cfd2c9a694bce2"
+        },
+        {
+          "message": "Vị trí 2 đã được xác định đúng.",
+          "hash": "6aae2543fa68ac53310781b2f5406b720c5e53b3624abd820f48dfb4d79dc120"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 3) với 48 (vị trí 4).",
+          "hash": "460226d332e95db9c58d4103ce5739a5c707e7503f3ebeb59dc308942ebf7afc"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 3) với 60 (vị trí 5).",
+          "hash": "39c1d545b04ebe308053517f14429fd4b31915ade04ec194da66fef0c5073aa9"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 3) với 42 (vị trí 6).",
+          "hash": "6a79546522bc3622c000a2cece12774083d4245fa6fe786ef30846bba4e93e9c"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 3) với 30 (vị trí 7).",
+          "hash": "ed5cbd4eec51d4a87d0726ce17c3a4be3068d9fc2ff58c1d8d645b74769d8213"
+        },
+        {
+          "message": "Tìm thấy 30 (vị trí 7) nhỏ hơn 36: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 3 và vị trí nhỏ nhất mới 7.",
+          "hash": "5484666053be147ea4a65e73891bc9bad3ee61e0db31028ad9719adcafdbd336"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 30 (vị trí 7) với 54 (vị trí 8).",
+          "hash": "19f690370fa68ac0c5ffb13d449a453deebae114030597c931b2ac9b7a7ca691"
+        },
+        {
+          "message": "Đưa giá trị nhỏ nhất 30 về vị trí 3.",
+          "hash": "638eb96e1a8ca8d7c8051cee454d97514771b1be673a90b93a61cfcea605be0f"
+        },
+        {
+          "message": "Vị trí 3 đã được xác định đúng.",
+          "hash": "2332889cf9e91660d0e1e9df0b4f40bb59398c62835c0ec4c9e1688a3c3156a4"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 48 (vị trí 4) với 60 (vị trí 5).",
+          "hash": "a3f1dddc98229fdde6575d6b7a82ac78309669898d60a4385d0c0476381ed99e"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 48 (vị trí 4) với 42 (vị trí 6).",
+          "hash": "f2411d9b83a4a2462d8f2ab8d3ccdbf991c9c1d2a6ba45ab69a1dcd26b8066ea"
+        },
+        {
+          "message": "Tìm thấy 42 (vị trí 6) nhỏ hơn 48: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 4 và vị trí nhỏ nhất mới 6.",
+          "hash": "e85e3294930174802e3e1852755e3141cfca344a90aa849063e32fc6246a9234"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 42 (vị trí 6) với 36 (vị trí 7).",
+          "hash": "fbd9f6ca60539e1b58ed490faa7adc3e4228da05cd63148a7d9c6af11229d257"
+        },
+        {
+          "message": "Tìm thấy 36 (vị trí 7) nhỏ hơn 42: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 4 và vị trí nhỏ nhất mới 7.",
+          "hash": "b9a23af639454839546d5fcdfbccb8b020382db95b8b8afc348e1a4b00a64d40"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 7) với 54 (vị trí 8).",
+          "hash": "f9c66c1d83d18010bc6f264709605ce2ddceb7a0f7051aa1878ee01abc4fcc62"
+        },
+        {
+          "message": "Đưa giá trị nhỏ nhất 36 về vị trí 4.",
+          "hash": "40d37fc34f195cb72f64e60a5ded87db551169857e03043cb4c2a5030d82215f"
+        },
+        {
+          "message": "Vị trí 4 đã được xác định đúng.",
+          "hash": "c41e9621836dc4e1ccb9192a5f1461fba37db424e397cbda8f56a2b790e25cf6"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 60 (vị trí 5) với 42 (vị trí 6).",
+          "hash": "c1f530642d875f1650cacb65992f704594302fef5241d5bed219b4dc739339ef"
+        },
+        {
+          "message": "Tìm thấy 42 (vị trí 6) nhỏ hơn 60: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 5 và vị trí nhỏ nhất mới 6.",
+          "hash": "969f5162644f72899f88e1d12e6c7814874577b94d920319750867d97b8c27b7"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 42 (vị trí 6) với 48 (vị trí 7).",
+          "hash": "993c500766b109a94c0b1cb86bc4ad4dbc5d7cfadf5f160f7d5105c65baea0bf"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 42 (vị trí 6) với 54 (vị trí 8).",
+          "hash": "4df3e61977e5c1364442639bb607437d9564aa6a854cad93078c091563faa5ce"
+        },
+        {
+          "message": "Đưa giá trị nhỏ nhất 42 về vị trí 5.",
+          "hash": "546b94ed9f2a974965a69b3cffccb86c61612e3daff810ccaad454fa2fd24363"
+        },
+        {
+          "message": "Vị trí 5 đã được xác định đúng.",
+          "hash": "7c7e5747a29faa3950a5e4947e96dcb7e6156c9aff4c5c06eb1842be403873de"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 60 (vị trí 6) với 48 (vị trí 7).",
+          "hash": "b8444cba2aee1f6c33d45fc9e073ebe876a45c9d76a1c9278d23a335d8a103df"
+        },
+        {
+          "message": "Tìm thấy 48 (vị trí 7) nhỏ hơn 60: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 6 và vị trí nhỏ nhất mới 7.",
+          "hash": "1ded7fb18f88660050c087e7fea1129041e6bf811af6c4d3c0e0a01d38c81849"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 48 (vị trí 7) với 54 (vị trí 8).",
+          "hash": "3b87462f0f7fa5ad66320e0c727773bb6b9608f131230c2a03325fc8867635e0"
+        },
+        {
+          "message": "Đưa giá trị nhỏ nhất 48 về vị trí 6.",
+          "hash": "b9696c86b03e524faddff6726c621e5ee13108e4d53bc89d97e9f158051d76a5"
+        },
+        {
+          "message": "Vị trí 6 đã được xác định đúng.",
+          "hash": "c1e74a2561f80e6fb7fd395c13bebc40723fbf29b2fc457b2fee1747d7ab8f9d"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 60 (vị trí 7) với 54 (vị trí 8).",
+          "hash": "9b08c8742afb917cf356f7462905cb4dff7e948980085334785b45d3293db8a2"
+        },
+        {
+          "message": "Tìm thấy 54 (vị trí 8) nhỏ hơn 60: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 7 và vị trí nhỏ nhất mới 8.",
+          "hash": "e54ca19d6f140aaddd6b584b45cd4abbaa5bd9e63feaf3cffff0c3d7c734ea19"
+        },
+        {
+          "message": "Đưa giá trị nhỏ nhất 54 về vị trí 7.",
+          "hash": "e056591de132f95f7232f6657c1591ac98c96704304fbe51e7fb740d9755ab31"
+        },
+        {
+          "message": "Vị trí 7 đã được xác định đúng.",
+          "hash": "ecab2e001d1b8ee0a23e8174a8b48a4c5f1648dc59053c6551eab146b8d9963c"
+        },
+        {
+          "message": "Hoàn thành! Mảng đã được sắp xếp theo thứ tự tăng dần.",
+          "hash": "7f4be4d3842c8d8b811bc3735ed5aff6b8d27a4a7f6acdab0e7b4c463afdd3b5"
+        }
+      ],
+      "insertion-sort": [
+        {
+          "message": "Bắt đầu Insertion Sort. Phần tử đầu tiên được xem là đoạn đã sắp xếp.",
+          "hash": "8768386d296b85711c170782032923aef28ee201f950711513d96680d6877367"
+        },
+        {
+          "message": "So sánh 48 với giá trị cần chèn 24.",
+          "hash": "9010db78a1f4e89b8c76f24b8f0fd0ef0dc2e83aa64a32119a177e7819c65d67"
+        },
+        {
+          "message": "Dời 48 sang phải để tạo chỗ chèn 24.",
+          "hash": "2f171e9ca755b25f2ccd979401e25e1c8d9b2b1f5ca7633beb49f6af4ccc8f2f"
+        },
+        {
+          "message": "Chèn 24 vào vị trí 1. Đoạn đầu tiên đã có thứ tự.",
+          "hash": "f0aaef362389b1679e64e5f8b8f806f12ef3a58c18bdec48996e18820a0fe4c2"
+        },
+        {
+          "message": "So sánh 48 với giá trị cần chèn 36.",
+          "hash": "6f8624d49948b5dba77b78de95030bbe7de1015facd0f4eec67fadf71d17b088"
+        },
+        {
+          "message": "Dời 48 sang phải để tạo chỗ chèn 36.",
+          "hash": "c5acc98d8d6b30b1b07db39c88e8cae7c1c5e86e6bb844433f73561dfc07e229"
+        },
+        {
+          "message": "So sánh 24 với giá trị cần chèn 36.",
+          "hash": "17284eeb50f1bda1fee5100d08ec983af1014a58931918c791ba8a864791e191"
+        },
+        {
+          "message": "Chèn 36 vào vị trí 2. Đoạn đầu tiên đã có thứ tự.",
+          "hash": "cd8b50bef3dbcc674d481a14d6185a38717931f6faed41bd51d6b284f44a3d16"
+        },
+        {
+          "message": "So sánh 48 với giá trị cần chèn 12.",
+          "hash": "474a7ec85deee2e30d287c7478012e671dfd5e680aeffeb67dc8deb9d78a7fde"
+        },
+        {
+          "message": "Dời 48 sang phải để tạo chỗ chèn 12.",
+          "hash": "209cb08d71dbb38885535d5622885714cefc4fa6d4f18ef86903cd6fa01baa59"
+        },
+        {
+          "message": "So sánh 36 với giá trị cần chèn 12.",
+          "hash": "32c034c78d32cfad2cfc8291c3e3ed8ee8a15f9d40e6c1d9aba9435d385e2451"
+        },
+        {
+          "message": "Dời 36 sang phải để tạo chỗ chèn 12.",
+          "hash": "5c733fb276f73763b6e3ad932534ff014439b55189a1671d5fa36afc061a7b88"
+        },
+        {
+          "message": "So sánh 24 với giá trị cần chèn 12.",
+          "hash": "b10ed991631c8fc2401be17fb810e9c35dddc911965bff17ac839ef5d46aafa2"
+        },
+        {
+          "message": "Dời 24 sang phải để tạo chỗ chèn 12.",
+          "hash": "9099ab783ddb182b34e94b9325e9fcc34aefe426f7da5f03441983db8129124b"
+        },
+        {
+          "message": "Chèn 12 vào vị trí 1. Đoạn đầu tiên đã có thứ tự.",
+          "hash": "257fae632edafaa03687c7cfe3fb0ff32297a13633eed79aa7b2a64a4e2be792"
+        },
+        {
+          "message": "So sánh 48 với giá trị cần chèn 60.",
+          "hash": "73bd8045a830b007fb4fb5f7bc8ac5f921dab973bafbe4623cc572bed6651f1f"
+        },
+        {
+          "message": "Chèn 60 vào vị trí 5. Đoạn đầu tiên đã có thứ tự.",
+          "hash": "160ca05fae39423924b026b5170a4486c9dacd477bcf5826eaddd4de433c9a6a"
+        },
+        {
+          "message": "So sánh 60 với giá trị cần chèn 42.",
+          "hash": "ece309a99baa32084f521a5008ac0b3b056786fe82c67f5b7af9d24a9badec26"
+        },
+        {
+          "message": "Dời 60 sang phải để tạo chỗ chèn 42.",
+          "hash": "28c33932a48a81e57240a6b1bb5395c3efeb3e7ca482d8d378202c04658021ba"
+        },
+        {
+          "message": "So sánh 48 với giá trị cần chèn 42.",
+          "hash": "06ab44f63d044b98d92eb8b63f8fbb02fcbc485a76ca4d6df074a4285409f2c2"
+        },
+        {
+          "message": "Dời 48 sang phải để tạo chỗ chèn 42.",
+          "hash": "07b53bf93821305516b1ec74c745d8daadcbe7f2876172f46e24d29432283a34"
+        },
+        {
+          "message": "So sánh 36 với giá trị cần chèn 42.",
+          "hash": "4c646c9c2707ac4d7629e55dbb514aabdea89e349b4376eee510851789c471a0"
+        },
+        {
+          "message": "Chèn 42 vào vị trí 4. Đoạn đầu tiên đã có thứ tự.",
+          "hash": "f03b6ce549c20aa968ea385dc47bad7f6bfb98dd285ef388faad751a3cd3e17e"
+        },
+        {
+          "message": "So sánh 60 với giá trị cần chèn 30.",
+          "hash": "2ab116912b3abf74b543338311ebdee9b5c8dd729473a049dfc6b88fa7d606e0"
+        },
+        {
+          "message": "Dời 60 sang phải để tạo chỗ chèn 30.",
+          "hash": "dc39ca30bc9381398884f4491ef8a7df3b851dcbaeb1fd2bd75fa1433ce5ec4f"
+        },
+        {
+          "message": "So sánh 48 với giá trị cần chèn 30.",
+          "hash": "9a0987d219f6bf450dea3a2bcfa1530683b8b1f863809c76e3945a74ca12817c"
+        },
+        {
+          "message": "Dời 48 sang phải để tạo chỗ chèn 30.",
+          "hash": "cd72e4ecaef78414db3df0d4eaaa11c7c875f070e56cbbf40e8974db0817f673"
+        },
+        {
+          "message": "So sánh 42 với giá trị cần chèn 30.",
+          "hash": "53aff8b3c91e7a448ae58b5c5cce0b9d62bb86001d41eaab255f0249d07992f2"
+        },
+        {
+          "message": "Dời 42 sang phải để tạo chỗ chèn 30.",
+          "hash": "c7f8b35c70128859941e5f616b34e853ebe44d8f5e5d117955e29f2c63a61b91"
+        },
+        {
+          "message": "So sánh 36 với giá trị cần chèn 30.",
+          "hash": "b9b02557fa165d67a843883b37d676b9382a84da0285634a1c99f918647100d0"
+        },
+        {
+          "message": "Dời 36 sang phải để tạo chỗ chèn 30.",
+          "hash": "8ee1c411a303e31091c9adab2074f7e35d372bf4f33c895af4ffca631b82b083"
+        },
+        {
+          "message": "So sánh 24 với giá trị cần chèn 30.",
+          "hash": "2664066177d5142b34b92cc47ca2578f7eb886bb1bdb5f15e5a3762fb9be47f2"
+        },
+        {
+          "message": "Chèn 30 vào vị trí 3. Đoạn đầu tiên đã có thứ tự.",
+          "hash": "10c4eb7bca68e62e9ae6b42a29705b006784b93357587c306168492ecb480032"
+        },
+        {
+          "message": "So sánh 60 với giá trị cần chèn 54.",
+          "hash": "457a022815848a3e8bedf896a7174ef99702003c8102f805462983d26e4e2df8"
+        },
+        {
+          "message": "Dời 60 sang phải để tạo chỗ chèn 54.",
+          "hash": "ea159386a858587518db723055bc667aebf1ecc55cc7118006aa07f8829094f9"
+        },
+        {
+          "message": "So sánh 48 với giá trị cần chèn 54.",
+          "hash": "93834ffc71f1b19c09b3099c961bbd2dce02961c865c49798e2ff0280b695052"
+        },
+        {
+          "message": "Chèn 54 vào vị trí 7. Đoạn đầu tiên đã có thứ tự.",
+          "hash": "7ad5fd512525a69dc7f1dbeeb3caa1cbe130f169d458c5492d8edca357472f8e"
+        },
+        {
+          "message": "Hoàn thành! Mảng đã được sắp xếp theo thứ tự tăng dần.",
+          "hash": "5063313adb1ac46739b5de756abc8626214d5df6552c3aa9c21ecdd4cb524805"
+        }
+      ],
+      "linear-search": [
+        {
+          "message": "Bắt đầu tìm 36.",
+          "hash": "e440397a652374c94310552381a05774f38e8ede82d18bb69f519b236781f687"
+        },
+        {
+          "message": "48 khác 36. Chuyển sang phần tử tiếp theo.",
+          "hash": "954991f495cbf566b3d8471d15012e8c813d11fb215e70c3fe3a8142b3fb8bb8"
+        },
+        {
+          "message": "24 khác 36. Chuyển sang phần tử tiếp theo.",
+          "hash": "1a68ee7698427b6bf35b0ffb2132025eff1d2f330a9fdeb082ba9d93049e22f4"
+        },
+        {
+          "message": "Đã tìm thấy 36 tại vị trí 3.",
+          "hash": "39c2f88cfcd77dd798054ea0b679bfdc1fff331eeecd4b6889ffd82b20cc0db2"
+        }
+      ],
+      "binary-search": [
+        {
+          "message": "Bắt đầu tìm 54.",
+          "hash": "958594e15de6d14536d0f6a02da9f5b6db315e3c4646e01bb0d6f8756d84ba76"
+        },
+        {
+          "message": "36 nhỏ hơn 54. Tiếp tục tìm ở nửa bên phải.",
+          "hash": "b298d472cd8cda4d3889696f8d3c148c7a38c5314917d7ae4d97695d081a1e51"
+        },
+        {
+          "message": "48 nhỏ hơn 54. Tiếp tục tìm ở nửa bên phải.",
+          "hash": "96e6f2d5feb7271101f71f18247a6a6989e09fc282d784bbefaf3f4183224537"
+        },
+        {
+          "message": "Đã tìm thấy 54 tại vị trí 7.",
+          "hash": "dce788a7d1507db4a8913f16c9ac1b85545aa081734d37dbdaf85a129a7a8315"
+        }
+      ],
+      "bfs": [
+        {
+          "message": "BFS từ A bằng danh sách kề.",
+          "hash": "510311aa00cc6b0a9c3d97863152954c4b45e6ae058b5b93b01d77c71179da0a"
+        },
+        {
+          "message": "Đánh dấu A, dist[A] = 0, đưa A vào hàng đợi.",
+          "hash": "3af03fc82c60ac88389744a1ef269f301eccfababd65b2169f94cd7b003aef56"
+        },
+        {
+          "message": "Q không rỗng: lấy A khỏi đầu hàng đợi (dist = 0). Hàng đợi còn: (rỗng).",
+          "hash": "a7657dbedb28e4a035ed8d0cae0fb5907d35e387bb540ce1e7e4dc2922ea99c2"
+        },
+        {
+          "message": "B chưa được đánh dấu.",
+          "hash": "0e2cdab035ea4a2d4ecd89b94d65ed0b473cbc8b48b09aafcc2fade47e2b2cca"
+        },
+        {
+          "message": "Đánh dấu B: dist[B] = 1, parent[B] = A; đưa B vào cuối hàng đợi.",
+          "hash": "4b576e9163045032f0ea2c0257164f366fcd4dddaae2f89289f162270f1c5819"
+        },
+        {
+          "message": "C chưa được đánh dấu.",
+          "hash": "fd3f70b168a0456b4c11bafd4109674832d50b851eff2a81f249893c5f54e025"
+        },
+        {
+          "message": "Đánh dấu C: dist[C] = 1, parent[C] = A; đưa C vào cuối hàng đợi.",
+          "hash": "4c16f1471f65ef33b9be6a7a348fe14bf805d48718129961dbe70fc32828b726"
+        },
+        {
+          "message": "Q không rỗng: lấy B khỏi đầu hàng đợi (dist = 1). Hàng đợi còn: C.",
+          "hash": "91050634070589610e48936eeecdfa91e7d5a65dee57a84e35b90ba2b51286cc"
+        },
+        {
+          "message": "A đã được đánh dấu: bỏ qua.",
+          "hash": "73b211f2a4e45b6edeba06edea51bc18bbc0f73cb08645522bd8fdfe716ce338"
+        },
+        {
+          "message": "D chưa được đánh dấu.",
+          "hash": "68ab365d21b472da3b90a78be3c63e4f0f49022a16c0ceae2a7932b8c52c09de"
+        },
+        {
+          "message": "Đánh dấu D: dist[D] = 2, parent[D] = B; đưa D vào cuối hàng đợi.",
+          "hash": "60b0a5e3a2af77c373a09029a859d94dd81956726571326a9966606b3de88526"
+        },
+        {
+          "message": "Q không rỗng: lấy C khỏi đầu hàng đợi (dist = 1). Hàng đợi còn: D.",
+          "hash": "b652032d1636bd471a643af3b501307ce7ffac0933d929baa137608fde147bf2"
+        },
+        {
+          "message": "A đã được đánh dấu: bỏ qua.",
+          "hash": "b445d8f6b50696fcbe257f6344df6fee15497e6500e03a488f48a6dc04be00aa"
+        },
+        {
+          "message": "E chưa được đánh dấu.",
+          "hash": "ceb05976d8ebbb7a08d39384a249cc79b49f1303d481cd4be91603c82b0f3ffa"
+        },
+        {
+          "message": "Đánh dấu E: dist[E] = 2, parent[E] = C; đưa E vào cuối hàng đợi.",
+          "hash": "dc40493c0e55166a80b8cd3ab8926115e472102e2278fe88f4e3940285eec01f"
+        },
+        {
+          "message": "Q không rỗng: lấy D khỏi đầu hàng đợi (dist = 2). Hàng đợi còn: E.",
+          "hash": "8ebf1cfda889bb83b74fde1f6b2c20e880137f14a66deb230ce3ecf17393a8e2"
+        },
+        {
+          "message": "B đã được đánh dấu: bỏ qua.",
+          "hash": "01513bbf873f08e723efb8e1d05edc0865fad8cf8aad58ac80b5c2e3e2db8a08"
+        },
+        {
+          "message": "Q không rỗng: lấy E khỏi đầu hàng đợi (dist = 2). Hàng đợi còn: (rỗng).",
+          "hash": "8f1910eba0867240b500f27294b8bc65148790e4a513ad7dd251799797f6d4de"
+        },
+        {
+          "message": "C đã được đánh dấu: bỏ qua.",
+          "hash": "d7eb242959d4d4b4d64a54d1b345a3f5b1a55a1a798dfce74e5ede729a6a985b"
+        },
+        {
+          "message": "Hàng đợi rỗng: BFS kết thúc. Tới được 5/5 đỉnh từ A (đã đọc 8).",
+          "hash": "3e52fb458993f8dfc4fed539a016d7b5bb3df4061806be25347db0f4dc7cbb5f"
+        }
+      ],
+      "dfs": [
+        {
+          "message": "DFS từ A bằng danh sách kề.",
+          "hash": "81dd81b3dfed3ddb84cc61510cef71c1d6bc34b4747e5be495bde2f1d08c9b98"
+        },
+        {
+          "message": "Vào DFS(A): đánh dấu A, vào[A] = 1. Ngăn xếp (đáy → đỉnh): A.",
+          "hash": "86f9312c66a0472ddea18400fce45f182af48b3c154505e28a66b6020c6679cb"
+        },
+        {
+          "message": "B chưa được thăm.",
+          "hash": "cecbc066091156c17cb48142c54a766f2d8a9e12342d28b45d5674fa246cb30a"
+        },
+        {
+          "message": "parent[B] = A; gọi DFS(B).",
+          "hash": "cecbc066091156c17cb48142c54a766f2d8a9e12342d28b45d5674fa246cb30a"
+        },
+        {
+          "message": "Vào DFS(B): đánh dấu B, vào[B] = 2. Ngăn xếp (đáy → đỉnh): A, B.",
+          "hash": "83c0a763ecf2fce79cf56469a7e97a14b9bdfb5d4b37328e47d0b25cc266a338"
+        },
+        {
+          "message": "A đã được thăm: bỏ qua.",
+          "hash": "07691a45964b318e9975bcc6a63ecb2164d8123299f488bc3410f87c3a4b3086"
+        },
+        {
+          "message": "D chưa được thăm.",
+          "hash": "e358b889040257b970f161cedaae1208f2c952b261121f7c4b5beca8bfc8f3db"
+        },
+        {
+          "message": "parent[D] = B; gọi DFS(D).",
+          "hash": "e358b889040257b970f161cedaae1208f2c952b261121f7c4b5beca8bfc8f3db"
+        },
+        {
+          "message": "Vào DFS(D): đánh dấu D, vào[D] = 3. Ngăn xếp (đáy → đỉnh): A, B, D.",
+          "hash": "19d5cb2c68c13ca5b82c12aced67025c6e846b3c84ea513a69f2f47c7cd36e9a"
+        },
+        {
+          "message": "B đã được thăm: bỏ qua.",
+          "hash": "96aea6f93f8269f4a6dce3a953caf73c9785662538923604ff21eac471623f55"
+        },
+        {
+          "message": "Đọc hết Adj[D]: ra[D] = 4, trả về B.",
+          "hash": "948a439fa8dd38f0123aaf04dcd166fa22f5e19dd6140280692e334c6d435335"
+        },
+        {
+          "message": "Đọc hết Adj[B]: ra[B] = 5, trả về A.",
+          "hash": "33158ae2a7c54a03fd20aa48579d50199e2f7d69aa4524da9f37ff1060e5d142"
+        },
+        {
+          "message": "C chưa được thăm.",
+          "hash": "8e044592a68ec966666e48a16fd422e4ca5aa35a3d63bd85dd4406a4d8606f6a"
+        },
+        {
+          "message": "parent[C] = A; gọi DFS(C).",
+          "hash": "8e044592a68ec966666e48a16fd422e4ca5aa35a3d63bd85dd4406a4d8606f6a"
+        },
+        {
+          "message": "Vào DFS(C): đánh dấu C, vào[C] = 6. Ngăn xếp (đáy → đỉnh): A, C.",
+          "hash": "05dac72030579dd30e616c41467c6a1150d28b7fad391cf5ad7538652716a9a7"
+        },
+        {
+          "message": "A đã được thăm: bỏ qua.",
+          "hash": "15832419b7bec10c1677508cbdfb871dd4d26eb94884ffe6fa5b277747f08e38"
+        },
+        {
+          "message": "E chưa được thăm.",
+          "hash": "aed53f62d6c2ac37c7f464bd4a62f54668132419b0ca472c3a79150741d3a9b7"
+        },
+        {
+          "message": "parent[E] = C; gọi DFS(E).",
+          "hash": "aed53f62d6c2ac37c7f464bd4a62f54668132419b0ca472c3a79150741d3a9b7"
+        },
+        {
+          "message": "Vào DFS(E): đánh dấu E, vào[E] = 7. Ngăn xếp (đáy → đỉnh): A, C, E.",
+          "hash": "52aa44f832bd9700654f17b5cab5e2a67d3e7ef0ac8b88d6f02b401044959dec"
+        },
+        {
+          "message": "C đã được thăm: bỏ qua.",
+          "hash": "f81aed2ae96dae9e834c07e01e5491bbc3005e537e7e1d7b058e8d4087164b7f"
+        },
+        {
+          "message": "Đọc hết Adj[E]: ra[E] = 8, trả về C.",
+          "hash": "bccc04bfaa07189e308b70047496b31304d9820f45f54e53612c2f75e6390195"
+        },
+        {
+          "message": "Đọc hết Adj[C]: ra[C] = 9, trả về A.",
+          "hash": "b0b4de8c4e8da4f2675b060d524ad507c40c653c2e7aba0d10ad4c7e448c252b"
+        },
+        {
+          "message": "Đọc hết Adj[A]: ra[A] = 10, DFS(A) trả về, ngăn xếp rỗng. Đã thăm 5/5 đỉnh (đã đọc 8).",
+          "hash": "ec621f08758578e62bc4550f80af2a85c6bc0a2598796da4460b1ea9ca855879"
+        }
+      ]
+    }
+  },
+  "referenceFixtureSHA256": "c9312bfcdbe0859022db6d98e19896310ea5b3fcbfdd5c659ed8812ceb982b55",
+  "screenMatrix": [
+    {
+      "name": "01-array-run.png",
+      "topic": "array",
+      "route": "/structures/array",
+      "tab": "run",
+      "page": 1,
+      "referenceStep": 6
+    },
+    {
+      "name": "02-array-know.png",
+      "topic": "array",
+      "route": "/structures/array",
+      "tab": "know",
+      "page": 2,
+      "referenceStep": 6
+    },
+    {
+      "name": "03-static-array-run.png",
+      "topic": "static-array",
+      "route": "/structures/static-array",
+      "tab": "run",
+      "page": 3,
+      "referenceStep": 3
+    },
+    {
+      "name": "04-static-array-know.png",
+      "topic": "static-array",
+      "route": "/structures/static-array",
+      "tab": "know",
+      "page": 4,
+      "referenceStep": 3
+    },
+    {
+      "name": "05-dynamic-array-run.png",
+      "topic": "dynamic-array",
+      "route": "/structures/dynamic-array",
+      "tab": "run",
+      "page": 5,
+      "referenceStep": 3
+    },
+    {
+      "name": "06-dynamic-array-know.png",
+      "topic": "dynamic-array",
+      "route": "/structures/dynamic-array",
+      "tab": "know",
+      "page": 6,
+      "referenceStep": 3
+    },
+    {
+      "name": "07-matrix-run.png",
+      "topic": "matrix",
+      "route": "/structures/matrix",
+      "tab": "run",
+      "page": 7,
+      "referenceStep": 4
+    },
+    {
+      "name": "08-matrix-know.png",
+      "topic": "matrix",
+      "route": "/structures/matrix",
+      "tab": "know",
+      "page": 8,
+      "referenceStep": 4
+    },
+    {
+      "name": "09-stack-run.png",
+      "topic": "stack",
+      "route": "/structures/stack",
+      "tab": "run",
+      "page": 9,
+      "referenceStep": 3
+    },
+    {
+      "name": "10-stack-know.png",
+      "topic": "stack",
+      "route": "/structures/stack",
+      "tab": "know",
+      "page": 10,
+      "referenceStep": 3
+    },
+    {
+      "name": "11-queue-run.png",
+      "topic": "queue",
+      "route": "/structures/queue",
+      "tab": "run",
+      "page": 11,
+      "referenceStep": 3
+    },
+    {
+      "name": "12-queue-know.png",
+      "topic": "queue",
+      "route": "/structures/queue",
+      "tab": "know",
+      "page": 12,
+      "referenceStep": 3
+    },
+    {
+      "name": "13-linked-list-run.png",
+      "topic": "linked-list",
+      "route": "/structures/linked-list",
+      "tab": "run",
+      "page": 13,
+      "referenceStep": 3
+    },
+    {
+      "name": "14-linked-list-know.png",
+      "topic": "linked-list",
+      "route": "/structures/linked-list",
+      "tab": "know",
+      "page": 14,
+      "referenceStep": 3
+    },
+    {
+      "name": "15-bst-run.png",
+      "topic": "bst",
+      "route": "/structures/bst",
+      "tab": "run",
+      "page": 15,
+      "referenceStep": 2
+    },
+    {
+      "name": "16-bst-know.png",
+      "topic": "bst",
+      "route": "/structures/bst",
+      "tab": "know",
+      "page": 16,
+      "referenceStep": 2
+    },
+    {
+      "name": "17-hash-table-run.png",
+      "topic": "hash-table",
+      "route": "/structures/hash-table",
+      "tab": "run",
+      "page": 17,
+      "referenceStep": 4
+    },
+    {
+      "name": "18-hash-table-know.png",
+      "topic": "hash-table",
+      "route": "/structures/hash-table",
+      "tab": "know",
+      "page": 18,
+      "referenceStep": 4
+    },
+    {
+      "name": "19-graph-run.png",
+      "topic": "graph",
+      "route": "/structures/graph",
+      "tab": "run",
+      "page": 19,
+      "referenceStep": 2
+    },
+    {
+      "name": "20-graph-know.png",
+      "topic": "graph",
+      "route": "/structures/graph",
+      "tab": "know",
+      "page": 20,
+      "referenceStep": 2
+    },
+    {
+      "name": "21-bubble-sort-run.png",
+      "topic": "bubble-sort",
+      "route": "/algorithms/bubble-sort",
+      "tab": "run",
+      "page": 21,
+      "referenceStep": 2
+    },
+    {
+      "name": "22-bubble-sort-know.png",
+      "topic": "bubble-sort",
+      "route": "/algorithms/bubble-sort",
+      "tab": "know",
+      "page": 22,
+      "referenceStep": 2
+    },
+    {
+      "name": "23-selection-sort-run.png",
+      "topic": "selection-sort",
+      "route": "/algorithms/selection-sort",
+      "tab": "run",
+      "page": 23,
+      "referenceStep": 5
+    },
+    {
+      "name": "24-selection-sort-know.png",
+      "topic": "selection-sort",
+      "route": "/algorithms/selection-sort",
+      "tab": "know",
+      "page": 24,
+      "referenceStep": 5
+    },
+    {
+      "name": "25-insertion-sort-run.png",
+      "topic": "insertion-sort",
+      "route": "/algorithms/insertion-sort",
+      "tab": "run",
+      "page": 25,
+      "referenceStep": 2
+    },
+    {
+      "name": "26-insertion-sort-know.png",
+      "topic": "insertion-sort",
+      "route": "/algorithms/insertion-sort",
+      "tab": "know",
+      "page": 26,
+      "referenceStep": 2
+    },
+    {
+      "name": "27-linear-search-run.png",
+      "topic": "linear-search",
+      "route": "/algorithms/linear-search",
+      "tab": "run",
+      "page": 27,
+      "referenceStep": 3
+    },
+    {
+      "name": "28-linear-search-know.png",
+      "topic": "linear-search",
+      "route": "/algorithms/linear-search",
+      "tab": "know",
+      "page": 28,
+      "referenceStep": 3
+    },
+    {
+      "name": "29-binary-search-run.png",
+      "topic": "binary-search",
+      "route": "/algorithms/binary-search",
+      "tab": "run",
+      "page": 29,
+      "referenceStep": 1
+    },
+    {
+      "name": "30-binary-search-know.png",
+      "topic": "binary-search",
+      "route": "/algorithms/binary-search",
+      "tab": "know",
+      "page": 30,
+      "referenceStep": 1
+    },
+    {
+      "name": "31-bfs-run.png",
+      "topic": "bfs",
+      "route": "/structures/graph/bfs",
+      "tab": "run",
+      "page": 31,
+      "referenceStep": 6
+    },
+    {
+      "name": "32-bfs-know.png",
+      "topic": "bfs",
+      "route": "/structures/graph/bfs",
+      "tab": "know",
+      "page": 32,
+      "referenceStep": 6
+    },
+    {
+      "name": "33-dfs-run.png",
+      "topic": "dfs",
+      "route": "/structures/graph/dfs",
+      "tab": "run",
+      "page": 33,
+      "referenceStep": 10
+    },
+    {
+      "name": "34-dfs-know.png",
+      "topic": "dfs",
+      "route": "/structures/graph/dfs",
+      "tab": "know",
+      "page": 34,
+      "referenceStep": 10
+    }
+  ],
+  "operationMatrix": [
+    {
+      "OP": "OP-01",
+      "Official operation": "Array — Thêm cuối",
+      "Topic": "array",
+      "Proposed actions": "Reset [10,20,30,40,50]; append 97",
+      "Controls (inspect before implementing)": "#array-value; #array-append",
+      "Independent expected result": "[10,20,30,40,50,97]",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-02",
+      "Official operation": "Array — Chèn theo index",
+      "Topic": "array",
+      "Proposed actions": "Reset; insert 97 at index 1",
+      "Controls (inspect before implementing)": "#array-value; #array-index; #array-insert",
+      "Independent expected result": "[10,97,20,30,40,50]; invalid index preserves array",
+      "Existing harness static scope": "MISSING live action",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-03",
+      "Official operation": "Array — Xóa theo index",
+      "Topic": "array",
+      "Proposed actions": "Reset; remove index 1",
+      "Controls (inspect before implementing)": "#array-remove-index; #array-remove",
+      "Independent expected result": "[10,30,40,50]",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-04",
+      "Official operation": "Array — Tìm giá trị",
+      "Topic": "array",
+      "Proposed actions": "Reset; find 30, then missing 99",
+      "Controls (inspect before implementing)": "#array-target; #array-find",
+      "Independent expected result": "Index 2; missing -1/status; unchanged array",
+      "Existing harness static scope": "MISSING live action",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-05",
+      "Official operation": "Stack — Push",
+      "Topic": "stack",
+      "Proposed actions": "Reset [10,20,30]; push 97",
+      "Controls (inspect before implementing)": "#stack-value; #stack-push",
+      "Independent expected result": "[10,20,30,97] TOP 97",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-06",
+      "Official operation": "Stack — Pop",
+      "Topic": "stack",
+      "Proposed actions": "Pop from previous state",
+      "Controls (inspect before implementing)": "#stack-pop",
+      "Independent expected result": "[10,20,30]; popped 97; empty error",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-07",
+      "Official operation": "Stack — Peek",
+      "Topic": "stack",
+      "Proposed actions": "Peek 30",
+      "Controls (inspect before implementing)": "#stack-peek",
+      "Independent expected result": "30, no mutation",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-08",
+      "Official operation": "Queue — Enqueue",
+      "Topic": "queue",
+      "Proposed actions": "Reset [10,20,30]; enqueue 97",
+      "Controls (inspect before implementing)": "#queue-value; #queue-enqueue",
+      "Independent expected result": "[10,20,30,97]",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-09",
+      "Official operation": "Queue — Dequeue",
+      "Topic": "queue",
+      "Proposed actions": "Dequeue",
+      "Controls (inspect before implementing)": "#queue-dequeue",
+      "Independent expected result": "[20,30,97]; removed 10; empty error",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-10",
+      "Official operation": "Queue — Front",
+      "Topic": "queue",
+      "Proposed actions": "Front",
+      "Controls (inspect before implementing)": "#queue-front",
+      "Independent expected result": "20; no mutation",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-11",
+      "Official operation": "Linked List — Thêm cuối",
+      "Topic": "linked-list",
+      "Proposed actions": "Reset [10,20,30]; append 97",
+      "Controls (inspect before implementing)": "#linked-list-value; #linked-list-append",
+      "Independent expected result": "[10,20,30,97]",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-12",
+      "Official operation": "Linked List — Thêm đầu",
+      "Topic": "linked-list",
+      "Proposed actions": "Prepend 98",
+      "Controls (inspect before implementing)": "#linked-list-value; #linked-list-prepend",
+      "Independent expected result": "[98,10,20,30,97]",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-13",
+      "Official operation": "Linked List — Chèn theo index",
+      "Topic": "linked-list",
+      "Proposed actions": "Insert 99 index 1",
+      "Controls (inspect before implementing)": "#linked-list-value; #linked-list-index; #linked-list-insert",
+      "Independent expected result": "[98,99,10,20,30,97]",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-14",
+      "Official operation": "Linked List — Xóa theo index",
+      "Topic": "linked-list",
+      "Proposed actions": "Remove index 1",
+      "Controls (inspect before implementing)": "#linked-list-index; #linked-list-remove",
+      "Independent expected result": "[98,10,20,30,97]; tail next NULL",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-15",
+      "Official operation": "Linked List — Tìm giá trị",
+      "Topic": "linked-list",
+      "Proposed actions": "Before removal find 99; missing target",
+      "Controls (inspect before implementing)": "#linked-list-target; #linked-list-find",
+      "Independent expected result": "99 highlighted at index 1; missing no highlight; no mutation",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-16",
+      "Official operation": "Sorting — Bubble Sort",
+      "Topic": "bubble-sort",
+      "Proposed actions": "Generate UI array; capture initial values; step to end",
+      "Controls (inspect before implementing)": "#start-button; #sort-step-slider",
+      "Independent expected result": "Sorted ascending and same multiset; capture real comparison/mutation frame",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-17",
+      "Official operation": "Sorting — Selection Sort",
+      "Topic": "selection-sort",
+      "Proposed actions": "Generate UI array; capture initial values; step to end",
+      "Controls (inspect before implementing)": "#start-button; #sort-step-slider",
+      "Independent expected result": "Sorted ascending and same multiset; capture real comparison/mutation frame",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-18",
+      "Official operation": "Sorting — Insertion Sort",
+      "Topic": "insertion-sort",
+      "Proposed actions": "Generate UI array; capture initial values; step to end",
+      "Controls (inspect before implementing)": "#start-button; #sort-step-slider",
+      "Independent expected result": "Sorted ascending and same multiset; capture real comparison/mutation frame",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-19",
+      "Official operation": "Searching — Linear Search",
+      "Topic": "linear-search",
+      "Proposed actions": "Capture input; search last value and 101",
+      "Controls (inspect before implementing)": "#search-new-array; #search-target; #search-next; #search-step-slider",
+      "Independent expected result": "Found index corresponds to target; 101 absent; compare mode unchanged",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-20",
+      "Official operation": "Searching — Binary Search",
+      "Topic": "binary-search",
+      "Proposed actions": "Capture input; search last value and 101",
+      "Controls (inspect before implementing)": "#search-new-array; #search-target; #search-next; #search-step-slider",
+      "Independent expected result": "Found index corresponds to target; 101 absent; compare mode unchanged",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-21",
+      "Official operation": "BST — Insert",
+      "Topic": "bst",
+      "Proposed actions": "Clear; insert 40,20,60",
+      "Controls (inspect before implementing)": "#bst-operation=insert; #bst-value; #bst-apply",
+      "Independent expected result": "Tree root 40, left 20, right 60; duplicate rejected",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-22",
+      "Official operation": "BST — Search",
+      "Topic": "bst",
+      "Proposed actions": "Search 20 and 99",
+      "Controls (inspect before implementing)": "#bst-operation=search; #bst-apply",
+      "Independent expected result": "20 found; 99 absent; topology unchanged",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-23",
+      "Official operation": "BST — Delete",
+      "Topic": "bst",
+      "Proposed actions": "Delete 20 after traversal queries",
+      "Controls (inspect before implementing)": "#bst-operation=delete; #bst-apply",
+      "Independent expected result": "20 absent; 40 and 60 remain; validate successor case separately",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-24",
+      "Official operation": "BST — Inorder",
+      "Topic": "bst",
+      "Proposed actions": "Before deletion inorder",
+      "Controls (inspect before implementing)": "#bst-operation=inorder; #bst-apply",
+      "Independent expected result": "20, 40, 60",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-25",
+      "Official operation": "BST — Preorder",
+      "Topic": "bst",
+      "Proposed actions": "Before deletion preorder",
+      "Controls (inspect before implementing)": "#bst-operation=preorder; #bst-apply",
+      "Independent expected result": "40, 20, 60",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-26",
+      "Official operation": "BST — Postorder",
+      "Topic": "bst",
+      "Proposed actions": "Before deletion postorder",
+      "Controls (inspect before implementing)": "#bst-operation=postorder; #bst-apply",
+      "Independent expected result": "20, 60, 40",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-27",
+      "Official operation": "BST — Min",
+      "Topic": "bst",
+      "Proposed actions": "Before deletion min",
+      "Controls (inspect before implementing)": "#bst-operation=min; #bst-apply",
+      "Independent expected result": "20",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-28",
+      "Official operation": "BST — Max",
+      "Topic": "bst",
+      "Proposed actions": "Before deletion max",
+      "Controls (inspect before implementing)": "#bst-operation=max; #bst-apply",
+      "Independent expected result": "60",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-29",
+      "Official operation": "BST — Height",
+      "Topic": "bst",
+      "Proposed actions": "Before deletion height",
+      "Controls (inspect before implementing)": "#bst-operation=height; #bst-apply",
+      "Independent expected result": "1 edge; empty -1",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-30",
+      "Official operation": "Hash Table — Insert",
+      "Topic": "hash-table",
+      "Proposed actions": "Each strategy capacity 7; insert 1,8",
+      "Controls (inspect before implementing)": "#hash-table-strategy; #hash-table-capacity; #hash-table-operation=insert; #hash-table-apply",
+      "Independent expected result": "8 bucket 1 chaining, slot 2 probing",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-31",
+      "Official operation": "Hash Table — Search",
+      "Topic": "hash-table",
+      "Proposed actions": "Find 8 and missing key in each strategy",
+      "Controls (inspect before implementing)": "#hash-table-operation=search; #hash-table-apply",
+      "Independent expected result": "8 found bucket/slot; missing no false match",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-32",
+      "Official operation": "Hash Table — Delete",
+      "Topic": "hash-table",
+      "Proposed actions": "Delete 8 in both strategies; search again",
+      "Controls (inspect before implementing)": "#hash-table-operation=delete; #hash-table-apply",
+      "Independent expected result": "8 absent; 1 preserved; probing tombstone respected",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-33",
+      "Official operation": "Graph — Thêm đỉnh",
+      "Topic": "graph",
+      "Proposed actions": "Clear; add A,B,C",
+      "Controls (inspect before implementing)": "#graph-add-vertex",
+      "Independent expected result": "3 vertices, unique IDs; both graph kinds",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-34",
+      "Official operation": "Graph — Xóa đỉnh",
+      "Topic": "graph",
+      "Proposed actions": "Remove C after query tests",
+      "Controls (inspect before implementing)": "#graph-target; #graph-remove-vertex",
+      "Independent expected result": "2 vertices; incident edges removed",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-35",
+      "Official operation": "Graph — Thêm cạnh",
+      "Topic": "graph",
+      "Proposed actions": "Add A-B and A-C (directed and undirected)",
+      "Controls (inspect before implementing)": "#graph-source; #graph-target; #graph-add-edge",
+      "Independent expected result": "2 edges; matrix symmetry only undirected; unit weights",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-36",
+      "Official operation": "Graph — Xóa cạnh",
+      "Topic": "graph",
+      "Proposed actions": "Remove A-C after queries",
+      "Controls (inspect before implementing)": "#graph-remove-edge",
+      "Independent expected result": "A-C absent; A-B remains",
+      "Existing harness static scope": "Represented in grouped case; strengthen/record individual oracle",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-37",
+      "Official operation": "Graph — Kiểm tra kề",
+      "Topic": "graph",
+      "Proposed actions": "Before removal query A-C; query B-C (absent)",
+      "Controls (inspect before implementing)": "#graph-operation=has-edge; #graph-apply; #graph-step-slider",
+      "Independent expected result": "Present vs absent result; independent graph oracle",
+      "Existing harness static scope": "MISSING live action",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-38",
+      "Official operation": "Graph — Đỉnh kề và bậc",
+      "Topic": "graph",
+      "Proposed actions": "Query neighbors of A before removal",
+      "Controls (inspect before implementing)": "#graph-operation=neighbors; #graph-apply; #graph-step-slider",
+      "Independent expected result": "degree/outdegree 2: B,C; list/matrix agree",
+      "Existing harness static scope": "MISSING live action",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-39",
+      "Official operation": "Graph — BFS từ s",
+      "Topic": "graph",
+      "Proposed actions": "BFS from A on A-B,A-C",
+      "Controls (inspect before implementing)": "#graph-operation=bfs; #graph-apply; #graph-step-slider",
+      "Independent expected result": "A,B,C; distance 0,1,1 and parents -,A,A",
+      "Existing harness static scope": "MISSING live action",
+      "Live verdict": "NV"
+    },
+    {
+      "OP": "OP-40",
+      "Official operation": "Graph — DFS từ s",
+      "Topic": "graph",
+      "Proposed actions": "DFS from A on A-B,A-C",
+      "Controls (inspect before implementing)": "#graph-operation=dfs; #graph-apply; #graph-step-slider",
+      "Independent expected result": "A,B,C; discovery/finish intervals A[1,6], B[2,3], C[4,5]",
+      "Existing harness static scope": "MISSING live action",
+      "Live verdict": "NV"
+    }
+  ],
+  "referenceNarrationExceptions": [
+    {
+      "id": "array:7",
+      "reference": "Trả về dãy sáu phần tử.",
+      "historical": "Trả về dãy 6 phần tử."
+    },
+    {
+      "id": "static-array:2",
+      "reference": "Tạo bản sao năm ô.",
+      "historical": "Tạo bản sao 5 ô."
+    },
+    {
+      "id": "static-array:3",
+      "reference": "Đổi ô thứ ba từ 30 thành 99.",
+      "historical": "Đổi ô tại chỉ số 2 từ 30 thành 99."
+    },
+    {
+      "id": "dynamic-array:0",
+      "reference": "Thêm 30 vào vùng hai ô đang đầy.",
+      "historical": "Thêm 30 vào mảng động."
+    },
+    {
+      "id": "dynamic-array:1",
+      "reference": "Hai ô đều đã dùng; cần tăng sức chứa.",
+      "historical": "Mảng đã đầy; cần tăng sức chứa."
+    },
+    {
+      "id": "dynamic-array:2",
+      "reference": "Cấp phát vùng mới có bốn ô.",
+      "historical": "Cấp phát vùng mới có 4 ô."
+    },
+    {
+      "id": "dynamic-array:3",
+      "reference": "Sao chép 10 và 20 vào vùng mới.",
+      "historical": "Sao chép 2 giá trị vào vùng mới."
+    },
+    {
+      "id": "dynamic-array:6",
+      "reference": "Mảng dùng ba trong bốn ô.",
+      "historical": "Mảng dùng 3 trong 4 ô."
+    },
+    {
+      "id": "stack:4",
+      "reference": "Trả về ngăn xếp có bốn phần tử.",
+      "historical": "Trả về ngăn xếp có 4 phần tử."
+    },
+    {
+      "id": "queue:1",
+      "reference": "Hàng đợi có ba phần tử.",
+      "historical": "Hàng đợi có 3 phần tử."
+    }
+  ],
+  "pinPolicy": "Receipt and draft allowlist digests are independently verified in the separate owner review before pinning; no receipt file is added to QA. Final pinned manifest and full 8A byte allowlist must be hashed externally after pinning, not self-referentially. Seven non-manifest QA files are verified in CI.",
+  "qaExactNonManifestFiles": [
+    {
+      "path": ".github/workflows/r2-browser-qa.yml",
+      "mode": "100644",
+      "bytes": 5061,
+      "sha256": "26d1a26cd438d6c5bc3f8dce3f02adbf07c8928eb212b2ca92b07e42c56a567e",
+      "blob": "9bdfe8801d762f6bba8d9c63082a7f5d186018fc"
+    },
+    {
+      "path": "qa/r2/browser-qa.mjs",
+      "mode": "100644",
+      "bytes": 131474,
+      "sha256": "da98786b14e277ebb1f877d19131f7ef25fb05afb10c1fa158a434672a861b7f",
+      "blob": "198a9f12a25bd2a78f4bbdd42f0ab965ace34fac"
+    },
+    {
+      "path": "qa/r2/package-lock.json",
+      "mode": "100644",
+      "bytes": 673,
+      "sha256": "ed1ae0798f4ce73cb4694d671cc87edbdeee162c526efe0b366c6926a149b74e",
+      "blob": "1ee790a2a6c091a68b5de52940fa3b1d106f5f30"
+    },
+    {
+      "path": "qa/r2/package.json",
+      "mode": "100644",
+      "bytes": 139,
+      "sha256": "b5a903aa59d6176ef583452a3764b1027f71f5cd50360b5a0306d4dc903974fc",
+      "blob": "dc23227829f208cf91a18ec343e0b61ef55d337f"
+    },
+    {
+      "path": "qa/r2/zoom-extension/background.js",
+      "mode": "100644",
+      "bytes": 50,
+      "sha256": "7e9c368e21496d7a9c897bbb6887c70fd328348b82fd1365af538b0ec014da0f",
+      "blob": "adb768d8cb076af701e7c219fc48010ea50c4ee1"
+    },
+    {
+      "path": "qa/r2/zoom-extension/manifest.json",
+      "mode": "100644",
+      "bytes": 188,
+      "sha256": "f4865beda7142f526bc5b8c9d3dd96ee16aabd9c05786580ee8574f7e6e520c6",
+      "blob": "b6c95ef7a47e89f2f6c302e2a757af695a4c0014"
+    },
+    {
+      "path": "vercel.json",
+      "mode": "100644",
+      "bytes": 142,
+      "sha256": "85914390e836f17c2c95de8ad3f536c90e16c0f060d048ac8821579ba3c127c6",
+      "blob": "812c809fa400071e3500ab7feb961b66f4d6b9c1"
+    }
+  ],
+  "sourceDesignOracle": {
+    "source": "AlgoVision-R2-tuong-tac.html",
+    "sourceSHA256": "31589eb6799ebb798bb9b823d23c8892a2536f7aeac05ef53ba7a6f0b26d8a8c",
+    "sourceBytes": 3012735,
+    "provenance": "Full 29-line Library content UTF-8 + final LF exactly matches original source SHA256 and size. All 240 SVG frames parsed independently; PDF raw bytes not available. PDF uploaded subsequently; SHA-256 independently verified in this session.",
+    "projection": "SVG primitive rows sorted by JSON; source viewport x56..702 and y>326..<639; translate x-56/y-326; round geometry to 4 decimal places; text labels and fills/strokes; omit only status chip width for native font measurement; SHA256 first 128 bits for compact semantic projection; not full-page pixel parity.",
+    "frames": {
+      "array:0": "8ad4f93f1edf5ff14e51d50c202d5bf6",
+      "array:1": "8ad4f93f1edf5ff14e51d50c202d5bf6",
+      "array:2": "279be0202cd3bf7b7360bf2de77f2a81",
+      "array:3": "dc4a70263509f7e2876db82d9b2cd1c9",
+      "array:4": "b2e4566d8440a327a25bc62f8318163b",
+      "array:5": "da9462eb44ee2a088e4d0157f1e37d7d",
+      "array:6": "2feba950fbd8fe354bf7931375a4c7d8",
+      "array:7": "1d9980bd63b90217fb95858879eb9693",
+      "static-array:0": "8ad4f93f1edf5ff14e51d50c202d5bf6",
+      "static-array:1": "44509640b589299c1818897606924600",
+      "static-array:2": "5d79236dfcffc6ccc1344cc2abb4d8f0",
+      "static-array:3": "e14f7412d75a1367c3d9657800cf8fc3",
+      "static-array:4": "d259c6501e39873eaeb56b690455e186",
+      "dynamic-array:0": "98d7def5a26dee4ed55b635847b7adb5",
+      "dynamic-array:1": "4f36230d1937481ea10200d70ecbacc5",
+      "dynamic-array:2": "970816378a30ee81045650bac0313d3f",
+      "dynamic-array:3": "0360aca1f27381d10e69e391641bd1be",
+      "dynamic-array:4": "d05c079774c74b9dc946bf5a93703565",
+      "dynamic-array:5": "0cb4d661e8addc818c2d7c757b48ed14",
+      "dynamic-array:6": "3e0a18d59b6fd880eb746f02e7909488",
+      "matrix:0": "2fa702bb5eba100ed3f7c4978b024f67",
+      "matrix:1": "8f40befaacec7ab09248156d2ea57871",
+      "matrix:2": "fb36b220c21dc54361e8bcbc4907e831",
+      "matrix:3": "2fa702bb5eba100ed3f7c4978b024f67",
+      "matrix:4": "ab89d08bfc53a12723b17cdc0049883a",
+      "matrix:5": "93d6a42d15f5a00c781846bf103385f2",
+      "stack:0": "7acf0df49f37c32e888a56032ce45d43",
+      "stack:1": "7acf0df49f37c32e888a56032ce45d43",
+      "stack:2": "7acf0df49f37c32e888a56032ce45d43",
+      "stack:3": "59db7f45a02325ac15269d92dbe74fbe",
+      "stack:4": "59db7f45a02325ac15269d92dbe74fbe",
+      "queue:0": "432ef383a03d3ed7acce7a5a615641f0",
+      "queue:1": "432ef383a03d3ed7acce7a5a615641f0",
+      "queue:2": "c7fbddd76d2c159288ffc7de65ead7b8",
+      "queue:3": "04ca79f5801db2e15180acc5918b12ec",
+      "queue:4": "8baa5e1ba8edbb4d4fd56b489e54d862",
+      "linked-list:0": "29480ccf07d714ed27eb1bc8a00c161f",
+      "linked-list:1": "3490ebbd76e7f704e916bf900c705685",
+      "linked-list:2": "a81e1cfa76e91a1547847fbfb3ec8742",
+      "linked-list:3": "653dbd150389062d5a569f6689456602",
+      "linked-list:4": "0f1f5ed4ec3dc43c330c37fa09d2a0ad",
+      "linked-list:5": "0f1f5ed4ec3dc43c330c37fa09d2a0ad",
+      "bst:0": "49b833be453c493da3e93419f53b80a6",
+      "bst:1": "b10e43438c0f4b720f26f852d15b40a3",
+      "bst:2": "54af964d9e93d7ae36c39aac2eebd7af",
+      "bst:3": "c8f61e60aa5bb1f359c59f93555e3d09",
+      "hash-table:0": "94d080b3f440623c7a20fb494ac39fb1",
+      "hash-table:1": "a1b7e28e261f42cdac554efcbfdca736",
+      "hash-table:2": "1ed7564bc62114a13296375927ce8f07",
+      "hash-table:3": "618d696bb4bb6547c0b426f1b02b0359",
+      "hash-table:4": "f67c5bf556c76cd695ed2314753e79fc",
+      "graph:0": "eaca117c89d555ee77dea01d81c27adf",
+      "graph:1": "eaca117c89d555ee77dea01d81c27adf",
+      "graph:2": "fdb565a8a9d9c5b944bc6f62125a7b6c",
+      "graph:3": "53017f9616e44ea367fc7c5bb5902b8c",
+      "graph:4": "3ada55a4692cd04b3530b252543e7048",
+      "bubble-sort:0": "feea25f270545e3c3d273cda6d6b5597",
+      "bubble-sort:1": "236effc0889e00d8bb2d60d2b31dc054",
+      "bubble-sort:2": "f2232ac17f86c8a3f26a5473a519f8ed",
+      "bubble-sort:3": "afedbf60d8d1e1b3b8f2f4df37edc67d",
+      "bubble-sort:4": "ac0266bc251db7fc192da6e4b69af2c9",
+      "bubble-sort:5": "b95dd2863875cc8c3b83073af7e6458f",
+      "bubble-sort:6": "b1b18915667da98c7b8cad3bf5718694",
+      "bubble-sort:7": "2005c3a0a8702e6fc0db24607e722bec",
+      "bubble-sort:8": "4a50efcc92a21c979ebc6a2cc7a6e1d7",
+      "bubble-sort:9": "9163906a6603dbcbab16054362c78580",
+      "bubble-sort:10": "783aee881f2ad926cc43a3b310689e18",
+      "bubble-sort:11": "3130b4133b9b6e8266703332f585013b",
+      "bubble-sort:12": "7319d1bac7562ade0b2cced2de0564a2",
+      "bubble-sort:13": "0e6ae1a1b64d67ea04607f460bca4c4d",
+      "bubble-sort:14": "85bf4558dce0290c5c20ecc424de5c7f",
+      "bubble-sort:15": "1da7608114cf06f21c6b341090a15bc9",
+      "bubble-sort:16": "5324d0d7d988dbc9f367c4389e0bd5fc",
+      "bubble-sort:17": "72c06644d126c3646966683042235141",
+      "bubble-sort:18": "b9b07a53b478a015254354f2c7060973",
+      "bubble-sort:19": "fa6138ae6a27b2760fcff5400b13c598",
+      "bubble-sort:20": "eb61b289e1c288338baf9d60d2119fc6",
+      "bubble-sort:21": "ff690c965e33d4de1be19ffd09e35a96",
+      "bubble-sort:22": "841294271ab6e5b1ae3509952e4bfe3b",
+      "bubble-sort:23": "11b6a0b41ddd43604b545fb15b31e6e6",
+      "bubble-sort:24": "c24ed07ccbad49129c0ed715c089c342",
+      "bubble-sort:25": "63e798c22a56584119bd17736cd6a16c",
+      "bubble-sort:26": "49a0779fb148e734c138864394beb05f",
+      "bubble-sort:27": "fe83881ade8964c0ce0b73a799f69d66",
+      "bubble-sort:28": "1ac97b5134a47baf747141302f9efb83",
+      "bubble-sort:29": "606bc5314e3b309ef45693bf604787a7",
+      "bubble-sort:30": "2d2d3272f96b71e3773ea0ceb7c3d5f6",
+      "bubble-sort:31": "5ebc435aad309ca70b767f3cc465af6e",
+      "bubble-sort:32": "df03d51379fc785e72efe6a4a725ce2b",
+      "bubble-sort:33": "da872a3f2ce05b31e9059eb751b73217",
+      "bubble-sort:34": "37044c6b97a9dd1c144da13fd32e1e36",
+      "bubble-sort:35": "8b326ec7d14e56444f80583a9bd10c44",
+      "bubble-sort:36": "a5dc6e083a975c3c4aaa7d7841072a5b",
+      "bubble-sort:37": "4a5065c6741d0b2aaf246d3c97dd5268",
+      "bubble-sort:38": "2b93ea58f592eef8d505d583912acfa5",
+      "bubble-sort:39": "8680a90e27a7b1330614d5f8cc91de58",
+      "bubble-sort:40": "2dedf44d7fa1d9501dba06989b7ee2f2",
+      "bubble-sort:41": "c3e30d3c3d48d53cae328ea1016f2abc",
+      "bubble-sort:42": "ba2fd0f8c36448454ddb412c643153bf",
+      "bubble-sort:43": "ba2fd0f8c36448454ddb412c643153bf",
+      "selection-sort:0": "feea25f270545e3c3d273cda6d6b5597",
+      "selection-sort:1": "236effc0889e00d8bb2d60d2b31dc054",
+      "selection-sort:2": "c7de1909d2208ee270b5d01236f3038f",
+      "selection-sort:3": "5b1ed87113b02ddbc5f0dd97384d7bf9",
+      "selection-sort:4": "739930566592e24f1d9fa10999739bdd",
+      "selection-sort:5": "81e9917a3052b206c7591e6d5ca0d98f",
+      "selection-sort:6": "53d626255b0df56d34419d40c99e52e9",
+      "selection-sort:7": "216ad32bfe91137c524897620f618b6d",
+      "selection-sort:8": "b9b712a2115a271fe8c86f3db4e104e1",
+      "selection-sort:9": "ca13c2b8c1a8e5b253e9b9d10ed27c20",
+      "selection-sort:10": "3bc248863ccbe302de9facfe1b4e9789",
+      "selection-sort:11": "0ac7b258ce6543398b9a1f30ccf7f4c9",
+      "selection-sort:12": "5c95b275d80002c6ba78f9aa330bc66f",
+      "selection-sort:13": "3c839502842e09b53c218825681ae432",
+      "selection-sort:14": "57e37bbf883c7191b05782eded359643",
+      "selection-sort:15": "625646f4413cecd83907d6e586d79797",
+      "selection-sort:16": "2c80865cc56b4fb634ec994dc3aa113d",
+      "selection-sort:17": "f327d76578715886a4d1f1b247899e41",
+      "selection-sort:18": "6b3ddff5ed7de2b3304102a0b926c9a7",
+      "selection-sort:19": "f6452e6d23df2cea4df9fb8e8b18a286",
+      "selection-sort:20": "2cdc42145c2ab6ecaf6e0abf143764c2",
+      "selection-sort:21": "94c1da7cd0974568d16ff3a4d8168719",
+      "selection-sort:22": "8ca2d4a1ad7e1203415b3321ee7fea44",
+      "selection-sort:23": "e0204d33f7e5dae0a2f38a690c415618",
+      "selection-sort:24": "f71a59e96aeb525436a61cfaf94759ff",
+      "selection-sort:25": "3e8a114f5f7d57770d5bbf62189a07bc",
+      "selection-sort:26": "2392b18581d752ecadf32bf27616acaa",
+      "selection-sort:27": "6773601af930faf6b643216b5fc3b4b7",
+      "selection-sort:28": "9c47e3e61384688eab42c7eaff7c856b",
+      "selection-sort:29": "6436518daedebf74ca04d512c1cf2f51",
+      "selection-sort:30": "5452c1483e47a6a57fbb53828513f430",
+      "selection-sort:31": "2dd5d4ea3f8f43fc491668bf6fca9085",
+      "selection-sort:32": "cc53eff223f60f56f2019e62a8080b02",
+      "selection-sort:33": "a65afe6af51644656b1924038e8b62b4",
+      "selection-sort:34": "ec553593d5fc90c5cb1f3f6506b59c83",
+      "selection-sort:35": "7eea965be3b156164772a8768621feca",
+      "selection-sort:36": "80a66b9b8fb891dbd220be59f1652a75",
+      "selection-sort:37": "caf762528c4243902204bca1c5e4dc4f",
+      "selection-sort:38": "2d9dd9f8395954c512ff8ab4f0b25d52",
+      "selection-sort:39": "e4910966d2f3ee5250d86aa2262a4317",
+      "selection-sort:40": "afde17fd6aa238c19ecdecb1da0e33ea",
+      "selection-sort:41": "ce3d559fe8943c2ec6a49254803ffd62",
+      "selection-sort:42": "1a74c78291f0e981c210fd1025911a55",
+      "selection-sort:43": "8517c12e06a4cec5f1b9a3f83ec150a8",
+      "selection-sort:44": "a3ee65eeb873c11c4db0443035a8f3ed",
+      "selection-sort:45": "5d8a44487be4059d78fdff9f6354cdec",
+      "selection-sort:46": "33f32de05eae1edb3f05f7bac1de6d8d",
+      "selection-sort:47": "495818201e120fff1672ca752ba95b45",
+      "selection-sort:48": "c26712100e72fae6aa0a22166f7c1a4c",
+      "selection-sort:49": "33b0675209a3a85fca49c3a2d2e87412",
+      "selection-sort:50": "42824787141589f7dad31b898cb789e1",
+      "insertion-sort:0": "c7f319e10122f862197a422e42d6d31a",
+      "insertion-sort:1": "55c8c8dc37be2a47b844554a409f34da",
+      "insertion-sort:2": "bf89ab88853cd6be3814b07dfdc5d462",
+      "insertion-sort:3": "331e79c6c9d5b5f47350bfa2940d2f54",
+      "insertion-sort:4": "483d81f0ac5c2cfa609d6fb0b5111a33",
+      "insertion-sort:5": "156ff864a4e1982f84f73dccdd83731d",
+      "insertion-sort:6": "573906fd34617fb30457c324af5ec919",
+      "insertion-sort:7": "d45c5ed837285c3ab5d6a6c3819177d4",
+      "insertion-sort:8": "7cd25ccf78213f20f45bb554498ee320",
+      "insertion-sort:9": "89638fefa61c08bc1840b42dc6e3ae38",
+      "insertion-sort:10": "753fdb25afc30be65ceb3599bd78c72f",
+      "insertion-sort:11": "e537ab268996083fec46bf4fa53af4ac",
+      "insertion-sort:12": "533dc9574e4e89693519d06be839c9f2",
+      "insertion-sort:13": "1d2e9430ff018ed6fdf5365832942927",
+      "insertion-sort:14": "8333fdd7b05155c074d415d34d8ad54a",
+      "insertion-sort:15": "6f14d88ebe32468b01f773d24173da47",
+      "insertion-sort:16": "4adaa355b42eda74500cb44759740bdb",
+      "insertion-sort:17": "ec9385824ab6bd7e50ce7c52a985feaa",
+      "insertion-sort:18": "bdea5b8de37212dc77930b952a5a52ed",
+      "insertion-sort:19": "5da35990537fc514a22c37f54bfe3eea",
+      "insertion-sort:20": "d0d070934c5e373ce136e8d90ec21f59",
+      "insertion-sort:21": "a3aaa9c1d72a243efc37ae196e0519f8",
+      "insertion-sort:22": "4a2a74dff44bfe5a99673355e6d89b77",
+      "insertion-sort:23": "a5482fb6d11905bc1afcbf3e69ef341e",
+      "insertion-sort:24": "8cdd57d6bde4b855299ebf6104b72c5f",
+      "insertion-sort:25": "d958f328429a29181f8ad26e87212be2",
+      "insertion-sort:26": "8f995020a13099a44fb8bf8569417090",
+      "insertion-sort:27": "96d83f92303ce95e1246899fb76030f0",
+      "insertion-sort:28": "744bf6a506f8e75442b1fd73c2f071f1",
+      "insertion-sort:29": "3f629eeb9017d401d999a5c6781b9911",
+      "insertion-sort:30": "547734c02d14174396fd61380a50f118",
+      "insertion-sort:31": "4a74a3912764d39f659e5c4e69eba7a2",
+      "insertion-sort:32": "fb7058bcf1d56f384586fd39386b15cc",
+      "insertion-sort:33": "e705c56bbb8638bb5c7db4cb98f66beb",
+      "insertion-sort:34": "ec294fa4ee5343cf15a19b3706439ebf",
+      "insertion-sort:35": "11d3e9fe2050b1153744ab1ee539abc3",
+      "insertion-sort:36": "e678a3838b5198c2701a02abc9c30759",
+      "insertion-sort:37": "bb6f058ce5951a6e493340f2d60100d6",
+      "linear-search:0": "a01d01b0588f87e6e15d97e37eeb66bf",
+      "linear-search:1": "c61fc8853b9d3415d2b9639405ae1c67",
+      "linear-search:2": "3ca11de6f750b338a6fa876483571b93",
+      "linear-search:3": "ee07588cf214ace95373438f3835e9c2",
+      "binary-search:0": "72e8846cc13de5a5e2cbf89b7be6ca90",
+      "binary-search:1": "4c5976b46d8d3cce18c73a31f4aa71eb",
+      "binary-search:2": "34bc3b3b144fca83182f12d20c4c4c18",
+      "binary-search:3": "3e944dd88d1bef1af09a0d7c5a4b4814",
+      "bfs:0": "a8e2b70a82d3acf7910f410ac8c3123b",
+      "bfs:1": "2c6ba1cc76375f8a07bcce638f3becb0",
+      "bfs:2": "9db872abdfe25900997e6e93e4a55d38",
+      "bfs:3": "278809a365945cc6fc8df6e1a8736cd0",
+      "bfs:4": "ef8203912f49aab614b31c21a24ff7cf",
+      "bfs:5": "a63381a9194a94ab35126f2eb88e7772",
+      "bfs:6": "2a1c4710357542519a815db1e8f54528",
+      "bfs:7": "b68d3695f84d33c864f27c3295f0eba8",
+      "bfs:8": "cb9d367ecc300ac7b612af6fde0b4252",
+      "bfs:9": "a0723c2a4eeabfbeb3c246d2d93d5a8f",
+      "bfs:10": "8faeea314a4c576daf3e6eb9e76e03d6",
+      "bfs:11": "dafe903228263b072f60e9b1634fd72c",
+      "bfs:12": "8032a54075824e9109192e3383520103",
+      "bfs:13": "dc02296556311a2440c469cce2c3dc08",
+      "bfs:14": "efb2acba028aa5e4c20f6e8600c01e55",
+      "bfs:15": "c36f08326d0000324b54230d780dc208",
+      "bfs:16": "c54da46e9936762004222b291519c723",
+      "bfs:17": "3c63f62ab9fac8c99e86549789a5bd84",
+      "bfs:18": "41c53f7d47887c6cd05d6f9b40e1f02b",
+      "bfs:19": "ec66fd884ee02f1a669f1d5cb006ee39",
+      "dfs:0": "808cebdc80a2d82471419913bfadbf0d",
+      "dfs:1": "9aee6d8139e6cdbc5f7f8946b00e7fae",
+      "dfs:2": "eeeb194e7a18ad2745c94381b3c5cd2e",
+      "dfs:3": "eeeb194e7a18ad2745c94381b3c5cd2e",
+      "dfs:4": "629596146e928d4b943f10ac4e2ef1db",
+      "dfs:5": "4a97b17b22362e1d7394108b5d3f2afc",
+      "dfs:6": "b2267871f4cfb89ed3042dfd87d3fee5",
+      "dfs:7": "b2267871f4cfb89ed3042dfd87d3fee5",
+      "dfs:8": "b050061495a48e40aa7ba9efe6d30f24",
+      "dfs:9": "3be7c6ec3ae2ec9d7a99e068275468cb",
+      "dfs:10": "7da753f657aa13c3c9478ebf14c8e71e",
+      "dfs:11": "bceb6435f7008ffde4e89f2976ce1d44",
+      "dfs:12": "fead9e73147877e8275b6e69328f1aa9",
+      "dfs:13": "fead9e73147877e8275b6e69328f1aa9",
+      "dfs:14": "00b863ca5e18005fd7d7e539e166bfd1",
+      "dfs:15": "597baf179865e0c8c8f347adb5e14464",
+      "dfs:16": "2f2c793c52eefee6cd12e946562316fd",
+      "dfs:17": "2f2c793c52eefee6cd12e946562316fd",
+      "dfs:18": "7aac2e3051f8ccc2ceccecfb262ec172",
+      "dfs:19": "c673d5134afa4d8b00a708e4b349829e",
+      "dfs:20": "4d0742302d0150c234feb3cb55b1c393",
+      "dfs:21": "793879773bcf92f661a6d2585d421553",
+      "dfs:22": "a435a9f0e3b865127abee9dfeb9024ab"
+    },
+    "localComparison": {
+      "match": 240,
+      "mismatch": 0,
+      "mismatchedIDs": []
+    },
+    "status": "LOCAL_PROJECTION_PASS_BROWSER_NV",
+    "priorLocalComparison": {
+      "match": 219,
+      "mismatch": 21,
+      "mismatchedIDs": [
+        "array:2",
+        "array:3",
+        "array:4",
+        "array:5",
+        "array:7",
+        "static-array:4",
+        "dynamic-array:1",
+        "dynamic-array:6",
+        "matrix:5",
+        "stack:4",
+        "linked-list:0",
+        "linked-list:1",
+        "linked-list:2",
+        "linked-list:3",
+        "linked-list:4",
+        "linked-list:5",
+        "hash-table:0",
+        "hash-table:1",
+        "hash-table:2",
+        "hash-table:3",
+        "hash-table:4"
+      ]
+    }
+  },
+  "correctedFrameOracle": {
+    "sourceTree": "3f34d041fa8a4869dcaaa815b87377355fead29d",
+    "scope": "Exact regression for approved corrected renderer; prior historicalFrameOracle remains immutable; independent HTML projection remains mandatory.",
+    "changedIDs": [
+      "array:2",
+      "array:3",
+      "array:4",
+      "array:5",
+      "array:7",
+      "static-array:4",
+      "dynamic-array:1",
+      "dynamic-array:6",
+      "matrix:5",
+      "stack:4",
+      "linked-list:0",
+      "linked-list:1",
+      "linked-list:2",
+      "linked-list:3",
+      "linked-list:4",
+      "linked-list:5",
+      "hash-table:0",
+      "hash-table:1",
+      "hash-table:2",
+      "hash-table:3",
+      "hash-table:4"
+    ],
+    "frames": {
+      "array": [
+        {
+          "message": "Chèn 15 vào chỉ số 1.",
+          "hash": "c3020be91947b4429c8f6737d94d5e0704d9e0baf93b229eca83777c698f5183"
+        },
+        {
+          "message": "Sao chép dãy trước khi chèn.",
+          "hash": "c3020be91947b4429c8f6737d94d5e0704d9e0baf93b229eca83777c698f5183"
+        },
+        {
+          "message": "Dịch 50 từ chỉ số 4 sang 5.",
+          "hash": "8fefd0f31e7980d1173433084747c66740963182c29ac99593bf25b01f8bbb91"
+        },
+        {
+          "message": "Dịch 40 từ chỉ số 3 sang 4.",
+          "hash": "6e56a82853b65c032b20e48d8c7ad65a3437ec2e9d03e756c827f51c112d43ea"
+        },
+        {
+          "message": "Dịch 30 từ chỉ số 2 sang 3.",
+          "hash": "934b6d6eb216bcd2529d19ea267b6275939bc738003a0f530a8bcec7a9cb1b1c"
+        },
+        {
+          "message": "Dịch 20 từ chỉ số 1 sang 2.",
+          "hash": "6670ebae205c7f82707f379e6096544813f6084614e83229c19aeae53abdf6e8"
+        },
+        {
+          "message": "Ghi 15 vào vị trí vừa mở.",
+          "hash": "9a249182a21bce0ed4cdcab2bb099c8ed0b91fecfc07fb8c9c3c31d8e9f1c84e"
+        },
+        {
+          "message": "Trả về dãy 6 phần tử.",
+          "hash": "db6bd077266ace53991e2e512f4f925a307a760b72e0b93c0a4c2c9dc01e2a36"
+        }
+      ],
+      "static-array": [
+        {
+          "message": "Ghi 99 tại chỉ số 2.",
+          "hash": "c3020be91947b4429c8f6737d94d5e0704d9e0baf93b229eca83777c698f5183"
+        },
+        {
+          "message": "Chỉ số 2 nằm trong miền 0–4.",
+          "hash": "322b3b3a717743b98b526d8c6bdbc5c512d8f7c5d1a0e6889b2d6eef245775b6"
+        },
+        {
+          "message": "Tạo bản sao 5 ô.",
+          "hash": "f61576654fb6408d455b33f584c7bcaed3040a73606397015b80bf5917d09ad6"
+        },
+        {
+          "message": "Đổi ô tại chỉ số 2 từ 30 thành 99.",
+          "hash": "b345a064e2b712ff727498a7dae8bc4dec3445a4bdc5cc5f1060e2b89e6282f4"
+        },
+        {
+          "message": "Kích thước và sức chứa vẫn bằng 5.",
+          "hash": "2765e5aa5858e67d71779dc508ebac1285fa27ffa0cb839f77b763201d2c742b"
+        }
+      ],
+      "dynamic-array": [
+        {
+          "message": "Thêm 30 vào mảng động.",
+          "hash": "6ce275fa7795b2a24079a7244a134cc85d2bea243cc569d5e9ef03529e335059"
+        },
+        {
+          "message": "Mảng đã đầy; cần tăng sức chứa.",
+          "hash": "b7c78a43584ad4d8b4867516bdf83aa897215cd736a2a9e0ca038ccd08a328ea"
+        },
+        {
+          "message": "Cấp phát vùng mới có 4 ô.",
+          "hash": "505176e85f8eebc9bfac703ae375b488acb92647e24c63b710f19b6db675e201"
+        },
+        {
+          "message": "Sao chép 2 giá trị vào vùng mới.",
+          "hash": "0043d96e82ef79badbd4fd45991f718f3f88ccf269a23bbd68c5df8c8be63381"
+        },
+        {
+          "message": "Vùng mới trở thành vùng lưu trữ hiện tại.",
+          "hash": "8301335dfa283717be9f6d5b69ed0f61881a6373b743df5c6c037a03fb54bdbd"
+        },
+        {
+          "message": "Ghi 30 vào chỉ số 2.",
+          "hash": "5089e9dfc0af3dbaba3d39ba817e8e04a68be6dfe8ac61fa87f24e13f30266ea"
+        },
+        {
+          "message": "Mảng dùng 3 trong 4 ô.",
+          "hash": "1d146416e7f3bffdb450a746df90839cdef2c8595c44b2ea62842a16c8ff6e72"
+        }
+      ],
+      "matrix": [
+        {
+          "message": "Chuẩn bị cập nhật hàng 1, cột 2.",
+          "hash": "5227d96592bf2efbe998f7472d3650becd1bab93cd0fa53bed2e302662c7e2d7"
+        },
+        {
+          "message": "Hàng 1, cột 2 thuộc lưới 2 × 3.",
+          "hash": "7d634b3cbe61c7259f7b16aac9846348a09def93fe8127c6fb7aa2e670fe7c16"
+        },
+        {
+          "message": "Tính chỉ số tuyến tính: 1 × 3 + 2 = 5.",
+          "hash": "0ad8154d16ea875b0b028e905302e21731a21d780ddedbc9fa4c683e690a52c8"
+        },
+        {
+          "message": "Sao chép dữ liệu trước khi ghi.",
+          "hash": "5227d96592bf2efbe998f7472d3650becd1bab93cd0fa53bed2e302662c7e2d7"
+        },
+        {
+          "message": "Ghi 99 vào ô [1, 2].",
+          "hash": "f0d7c5319cd895bbc79224603e02f67198fff8a156149e6e5db3c8e535ea1eb2"
+        },
+        {
+          "message": "Trả về ma trận đã cập nhật.",
+          "hash": "3a5398c8afd138906d75e944c1996fcd7ba2309a84c07614d5cc0bf7ac04fcab"
+        }
+      ],
+      "stack": [
+        {
+          "message": "Thêm 40 vào đỉnh ngăn xếp.",
+          "hash": "162dd04a6978cb12aee3969d5fb3b84b7ff8749b7b518c6d9534fd91b0287967"
+        },
+        {
+          "message": "Các phần tử và giá trị 40 hợp lệ.",
+          "hash": "162dd04a6978cb12aee3969d5fb3b84b7ff8749b7b518c6d9534fd91b0287967"
+        },
+        {
+          "message": "Sao chép ngăn xếp hiện tại.",
+          "hash": "162dd04a6978cb12aee3969d5fb3b84b7ff8749b7b518c6d9534fd91b0287967"
+        },
+        {
+          "message": "40 trở thành đỉnh mới.",
+          "hash": "a2236cad9a81cdebef6a856ee456d516dc99293c35d8b781cc2a7441e31ad12c"
+        },
+        {
+          "message": "Trả về ngăn xếp có 4 phần tử.",
+          "hash": "a2236cad9a81cdebef6a856ee456d516dc99293c35d8b781cc2a7441e31ad12c"
+        }
+      ],
+      "queue": [
+        {
+          "message": "Lấy phần tử đầu khỏi hàng đợi.",
+          "hash": "ef1285e49d999d8d5c29fa79254bbe5468c541056c295aea449118a2ee239267"
+        },
+        {
+          "message": "Hàng đợi có 3 phần tử.",
+          "hash": "ef1285e49d999d8d5c29fa79254bbe5468c541056c295aea449118a2ee239267"
+        },
+        {
+          "message": "Ghi nhớ giá trị đầu hàng là 10.",
+          "hash": "d05a518c325cfb5f61e1db727cf6ad560295325bd72742741ec169bae0e60d87"
+        },
+        {
+          "message": "Hàng còn 20 và 30; Front chuyển đến 20.",
+          "hash": "54b95a3bf0d05d4e294f2906a8800c570731bd6050d52c2bc7ba41c0cd172e46"
+        },
+        {
+          "message": "Trả về hàng mới và phần tử đã lấy: 10.",
+          "hash": "e68321247f7733e20ca5adfdc4d0518135a2a9f465557512c4c2ab51aef6d3a1"
+        }
+      ],
+      "linked-list": [
+        {
+          "message": "Chèn 15 ở chỉ số 1.",
+          "hash": "6bc756051db098521ee3bca2aebe8fed4d4067e27638a4c0b0dc3c005f985057"
+        },
+        {
+          "message": "Chọn nút 10 làm prev.",
+          "hash": "2e7f484b68491c02da62d3604ca4aeab5d49e6133616ac72c690f58f94098465"
+        },
+        {
+          "message": "Tạo nút 15 bên ngoài chuỗi.",
+          "hash": "661c98af4de93468d587cd2c259c4987f604ce468aaf7f7be422d038bbd69919"
+        },
+        {
+          "message": "Nối next của 15 đến 20 trước.",
+          "hash": "7aa01cd5815647a7ddaed54ccee1ffc9406fab3ab326de596563763605e30ccf"
+        },
+        {
+          "message": "Nối 10 đến 15. Chuỗi chính đã liền mạch.",
+          "hash": "a112a2cc93298623e2749ff5470f92bacee7d79732418c387ac4373f70a05f25"
+        },
+        {
+          "message": "Cập nhật kích thước thành 4.",
+          "hash": "a112a2cc93298623e2749ff5470f92bacee7d79732418c387ac4373f70a05f25"
+        }
+      ],
+      "bst": [
+        {
+          "message": "Bắt đầu tìm 30 từ gốc.",
+          "hash": "9661ada65b12098baf745f3b4eb12cdbcbe0cb5cf0592bc04ed6b7ad040d2be5"
+        },
+        {
+          "message": "30 nhỏ hơn 40 nên đi sang con trái.",
+          "hash": "4381413add9a39f2d7f71b547acb806ddd79384fa9f771f05997f0312d49fbc0"
+        },
+        {
+          "message": "30 lớn hơn 20 nên đi sang con phải.",
+          "hash": "a05fe9d03803db362aca2485f25357269f9983c45b1360cd71e4b08359ccac2c"
+        },
+        {
+          "message": "Đã tìm thấy 30.",
+          "hash": "4b3070e6bf40fe7b7a21c8f8e0486a3ceed98e3300b04556d0d8fa21f2db6365"
+        }
+      ],
+      "hash-table": [
+        {
+          "message": "Bắt đầu chèn khóa 12.",
+          "hash": "9a7fe0e22f8f00ae72c9043f1aea157382af08f7653735d65f4d93772fcad5e9"
+        },
+        {
+          "message": "12 mod 5 = 2, xét ô 2.",
+          "hash": "3edf7d65b89d439ed964565cf062d7a251038dfbc70c9f33442fa43f2a6ef1ca"
+        },
+        {
+          "message": "So sánh 12 với 2: khác, xét phần tử tiếp theo.",
+          "hash": "5149d727c67ad7f22e59988d5f823f2f1f099e0e7b5cc6080377c64c4a8d64a7"
+        },
+        {
+          "message": "So sánh 12 với 7: khác, xét phần tử tiếp theo.",
+          "hash": "a2151907a6bff1863cf0acc60516b7605e61b9100b63e71cc112f40f920b6e43"
+        },
+        {
+          "message": "Không có khóa nào bằng 12. Thêm 12 vào cuối chain của ô 2.",
+          "hash": "6ef5c809c5a7004e9dac37b9dea07dcc4167e60702b200808339c799a306d6b8"
+        }
+      ],
+      "graph": [
+        {
+          "message": "Liệt kê đỉnh kề của A bằng danh sách kề.",
+          "hash": "2a127a1251ccd44e8ef880df605dddeb1c5b63f51cbce172ded0c790f6ccbefd"
+        },
+        {
+          "message": "Khởi tạo deg = 0, bắt đầu duyệt Adj[A].",
+          "hash": "2a127a1251ccd44e8ef880df605dddeb1c5b63f51cbce172ded0c790f6ccbefd"
+        },
+        {
+          "message": "Ghi nhận B: deg = 1.",
+          "hash": "7a856073d4fb33e2026db940ac48c12f8b24868702ba7c435ac82d888b3ab5bb"
+        },
+        {
+          "message": "Ghi nhận C: deg = 2.",
+          "hash": "7820121303269f2acfa7a76b7c338f6a4102f5d141f1971e239fe216d811704a"
+        },
+        {
+          "message": "Đỉnh kề của A: B, C; deg = 2 (đã đọc 2).",
+          "hash": "95bf85f81817aa03841486de4ab775077cc2a9d36ed42b389c4399bec7d37ad7"
+        }
+      ],
+      "bubble-sort": [
+        {
+          "message": "Mảng ban đầu. Sẵn sàng bắt đầu Bubble Sort.",
+          "hash": "f2600b410e54e1828b229baab788d9c92a9c355753a4bf1e33aa2fd05c111e72"
+        },
+        {
+          "message": "So sánh 48 và 24.",
+          "hash": "418a8bdc467deb471bd69d85fe8fa49547df0ff576b40af77c15d82f72e942ca"
+        },
+        {
+          "message": "Đổi chỗ 48 và 24 vì thứ tự chưa đúng.",
+          "hash": "b4052c0f1e572ca68ef48ca8a664b9cd0444ea5d7f74240b49f6306ded3a35d5"
+        },
+        {
+          "message": "So sánh 48 và 36.",
+          "hash": "8f3c872c894c236508d26113450f1d2c624fb608a848dcffac077ab67d895c87"
+        },
+        {
+          "message": "Đổi chỗ 48 và 36 vì thứ tự chưa đúng.",
+          "hash": "fbf170eb568e193c665532cda81d6d2bbdaff11fb1e00fca6e8283d49c93eb86"
+        },
+        {
+          "message": "So sánh 48 và 12.",
+          "hash": "b7300f919717ebd245c42ec0dcb670e6aaf2292e467e5b614701df6b602aa901"
+        },
+        {
+          "message": "Đổi chỗ 48 và 12 vì thứ tự chưa đúng.",
+          "hash": "2ed2e58de98f04765991f699b768317a16eb77a0eb5e889053222117df5e1dc5"
+        },
+        {
+          "message": "So sánh 48 và 60.",
+          "hash": "85521ba6c48b7793b0dfe244e515adec862b912bf6521cbcca806575e9ac86b2"
+        },
+        {
+          "message": "So sánh 60 và 42.",
+          "hash": "409d8fe4d31a270ff08f66706ea2f07e66077f74fa69fbaf1f11256ea174c78d"
+        },
+        {
+          "message": "Đổi chỗ 60 và 42 vì thứ tự chưa đúng.",
+          "hash": "92b0b38975d751a43d18da9bcd7c540f8c38cd7acf7905dbcc8b3cf0a5756795"
+        },
+        {
+          "message": "So sánh 60 và 30.",
+          "hash": "1e2e4f02a7e8df33f858228d68b63b2a393ca5f08f064db609be505dcf882b09"
+        },
+        {
+          "message": "Đổi chỗ 60 và 30 vì thứ tự chưa đúng.",
+          "hash": "b8b36b706e01633ee6e9a35113e3a6d6f00934de9eeb05111bfacbebeeabaea0"
+        },
+        {
+          "message": "So sánh 60 và 54.",
+          "hash": "ff8181ca913685ec1ecdcd795abd9806a5f351ef1102c86258d3c42bec3d5291"
+        },
+        {
+          "message": "Đổi chỗ 60 và 54 vì thứ tự chưa đúng.",
+          "hash": "09e6f813065ef2f7a69212fd7eff209138ba44414776b1eabfc680ecbf8a742a"
+        },
+        {
+          "message": "Kết thúc lượt 1. Phần tử lớn nhất của phần chưa sắp xếp đã về đúng vị trí.",
+          "hash": "7fea868d537dc5d40aa352b6da4be524b0a1f3de6c8c95c3f05bf4994b347003"
+        },
+        {
+          "message": "So sánh 24 và 36.",
+          "hash": "1ecacf06928c2b678d7b2c88b9362a79612571d222c4ff23876d3c6ae417b292"
+        },
+        {
+          "message": "So sánh 36 và 12.",
+          "hash": "da0af38b293ab80bcfed8bc6bf024ad5859b322498d028ce8898995918a4dd7a"
+        },
+        {
+          "message": "Đổi chỗ 36 và 12 vì thứ tự chưa đúng.",
+          "hash": "5cdbcbc1515bc952ea94e2937eb28be570f1ea2c235fa305017bb3cbbf857b46"
+        },
+        {
+          "message": "So sánh 36 và 48.",
+          "hash": "f786fcc3c5a3a14cfebc545e86981616d1c4b6a697593d86b52b6094f752f886"
+        },
+        {
+          "message": "So sánh 48 và 42.",
+          "hash": "e2bf474465728321ac129db4d362205cdbfa54084028cfb0fb8c303ea7eafcc0"
+        },
+        {
+          "message": "Đổi chỗ 48 và 42 vì thứ tự chưa đúng.",
+          "hash": "2a130c88aa129995c3a10764f798cc9a00322ed8ef7f063f9da4183c94564e05"
+        },
+        {
+          "message": "So sánh 48 và 30.",
+          "hash": "226f8fc786668f31c3f22bc32c2c27bc6520611398cf35164e9ab63c35e52ce9"
+        },
+        {
+          "message": "Đổi chỗ 48 và 30 vì thứ tự chưa đúng.",
+          "hash": "0003ab897b6015462049e2294490d268b5239f0ab1fd47d1d0e57d2a787c8777"
+        },
+        {
+          "message": "So sánh 48 và 54.",
+          "hash": "09702519dfe8ac132e942a38b7d2744a13a89e72c14d36bef57330e7172505f3"
+        },
+        {
+          "message": "Kết thúc lượt 2. Phần tử lớn nhất của phần chưa sắp xếp đã về đúng vị trí.",
+          "hash": "4d9f18b252ce0d815672379466a1a1bb5b3619c6df74bb5922b2730f4392f0ef"
+        },
+        {
+          "message": "So sánh 24 và 12.",
+          "hash": "4143ca8d5e684e5e0ac5507b600d5991b08fee0b93b884c2c83483346ba0b23e"
+        },
+        {
+          "message": "Đổi chỗ 24 và 12 vì thứ tự chưa đúng.",
+          "hash": "bc926049f0e287a7125ffa9f660ca8a6ac891baa79f84ed62aeb91a378e2de52"
+        },
+        {
+          "message": "So sánh 24 và 36.",
+          "hash": "fe7ac8f10a8c7aa10073fb797bc7faf5498eba472850edd13e2535a034f546f2"
+        },
+        {
+          "message": "So sánh 36 và 42.",
+          "hash": "cd3c244a04de51d82791b9d3dec4ac76b157c6af52b9a0412d057b97a792fbdc"
+        },
+        {
+          "message": "So sánh 42 và 30.",
+          "hash": "4a05c7882cfc1f88d55a11f2951b7078b290fa927055d05cc551e0781daf5ba4"
+        },
+        {
+          "message": "Đổi chỗ 42 và 30 vì thứ tự chưa đúng.",
+          "hash": "3ab27eaa17c9d39fe23d398530b468ff538d697b4b24df967ec3abc2924d1ade"
+        },
+        {
+          "message": "So sánh 42 và 48.",
+          "hash": "7d092313a912600259b85277208ff16113146978f30b848dc12352e2e54c3986"
+        },
+        {
+          "message": "Kết thúc lượt 3. Phần tử lớn nhất của phần chưa sắp xếp đã về đúng vị trí.",
+          "hash": "9409c290c68a5a7b6f3365bb9c6caa32ce0c1a1ed7f1d50c2005690fededc700"
+        },
+        {
+          "message": "So sánh 12 và 24.",
+          "hash": "cb04dfad9ac16c75762124e377f892b2195a8597ed0ee704a9ddf69dbd6876f3"
+        },
+        {
+          "message": "So sánh 24 và 36.",
+          "hash": "16b9cf316aa17b6a56cb4f95de91d03b98386fc447217c4ea6f823b6d9f1564e"
+        },
+        {
+          "message": "So sánh 36 và 30.",
+          "hash": "2cb2e3031ceb054f6d204371de99d1898ba7b547157fc28f1ad551a09c36ae40"
+        },
+        {
+          "message": "Đổi chỗ 36 và 30 vì thứ tự chưa đúng.",
+          "hash": "6a76b0be2c7b43a791826a07404b99e0c93b5c4eca07a5ef975b175dd4279e7a"
+        },
+        {
+          "message": "So sánh 36 và 42.",
+          "hash": "ecfbff56b46606c1595b0ac734a50a8466c75d62c4b069c51297d64beaf60375"
+        },
+        {
+          "message": "Kết thúc lượt 4. Phần tử lớn nhất của phần chưa sắp xếp đã về đúng vị trí.",
+          "hash": "a2f60e4cf79bcdc358382424abbbe216a6c1b35ce19cd337b0f9165608c5a9d2"
+        },
+        {
+          "message": "So sánh 12 và 24.",
+          "hash": "430dd26a44339488e1479d70420b14c7d8f20b88ccc37e8a8873acb268878fdd"
+        },
+        {
+          "message": "So sánh 24 và 30.",
+          "hash": "47c5a28b5b0a5f70ba2fd85c43673c4329fa437133f7e2de09252ebfe3cff6d5"
+        },
+        {
+          "message": "So sánh 30 và 36.",
+          "hash": "b137f333ff5c561948ec28a85b3feb1e03e3160c286a0336ec50a26c07b5ab26"
+        },
+        {
+          "message": "Kết thúc lượt 5. Không có lần đổi chỗ nào nên mảng đã có thứ tự, dừng sớm.",
+          "hash": "72ef30330f38236f1dee72392daddebe65cff5b63bf7ef486a1f25b28abc8600"
+        },
+        {
+          "message": "Hoàn thành! Mảng đã được sắp xếp theo thứ tự tăng dần.",
+          "hash": "72ef30330f38236f1dee72392daddebe65cff5b63bf7ef486a1f25b28abc8600"
+        }
+      ],
+      "selection-sort": [
+        {
+          "message": "Mảng ban đầu. Sẵn sàng bắt đầu Selection Sort.",
+          "hash": "f2600b410e54e1828b229baab788d9c92a9c355753a4bf1e33aa2fd05c111e72"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 48 (vị trí 1) với 24 (vị trí 2).",
+          "hash": "418a8bdc467deb471bd69d85fe8fa49547df0ff576b40af77c15d82f72e942ca"
+        },
+        {
+          "message": "Tìm thấy 24 (vị trí 2) nhỏ hơn 48: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 1 và vị trí nhỏ nhất mới 2.",
+          "hash": "5b4ce80aebae8ee32d8ce89fd4f8e6e2dc5696dc5f4cb35fa3891eeecdba4a24"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 36 (vị trí 3).",
+          "hash": "af307f062d969ebe92ecff854d6f98d8425f0ec726142566ac61454db3d6d549"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 12 (vị trí 4).",
+          "hash": "35ebf344bf7e08c8013efb2d17b51d5a4aa9bba983ca60b6446af382627c5c3e"
+        },
+        {
+          "message": "Tìm thấy 12 (vị trí 4) nhỏ hơn 24: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 1 và vị trí nhỏ nhất mới 4.",
+          "hash": "9fe3feb7bd86e4f7a91a73efe02955bd864ebc21ba399b56f7583aa22e13f29c"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 12 (vị trí 4) với 60 (vị trí 5).",
+          "hash": "8bd0d08a84d38466ee392b7cb5ada418dda951e9c4c1fd38ea2e3b31aae0ab43"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 12 (vị trí 4) với 42 (vị trí 6).",
+          "hash": "57f8359b9dd846e72e025dcf304bb91bbb909a56624475b531201d7200009f25"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 12 (vị trí 4) với 30 (vị trí 7).",
+          "hash": "ee5ed94958461acaf58c10e8dfdf409b7b2e79f6c82171fc8d6c3eab80f3ec97"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 12 (vị trí 4) với 54 (vị trí 8).",
+          "hash": "f7297cd3647f62bf5f9b776ef0e471c6342b1e3a459296f5ccff9846194e1362"
+        },
+        {
+          "message": "Đưa giá trị nhỏ nhất 12 về vị trí 1.",
+          "hash": "0245425929dd683895f590642194571c66ef3c4603ad14ea96c6207f62c68fe0"
+        },
+        {
+          "message": "Vị trí 1 đã được xác định đúng.",
+          "hash": "9f088fc225490f10e3150d74e1b85d7ed47f67b8829821823818d1576316ff9c"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 36 (vị trí 3).",
+          "hash": "2c176d4e922748faad28288dd56610500e342028404fd0643dc58c0cf8880ce7"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 48 (vị trí 4).",
+          "hash": "68171bbd8f14e5625d12a25f21e385d73c6065d9c1e340165f9562c88caa558d"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 60 (vị trí 5).",
+          "hash": "d68a702ab2938acd79dbebf1346b2d8eaea449a187233b502904b6e18e0fd4f4"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 42 (vị trí 6).",
+          "hash": "68683102438a50086c076f984df1f4f568756bed152329d2920db7188c6f347b"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 30 (vị trí 7).",
+          "hash": "040312521e388cfc6b746fcbacf93b7226947dd7841adaab871eb45c9800d4a0"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 54 (vị trí 8).",
+          "hash": "5f60690b9177e216da9ffce7c0420913413505216df084c4f6cfd2c9a694bce2"
+        },
+        {
+          "message": "Vị trí 2 đã được xác định đúng.",
+          "hash": "6aae2543fa68ac53310781b2f5406b720c5e53b3624abd820f48dfb4d79dc120"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 3) với 48 (vị trí 4).",
+          "hash": "460226d332e95db9c58d4103ce5739a5c707e7503f3ebeb59dc308942ebf7afc"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 3) với 60 (vị trí 5).",
+          "hash": "39c1d545b04ebe308053517f14429fd4b31915ade04ec194da66fef0c5073aa9"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 3) với 42 (vị trí 6).",
+          "hash": "6a79546522bc3622c000a2cece12774083d4245fa6fe786ef30846bba4e93e9c"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 3) với 30 (vị trí 7).",
+          "hash": "ed5cbd4eec51d4a87d0726ce17c3a4be3068d9fc2ff58c1d8d645b74769d8213"
+        },
+        {
+          "message": "Tìm thấy 30 (vị trí 7) nhỏ hơn 36: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 3 và vị trí nhỏ nhất mới 7.",
+          "hash": "5484666053be147ea4a65e73891bc9bad3ee61e0db31028ad9719adcafdbd336"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 30 (vị trí 7) với 54 (vị trí 8).",
+          "hash": "19f690370fa68ac0c5ffb13d449a453deebae114030597c931b2ac9b7a7ca691"
+        },
+        {
+          "message": "Đưa giá trị nhỏ nhất 30 về vị trí 3.",
+          "hash": "638eb96e1a8ca8d7c8051cee454d97514771b1be673a90b93a61cfcea605be0f"
+        },
+        {
+          "message": "Vị trí 3 đã được xác định đúng.",
+          "hash": "2332889cf9e91660d0e1e9df0b4f40bb59398c62835c0ec4c9e1688a3c3156a4"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 48 (vị trí 4) với 60 (vị trí 5).",
+          "hash": "a3f1dddc98229fdde6575d6b7a82ac78309669898d60a4385d0c0476381ed99e"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 48 (vị trí 4) với 42 (vị trí 6).",
+          "hash": "f2411d9b83a4a2462d8f2ab8d3ccdbf991c9c1d2a6ba45ab69a1dcd26b8066ea"
+        },
+        {
+          "message": "Tìm thấy 42 (vị trí 6) nhỏ hơn 48: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 4 và vị trí nhỏ nhất mới 6.",
+          "hash": "e85e3294930174802e3e1852755e3141cfca344a90aa849063e32fc6246a9234"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 42 (vị trí 6) với 36 (vị trí 7).",
+          "hash": "fbd9f6ca60539e1b58ed490faa7adc3e4228da05cd63148a7d9c6af11229d257"
+        },
+        {
+          "message": "Tìm thấy 36 (vị trí 7) nhỏ hơn 42: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 4 và vị trí nhỏ nhất mới 7.",
+          "hash": "b9a23af639454839546d5fcdfbccb8b020382db95b8b8afc348e1a4b00a64d40"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 7) với 54 (vị trí 8).",
+          "hash": "f9c66c1d83d18010bc6f264709605ce2ddceb7a0f7051aa1878ee01abc4fcc62"
+        },
+        {
+          "message": "Đưa giá trị nhỏ nhất 36 về vị trí 4.",
+          "hash": "40d37fc34f195cb72f64e60a5ded87db551169857e03043cb4c2a5030d82215f"
+        },
+        {
+          "message": "Vị trí 4 đã được xác định đúng.",
+          "hash": "c41e9621836dc4e1ccb9192a5f1461fba37db424e397cbda8f56a2b790e25cf6"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 60 (vị trí 5) với 42 (vị trí 6).",
+          "hash": "c1f530642d875f1650cacb65992f704594302fef5241d5bed219b4dc739339ef"
+        },
+        {
+          "message": "Tìm thấy 42 (vị trí 6) nhỏ hơn 60: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 5 và vị trí nhỏ nhất mới 6.",
+          "hash": "969f5162644f72899f88e1d12e6c7814874577b94d920319750867d97b8c27b7"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 42 (vị trí 6) với 48 (vị trí 7).",
+          "hash": "993c500766b109a94c0b1cb86bc4ad4dbc5d7cfadf5f160f7d5105c65baea0bf"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 42 (vị trí 6) với 54 (vị trí 8).",
+          "hash": "4df3e61977e5c1364442639bb607437d9564aa6a854cad93078c091563faa5ce"
+        },
+        {
+          "message": "Đưa giá trị nhỏ nhất 42 về vị trí 5.",
+          "hash": "546b94ed9f2a974965a69b3cffccb86c61612e3daff810ccaad454fa2fd24363"
+        },
+        {
+          "message": "Vị trí 5 đã được xác định đúng.",
+          "hash": "7c7e5747a29faa3950a5e4947e96dcb7e6156c9aff4c5c06eb1842be403873de"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 60 (vị trí 6) với 48 (vị trí 7).",
+          "hash": "b8444cba2aee1f6c33d45fc9e073ebe876a45c9d76a1c9278d23a335d8a103df"
+        },
+        {
+          "message": "Tìm thấy 48 (vị trí 7) nhỏ hơn 60: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 6 và vị trí nhỏ nhất mới 7.",
+          "hash": "1ded7fb18f88660050c087e7fea1129041e6bf811af6c4d3c0e0a01d38c81849"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 48 (vị trí 7) với 54 (vị trí 8).",
+          "hash": "3b87462f0f7fa5ad66320e0c727773bb6b9608f131230c2a03325fc8867635e0"
+        },
+        {
+          "message": "Đưa giá trị nhỏ nhất 48 về vị trí 6.",
+          "hash": "b9696c86b03e524faddff6726c621e5ee13108e4d53bc89d97e9f158051d76a5"
+        },
+        {
+          "message": "Vị trí 6 đã được xác định đúng.",
+          "hash": "c1e74a2561f80e6fb7fd395c13bebc40723fbf29b2fc457b2fee1747d7ab8f9d"
+        },
+        {
+          "message": "So sánh giá trị nhỏ nhất hiện tại 60 (vị trí 7) với 54 (vị trí 8).",
+          "hash": "9b08c8742afb917cf356f7462905cb4dff7e948980085334785b45d3293db8a2"
+        },
+        {
+          "message": "Tìm thấy 54 (vị trí 8) nhỏ hơn 60: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 7 và vị trí nhỏ nhất mới 8.",
+          "hash": "e54ca19d6f140aaddd6b584b45cd4abbaa5bd9e63feaf3cffff0c3d7c734ea19"
+        },
+        {
+          "message": "Đưa giá trị nhỏ nhất 54 về vị trí 7.",
+          "hash": "e056591de132f95f7232f6657c1591ac98c96704304fbe51e7fb740d9755ab31"
+        },
+        {
+          "message": "Vị trí 7 đã được xác định đúng.",
+          "hash": "ecab2e001d1b8ee0a23e8174a8b48a4c5f1648dc59053c6551eab146b8d9963c"
+        },
+        {
+          "message": "Hoàn thành! Mảng đã được sắp xếp theo thứ tự tăng dần.",
+          "hash": "7f4be4d3842c8d8b811bc3735ed5aff6b8d27a4a7f6acdab0e7b4c463afdd3b5"
+        }
+      ],
+      "insertion-sort": [
+        {
+          "message": "Bắt đầu Insertion Sort. Phần tử đầu tiên được xem là đoạn đã sắp xếp.",
+          "hash": "8768386d296b85711c170782032923aef28ee201f950711513d96680d6877367"
+        },
+        {
+          "message": "So sánh 48 với giá trị cần chèn 24.",
+          "hash": "9010db78a1f4e89b8c76f24b8f0fd0ef0dc2e83aa64a32119a177e7819c65d67"
+        },
+        {
+          "message": "Dời 48 sang phải để tạo chỗ chèn 24.",
+          "hash": "2f171e9ca755b25f2ccd979401e25e1c8d9b2b1f5ca7633beb49f6af4ccc8f2f"
+        },
+        {
+          "message": "Chèn 24 vào vị trí 1. Đoạn đầu tiên đã có thứ tự.",
+          "hash": "f0aaef362389b1679e64e5f8b8f806f12ef3a58c18bdec48996e18820a0fe4c2"
+        },
+        {
+          "message": "So sánh 48 với giá trị cần chèn 36.",
+          "hash": "6f8624d49948b5dba77b78de95030bbe7de1015facd0f4eec67fadf71d17b088"
+        },
+        {
+          "message": "Dời 48 sang phải để tạo chỗ chèn 36.",
+          "hash": "c5acc98d8d6b30b1b07db39c88e8cae7c1c5e86e6bb844433f73561dfc07e229"
+        },
+        {
+          "message": "So sánh 24 với giá trị cần chèn 36.",
+          "hash": "17284eeb50f1bda1fee5100d08ec983af1014a58931918c791ba8a864791e191"
+        },
+        {
+          "message": "Chèn 36 vào vị trí 2. Đoạn đầu tiên đã có thứ tự.",
+          "hash": "cd8b50bef3dbcc674d481a14d6185a38717931f6faed41bd51d6b284f44a3d16"
+        },
+        {
+          "message": "So sánh 48 với giá trị cần chèn 12.",
+          "hash": "474a7ec85deee2e30d287c7478012e671dfd5e680aeffeb67dc8deb9d78a7fde"
+        },
+        {
+          "message": "Dời 48 sang phải để tạo chỗ chèn 12.",
+          "hash": "209cb08d71dbb38885535d5622885714cefc4fa6d4f18ef86903cd6fa01baa59"
+        },
+        {
+          "message": "So sánh 36 với giá trị cần chèn 12.",
+          "hash": "32c034c78d32cfad2cfc8291c3e3ed8ee8a15f9d40e6c1d9aba9435d385e2451"
+        },
+        {
+          "message": "Dời 36 sang phải để tạo chỗ chèn 12.",
+          "hash": "5c733fb276f73763b6e3ad932534ff014439b55189a1671d5fa36afc061a7b88"
+        },
+        {
+          "message": "So sánh 24 với giá trị cần chèn 12.",
+          "hash": "b10ed991631c8fc2401be17fb810e9c35dddc911965bff17ac839ef5d46aafa2"
+        },
+        {
+          "message": "Dời 24 sang phải để tạo chỗ chèn 12.",
+          "hash": "9099ab783ddb182b34e94b9325e9fcc34aefe426f7da5f03441983db8129124b"
+        },
+        {
+          "message": "Chèn 12 vào vị trí 1. Đoạn đầu tiên đã có thứ tự.",
+          "hash": "257fae632edafaa03687c7cfe3fb0ff32297a13633eed79aa7b2a64a4e2be792"
+        },
+        {
+          "message": "So sánh 48 với giá trị cần chèn 60.",
+          "hash": "73bd8045a830b007fb4fb5f7bc8ac5f921dab973bafbe4623cc572bed6651f1f"
+        },
+        {
+          "message": "Chèn 60 vào vị trí 5. Đoạn đầu tiên đã có thứ tự.",
+          "hash": "160ca05fae39423924b026b5170a4486c9dacd477bcf5826eaddd4de433c9a6a"
+        },
+        {
+          "message": "So sánh 60 với giá trị cần chèn 42.",
+          "hash": "ece309a99baa32084f521a5008ac0b3b056786fe82c67f5b7af9d24a9badec26"
+        },
+        {
+          "message": "Dời 60 sang phải để tạo chỗ chèn 42.",
+          "hash": "28c33932a48a81e57240a6b1bb5395c3efeb3e7ca482d8d378202c04658021ba"
+        },
+        {
+          "message": "So sánh 48 với giá trị cần chèn 42.",
+          "hash": "06ab44f63d044b98d92eb8b63f8fbb02fcbc485a76ca4d6df074a4285409f2c2"
+        },
+        {
+          "message": "Dời 48 sang phải để tạo chỗ chèn 42.",
+          "hash": "07b53bf93821305516b1ec74c745d8daadcbe7f2876172f46e24d29432283a34"
+        },
+        {
+          "message": "So sánh 36 với giá trị cần chèn 42.",
+          "hash": "4c646c9c2707ac4d7629e55dbb514aabdea89e349b4376eee510851789c471a0"
+        },
+        {
+          "message": "Chèn 42 vào vị trí 4. Đoạn đầu tiên đã có thứ tự.",
+          "hash": "f03b6ce549c20aa968ea385dc47bad7f6bfb98dd285ef388faad751a3cd3e17e"
+        },
+        {
+          "message": "So sánh 60 với giá trị cần chèn 30.",
+          "hash": "2ab116912b3abf74b543338311ebdee9b5c8dd729473a049dfc6b88fa7d606e0"
+        },
+        {
+          "message": "Dời 60 sang phải để tạo chỗ chèn 30.",
+          "hash": "dc39ca30bc9381398884f4491ef8a7df3b851dcbaeb1fd2bd75fa1433ce5ec4f"
+        },
+        {
+          "message": "So sánh 48 với giá trị cần chèn 30.",
+          "hash": "9a0987d219f6bf450dea3a2bcfa1530683b8b1f863809c76e3945a74ca12817c"
+        },
+        {
+          "message": "Dời 48 sang phải để tạo chỗ chèn 30.",
+          "hash": "cd72e4ecaef78414db3df0d4eaaa11c7c875f070e56cbbf40e8974db0817f673"
+        },
+        {
+          "message": "So sánh 42 với giá trị cần chèn 30.",
+          "hash": "53aff8b3c91e7a448ae58b5c5cce0b9d62bb86001d41eaab255f0249d07992f2"
+        },
+        {
+          "message": "Dời 42 sang phải để tạo chỗ chèn 30.",
+          "hash": "c7f8b35c70128859941e5f616b34e853ebe44d8f5e5d117955e29f2c63a61b91"
+        },
+        {
+          "message": "So sánh 36 với giá trị cần chèn 30.",
+          "hash": "b9b02557fa165d67a843883b37d676b9382a84da0285634a1c99f918647100d0"
+        },
+        {
+          "message": "Dời 36 sang phải để tạo chỗ chèn 30.",
+          "hash": "8ee1c411a303e31091c9adab2074f7e35d372bf4f33c895af4ffca631b82b083"
+        },
+        {
+          "message": "So sánh 24 với giá trị cần chèn 30.",
+          "hash": "2664066177d5142b34b92cc47ca2578f7eb886bb1bdb5f15e5a3762fb9be47f2"
+        },
+        {
+          "message": "Chèn 30 vào vị trí 3. Đoạn đầu tiên đã có thứ tự.",
+          "hash": "10c4eb7bca68e62e9ae6b42a29705b006784b93357587c306168492ecb480032"
+        },
+        {
+          "message": "So sánh 60 với giá trị cần chèn 54.",
+          "hash": "457a022815848a3e8bedf896a7174ef99702003c8102f805462983d26e4e2df8"
+        },
+        {
+          "message": "Dời 60 sang phải để tạo chỗ chèn 54.",
+          "hash": "ea159386a858587518db723055bc667aebf1ecc55cc7118006aa07f8829094f9"
+        },
+        {
+          "message": "So sánh 48 với giá trị cần chèn 54.",
+          "hash": "93834ffc71f1b19c09b3099c961bbd2dce02961c865c49798e2ff0280b695052"
+        },
+        {
+          "message": "Chèn 54 vào vị trí 7. Đoạn đầu tiên đã có thứ tự.",
+          "hash": "7ad5fd512525a69dc7f1dbeeb3caa1cbe130f169d458c5492d8edca357472f8e"
+        },
+        {
+          "message": "Hoàn thành! Mảng đã được sắp xếp theo thứ tự tăng dần.",
+          "hash": "5063313adb1ac46739b5de756abc8626214d5df6552c3aa9c21ecdd4cb524805"
+        }
+      ],
+      "linear-search": [
+        {
+          "message": "Bắt đầu tìm 36.",
+          "hash": "e440397a652374c94310552381a05774f38e8ede82d18bb69f519b236781f687"
+        },
+        {
+          "message": "48 khác 36. Chuyển sang phần tử tiếp theo.",
+          "hash": "954991f495cbf566b3d8471d15012e8c813d11fb215e70c3fe3a8142b3fb8bb8"
+        },
+        {
+          "message": "24 khác 36. Chuyển sang phần tử tiếp theo.",
+          "hash": "1a68ee7698427b6bf35b0ffb2132025eff1d2f330a9fdeb082ba9d93049e22f4"
+        },
+        {
+          "message": "Đã tìm thấy 36 tại vị trí 3.",
+          "hash": "39c2f88cfcd77dd798054ea0b679bfdc1fff331eeecd4b6889ffd82b20cc0db2"
+        }
+      ],
+      "binary-search": [
+        {
+          "message": "Bắt đầu tìm 54.",
+          "hash": "958594e15de6d14536d0f6a02da9f5b6db315e3c4646e01bb0d6f8756d84ba76"
+        },
+        {
+          "message": "36 nhỏ hơn 54. Tiếp tục tìm ở nửa bên phải.",
+          "hash": "b298d472cd8cda4d3889696f8d3c148c7a38c5314917d7ae4d97695d081a1e51"
+        },
+        {
+          "message": "48 nhỏ hơn 54. Tiếp tục tìm ở nửa bên phải.",
+          "hash": "96e6f2d5feb7271101f71f18247a6a6989e09fc282d784bbefaf3f4183224537"
+        },
+        {
+          "message": "Đã tìm thấy 54 tại vị trí 7.",
+          "hash": "dce788a7d1507db4a8913f16c9ac1b85545aa081734d37dbdaf85a129a7a8315"
+        }
+      ],
+      "bfs": [
+        {
+          "message": "BFS từ A bằng danh sách kề.",
+          "hash": "510311aa00cc6b0a9c3d97863152954c4b45e6ae058b5b93b01d77c71179da0a"
+        },
+        {
+          "message": "Đánh dấu A, dist[A] = 0, đưa A vào hàng đợi.",
+          "hash": "3af03fc82c60ac88389744a1ef269f301eccfababd65b2169f94cd7b003aef56"
+        },
+        {
+          "message": "Q không rỗng: lấy A khỏi đầu hàng đợi (dist = 0). Hàng đợi còn: (rỗng).",
+          "hash": "a7657dbedb28e4a035ed8d0cae0fb5907d35e387bb540ce1e7e4dc2922ea99c2"
+        },
+        {
+          "message": "B chưa được đánh dấu.",
+          "hash": "0e2cdab035ea4a2d4ecd89b94d65ed0b473cbc8b48b09aafcc2fade47e2b2cca"
+        },
+        {
+          "message": "Đánh dấu B: dist[B] = 1, parent[B] = A; đưa B vào cuối hàng đợi.",
+          "hash": "4b576e9163045032f0ea2c0257164f366fcd4dddaae2f89289f162270f1c5819"
+        },
+        {
+          "message": "C chưa được đánh dấu.",
+          "hash": "fd3f70b168a0456b4c11bafd4109674832d50b851eff2a81f249893c5f54e025"
+        },
+        {
+          "message": "Đánh dấu C: dist[C] = 1, parent[C] = A; đưa C vào cuối hàng đợi.",
+          "hash": "4c16f1471f65ef33b9be6a7a348fe14bf805d48718129961dbe70fc32828b726"
+        },
+        {
+          "message": "Q không rỗng: lấy B khỏi đầu hàng đợi (dist = 1). Hàng đợi còn: C.",
+          "hash": "91050634070589610e48936eeecdfa91e7d5a65dee57a84e35b90ba2b51286cc"
+        },
+        {
+          "message": "A đã được đánh dấu: bỏ qua.",
+          "hash": "73b211f2a4e45b6edeba06edea51bc18bbc0f73cb08645522bd8fdfe716ce338"
+        },
+        {
+          "message": "D chưa được đánh dấu.",
+          "hash": "68ab365d21b472da3b90a78be3c63e4f0f49022a16c0ceae2a7932b8c52c09de"
+        },
+        {
+          "message": "Đánh dấu D: dist[D] = 2, parent[D] = B; đưa D vào cuối hàng đợi.",
+          "hash": "60b0a5e3a2af77c373a09029a859d94dd81956726571326a9966606b3de88526"
+        },
+        {
+          "message": "Q không rỗng: lấy C khỏi đầu hàng đợi (dist = 1). Hàng đợi còn: D.",
+          "hash": "b652032d1636bd471a643af3b501307ce7ffac0933d929baa137608fde147bf2"
+        },
+        {
+          "message": "A đã được đánh dấu: bỏ qua.",
+          "hash": "b445d8f6b50696fcbe257f6344df6fee15497e6500e03a488f48a6dc04be00aa"
+        },
+        {
+          "message": "E chưa được đánh dấu.",
+          "hash": "ceb05976d8ebbb7a08d39384a249cc79b49f1303d481cd4be91603c82b0f3ffa"
+        },
+        {
+          "message": "Đánh dấu E: dist[E] = 2, parent[E] = C; đưa E vào cuối hàng đợi.",
+          "hash": "dc40493c0e55166a80b8cd3ab8926115e472102e2278fe88f4e3940285eec01f"
+        },
+        {
+          "message": "Q không rỗng: lấy D khỏi đầu hàng đợi (dist = 2). Hàng đợi còn: E.",
+          "hash": "8ebf1cfda889bb83b74fde1f6b2c20e880137f14a66deb230ce3ecf17393a8e2"
+        },
+        {
+          "message": "B đã được đánh dấu: bỏ qua.",
+          "hash": "01513bbf873f08e723efb8e1d05edc0865fad8cf8aad58ac80b5c2e3e2db8a08"
+        },
+        {
+          "message": "Q không rỗng: lấy E khỏi đầu hàng đợi (dist = 2). Hàng đợi còn: (rỗng).",
+          "hash": "8f1910eba0867240b500f27294b8bc65148790e4a513ad7dd251799797f6d4de"
+        },
+        {
+          "message": "C đã được đánh dấu: bỏ qua.",
+          "hash": "d7eb242959d4d4b4d64a54d1b345a3f5b1a55a1a798dfce74e5ede729a6a985b"
+        },
+        {
+          "message": "Hàng đợi rỗng: BFS kết thúc. Tới được 5/5 đỉnh từ A (đã đọc 8).",
+          "hash": "3e52fb458993f8dfc4fed539a016d7b5bb3df4061806be25347db0f4dc7cbb5f"
+        }
+      ],
+      "dfs": [
+        {
+          "message": "DFS từ A bằng danh sách kề.",
+          "hash": "81dd81b3dfed3ddb84cc61510cef71c1d6bc34b4747e5be495bde2f1d08c9b98"
+        },
+        {
+          "message": "Vào DFS(A): đánh dấu A, vào[A] = 1. Ngăn xếp (đáy → đỉnh): A.",
+          "hash": "86f9312c66a0472ddea18400fce45f182af48b3c154505e28a66b6020c6679cb"
+        },
+        {
+          "message": "B chưa được thăm.",
+          "hash": "cecbc066091156c17cb48142c54a766f2d8a9e12342d28b45d5674fa246cb30a"
+        },
+        {
+          "message": "parent[B] = A; gọi DFS(B).",
+          "hash": "cecbc066091156c17cb48142c54a766f2d8a9e12342d28b45d5674fa246cb30a"
+        },
+        {
+          "message": "Vào DFS(B): đánh dấu B, vào[B] = 2. Ngăn xếp (đáy → đỉnh): A, B.",
+          "hash": "83c0a763ecf2fce79cf56469a7e97a14b9bdfb5d4b37328e47d0b25cc266a338"
+        },
+        {
+          "message": "A đã được thăm: bỏ qua.",
+          "hash": "07691a45964b318e9975bcc6a63ecb2164d8123299f488bc3410f87c3a4b3086"
+        },
+        {
+          "message": "D chưa được thăm.",
+          "hash": "e358b889040257b970f161cedaae1208f2c952b261121f7c4b5beca8bfc8f3db"
+        },
+        {
+          "message": "parent[D] = B; gọi DFS(D).",
+          "hash": "e358b889040257b970f161cedaae1208f2c952b261121f7c4b5beca8bfc8f3db"
+        },
+        {
+          "message": "Vào DFS(D): đánh dấu D, vào[D] = 3. Ngăn xếp (đáy → đỉnh): A, B, D.",
+          "hash": "19d5cb2c68c13ca5b82c12aced67025c6e846b3c84ea513a69f2f47c7cd36e9a"
+        },
+        {
+          "message": "B đã được thăm: bỏ qua.",
+          "hash": "96aea6f93f8269f4a6dce3a953caf73c9785662538923604ff21eac471623f55"
+        },
+        {
+          "message": "Đọc hết Adj[D]: ra[D] = 4, trả về B.",
+          "hash": "948a439fa8dd38f0123aaf04dcd166fa22f5e19dd6140280692e334c6d435335"
+        },
+        {
+          "message": "Đọc hết Adj[B]: ra[B] = 5, trả về A.",
+          "hash": "33158ae2a7c54a03fd20aa48579d50199e2f7d69aa4524da9f37ff1060e5d142"
+        },
+        {
+          "message": "C chưa được thăm.",
+          "hash": "8e044592a68ec966666e48a16fd422e4ca5aa35a3d63bd85dd4406a4d8606f6a"
+        },
+        {
+          "message": "parent[C] = A; gọi DFS(C).",
+          "hash": "8e044592a68ec966666e48a16fd422e4ca5aa35a3d63bd85dd4406a4d8606f6a"
+        },
+        {
+          "message": "Vào DFS(C): đánh dấu C, vào[C] = 6. Ngăn xếp (đáy → đỉnh): A, C.",
+          "hash": "05dac72030579dd30e616c41467c6a1150d28b7fad391cf5ad7538652716a9a7"
+        },
+        {
+          "message": "A đã được thăm: bỏ qua.",
+          "hash": "15832419b7bec10c1677508cbdfb871dd4d26eb94884ffe6fa5b277747f08e38"
+        },
+        {
+          "message": "E chưa được thăm.",
+          "hash": "aed53f62d6c2ac37c7f464bd4a62f54668132419b0ca472c3a79150741d3a9b7"
+        },
+        {
+          "message": "parent[E] = C; gọi DFS(E).",
+          "hash": "aed53f62d6c2ac37c7f464bd4a62f54668132419b0ca472c3a79150741d3a9b7"
+        },
+        {
+          "message": "Vào DFS(E): đánh dấu E, vào[E] = 7. Ngăn xếp (đáy → đỉnh): A, C, E.",
+          "hash": "52aa44f832bd9700654f17b5cab5e2a67d3e7ef0ac8b88d6f02b401044959dec"
+        },
+        {
+          "message": "C đã được thăm: bỏ qua.",
+          "hash": "f81aed2ae96dae9e834c07e01e5491bbc3005e537e7e1d7b058e8d4087164b7f"
+        },
+        {
+          "message": "Đọc hết Adj[E]: ra[E] = 8, trả về C.",
+          "hash": "bccc04bfaa07189e308b70047496b31304d9820f45f54e53612c2f75e6390195"
+        },
+        {
+          "message": "Đọc hết Adj[C]: ra[C] = 9, trả về A.",
+          "hash": "b0b4de8c4e8da4f2675b060d524ad507c40c653c2e7aba0d10ad4c7e448c252b"
+        },
+        {
+          "message": "Đọc hết Adj[A]: ra[A] = 10, DFS(A) trả về, ngăn xếp rỗng. Đã thăm 5/5 đỉnh (đã đọc 8).",
+          "hash": "ec621f08758578e62bc4550f80af2a85c6bc0a2598796da4460b1ea9ca855879"
+        }
+      ]
+    }
+  },
+  "localCorrectionProvenance": {
+    "status": "LOCAL_ONLY_SEPARATE_EXECUTION_APPROVAL_REQUIRED",
+    "correctionAllowlistSHA256": "45b6e650f72631a0c559c32837b5f99a245226908bf7d2837015223ba0e905e0",
+    "patchSHA256": "82d53dd11043fd8006fbc33a2861489868b505c16d94c653732c70e4d3021326",
+    "production": {
+      "commit": "6a16beb3cab3a91a98545ebda9bf0953a75ec4b1",
+      "tree": "e466226c2ddc18d16813af104a88c38a92943b24",
+      "inventory": 319
+    },
+    "correctedQA": {
+      "commit": "59ce76410f8893170292564fa7c6488ce8e262fe",
+      "tree": "6d92069a39c1043f693e30ba08eaade7af62b52d",
+      "soleParent": "6a16beb3cab3a91a98545ebda9bf0953a75ec4b1",
+      "inventory": 327,
+      "inventorySHA256": "304b1e204bd4aaceaaa46a0558926b488aaeab17222b3822b7f94dbeb7b41ebc"
+    },
+    "workflow": {
+      "path": ".github/workflows/r2-browser-qa.yml",
+      "mode": "100644",
+      "gitBlobSHA1": "72794d552054fa2a9429e1ff37a3eab19c3f4f66",
+      "sha256": "9a2f2ba58d90f8184faefc9317a52c618e9b8b95deadd10e20aff2cd306d6ad1"
+    }
+  },
+  "vis4C": {
+    "status": "DRAFT_ONLY_NOT_EXECUTABLE",
+    "executionApproved": true,
+    "targetTree": "3f34d041fa8a4869dcaaa815b87377355fead29d",
+    "targetProductionHead": "b1701f00d13b24af7625020261e8db7044b6cd3d",
+    "targetProductionSoleParent": "2293238cb16a23d7a051d565cba4a29867faf350",
+    "historicalManifestSHA256": "d7c8927a3eb61395060e7f5ffd09696e16080d7e73f45568e3e7d7287df2363f",
+    "historicalExecutionCommit": "50d78d2f29bf7d923b3111feec2463ff81ce0225",
+    "historicalExecutionTree": "52e09db2bf7d5be769f7553f890d4403656b1990",
+    "historicalStatus": "PINNED_OWNER_APPROVED_FOR_SEPARATE_QA_RUN",
+    "historicalQAExactNonManifestFiles": [
+      {
+        "path": ".github/workflows/r2-browser-qa.yml",
+        "mode": "100644",
+        "bytes": 3582,
+        "sha256": "0fc25092682dfe2a54da0cec6f0d9be5fd3b2e3eedfa2e7c899ab5edaec45af1",
+        "blob": "20be1b92567bc0519299eab7ff60f9ac4e731357"
+      },
+      {
+        "path": "qa/r2/browser-qa.mjs",
+        "mode": "100644",
+        "bytes": 54877,
+        "sha256": "f24d0b719fe40f6ad8d79b20cb256ad7947c8b0e132a65a2dbb6040326eac07b",
+        "blob": "f1558308edc5b68a08e0ccf21348b69c651c8069"
+      },
+      {
+        "path": "qa/r2/package-lock.json",
+        "mode": "100644",
+        "bytes": 673,
+        "sha256": "ed1ae0798f4ce73cb4694d671cc87edbdeee162c526efe0b366c6926a149b74e",
+        "blob": "1ee790a2a6c091a68b5de52940fa3b1d106f5f30"
+      },
+      {
+        "path": "qa/r2/package.json",
+        "mode": "100644",
+        "bytes": 139,
+        "sha256": "b5a903aa59d6176ef583452a3764b1027f71f5cd50360b5a0306d4dc903974fc",
+        "blob": "dc23227829f208cf91a18ec343e0b61ef55d337f"
+      },
+      {
+        "path": "qa/r2/zoom-extension/background.js",
+        "mode": "100644",
+        "bytes": 50,
+        "sha256": "7e9c368e21496d7a9c897bbb6887c70fd328348b82fd1365af538b0ec014da0f",
+        "blob": "adb768d8cb076af701e7c219fc48010ea50c4ee1"
+      },
+      {
+        "path": "qa/r2/zoom-extension/manifest.json",
+        "mode": "100644",
+        "bytes": 188,
+        "sha256": "f4865beda7142f526bc5b8c9d3dd96ee16aabd9c05786580ee8574f7e6e520c6",
+        "blob": "b6c95ef7a47e89f2f6c302e2a757af695a4c0014"
+      },
+      {
+        "path": "vercel.json",
+        "mode": "100644",
+        "bytes": 92,
+        "sha256": "d62e646046ca2fe033bd79ec6e02741eb5cb31b84633a976c75890fad418af6e",
+        "blob": "56898f5525581c7b4658a8894e099f0cac876bab"
+      }
+    ],
+    "remaining": [
+      "FA-02",
+      "FA-09",
+      "FA-11",
+      "FA-15",
+      "FA-16",
+      "FA-17",
+      "FA-18",
+      "FA-20",
+      "FA-21",
+      "FA-23",
+      "FA-25"
+    ],
+    "browserExecutableSHA256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+    "supplement": {
+      "topics": [
+        {
+          "id": "array",
+          "name": "Array (Legacy)",
+          "subtitle": "Mảng cơ bản",
+          "category": "structures",
+          "route": "/structures/array",
+          "referenceStep": 6,
+          "pdfPages": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "static-array",
+          "name": "Static Array",
+          "subtitle": "Mảng tĩnh",
+          "category": "structures",
+          "route": "/structures/static-array",
+          "referenceStep": 3,
+          "pdfPages": [
+            3,
+            4
+          ]
+        },
+        {
+          "id": "dynamic-array",
+          "name": "Dynamic Array",
+          "subtitle": "Mảng động",
+          "category": "structures",
+          "route": "/structures/dynamic-array",
+          "referenceStep": 3,
+          "pdfPages": [
+            5,
+            6
+          ]
+        },
+        {
+          "id": "matrix",
+          "name": "Matrix",
+          "subtitle": "Ma trận",
+          "category": "structures",
+          "route": "/structures/matrix",
+          "referenceStep": 4,
+          "pdfPages": [
+            7,
+            8
+          ]
+        },
+        {
+          "id": "stack",
+          "name": "Stack",
+          "subtitle": "Ngăn xếp",
+          "category": "structures",
+          "route": "/structures/stack",
+          "referenceStep": 3,
+          "pdfPages": [
+            9,
+            10
+          ]
+        },
+        {
+          "id": "queue",
+          "name": "Queue",
+          "subtitle": "Hàng đợi",
+          "category": "structures",
+          "route": "/structures/queue",
+          "referenceStep": 3,
+          "pdfPages": [
+            11,
+            12
+          ]
+        },
+        {
+          "id": "linked-list",
+          "name": "Linked List",
+          "subtitle": "Danh sách liên kết",
+          "category": "structures",
+          "route": "/structures/linked-list",
+          "referenceStep": 3,
+          "pdfPages": [
+            13,
+            14
+          ]
+        },
+        {
+          "id": "bst",
+          "name": "Binary Search Tree",
+          "subtitle": "Cây tìm kiếm nhị phân",
+          "category": "structures",
+          "route": "/structures/bst",
+          "referenceStep": 2,
+          "pdfPages": [
+            15,
+            16
+          ]
+        },
+        {
+          "id": "hash-table",
+          "name": "Hash Table",
+          "subtitle": "Bảng băm",
+          "category": "structures",
+          "route": "/structures/hash-table",
+          "referenceStep": 4,
+          "pdfPages": [
+            17,
+            18
+          ]
+        },
+        {
+          "id": "graph",
+          "name": "Graph",
+          "subtitle": "Đồ thị",
+          "category": "structures",
+          "route": "/structures/graph",
+          "referenceStep": 2,
+          "pdfPages": [
+            19,
+            20
+          ]
+        },
+        {
+          "id": "bubble-sort",
+          "name": "Bubble Sort",
+          "subtitle": "Sắp xếp nổi bọt",
+          "category": "algorithms",
+          "route": "/algorithms/bubble-sort",
+          "referenceStep": 2,
+          "pdfPages": [
+            21,
+            22
+          ]
+        },
+        {
+          "id": "selection-sort",
+          "name": "Selection Sort",
+          "subtitle": "Sắp xếp chọn",
+          "category": "algorithms",
+          "route": "/algorithms/selection-sort",
+          "referenceStep": 5,
+          "pdfPages": [
+            23,
+            24
+          ]
+        },
+        {
+          "id": "insertion-sort",
+          "name": "Insertion Sort",
+          "subtitle": "Sắp xếp chèn",
+          "category": "algorithms",
+          "route": "/algorithms/insertion-sort",
+          "referenceStep": 2,
+          "pdfPages": [
+            25,
+            26
+          ]
+        },
+        {
+          "id": "linear-search",
+          "name": "Linear Search",
+          "subtitle": "Tìm kiếm tuyến tính",
+          "category": "algorithms",
+          "route": "/algorithms/linear-search",
+          "referenceStep": 3,
+          "pdfPages": [
+            27,
+            28
+          ]
+        },
+        {
+          "id": "binary-search",
+          "name": "Binary Search",
+          "subtitle": "Tìm kiếm nhị phân",
+          "category": "algorithms",
+          "route": "/algorithms/binary-search",
+          "referenceStep": 1,
+          "pdfPages": [
+            29,
+            30
+          ]
+        },
+        {
+          "id": "bfs",
+          "name": "BFS",
+          "subtitle": "Duyệt theo chiều rộng",
+          "category": "algorithms",
+          "route": "/structures/graph/bfs",
+          "referenceStep": 6,
+          "pdfPages": [
+            31,
+            32
+          ]
+        },
+        {
+          "id": "dfs",
+          "name": "DFS",
+          "subtitle": "Duyệt theo chiều sâu",
+          "category": "algorithms",
+          "route": "/structures/graph/dfs",
+          "referenceStep": 10,
+          "pdfPages": [
+            33,
+            34
+          ]
+        }
+      ],
+      "dist": {
+        "assets/index-BT7pvyxf.css": {
+          "bytes": 80222,
+          "sha256": "79be322444a22532debaa104efeee584142088f479bcaf6aa44cd8a4f171b184"
+        },
+        "assets/index-BjZZ-xy2.js": {
+          "bytes": 195744,
+          "sha256": "29e028984fe3fe899940d0e39d37f266529640d6a448d76ce2e316f9fa19d68d"
+        },
+        "favicon.svg": {
+          "bytes": 265,
+          "sha256": "5383f0091444168705cf08454381f92da563e2854c038efd56e62d83d7b34207"
+        },
+        "fonts/OFL-Inter.txt": {
+          "bytes": 4477,
+          "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+        },
+        "fonts/OFL-JetBrainsMono.txt": {
+          "bytes": 4399,
+          "sha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697"
+        },
+        "fonts/OFL-NotoSansMono.txt": {
+          "bytes": 4394,
+          "sha256": "9e73c367ca79c54f9bce96d879b7a7f7fa279119ed4b3e61299f061b34f361cb"
+        },
+        "fonts/OFL-PlusJakartaSans.txt": {
+          "bytes": 4534,
+          "sha256": "e07fd1167c2aaaa6fb965dd66e1e73b13c9c95b76b2d648b6e938780f30b37af"
+        },
+        "fonts/inter-latin-variable.woff2": {
+          "bytes": 48256,
+          "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+        },
+        "fonts/inter-vietnamese-variable.woff2": {
+          "bytes": 10252,
+          "sha256": "5c66f9e07e90c6d4ac4922cc68d60de26c17b1858e677fb5e603fce3952b3ff2"
+        },
+        "fonts/jetbrains-mono-latin-variable.woff2": {
+          "bytes": 31432,
+          "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be"
+        },
+        "fonts/jetbrains-mono-vietnamese-variable.woff2": {
+          "bytes": 5888,
+          "sha256": "c89b9cc0bc6262bd4f8d8494b6961601f3aefa829d08c2e3635f4d501d3a47c2"
+        },
+        "fonts/noto-sans-mono-latin-variable.woff2": {
+          "bytes": 32108,
+          "sha256": "71f6c22d5dd256eaa9e48347bda6ac2c65f58980dd372ed5780fbdaca1186331"
+        },
+        "fonts/noto-sans-mono-vietnamese-variable.woff2": {
+          "bytes": 8468,
+          "sha256": "3075bd69d52719d6f573da7d02a83d881f50801311a13e91dc2931f1fb46d251"
+        },
+        "fonts/plus-jakarta-sans-latin-variable.woff2": {
+          "bytes": 27348,
+          "sha256": "153fc85b70298beeb1d61a5f723331649e7f23bb77302a66e61cb3e2fbdb5e79"
+        },
+        "fonts/plus-jakarta-sans-vietnamese-variable.woff2": {
+          "bytes": 8352,
+          "sha256": "b275d1258601dda240fc6a1d4a6cad56e691d898f5cdf1b0e4fd6ca0022d8e40"
+        },
+        "icons.svg": {
+          "bytes": 5031,
+          "sha256": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a"
+        },
+        "index.html": {
+          "bytes": 816,
+          "sha256": "2882288b44e7798935e8ad0d06926b30191d1f4c83afcdd11937569deca3aed3"
+        },
+        "licenses/Phosphor-MIT.txt": {
+          "bytes": 1071,
+          "sha256": "b5b1f1da112d18ea2147decfd48ddc1bf2b5aeb6c265381579340e95b15a2bb2"
+        },
+        "templates/app.html": {
+          "bytes": 135843,
+          "sha256": "8c501caed1445a901ca4ea70038477b90d3d47e6da05bf048b0cd38eb5b38594"
+        }
+      },
+      "budgets": {
+        "js": 200000,
+        "css": 82000,
+        "woff2": 175000
+      },
+      "remaining": [
+        "FA-02",
+        "FA-09",
+        "FA-11",
+        "FA-15",
+        "FA-16",
+        "FA-17",
+        "FA-18",
+        "FA-20",
+        "FA-21",
+        "FA-23",
+        "FA-25"
+      ]
+    },
+    "sourceOracleRebindingApproved": true,
+    "activationBlockers": [
+      "Separate approval of conditional QA tree and exact PARTIAL scopes",
+      "Windows acquisition, native desktop, sandbox and runtime NOT_RUN",
+      "First branch creation deployment suppression and run eligibility not exercised"
+    ]
+  },
+  "vis4D": {
+    "status": "HARDENED_DRAFT_NOT_EXECUTABLE",
+    "executionApproved": true,
+    "browserVersion": "159.0.8154.6",
+    "approvedTimingTolerance": {
+      "minimumFactor": 0.75,
+      "maximumFactor": 1.5,
+      "extraMs": 80
+    },
+    "oracleRebinding": {
+      "previousTree": "e466226c2ddc18d16813af104a88c38a92943b24",
+      "targetTree": "3f34d041fa8a4869dcaaa815b87377355fead29d",
+      "reason": "Candidate JavaScript dist bytes identical; 240 oracle values preserved; actual Windows revalidation required"
+    },
+    "security": "Exact executable path and independent SHA-256/version required before launch; pre-operation token, sampled post-operation token, local deny proxy, cleanup identity snapshots; OS-wide egress and continuous tokens NOT_VERIFIED",
+    "maxRuns": 1,
+    "attempt": 1,
+    "proposedBranch": "qa/r2-r09-visibility-recovery",
+    "approvedParent": "2293238cb16a23d7a051d565cba4a29867faf350",
+    "budgetVND": 0,
+    "merge": "HOLD",
+    "browserExecutablePinField": "vis4C.browserExecutableSHA256",
+    "proposedTimingTolerance": {
+      "minimumFactor": 0.75,
+      "maximumFactor": 1.5,
+      "extraMs": 80
+    }
+  },
+  "vis4E": {
+    "status": "QUALIFICATION_DRAFT_BLOCKED",
+    "executionApproved": true,
+    "releaseVersionObservation": "159.0.8154.6",
+    "browserExecutableSHA256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+    "packageIntegrityIndependent": "WORK_EVIDENCE_VERIFIED_RECEIPT_ONLY",
+    "historicalRunSeconds": 341,
+    "historicalBrowserSeconds": 40,
+    "timingToleranceOwnerApproved": true,
+    "actionsPolicy": "OWNER_SCREENSHOTS_VERIFIED",
+    "vercelLinkage": "WORK_REPORTED_VERIFIED_FIRST_PUSH_NOT_EXERCISED",
+    "scope": "Pre-operation exact dist check and context-wide page/request diagnostics; OS-level egress remains NOT_VERIFIED"
+  },
+  "activation": {
+    "status": "CONDITIONAL_ACTIVATION_BYTES",
+    "browser": {
+      "version": "159.0.8154.6",
+      "generation": "1794440813766545",
+      "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.6/win64/chrome-win64.zip?generation=1794440813766545",
+      "archiveBytes": 217364368,
+      "archiveSHA256": "3e2514fddb71f6727e2079369e03a6a4e105adcb28f05a6bfd875b782bddc431",
+      "exeSHA256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+      "exeBytes": 4261888,
+      "path": "chrome-win64/chrome.exe",
+      "provenance": "OWNER_APPROVED_OFFICIAL_GOOGLE_DISTRIBUTION_HASH_PIN_AUTHENTICODE_NOT_VERIFIED"
+    },
+    "proposedPartialScopes": {
+      "FA-09": [
+        "Remaining exhaustive custom-input, duplicate and capacity combinations need independent review"
+      ],
+      "FA-11": [
+        "Three consecutive intervals per speed and pause sampled; full scheduler jitter distribution not measured"
+      ],
+      "FA-16": [
+        "Instrumented page only; route switch is not a true application unmount, non-timer resources and detached node listeners not fully accounted"
+      ],
+      "FA-17": [
+        "Per-node platform font inventory flags non-custom or unexpected family; exact glyph-to-font mapping and approved weight matrix remain open"
+      ],
+      "FA-18": [
+        "Focus token against shell background checked; all non-text controls, alpha/gradient compositing and exhaustive chip geometry remain open"
+      ],
+      "FA-20": [
+        "Full custom swap and transition sampling over time not implemented"
+      ],
+      "FA-21": [
+        "Actual screen reader, full focus traversal across 34 views and actual indicator contrast remain open"
+      ],
+      "FA-23": [
+        "Native 200% scoped no horizontal overflow and control action; manual content clipping, complete control access and zoom chrome evidence remain open"
+      ],
+      "FA-25": [
+        "OS-wide egress and continuous renderer token verification are not proven; cleanup is recorded after context close"
+      ]
+    },
+    "approvedPartialScopes": {
+      "FA-09": [
+        "Remaining exhaustive custom-input, duplicate and capacity combinations need independent review"
+      ],
+      "FA-11": [
+        "Three consecutive intervals per speed and pause sampled; full scheduler jitter distribution not measured"
+      ],
+      "FA-16": [
+        "Instrumented page only; route switch is not a true application unmount, non-timer resources and detached node listeners not fully accounted"
+      ],
+      "FA-17": [
+        "Per-node platform font inventory flags non-custom or unexpected family; exact glyph-to-font mapping and approved weight matrix remain open"
+      ],
+      "FA-18": [
+        "Focus token against shell background checked; all non-text controls, alpha/gradient compositing and exhaustive chip geometry remain open"
+      ],
+      "FA-20": [
+        "Full custom swap and transition sampling over time not implemented"
+      ],
+      "FA-21": [
+        "Actual screen reader, full focus traversal across 34 views and actual indicator contrast remain open"
+      ],
+      "FA-23": [
+        "Native 200% scoped no horizontal overflow and control action; manual content clipping, complete control access and zoom chrome evidence remain open"
+      ],
+      "FA-25": [
+        "OS-wide egress and continuous renderer token verification are not proven; cleanup is recorded after context close"
+      ]
+    },
+    "mandatoryFA": [
+      "FA-02",
+      "FA-09",
+      "FA-11",
+      "FA-15",
+      "FA-16",
+      "FA-17",
+      "FA-18",
+      "FA-20",
+      "FA-21",
+      "FA-23",
+      "FA-25"
+    ],
+    "boundaryGroups": [
+      "legacy-array",
+      "dynamic-array",
+      "stack-underflow",
+      "queue-underflow",
+      "linked-list-underflow",
+      "static-array-invalid-index",
+      "matrix-invalid-index",
+      "bst-invalid-input",
+      "hash-table-invalid-input",
+      "bst-capacity",
+      "hash-table-capacity",
+      "graph-drag"
+    ],
+    "workZIP": "b3b86283c9b821dcbe88f1f75740a8c2f6ae2574f259d4cfb55963ffd82a7f05",
+    "independentReview": "bf0bbb73ac782a46fbe65089e7480aa4ec76d939a5e102af301e7e4121117903"
+  },
+  "windowsRecovery": {
+    "status": "PROPOSED_ONLY_SEPARATE_EXECUTION_APPROVAL_REQUIRED",
+    "branch": "qa/r2-r09-visibility-recovery",
+    "historicalQaCommit": "f00179ad1b994b71f048af2d9cd64434dd68c304",
+    "productionCommit": "b1701f00d13b24af7625020261e8db7044b6cd3d",
+    "productionTree": "3f34d041fa8a4869dcaaa815b87377355fead29d",
+    "correctionTree": "1611b9dc674c2861b725ef0af3564560532b262b",
+    "correctionReceiptSHA256": "fca606f4e7dd397c0f645e49e34d5a1e97d063b1174051df7dc1eec700b61e22",
+    "correctionAllowlistSHA256": "3cb6965eb736ccee1841e911fb1ca8790abf7c24de0ae572e64994503e8bad9f",
+    "historicalEvidenceReuseReceiptSHA256": "e08845c0ed89d44e51e9824fd3c235f32392228b2e7ac8eaf7909f982031871a",
+    "distPathCount": 19,
+    "windowsBuildCount": 1,
+    "windowsRunLimit": 1
+  },
+  "fe01": {
+    "status": "PREPARED_ONLY_EXECUTION_APPROVAL_REQUIRED",
+    "baselineQACommit": "2aacd6418ca0b34624745a69ca5bd12148680d4d",
+    "reviewReportSHA256": "17ab75faa0605a96a876dd1cc411e493926ae0cf2e76d650e86a6b06d3ee573a",
+    "bundle": {
+      "before": "874451b4e7acf90cda4330be42db2259c9e5036c22150f18016f04768434234c",
+      "after": "3671e3882fbd928616540ce4e422fb5ff645bf039cf82880f64b996b82afd707"
+    },
+    "controls": [
+      "A",
+      "A2",
+      "B",
+      "B2"
+    ],
+    "proposedProfiles": "Two disposable headed Windows profiles; both use the same arguments, fixed fixture origin and fixed deny proxy endpoint.",
+    "runtimeStatus": "NOT_RUN",
+    "timeoutMs": 3500,
+    "preservedHistoricalBranch": "qa/r2-r09-visibility-recovery"
+  }
+}
