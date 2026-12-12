@@ -442,11 +442,14 @@ for (const subset of ['latin', 'vietnamese']) {
   }
 }
 
-test('public/fonts có đúng 4 woff2 + 2 file OFL, không file thừa; tổng woff2 <= 175 kB', () => {
+test('public/fonts có đúng 8 woff2 + 4 file OFL, không file thừa; tổng woff2 <= 175 kB', () => {
   assert.ok(existsSync(FONT_DIR), 'thư mục public/fonts phải tồn tại')
 
   const names = readdirSync(FONT_DIR).sort()
-  assert.deepEqual(names, [...EXPECTED_FACES.map((face) => face.file), 'OFL-PlusJakartaSans.txt', 'OFL-JetBrainsMono.txt'].sort())
+  assert.deepEqual(names, [...EXPECTED_FACES.map((face) => face.file), 'OFL-PlusJakartaSans.txt', 'OFL-JetBrainsMono.txt',
+    'inter-latin-variable.woff2', 'inter-vietnamese-variable.woff2',
+    'noto-sans-mono-latin-variable.woff2', 'noto-sans-mono-vietnamese-variable.woff2',
+    'OFL-Inter.txt', 'OFL-NotoSansMono.txt'].sort())
 
   const total = names.filter((name) => name.endsWith('.woff2')).reduce((sum, name) => sum + statSync(new URL(name, FONT_DIR)).size, 0)
   assert.ok(total <= 175000, `tổng woff2 ${total} B vượt ngưỡng 175000 B`)
@@ -689,4 +692,22 @@ test('hex trùng giá trị Spec chưa có token chỉ nằm ở danh sách ngo�
 test('focus-visible của ô nhập Mảng dùng outline --av-focus và không còn glow box-shadow màu cứng', () => {
   assert.deepEqual(declarationValues(css, '.array-operation-card input:focus-visible', 'outline'), ['2px solid var(--av-focus)'])
   assert.deepEqual(declarationValues(css, '.array-operation-card input:focus', 'box-shadow'), [])
+})
+
+// The optimization must not leak stale CSS or mutable cached values into assertions.
+test('Declaration lookup isolates CSS changes, duplicate declarations and returned arrays', () => {
+  const a = '.a, .b { color: red; color: blue; } @media (min-width: 2px) { .a { color: green; } }'
+  const b = '.a { color: black; }'
+  const expected = ['red', 'blue', 'green']
+  const result = declarationValues(a, '.a', 'color')
+  assert.deepEqual(result, expected)
+  result.push('unexpected')
+  assert.deepEqual(declarationValues(a, '.a', 'color'), expected)
+  assert.deepEqual(declarationValues(a, '.b', 'color'), ['red', 'blue'])
+  assert.deepEqual(declarationValues(a, '.a', 'width'), [])
+  assert.deepEqual(declarationValues(b, '.a', 'color'), ['black'])
+  assert.deepEqual(declarationValues(a, '.a', 'color'), expected)
+  const independent = parseStylesheet(a)
+  independent.rules[0].declarations[0].value = 'changed'
+  assert.deepEqual(declarationValues(a, '.a', 'color'), expected)
 })
