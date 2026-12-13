@@ -1,6 +1,20 @@
 # Tài liệu AlgoVision
 
-Điểm vào duy nhất cho tài liệu kỹ thuật. **R2 đang triển khai cục bộ; HOLD MERGE.** Bản tổ chức lại này đã được owner duyệt cho triển khai cục bộ, chưa publish hoặc nghiệm thu production. Không thay thế verdict theo SHA.
+Điểm vào duy nhất cho tài liệu kỹ thuật. **HOLD MERGE.** Không thay thế verdict theo SHA.
+
+## Trạng thái R2
+
+Ngày 13/12/2026, owner chấp nhận FE-10 `PASS_SCOPED` và các sai lệch trực quan không nghiêm trọng đã ghi nhận; các phạm vi chưa xác minh đầy đủ giữ nguyên. FE-11 chỉ chuẩn bị cleanup cục bộ, không cấp quyền publish, CI, deployment hoặc merge.
+
+| Provenance | Nguồn |
+| --- | --- |
+| Production candidate | [`d235256425426ae4426c75910c9ebc87df099e48`](https://github.com/Nggvanchi/AlgoVision/commit/d235256425426ae4426c75910c9ebc87df099e48) |
+| QA execution | [`3eab4353d4203368ca131d6f4718804ced584efe`](https://github.com/Nggvanchi/AlgoVision/commit/3eab4353d4203368ca131d6f4718804ced584efe) |
+| Windows qualification | [Run 49013231927, job 150757261328](https://github.com/Nggvanchi/AlgoVision/actions/runs/49013231927/job/150757261328) |
+
+Các checkpoint R2 cũ trong roadmap, backlog, QA guide và evidence index ghi trạng thái tại thời điểm tương ứng; không dùng chúng thay cho trạng thái FE-10. [Mục lục trước FE-11](https://github.com/Nggvanchi/AlgoVision/blob/d235256425426ae4426c75910c9ebc87df099e48/docs/README.md) và [README trước FE-11](https://github.com/Nggvanchi/AlgoVision/blob/d235256425426ae4426c75910c9ebc87df099e48/README.md) giữ nguyên tại baseline.
+
+C4 vẫn BLOCKED, các security gates và hồ sơ LAB-2 giữ nguyên. CI chính và C4 không phải workflow trùng lặp; workflow R2 một lần và harness được giữ ở QA commit, không đưa vào production. Không suy ra phạm vi visual/browser chưa xác minh đã PASS hoặc sản phẩm đã phát hành.
 
 ## Bắt đầu ở đâu?
 

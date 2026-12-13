@@ -6,7 +6,7 @@
 
 [Trải nghiệm AlgoVision Lab](https://algo-vision-gamma.vercel.app) · [Tính năng](#tính-năng) · [Chạy dự án](#chạy-dự-án) · [Kiến trúc](#kiến-trúc)
 
-> **R2 (bản migration cục bộ, chưa phát hành):** 17 bài mẫu với hai tab Thực thi / Kiến thức; mã giả tiếng Anh, diễn giải tiếng Việt. Chế độ thao tác tùy chỉnh vẫn dùng controller hiện hành, có token R2 dùng chung và nút quay lại ví dụ mẫu. Font source đã tích hợp; build, font runtime, DOM/browser và 34 màn hình còn chờ nghiệm thu; xem [checkpoint](docs/roadmap.md#r2--migration-giao-diện-owner-approved). Xem [hợp đồng R2](docs/design/r2-contract.md) và [roadmap](docs/roadmap.md). Các ảnh và liên kết production bên dưới thuộc phiên bản trước R2.
+> **R2 — FE-10 PASS_SCOPED, HOLD MERGE:** Owner đã chấp nhận phạm vi nghiệm thu và các sai lệch trực quan không nghiêm trọng đã ghi nhận. Candidate có 17 bài mẫu, hai tab Thực thi / Kiến thức, mã giả tiếng Anh và diễn giải tiếng Việt. Xem [trạng thái và provenance](docs/README.md#trạng-thái-r2) và [hợp đồng R2](docs/design/r2-contract.md). Không suy ra đã merge, triển khai production hoặc nghiệm thu toàn diện. Các ảnh bên dưới thuộc phiên bản trước R2.
 
 AlgoVision Lab giúp sinh viên quan sát cách thuật toán hoạt động, từ từng bước thực thi và mã giả đến số đo thực tế và độ phức tạp Big-O. Website không yêu cầu tài khoản học tập và không theo dõi tiến độ cá nhân.
 
@@ -56,7 +56,6 @@ pnpm build
 ```
 
 Xem [hướng dẫn test](tests/README.md), [QA](qa/README.md) và [baseline theo SHA](docs/development-baseline.md).
-
 
 Test kiểm tra kết quả, bất biến thuật toán, mã giả và số đo, điều hướng và trạng thái giao diện. CI không thay thế kiểm thử trình duyệt hoặc nghiệm thu phát hành. C4 gốc vẫn BLOCKED; zoom 200% và screen reader chuyên sâu chưa xác minh.
 
