@@ -1,180 +1,188 @@
-// Điều khiển sidebar desktop và rail 72px khi bề rộng viewport dưới 1280px.
-// Trạng thái chỉ nằm trong bộ nhớ của phiên (mở lại trang thì về mặc định): file này KHÔNG chạm kho lưu trữ nào của
-// trình duyệt (tests/meta/no-web-storage.test.js canh gác).
-// Phải gọi SAU initNavigation: mục con của sidebar do navigation.js sinh ra.
-
 export const NARROW_NOTICE_MAX = 767
-// Khớp luật ẩn nút thu gọn trong style.css.
-export const RAIL_MAX = 1279
 
-// options.matchMedia: inject cho test (happy-dom không tính CSS); mặc định dùng matchMedia của cửa sổ.
-export function initSidebar(document, { matchMedia } = {}) {
+// One taskbar owns the rail, overlay and drawer state. Nothing is persisted.
+export function initSidebar(document, { matchMedia = document.defaultView.matchMedia.bind(document.defaultView) } = {}) {
   const layout = document.querySelector('.app-layout')
-  const sidebar = document.querySelector('#sidebar')
-  const navItemSelector = '.nav-item'
-  const collapseButton = document.querySelector('#sidebar-collapse')
+  const sidebar = document.getElementById('sidebar')
+  const shell = document.querySelector('.page-shell')
+  const skip = document.querySelector('.skip-link')
+  const toggle = document.getElementById('sidebar-collapse')
+  const opener = document.getElementById('sidebar-open')
+  const pin = document.getElementById('sidebar-pin')
+  const backdrop = document.querySelector('.sidebar-backdrop')
+  const narrow = matchMedia(`(max-width: ${NARROW_NOTICE_MAX}px)`)
+  const coarse = matchMedia('(hover: none) and (pointer: coarse)')
+  const hover = matchMedia('(hover: hover) and (pointer: fine)')
+  const focusOptions = { preventScroll: true }
+  const listeners = new document.defaultView.AbortController()
+  const listen = (target, type, listener) => target.addEventListener(type, listener, { signal: listeners.signal })
+  let mobile = false
+  let open = false
+  let pinned = false
+  let pointerInside = false
+  let modal = false
+  let lastFocus
+  const heldInert = []
 
-  const mediaQuery = (text) => matchMedia ? matchMedia(text) : document.defaultView?.matchMedia?.(text)
+  const tooltip = layout.querySelector('.sidebar-tooltip')
+  const hideTooltip = () => tooltip.classList.remove('is-visible')
 
-  if (!layout || !sidebar || !collapseButton) {
-    return {
-      toggleCollapse() {}, isCollapsed: () => false, isAutoCollapsed: () => false,
-    }
-  }
-
-  // --- Thu gọn -------------------------------------------------------------------------------------------------------
-
-  const railQuery = mediaQuery(`(max-width: ${RAIL_MAX}px)`)
-  const isRail = () => railQuery?.matches
-
-  // collapsed là trạng thái HIỆU LỰC: thu gọn bằng tay (manualCollapsed, nhớ trong bộ nhớ, đổi được ở >= 1280px),
-  // tự động thu gọn khi ở màn hình Visualizer desktop (autoCollapsed), HOẶC đang ở dải rail.
-  let manualCollapsed = false
-  let inVisualizer = false
-  let stateBeforeVisualizer = null
-  let autoCollapsed = false
-  let collapsed = false
-
-  // Tooltip là MỘT phần tử dùng chung, vị trí fixed: nếu là ::after của từng nút thì vùng cuộn .sidebar-scroll cắt mất.
-  // Tên truy cập của mục luôn là chữ thật trong .nav-label (clip, không display: none); tooltip chỉ là phần phụ cho người nhìn.
-  const tooltip = document.createElement('div')
-  tooltip.className = 'sidebar-tooltip'
-  tooltip.setAttribute('aria-hidden', 'true')
-  layout.append(tooltip)
-
-  function hideTooltip() {
-    tooltip.classList.remove('is-visible')
-  }
-
-  function showTooltip(item) {
-    if (!collapsed) return
-
+  function showTooltip(event) {
+    const item = event.target.closest('.nav-item, .nav-subitem')
+    if (!item || open || mobile || (event.type === 'focusin' && !item.matches(':focus-visible'))) return
     const rect = item.getBoundingClientRect()
-
-    tooltip.textContent = item.querySelector('.nav-label')?.textContent.trim() ?? ''
-    // Căn theo mép phải của sidebar (không phải của nút): nút nằm lọt trong lề của sidebar thu gọn.
+    tooltip.textContent = item.querySelector('.nav-label').textContent.trim()
     tooltip.style.left = `${sidebar.getBoundingClientRect().right + 8}px`
     tooltip.style.top = `${rect.top + rect.height / 2}px`
     tooltip.classList.add('is-visible')
   }
 
-  const itemOf = (event) => event.target.closest(`${navItemSelector}, .nav-subitem`)
-
-  // Chỉ focus bằng bàn phím mới hiện tooltip (:focus-visible); bấm chuột vào nút không làm tooltip nhấp nháy.
-  function isKeyboardFocus(item) {
-    try {
-      return item.matches(':focus-visible')
-    } catch {
-      return true
+  function render() {
+    const nextModal = mobile && open
+    layout.classList.toggle('is-sidebar-collapsed', !open)
+    layout.toggleAttribute('data-taskbar-mobile', mobile)
+    sidebar.toggleAttribute('inert', mobile && !open)
+    if (nextModal) {
+      sidebar.setAttribute('role', 'dialog')
+      sidebar.setAttribute('aria-modal', 'true')
+    } else {
+      sidebar.removeAttribute('role')
+      sidebar.removeAttribute('aria-modal')
     }
-  }
-
-  sidebar.addEventListener('mouseover', (event) => {
-    const item = itemOf(event)
-    if (item) showTooltip(item)
-  })
-  sidebar.addEventListener('mouseout', (event) => {
-    if (itemOf(event)) hideTooltip()
-  })
-  sidebar.addEventListener('focusin', (event) => {
-    const item = itemOf(event)
-    if (item && isKeyboardFocus(item)) showTooltip(item)
-  })
-  sidebar.addEventListener('focusout', hideTooltip)
-
-  function syncCollapsed() {
-    if (inVisualizer && !isRail() && stateBeforeVisualizer === false) autoCollapsed = true
-
-    collapsed = manualCollapsed || autoCollapsed || isRail()
-
-    layout.classList.toggle('is-sidebar-collapsed', collapsed)
-    collapseButton.setAttribute('aria-expanded', String(!collapsed))
-    collapseButton.setAttribute('aria-label', collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên')
+    if (modal !== nextModal) {
+      if (nextModal) {
+        for (const node of [shell, skip]) {
+          if (node.hasAttribute('inert')) continue
+          node.setAttribute('inert', '')
+          heldInert.push(node)
+        }
+      } else {
+        for (const node of heldInert.splice(0)) node.removeAttribute('inert')
+      }
+      modal = nextModal
+    }
+    opener.setAttribute('aria-expanded', String(nextModal))
+    toggle.setAttribute('aria-expanded', String(open))
+    toggle.setAttribute('aria-label', mobile ? 'Đóng điều hướng' : open ? 'Thu gọn thanh bên' : 'Mở rộng thanh bên')
+    pin.setAttribute('aria-pressed', String(pinned))
+    pin.hidden = mobile || !open
     hideTooltip()
   }
 
-  function toggleCollapse() {
-    manualCollapsed = isRail() ? !manualCollapsed : !collapsed
-
-    if (inVisualizer) {
-      autoCollapsed = false
-      stateBeforeVisualizer = null
-    }
-
-    syncCollapsed()
-  }
-
-  function handleViewChange(topic) {
-    const nextInVisualizer = topic !== null
-
-    if (nextInVisualizer && !inVisualizer) {
-      inVisualizer = true
-      stateBeforeVisualizer = manualCollapsed
-      syncCollapsed()
-    } else if (!nextInVisualizer && inVisualizer) {
-      inVisualizer = false
-      autoCollapsed = false
-      stateBeforeVisualizer = null
-      syncCollapsed()
-    }
-  }
-
-  document.addEventListener('algovision:viewchange', (event) => {
-    handleViewChange(event.detail?.topic ?? null)
-  })
-
-  collapseButton.addEventListener('click', toggleCollapse)
-
-  // Vào dải rail: CSS ẩn nút thu gọn. Nếu nút đang giữ focus thì chuyển sang mục điều hướng đang mở (hoặc mục đầu) để focus không rơi về body.
-  // Chrome ẩn (display: none) và blur nút TRƯỚC khi báo change nên activeElement đã là body: nhớ nút vừa giữ focus. Cờ tắt khi focus sang
-  // phần tử khác hoặc khi bấm chuột ở đâu đó (bấm ra ngoài = người dùng chủ động bỏ focus).
-  let collapseHadFocus = false
-  document.addEventListener('focusin', (event) => { collapseHadFocus = event.target === collapseButton })
-  document.addEventListener('pointerdown', () => { collapseHadFocus = false })
-
-  railQuery?.addEventListener?.('change', () => {
+  function setOpen(next) {
+    if (open === next) return
     const active = document.activeElement
+    open = next
+    render()
+    if (mobile) (open ? toggle : opener).focus(focusOptions)
+    else if (!open && active === pin) toggle.focus(focusOptions)
+  }
 
-    if (isRail() && (active === collapseButton || (collapseHadFocus && active === document.body))) {
-      (sidebar.querySelector('.nav-item.active') ?? sidebar.querySelector('.nav-item'))?.focus()
+  function toggleCollapse() {
+    if (open) pinned = false
+    setOpen(!open)
+  }
+
+  function closeTemporary() {
+    if (mobile || !pinned) setOpen(false)
+  }
+
+  function syncMode() {
+    const nextMobile = narrow.matches || coarse.matches
+    if (mobile !== nextMobile) {
+      const focused = document.activeElement
+      const active = focused === document.body ? lastFocus : focused
+      mobile = nextMobile
+      open = !mobile && pinned
+      pointerInside = false
+      render()
+      if (mobile && sidebar.contains(active)) opener.focus(focusOptions)
+      if (!mobile && (sidebar.contains(active) || active === opener)) toggle.focus(focusOptions)
     }
+  }
 
-    syncCollapsed()
+  function onKey(event) {
+    if (event.key === 'Escape' && !event.defaultPrevented) {
+      hideTooltip()
+      if (!open || event.target.closest?.('dialog[open]')) return
+      event.preventDefault()
+      pinned = false
+      setOpen(false)
+      if (!mobile && sidebar.contains(document.activeElement)) toggle.focus(focusOptions)
+    }
+    if (!modal || event.key !== 'Tab') return
+    const items = [...sidebar.querySelectorAll('button:not(:disabled), a[href]')]
+      .filter(item => item.tabIndex >= 0 && !item.closest('[hidden]'))
+    const boundary = event.shiftKey ? items[0] : items.at(-1)
+    if (document.activeElement !== boundary && sidebar.contains(document.activeElement)) return
+    event.preventDefault()
+    const destination = event.shiftKey ? items.at(-1) : items[0]
+    destination.focus(focusOptions)
+  }
+
+  listen(sidebar, 'pointerenter', event => {
+    if (mobile || !hover.matches || event.pointerType === 'touch') return
+    pointerInside = true
+    setOpen(true)
   })
-
-  syncCollapsed()
+  listen(sidebar, 'pointerleave', event => {
+    if (event.pointerType === 'touch') return
+    pointerInside = false
+    if (!mobile && !sidebar.contains(document.activeElement)) closeTemporary()
+  })
+  listen(sidebar, 'mouseover', showTooltip)
+  listen(sidebar, 'mouseout', hideTooltip)
+  listen(sidebar, 'focusin', showTooltip)
+  listen(sidebar, 'focusout', event => {
+    hideTooltip()
+    if (!mobile && !pointerInside && !sidebar.contains(event.relatedTarget)) closeTemporary()
+  })
+  listen(sidebar, 'click', event => { if (event.target.closest('.nav-item, .nav-subitem')) closeTemporary() })
+  listen(document, 'algovision:viewchange', closeTemporary)
+  listen(document, 'keydown', onKey)
+  listen(document, 'focusin', event => { lastFocus = event.target })
+  listen(document, 'pointerdown', () => { lastFocus = null })
+  listen(toggle, 'click', toggleCollapse)
+  listen(opener, 'click', () => { if (mobile) setOpen(true) })
+  listen(backdrop, 'click', () => { if (modal) setOpen(false) })
+  listen(pin, 'click', () => { pinned = !pinned; render() })
 
   const notice = document.querySelector('.narrow-viewport-notice')
-  const dismissButton = document.querySelector('#narrow-viewport-dismiss')
-
-  if (notice && dismissButton) {
-    const noticeQuery = mediaQuery(`(max-width: ${NARROW_NOTICE_MAX}px)`)
-    let dismissed = false
-
-    function syncNotice() {
-      const hide = dismissed || !noticeQuery?.matches
-      if (hide && notice.contains(document.activeElement)) {
-        document.querySelector('#global-search-open')?.focus()
-      }
-      notice.hidden = hide
-    }
-
-    dismissButton.addEventListener('click', () => {
-      dismissed = true
-      syncNotice()
-    })
-    noticeQuery?.addEventListener?.('change', syncNotice)
-    syncNotice()
+  let dismissed = false
+  function syncNotice() {
+    const hide = dismissed || !narrow.matches
+    if (hide && notice.contains(document.activeElement)) document.getElementById('global-search-open').focus()
+    notice.hidden = hide
   }
-
-  // Escape tắt tooltip mà không cần dời con trỏ (WCAG 1.4.13).
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') hideTooltip()
+  listen(document.getElementById('narrow-viewport-dismiss'), 'click', () => {
+    dismissed = true
+    syncNotice()
   })
+  function onWidth() { syncMode(); syncNotice() }
+
+  // Explicit removal also supports MediaQueryList implementations without AbortSignal options.
+  narrow.addEventListener('change', onWidth)
+  coarse.addEventListener('change', syncMode)
+  const onHoverChange = () => {
+    if (!hover.matches && pointerInside) {
+      pointerInside = false
+      if (!sidebar.contains(document.activeElement)) closeTemporary()
+    }
+  }
+  hover.addEventListener('change', onHoverChange)
+  render()
+  onWidth()
 
   return {
     toggleCollapse,
-    isCollapsed: () => collapsed,
-    isAutoCollapsed: () => autoCollapsed,
+    isCollapsed: () => !open,
+    dispose() {
+      setOpen(false)
+      listeners.abort()
+      narrow.removeEventListener('change', onWidth)
+      coarse.removeEventListener('change', syncMode)
+      hover.removeEventListener('change', onHoverChange)
+      tooltip.remove()
+    },
   }
 }

@@ -1,4 +1,4 @@
-export const TEMPLATE_URL = '/templates/app.html'
+const TEMPLATE_URL = '/templates/app.html'
 
 const ERROR_TITLE = 'Không thể tải giao diện AlgoVision Lab.'
 const ERROR_HINT = 'Kiểm tra kết nối mạng rồi thử lại.'

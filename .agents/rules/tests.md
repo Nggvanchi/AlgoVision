@@ -37,5 +37,5 @@ paths:
 ## Test sinh bước
 - Dùng helper bất biến chung `tests/helpers/step-invariants.js` (tham chiếu id, đường đi chỉ tăng, trường hằng, finished, bước 0). Module mới bọc mỏng như `bst-step-invariants.js`, `hash-step-invariants.js`, `graph-step-invariants.js`.
   Trường dạng đối tượng (`currentEdge`, `matrixCell`) khai báo `idsOf(value)`; không có `idsOf` thì giá trị chính là id.
-- Helper bất biến mới phải có test âm (`assert.throws`), như `tests/step-invariants.test.js`, `tests/graph-bfs-invariants.test.js`.
+- Helper bất biến mới phải có test âm (`assert.throws`), như `tests/types-and-visualizer-contract.test.js`, `tests/graph-trace-invariants.test.js`.
 - Số mong đợi lấy từ dò tay độc lập hoặc cài đặt tham chiếu độc lập, không chép từ output của code đang test.

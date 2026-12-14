@@ -28,3 +28,5 @@ Local budget refactoring: rút gọn catalog/knowledge, bỏ lặp map dòng mã
 Mỗi receipt tương lai cần: `scope`, `head`, `tree`, `deployment` nếu áp dụng, `runId`/`attempt`, OS/browser/viewport/DPR, lệnh thực thi, kết quả từng gate, artifact path/byte/SHA-256, blocker và verdict. Không điền giá trị chưa xác minh bằng 0 hoặc PASS. Raw logs/screenshot lưu ngoài repo trước khi xét exact allowlist; không commit credentials, profile, `node_modules`, `dist` hoặc log tạm.
 
 Không đổi verdict, tên, heading hay nội dung hai file closeout lịch sử. Xem [baseline](../development-baseline.md) để tra số đo, [roadmap](../roadmap.md) để tra gate, [backlog](../backlog.md) để tra phần chưa đạt.
+
+Ảnh do owner cung cấp ở mốc MC4: [Dashboard](../images/dashboard.webp) và [Visualizer](../images/visualizer.webp). [SHA-256 và phạm vi evidence](../development-baseline.md#mc--evidence-mc2mc3).

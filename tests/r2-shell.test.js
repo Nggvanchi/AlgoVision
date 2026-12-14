@@ -1,11 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Window } from 'happy-dom'
+import { template } from './helpers/app-dom.js'
 import { mountR2Shell } from '../src/lessons/shell.js'
 import { createFakeScheduler } from './helpers/fake-scheduler.js'
 
 test('Mount real sample shell and preserve trace across keyboard tab changes', async () => {
   const window = new Window(), document = window.document, scheduler = createFakeScheduler()
+  document.body.innerHTML = template
   let shell
   try {
     shell = mountR2Shell(document.body, { initialTopic:'bubble-sort', scheduler })
@@ -37,11 +39,12 @@ test('Production bridge keeps custom Graph and Search selection, sample state an
     const set = (selector, value) => { $(selector).value = value; $(selector).dispatchEvent(new window.Event('change', { bubbles: true })) }
     try {
       $('[data-page="structures"]').click(); $('[data-structure-target="graph"]').click()
-      assert.equal($('.app-layout').hidden,true)
+      assert.equal($('#main-content').hidden,true)
+      assert.equal($('.app-layout').hidden,false)
       assert.equal($('.r2-host').hidden,false)
       assert.equal($('.r2-title').textContent,'Graph')
       $('.r2-custom').click()
-      assert.equal($('.app-layout').hidden,false)
+      assert.equal($('#main-content').hidden,false)
       assert.equal($('.r2-host').hidden,true)
       set('#graph-operation','bfs'); $('.r2-return-sample').click()
       assert.equal($('.r2-title').textContent,'BFS')
@@ -84,6 +87,7 @@ test('Skip link follows the visible main and restores the original target on unm
 
 test('Restricted shell rejects invalid topics, handles escape, optional actions and visibility lifecycle', async () => {
   const window = new Window(), document = window.document, scheduler = createFakeScheduler()
+  document.body.innerHTML = template
   let shell
   try {
     assert.throws(() => mountR2Shell(document.body,{ids:[]}),RangeError)
@@ -120,9 +124,9 @@ test('Dialog close restores sample picker from legacy focus but preserves visibl
       $('.r2-next').focus();dialog.dispatchEvent(new window.Event('close'))
       assert.ok(document.activeElement === $('.r2-next'), 'Visible sample focus is preserved')
       $('#global-search-open').focus();assert.ok(document.activeElement === $('#global-search-open'), 'Legacy opener has focus')
-      dialog.dispatchEvent(new window.Event('close'));assert.equal(document.activeElement,picker)
-      picker.blur();assert.equal(document.activeElement,document.body)
-      dialog.dispatchEvent(new window.Event('close'));assert.equal(document.activeElement,picker)
+      dialog.dispatchEvent(new window.Event('close'));assert.ok(document.activeElement === $('#global-search-open'))
+      $('#global-search-open').blur();assert.equal(document.activeElement,document.body)
+      dialog.dispatchEvent(new window.Event('close'));assert.ok(document.activeElement === picker)
       $('.r2-custom').click();$('#global-search-open').focus()
       dialog.dispatchEvent(new window.Event('close'));assert.ok(document.activeElement === $('#global-search-open'), 'Legacy opener has focus')
     } finally { bridge.unmount() }

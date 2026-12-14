@@ -1,4 +1,5 @@
 import { colors, text, line, chip } from './scene-linear.js'
+import { computeTreeLayout } from '../tree-layout.js'
 
 function node(x, y, id, label, state, radius) {
   const [fill, stroke, fg] = colors[state]
@@ -6,6 +7,20 @@ function node(x, y, id, label, state, radius) {
 }
 export function treeGraphScene(step) {
   const marks = []
+  if (step.kind === 'bst-height') {
+    const { nodes } = step.tree
+    const { positions, width, height } = computeTreeLayout(step.tree)
+    const xOf = id => 24 + positions[id].x * 1.45, yOf = id => 18 + positions[id].y
+    for (const { id, left, right } of Object.values(nodes)) for (const child of [left, right]) {
+      if (child) marks.push(line(xOf(id), yOf(id), xOf(child), yOf(child), '#7BA5D2', 2))
+    }
+    for (const { id, value } of Object.values(nodes)) {
+      marks.push(...node(xOf(id), yOf(id), id, value, id === step.currentId ? 'active' : step.pathIds.includes(id) ? 'read' : 'default', 18))
+      if (step.heights?.[id] !== undefined) marks.push(text(xOf(id) + 23,yOf(id) + 5,`h=${step.heights[id]}`,12,undefined,'start'))
+    }
+    if (!width) marks.push(text(140, 76, '∅', 24))
+    return { width: Math.max(270, width * 1.45 + 62), height: Math.max(130, height + 30), marks }
+  }
   if (step.tree) {
     const positions = [[319,39],[194,114],[447,114],[108,197],[247,197],[392,197],[518,197]]
     const nodes = step.tree.nodes, locations = new Map()

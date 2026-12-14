@@ -92,3 +92,28 @@ export function linearScene(step) {
   } else throw new RangeError(`Chưa hỗ trợ renderer ${kind}.`)
   return { width, height, marks }
 }
+
+export function linkedListScene(step) {
+  const { list, active, visits, comparisons, writes } = step
+  const { doubly, head, tail, nodes } = list
+  const marks = [], start = 24, pitch = 105, y = 90
+  const positions = new Map(nodes.map((node, i) => [node.id, start + pitch * i]))
+  for (const [i, node] of nodes.entries()) {
+    const x = positions.get(node.id)
+    marks.push(text(x + 32, y - 12, `#${i}`))
+    marks.push(...cell(x, y, 64, 44, node.value, node.id === active ? 'active' : 'default', { 'data-index': i, 'data-node-id': node.id }))
+    if (node.id !== tail) marks.push(...arrow(x + 66, y + 15, positions.get(node.next) - 3, y + 15))
+    if (doubly && node.prev !== null) marks.push(...arrow(x - 3, y + 31, positions.get(node.prev) + 66, y + 31))
+  }
+  if (nodes.length) {
+    const end = positions.get(tail) + 48
+    marks.push(text(start, 49, 'HEAD', 14, muted, 'start'), text(end + 16, 68, 'TAIL', 14, muted, 'end'))
+    if (!doubly) {
+      const headX = positions.get(head) + 16
+      marks.push(line(end, y + 44, end, 179), line(end, 179, headX, 179), ...arrow(headX, 179, headX, y + 47))
+      marks.push(text(headX, 203, 'TAIL.next → HEAD', 14, purple, 'start'))
+    }
+  } else marks.push(text(start, 117, 'HEAD = TAIL = ∅', 17, muted, 'start'))
+  marks.push(text(start, 237, `Đã xét ${visits} · So sánh ${comparisons} · Ghi liên kết ${writes}`, 14, muted, 'start'))
+  return { width: Math.max(425, nodes.length * pitch), height: 264, marks }
+}

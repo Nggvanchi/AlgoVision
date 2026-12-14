@@ -143,3 +143,9 @@ export function knowledgeByTopic(id) {
   const [definition, idea, example, time, space, condition] = content[id]
   return Object.freeze({ definition, idea, example, time, space, condition })
 }
+
+export function readLessonKnowledge(document, id) {
+  return knowledgeByTopic(id) ?? Object.freeze(Object.fromEntries(
+    [...document.getElementById(id + '-knowledge').content.children].map(node => [node.dataset.field, node.textContent]),
+  ))
+}

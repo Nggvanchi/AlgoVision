@@ -41,50 +41,51 @@ const searchAlgorithmInfo = {
 }
 
 export function initSearching(options = {}) {
-  const searchTitle = document.querySelector('#search-title')
-  const searchDescription = document.querySelector('#search-description')
-  const searchComplexity = document.querySelector('#search-complexity')
+  const $ = id => document.getElementById('search-' + id)
+  const searchTitle = $('title')
+  const searchDescription = $('description')
+  const searchComplexity = $('complexity')
   const searchLegendItems = document.querySelectorAll('#search-legend [data-algorithms]')
   const searchAlgorithmCards = document.querySelectorAll('[data-search-algorithm]')
-  const searchArrayElement = document.querySelector('#search-array')
-  const searchRangePanel = document.querySelector('#search-range-panel')
-  const searchLeftValue = document.querySelector('#search-left-value')
-  const searchMidValue = document.querySelector('#search-mid-value')
-  const searchRightValue = document.querySelector('#search-right-value')
-  const searchRangeMessage = document.querySelector('#search-range-message')
-  const searchTargetInput = document.querySelector('#search-target')
-  const searchAlgorithmSelect = document.querySelector('#search-algorithm')
-  const searchMessage = document.querySelector('#search-message')
-  const searchComparisons = document.querySelector('#search-comparisons')
+  const searchArrayElement = $('array')
+  const searchRangePanel = $('range-panel')
+  const searchLeftValue = $('left-value')
+  const searchMidValue = $('mid-value')
+  const searchRightValue = $('right-value')
+  const searchRangeMessage = $('range-message')
+  const searchTargetInput = $('target')
+  const searchAlgorithmSelect = $('algorithm')
+  const searchMessage = $('message')
+  const searchComparisons = $('comparisons')
   const stepToolsRoot = document.querySelector('#search-section [data-step-tools]')
-  const searchResult = document.querySelector('#search-result')
-  const searchTargetValue = document.querySelector('#search-target-value')
-  const searchCurrentValue = document.querySelector('#search-current-value')
-  const searchNextButton = document.querySelector('#search-next')
-  const searchPreviousButton = document.querySelector('#search-previous')
-  const searchRunButton = document.querySelector('#search-run')
-  const searchPauseButton = document.querySelector('#search-pause')
-  const searchNewArrayButton = document.querySelector('#search-new-array')
-  const searchResetButton = document.querySelector('#search-reset')
-  const searchCompareButton = document.querySelector('#search-compare')
-  const searchComparison = document.querySelector('#search-comparison')
+  const searchResult = $('result')
+  const searchTargetValue = $('target-value')
+  const searchCurrentValue = $('current-value')
+  const searchNextButton = $('next')
+  const searchPreviousButton = $('previous')
+  const searchRunButton = $('run')
+  const searchPauseButton = $('pause')
+  const searchNewArrayButton = $('new-array')
+  const searchResetButton = $('reset')
+  const searchCompareButton = $('compare')
+  const searchComparison = $('comparison')
   const comparisonArray = document.querySelector('#comparison-array')
   const linearComparisons = document.querySelector('#linear-comparisons')
   const linearPosition = document.querySelector('#linear-position')
   const binaryComparisons = document.querySelector('#binary-comparisons')
   const binaryPosition = document.querySelector('#binary-position')
   const comparisonConclusion = document.querySelector('#comparison-conclusion')
-  const complexityTitle = document.querySelector('#search-complexity-title')
+  const complexityTitle = $('complexity-title')
   const complexityCells = {
-    best: document.querySelector('#search-complexity-best'),
-    average: document.querySelector('#search-complexity-average'),
-    worst: document.querySelector('#search-complexity-worst'),
-    space: document.querySelector('#search-complexity-space'),
+    best: $('complexity-best'),
+    average: $('complexity-average'),
+    worst: $('complexity-worst'),
+    space: $('complexity-space'),
   }
-  const learningDescription = document.querySelector('#search-learning-description')
-  const learningPseudocode = document.querySelector('#search-learning-pseudocode')
-  const learningAdvantages = document.querySelector('#search-learning-advantages')
-  const learningDisadvantages = document.querySelector('#search-learning-disadvantages')
+  const learningDescription = $('learning-description')
+  const learningPseudocode = $('learning-pseudocode')
+  const learningAdvantages = $('learning-advantages')
+  const learningDisadvantages = $('learning-disadvantages')
 
   const requiredElements = [
     searchArrayElement,
@@ -108,7 +109,6 @@ export function initSearching(options = {}) {
 
 
   const syncToggle = createPlaybackToggle(searchRunButton, searchPauseButton, searchNextButton)
-  const stepTools = createStepTools(stepToolsRoot, { seek: (index) => simulation.seek(index) })
   const IDLE_MESSAGE = 'Nhập giá trị cần tìm, sau đó bắt đầu mô phỏng.'
   const stepGenerators = {
     linear: generateLinearSearchSteps,
@@ -122,10 +122,11 @@ export function initSearching(options = {}) {
     : []
 
   const simulation = createSimulationController({
-    getDelay: stepTools.getDelay, // đọc tốc độ ở mỗi tick nên đổi tốc độ không tạo lại timer
+    getDelay: () => stepTools.getDelay(), // đọc tốc độ ở mỗi tick nên đổi tốc độ không tạo lại timer
     onChange: renderSearch,
     scheduler: options.scheduler,
   })
+  const stepTools = createStepTools(stepToolsRoot, simulation)
 
   function isBinarySearch() {
     return searchAlgorithmSelect.value === 'binary'

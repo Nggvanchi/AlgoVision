@@ -48,7 +48,8 @@ async function withSearch(run, options) {
 test('Global Search: dialog và tên trợ năng nằm đúng vị trí trong template', async () => {
   const template = await readFile(new URL('../public/templates/app.html', import.meta.url), 'utf8')
   const main = template.slice(template.indexOf('<main '), template.indexOf('</main>'))
-  const topbar = main.slice(main.indexOf('<header class="topbar">'), main.indexOf('</header>'))
+  const topbar = template.slice(template.indexOf('<header class="topbar">'), template.indexOf('</header>'))
+  assert.ok(template.indexOf('</header>') < template.indexOf('<main '))
   assert.match(topbar, /<\/div>\s*<button[^>]+id="global-search-open"[^>]+aria-haspopup="dialog"[^>]+aria-controls="global-search"/u)
   assert.match(main, /id="library-search"[\s\S]*<dialog id="global-search" aria-labelledby="global-search-title">/u)
   const dialog = main.match(/<dialog id="global-search"[\s\S]*?<\/dialog>/u)[0]
@@ -61,22 +62,38 @@ const destinations = [
   ...['array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph'].map((id) => ({
     selector: `[data-structure-target="${id}"]`, page: 'structures', topic: `structure:${id}`, section: `#${id}-section`,
   })),
+  ...['circular-queue', 'deque', 'priority-queue', 'doubly-linked-list', 'circular-linked-list', 'binary-heap', 'avl-tree', 'trie', 'red-black-tree', 'hash-table-expansion'].map(id => ({
+    selector: `[data-structure-target="${id}"]`, page: 'structures', topic: `structure:${id}`,
+  })),
   ...['bubble', 'selection', 'insertion'].map((id) => ({
     selector: `[data-algorithm="${id}"]`, page: 'sorting', topic: `sorting:${id}`, section: '#sorting-section',
+  })),
+  ...['merge', 'quick', 'heap', 'counting', 'radix', 'shell'].map((id) => ({
+    selector: `[data-av2-sort="${id}"]`, page: 'sorting', topic: `sorting:${id}`, section: '#sorting-section',
   })),
   ...['linear', 'binary'].map((id) => ({
     selector: `[data-search-algorithm="${id}"]`, page: 'searching', topic: `searching:${id}`, section: '#search-section', search: id,
   })),
+  ...['jump', 'interpolation', 'exponential'].map((id) => ({
+    selector: `[data-av2-search="${id}"]`, page: 'searching', topic: `searching:${id}`, section: '#search-section',
+  })),
   ...['bfs', 'dfs'].map((id) => ({
     selector: `[data-dashboard-open="structure:graph:${id}"]`, page: 'structures', topic: 'structure:graph', section: '#graph-section', operation: id,
   })),
+  ...['dijkstra', 'prim', 'kruskal', 'topological-sort', 'bellman-ford', 'floyd-warshall'].map(id => ({
+    selector: `[data-dashboard-open="weighted:${id}"]`, page: 'algorithms', topic: `weighted:${id}`,
+  })),
 ]
 
-for (const { selector, page, topic, section, operation, search } of destinations) {
-  test(`Global Search: mở đích ${operation ?? topic} đúng một lần`, async () => {
-    await withSearch(({ $, document, scheduler, dialog, opener, events, type, results, flushCloseEvents }) => {
+test('Global Search: each catalog destination opens exactly once', async () => {
+  await withSearch(({ $, document, scheduler, dialog, opener, events, type, results, flushCloseEvents }) => {
+    for (const { selector, page, topic, section, operation, search } of destinations) {
+      const route = operation ?? topic
+      assert.equal($('#dashboard-section').hidden, false, route)
+      assert.equal(dialog.open, false, route)
+      assert.equal(scheduler.pendingCount, 0, route)
       const cards = [...document.querySelectorAll('#structure-panel [data-category], #algorithm-panel [data-category]')]
-      assert.equal(cards.length, 17)
+      assert.equal(cards.length, destinations.length)
       const selectedCards = cards.filter((card) => card.matches(selector))
       assert.equal(selectedCards.length, 1)
       const title = selectedCards[0].querySelector('h4, .structure-card-title').textContent.trim()
@@ -89,8 +106,12 @@ for (const { selector, page, topic, section, operation, search } of destinations
       assert.deepEqual(events, [])
       matches[0].click()
 
-      assert.deepEqual(events, [{ page, topic }])
-      assert.equal($(section).hidden, false)
+      assert.deepEqual(events, [{ page, topic }], route)
+      if (section) assert.equal($(section).hidden, false)
+      else {
+        assert.equal($('#structure-library').hidden, true)
+        assert.equal(document.title, title + ' - AlgoVision Lab')
+      }
       assert.equal(dialog.open, false)
       flushCloseEvents()
       assert.ok(document.activeElement === $('#main-content'), 'Focus phải chuyển về nội dung chính')
@@ -101,9 +122,12 @@ for (const { selector, page, topic, section, operation, search } of destinations
         assert.equal($(section).querySelector('[data-step-label]').textContent, 'Bước 0/0')
         assert.equal(scheduler.pendingCount, 0)
       }
-    })
+      $('.nav-item[data-page="dashboard"]').click()
+      assert.deepEqual(events.slice(1), [{ page: 'dashboard', topic: null }], route)
+      events.length = 0
+    }
   })
-}
+})
 
 test('Global Search: chuẩn hóa query, khớp mô tả, báo rỗng và giữ query khi mở lại', async () => {
   await withSearch(({ document, dialog, opener, input, events, type, escape, results, status, flushCloseEvents }) => {
@@ -282,5 +306,23 @@ test('Palette: ArrowUp/Down giới hạn trong kết quả, Enter trên nút dù
     assert.equal(dialog.open, false)
     assert.equal($('#graph-operation').value, 'bfs')
     assert.ok(document.activeElement === $('#main-content'))
+  })
+})
+
+test('FX-B palette dismisses outside clicks, preserves internal clicks and returns focus', async () => {
+  await withSearch(({ $, dialog, opener, document, window, input, type, results }) => {
+    dialog.getBoundingClientRect = () => ({ left: 20, right: 240, top: 40, bottom: 300 })
+    opener.click()
+    assert.ok(document.activeElement === input)
+    type('graph')
+    const firstState = $('#global-search-results').dataset.fxFeedback
+    type('queue')
+    assert.notEqual($('#global-search-results').dataset.fxFeedback, firstState)
+    assert.ok(results()[0].textContent.includes('Queue'))
+    dialog.dispatchEvent(new window.MouseEvent('click', { bubbles: true, clientX: 40, clientY: 200 }))
+    assert.equal(dialog.open, true)
+    dialog.dispatchEvent(new window.MouseEvent('click', { bubbles: true, clientX: 10, clientY: 200 }))
+    assert.equal(dialog.open, false)
+    assert.ok(document.activeElement === opener)
   })
 })

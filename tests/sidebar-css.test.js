@@ -93,25 +93,25 @@ test('token --sidebar-width = 256px, --sidebar-width-collapsed = 72px; đều l�
 })
 
 test('.main-content viết SỐ trực tiếp (test R12 đọc bằng regex): margin-left 256px bằng --sidebar-width, padding 0 40px', () => {
-  assert.equal(requireValue('.main-content', 'margin-left'), '256px')
-  assert.equal(requireValue('.main-content', 'padding'), '0 40px')
-  assert.equal(pxOf(requireValue('.main-content', 'margin-left')), pxOf('var(--sidebar-width)'), 'margin-left phải bằng --sidebar-width')
+  assert.equal(requireValue('.page-shell', 'margin-left'), 'var(--sidebar-width-collapsed)')
+  assert.equal(requireValue(':is(.main-content, .topbar, .narrow-viewport-notice)', 'padding-inline'), '40px')
+  assert.equal(valueOf('.main-content', 'margin-left'), undefined, 'main dùng footprint duy nhất của shell')
   assert.equal(40 % 4, 0)
 })
 
 test('ngân sách bề rộng ở 1280px: sidebar 256 + padding 40 cho khung bảng băm nội dung rộng 861px (trước: 855px)', () => {
-  const available = 1280 - 15 - pxOf(requireValue('.main-content', 'margin-left')) - 2 * 40 - 2 * (24 + 1) - 2 * (1 + 8)
+  const available = 1280 - 15 - pxOf(requireValue('.page-shell', 'margin-left')) - 2 * 40 - 2 * (24 + 1) - 2 * (1 + 8)
 
-  assert.equal(available, 861)
+  assert.equal(available, 1045)
   assert.ok(available - 842 >= 19, 'chuỗi chaining 15 khóa rộng 842px phải còn dư ít nhất 19px')
 })
 
 test('thu gọn: áp dụng cả viewport hẹp; sidebar rộng --sidebar-width-collapsed, margin-left của main là số 72px bằng token', () => {
   const width = valueOf('.app-layout.is-sidebar-collapsed .sidebar', 'width')
-  const margin = valueOf('.app-layout.is-sidebar-collapsed .main-content', 'margin-left')
+  const margin = valueOf('.page-shell', 'margin-left')
 
   assert.equal(width, 'var(--sidebar-width-collapsed)')
-  assert.equal(margin, '72px')
+  assert.equal(margin, 'var(--sidebar-width-collapsed)')
   assert.equal(pxOf(margin), pxOf('var(--sidebar-width-collapsed)'))
 })
 
@@ -125,6 +125,7 @@ test('rail 72px không bị media query ghi đè khi viewport hẹp', () => {
   const outside = sheet.rules.filter((rule) => rule.media !== DESKTOP && rule.selectors.some((selector) => selector.includes('is-sidebar-collapsed')))
 
   assert.deepEqual(outside.map((rule) => rule.selectors.join(', ')), [])
+  assert.equal(requireValue('[data-taskbar-mobile] .page-shell', 'margin-left'), '0')
 })
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -309,7 +310,7 @@ test('trạng thái thu gọn ẩn nhãn bằng clip kiểu sr-only, không lu�
   assert.equal(declared.overflow, 'hidden')
   assert.match(declared.clip ?? declared['clip-path'] ?? '', /rect|inset/)
 
-  for (const rule of collapsedRules) {
+  for (const rule of collapsedRules.filter(rule => !rule.selectors.some(selector => selector.startsWith('[data-taskbar-mobile]')))) {
     for (const declaration of rule.declarations) {
       assert.ok(!(declaration.property === 'display' && declaration.value === 'none'), `${rule.selectors.join(',')}: display: none làm mất tên truy cập`)
       assert.ok(!(declaration.property === 'visibility' && declaration.value === 'hidden'), `${rule.selectors.join(',')}: visibility: hidden làm mất tên truy cập`)

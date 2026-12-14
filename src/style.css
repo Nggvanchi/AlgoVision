@@ -128,11 +128,11 @@
   --font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Bề rộng sidebar: 256px = tối đa 263px để chuỗi chaining 15 khóa (842px) vẫn vừa khung bảng băm ở 1280px.
-     .main-content viết SỐ trực tiếp (margin-left 256px, padding 0 40px) vì tests/hash-table-layout.test.js đọc bằng regex;
-     tests/sidebar-css.test.js khẳng định hai số khớp token. */
   --sidebar-width: 256px;
   --sidebar-width-collapsed: 72px;
+  --fx-overlay-open: 240ms;
+  --fx-overlay-close: 180ms;
+  --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Tím nhấn v2 đạt AA với chữ trắng; nav active dùng nền lavender riêng, không chỉ dựa vào màu. */
 
@@ -287,7 +287,13 @@ button:disabled,
   min-height: 100vh;
 }
 
+.page-shell {
+  min-height: 100vh;
+  margin-left: var(--sidebar-width-collapsed);
+}
+
 .sidebar {
+  --taskbar-time: var(--fx-overlay-open);
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 10;
@@ -297,6 +303,18 @@ button:disabled,
   padding: var(--av-space-5) var(--space-2) var(--space-4);
   background: var(--av-sidebar);
   border-right: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  transition: width var(--taskbar-time) var(--fx-ease), box-shadow var(--taskbar-time) var(--fx-ease),
+    background-color var(--fx-theme), border-color var(--fx-theme);
+}
+
+.sidebar :is(.nav-label, .brand-text, .nav-root-label, .section-label) {
+  transition: opacity var(--taskbar-time) var(--fx-ease);
+}
+
+.sidebar-backdrop,
+#sidebar-open {
+  display: none;
 }
 
 .brand {
@@ -325,10 +343,11 @@ button:disabled,
   stroke: none;
 }
 
-.brand h1 {
+.brand-title {
   margin: 0;
   color: var(--text);
   font-size: 18px;
+  font-weight: 700;
   letter-spacing: -.02em;
 }
 
@@ -507,6 +526,7 @@ button:disabled,
 .sidebar-footer {
   display: flex;
   justify-content: center;
+  gap: var(--space-2);
   margin-top: var(--space-2);
   padding-top: var(--space-3);
   border-top: 1px solid var(--border);
@@ -532,26 +552,29 @@ button:disabled,
   white-space: nowrap;
   pointer-events: none;
   visibility: hidden;
-  transform: translateY(-50%);
+  opacity: 0;
+  transform: translateY(-50%) translateX(-4px);
+  transition: opacity var(--fx-control), transform var(--fx-control), visibility 0s linear var(--fx-control);
 }
 
 .sidebar-tooltip.is-visible {
   visibility: visible;
+  opacity: 1;
+  transform: translateY(-50%);
+  transition: opacity var(--fx-control), transform var(--fx-control);
 }
 
-/* Rail giữ tên truy cập trong DOM ở mọi bề rộng. */
+/* The fixed sidebar animates independently of the page shell's rail margin. */
 .app-layout.is-sidebar-collapsed .sidebar {
+  --taskbar-time: var(--fx-overlay-close);
   width: var(--sidebar-width-collapsed);
+  box-shadow: none;
 }
 
-.app-layout.is-sidebar-collapsed .main-content {
-  margin-left: 72px;
-}
-
-.app-layout.is-sidebar-collapsed .nav-label,
-.app-layout.is-sidebar-collapsed .brand-text,
-.app-layout.is-sidebar-collapsed .nav-root-label,
-.app-layout.is-sidebar-collapsed .section-label {
+.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) .nav-label,
+.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) .brand-text,
+.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) .nav-root-label,
+.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) .section-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -560,41 +583,78 @@ button:disabled,
   border: 0;
   overflow: hidden;
   clip-path: inset(50%);
+  opacity: 0;
   white-space: nowrap;
 }
 
-.app-layout.is-sidebar-collapsed :is(.brand, .nav-item, .nav-subitem) {
+.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) :is(.brand, .nav-item, .nav-subitem) {
   justify-content: center;
   padding-right: 0;
   padding-left: 0;
 }
 
-.app-layout.is-sidebar-collapsed .nav-sublist {
+.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) .nav-sublist {
   padding-left: 0;
 }
 
-.app-layout.is-sidebar-collapsed .nav-list[aria-labelledby] {
+.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) .nav-list[aria-labelledby] {
   margin-top: var(--space-3);
   padding-top: var(--space-3);
   border-top: 1px solid var(--border);
 }
 
-.app-layout.is-sidebar-collapsed .sidebar-collapse-icon {
+.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) .sidebar-collapse-icon {
   transform: rotate(180deg);
 }
 
-/* Rail tự động dưới 1280px, kể cả khi zoom làm viewport hẹp. */
-@media (max-width: 1279px) {
-  .sidebar-footer {
-    display: none;
-  }
+[data-taskbar-mobile] .page-shell {
+  margin-left: 0;
 }
 
-.main-content {
+[data-taskbar-mobile] #sidebar-open {
+  display: inline-flex;
+}
+
+[data-taskbar-mobile] .sidebar {
+  width: min(var(--sidebar-width), 100%);
+  transform: translateX(0);
+  transition: transform var(--taskbar-time) var(--fx-ease), background-color var(--fx-theme), border-color var(--fx-theme);
+}
+
+[data-taskbar-mobile].is-sidebar-collapsed .sidebar {
+  width: min(var(--sidebar-width), 100%);
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition: transform var(--taskbar-time) var(--fx-ease), visibility 0s linear var(--taskbar-time),
+    background-color var(--fx-theme), border-color var(--fx-theme);
+}
+
+[data-taskbar-mobile] .sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: block;
+  background: rgb(15 23 42 / 48%);
+  transition: opacity var(--fx-overlay-open) var(--fx-ease);
+}
+
+[data-taskbar-mobile].is-sidebar-collapsed .sidebar-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: var(--fx-overlay-close);
+}
+
+body:has([data-taskbar-mobile]:not(.is-sidebar-collapsed)) {
+  overflow: hidden;
+}
+
+:is(.main-content, .topbar, .narrow-viewport-notice) {
   max-width: 1600px;
-  min-height: 100vh;
-  margin-left: 256px;
-  padding: 0 40px;
+  padding-inline: 40px;
+}
+
+.page-shell :is(.r2-brand, .r2-breadcrumb) {
+  display: none;
 }
 
 /* Đích của skip link nhận focus bằng mã (tabindex="-1"): không vẽ vòng focus quanh cả vùng nội dung. */
@@ -746,21 +806,14 @@ button.structure-card {
   color: var(--text);
   text-align: left;
   cursor: pointer;
-  transition: transform 160ms ease, border-color 160ms ease,
-    background 160ms ease, box-shadow 160ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 
 .algorithm-card:hover,
 button.structure-card:hover {
-  transform: translateY(-3px);
   border-color: var(--av-primary-line);
   background: var(--panel-hover);
   box-shadow: 0 10px 24px rgba(17, 19, 27, 0.08);
-}
-
-:root[data-motion] .algorithm-card:hover,
-:root[data-motion] button.structure-card:hover {
-  transform: none;
 }
 
 .algorithm-card.selected {
@@ -898,7 +951,6 @@ button.structure-card:hover {
 }
 
 .primary-button:hover:not(:disabled) {
-  transform: translateY(-1px);
   background: var(--av-primary-hover);
 }
 
@@ -917,8 +969,8 @@ button.structure-card:hover {
 
 /* Điều chỉnh giao diện cho màn hình nhỏ */
 @media (max-width: 1100px) {
-  .main-content {
-    padding: 0 28px;
+  :is(.main-content, .topbar, .narrow-viewport-notice) {
+    padding-inline: 28px;
   }
 }
 
@@ -942,8 +994,8 @@ button.structure-card:hover {
 }
 
 @media (max-width: 767px) {
-  .main-content {
-    padding: 0 18px;
+  :is(.main-content, .topbar, .narrow-viewport-notice) {
+    padding-inline: 18px;
   }
 
   .topbar {
@@ -1976,11 +2028,15 @@ button.structure-card:hover {
   border-radius: 12px;
 }
 
-.stack-cell {
+.stack-cell,
+.queue-cell {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.stack-cell {
   flex-shrink: 0;
   width: min(100%, 260px);
   min-height: 48px;
@@ -1993,10 +2049,14 @@ button.structure-card:hover {
     border-color 160ms ease;
 }
 
-.stack-cell-value {
-  color: var(--text);
+.stack-cell-value,
+.queue-cell-value {
   font-size: 20px;
   font-weight: 600;
+}
+
+.stack-cell-value {
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 
@@ -2075,7 +2135,8 @@ button.structure-card:focus-visible,
   margin-bottom: 20px;
 }
 
-.linked-list-panel-heading h4 {
+.linked-list-panel-heading h4,
+.queue-panel-heading h4 {
   margin: 0 0 8px;
 }
 
@@ -2167,10 +2228,6 @@ button.structure-card:focus-visible,
     margin-bottom: 24px;
 }
 
-.queue-panel-heading h4 {
-    margin: 0 0 8px;
-}
-
 .queue-panel-heading p {
     margin: 0;
     color: var(--text-secondary);
@@ -2187,20 +2244,11 @@ button.structure-card:focus-visible,
 }
 
 .queue-cell {
-    position: relative;
-    display: flex;
     flex: 0 0 88px;
-    align-items: center;
-    justify-content: center;
     min-height: 76px;
     border: 1px solid var(--border-color);
     border-radius: 12px;
     background: var(--card-background);
-}
-
-.queue-cell-value {
-    font-size: 20px;
-    font-weight: 600;
 }
 
 .queue-cell.is-front {
@@ -2598,10 +2646,6 @@ button.structure-card:focus-visible,
   transition: background-color 160ms ease, border-color 160ms ease, transform 120ms cubic-bezier(.2, .7, .3, 1);
 }
 
-.dashboard-primary-button:active {
-  transform: translateY(1px);
-}
-
 /* Nút viền: viền điều khiển là --border-control (quyết định 12), nền trong suốt, hover nền --av-surface-2 */
 .dashboard-outline-button {
   border-color: var(--border-control);
@@ -2762,14 +2806,14 @@ button.structure-card:focus-visible,
   box-shadow: var(--shadow-card);
 }
 
-button.dashboard-card {
-  transition: transform 120ms cubic-bezier(.2, .7, .3, 1), border-color 160ms ease, background-color 160ms ease;
-}
-
 button.dashboard-card:hover {
-  transform: translateY(-3px);
   border-color: var(--av-primary-line);
   background-color: var(--panel-hover);
+}
+
+button.dashboard-card:is(:disabled, [aria-disabled=true]) {
+  border-color: var(--av-text-muted);
+  background-color: var(--panel);
 }
 
 .dashboard-binary {
@@ -2919,19 +2963,6 @@ button.dashboard-card:hover {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  button.dashboard-card,
-  .algorithm-card,
-  button.structure-card {
-    transition: none;
-  }
-
-  button.dashboard-card:hover,
-  .algorithm-card:hover,
-  button.structure-card:hover {
-    transform: none;
-  }
-}
 
 .dashboard-card-title {
   font-size: var(--av-fs-h3);
@@ -2943,10 +2974,6 @@ button.dashboard-card:hover {
   color: var(--text);
   font-size: 14px;
   line-height: 1.5;
-}
-
-:root[data-motion] button.dashboard-card:hover {
-  transform: none;
 }
 
 .dashboard-quick {
@@ -3145,7 +3172,6 @@ button.dashboard-card:hover {
 
 #global-search::backdrop {
   background: rgba(11, 13, 23, 0.56);
-  backdrop-filter: blur(4px);
 }
 
 .global-search-head {
@@ -3226,6 +3252,7 @@ button.dashboard-card:hover {
   flex: 1 1 100%;
 }
 
+#sidebar-pin[aria-pressed="true"],
 .library-chip[aria-pressed="true"] {
   font-weight: 700;
   border-color: var(--av-primary-line);
@@ -4429,4 +4456,144 @@ button.dashboard-card:hover {
 
 .graph-vertex.is-visited .graph-vertex-box {
   fill: color-mix(in srgb, var(--av-accent-text) 18%, var(--panel));
+}
+
+/* FX-B feedback affects only paint properties. Selected and disabled states remain semantic. */
+:root {
+  --fx-control: 140ms;
+  --fx-surface: 180ms;
+  --fx-theme: 240ms;
+  --fx-lift: -3px;
+  --fx-press: 1px;
+}
+
+:is(.app-layout, .le-tools) :is(button, summary) {
+  transition: translate var(--fx-control) var(--fx-ease), background-color var(--fx-control),
+    border-color var(--fx-control), color var(--fx-control), box-shadow var(--fx-control);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(button.dashboard-card, button.algorithm-card, button.structure-card):not(:disabled, [aria-disabled=true]):hover {
+    translate: 0 var(--fx-lift);
+    border-color: var(--av-primary-line);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+:where(.app-layout, .le-tools) :is(button, summary):not(:disabled, [aria-disabled=true]):active {
+  translate: 0 var(--fx-press);
+}
+
+:where(.app-layout, .le-tools) button:is(:disabled, [aria-disabled=true]) {
+  translate: none;
+  cursor: default;
+}
+
+:is(.library-tabs, .library-chips, .r2-tabs) { position: relative }
+
+.fx-indicator::after {
+  position: absolute;
+  top: var(--fx-tab-top);
+  width: var(--fx-tab-width);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--av-primary-line);
+  content: '';
+  pointer-events: none;
+  left: var(--fx-tab-x);
+  transition: top var(--fx-surface) var(--fx-ease), left var(--fx-surface) var(--fx-ease),
+    width var(--fx-surface) var(--fx-ease);
+}
+
+.fx-indicator :is(.library-tab, [role=tab])[aria-selected=true] {
+  border-bottom-color: transparent;
+}
+
+[data-fx-feedback=a] { animation: fx-feedback-a var(--fx-surface) var(--fx-ease) }
+[data-fx-feedback=b] { animation: fx-feedback-b var(--fx-surface) var(--fx-ease) }
+@keyframes fx-feedback-a { from { opacity: .78 } }
+@keyframes fx-feedback-b { from { opacity: .78 } }
+
+:is(#global-search, .le-tools)[open] { animation: fx-dialog var(--fx-surface) var(--fx-ease) }
+:is(#global-search, .le-tools)[open]::backdrop { animation: fx-feedback-a var(--fx-surface) }
+.r2-topic-picker[open] > .r2-topic-menu { animation: fx-menu var(--fx-surface) var(--fx-ease) }
+
+@keyframes fx-dialog { from { opacity: 0; scale: .98 } }
+@keyframes fx-menu { from { opacity: 0; translate: 0 -6px } }
+
+.r2-topic-picker summary svg {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 6px;
+  fill: currentColor;
+  rotate: -90deg;
+  transition: rotate var(--fx-control) var(--fx-ease);
+}
+.r2-topic-picker[open] summary svg { rotate: 90deg }
+
+:where(body, .sidebar, .topbar, .main-content, .r2-shell, .r2-topbar,
+  .r2-panel, .r2-scene, .visualizer-placeholder, .dashboard-hero) {
+  transition: background-color var(--fx-theme), color var(--fx-theme), border-color var(--fx-theme);
+}
+
+#theme-toggle > svg {
+  grid-area: 1 / 1;
+  transition: opacity var(--fx-theme), rotate var(--fx-theme) var(--fx-ease);
+}
+#theme-toggle > .fx-sun { opacity: 0; rotate: -25deg }
+:root[data-theme=light] #theme-toggle > svg:not(.fx-sun) { opacity: 0; rotate: 25deg }
+:root[data-theme=light] #theme-toggle > .fx-sun { opacity: 1; rotate: 0deg }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) #theme-toggle > svg:not(.fx-sun) { opacity: 0; rotate: 25deg }
+  :root:not([data-theme]) #theme-toggle > .fx-sun { opacity: 1; rotate: 0deg }
+}
+
+:root[data-motion] {
+  --fx-lift: 0px;
+  --fx-press: 0px;
+}
+:root[data-motion] :is([data-fx-feedback], dialog, .r2-topic-menu),
+:root[data-motion] dialog::backdrop { animation: none !important }
+@media (prefers-reduced-motion: reduce) {
+  :root { --fx-lift: 0px; --fx-press: 0px }
+  :is([data-fx-feedback], dialog, .r2-topic-menu), dialog::backdrop { animation: none !important }
+}
+
+/* FX-C: actual control, validation and pointer state. */
+:is(.step-label, .r2-step-count, [data-le-step-count]) {
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.playback-toggle, .r2-buttons .r2-play, .le-playback button)[data-playing="true"] {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+:is(.step-tools, .r2-playback, .le-playback) input[type="range"] {
+  min-width: 0;
+  min-height: 44px;
+  accent-color: var(--av-primary-text);
+  cursor: pointer;
+}
+
+:is(.step-tools, .r2-playback, .le-playback) input[type="range"]:active:not(:disabled) {
+  cursor: grabbing;
+}
+
+.speed-option span {
+  transition: border-color var(--fx-control), background-color var(--fx-control);
+}
+
+:is(#stack-value, #queue-value)[aria-invalid="true"],
+.bst-toolbar input[aria-invalid="true"] {
+  border-color: var(--av-danger);
+  box-shadow: inset 0 0 0 1px var(--av-danger);
+}
+
+:is(.array-status, #stack-status, #linked-list-status, #queue-status):not(:empty) {
+  border-inline-start: 3px solid currentColor;
+}
+
+:is(#graph-svg, .r2-scene)[data-dragging],
+[data-dragging] :is(.graph-vertex, [data-weighted-vertex]) {
+  cursor: grabbing;
 }

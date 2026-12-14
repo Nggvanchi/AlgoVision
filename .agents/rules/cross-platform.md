@@ -1,6 +1,6 @@
 # Phát triển trên Windows và PowerShell
 
-- Môi trường phát triển cục bộ là Windows + PowerShell + Codex. Bắt đầu bằng skill `resume-check` chỉ đọc.
+- Windows và Codex Cloud dùng cùng lockfile. Kiểm công cụ, checkout và OS bằng skill `resume-check` chỉ đọc.
 - Không tự cài dependencies, sửa pnpm store, ACL hoặc cấu hình hệ thống khi kiểm tra bị chặn. Báo lỗi và dừng theo phạm vi đã duyệt.
 - `node_modules` có native bindings theo nền tảng/kiến trúc; kiểm tra đúng môi trường đang chạy và khả năng dùng Vite/happy-dom.
   Không chia sẻ thư mục dependencies giữa các môi trường. Khi được phép thiết lập dependencies, dùng `pnpm install --frozen-lockfile`.

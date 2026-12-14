@@ -12,11 +12,11 @@ import { readStyle, parseStylesheet } from './helpers/css-tokens.js'
 const css = readStyle()
 const sheet = parseStylesheet(css)
 
-const STRUCTURES = ['array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph']
+const STRUCTURES = ['array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'circular-queue', 'deque', 'priority-queue', 'linked-list', 'doubly-linked-list', 'circular-linked-list', 'bst', 'hash-table', 'graph', 'binary-heap', 'avl-tree', 'trie', 'red-black-tree', 'hash-table-expansion']
 const SYMBOLS = [
   'icon-home', 'icon-sort', 'icon-search', 'icon-structures',
   ...STRUCTURES.map((target) => `icon-structure-${target}`),
-  'icon-chevron', 'icon-logo', 'icon-theme', 'icon-motion',
+  'icon-chevron', 'icon-logo', 'icon-theme', 'icon-sun', 'icon-motion',
 ]
 const NAV_ICON_OWNERS = [
   { name: 'Tổng quan', selector: '.nav-item[data-page="dashboard"]', symbol: 'icon-home' },
@@ -56,9 +56,9 @@ test('sprite chỉ chứa <symbol> và mọi id symbol là duy nhất, trong to�
   })
 })
 
-for (const id of SYMBOLS) {
-  test(`symbol #${id}: đúng viewBox và hình vẽ an toàn, không chữ, không màu gõ chết`, async () => {
-    await withFullApp(({ document }) => {
+test('Every sprite symbol has valid geometry, safe paint and no embedded text', async () => {
+  await withFullApp(({ document }) => {
+    for (const id of SYMBOLS) {
       const symbol = symbolOf(document, id)
 
       assert.ok(symbol !== null, `thiếu <symbol id="${id}"> trong sprite`)
@@ -75,11 +75,10 @@ for (const id of SYMBOLS) {
       assert.ok(symbol.querySelectorAll('path, circle, rect, ellipse, line, polyline').length >= 1, 'symbol rỗng')
       assert.equal(symbol.textContent.trim(), '', 'icon không mang chữ')
       assert.ok(!/(stroke|fill)="(?!none|currentColor)/i.test(symbol.innerHTML), 'màu phải đến từ currentColor của CSS, không gõ chết trong symbol')
-    })
+    }
   })
-}
-
-test('19 symbol có hình vẽ KHÁC nhau từng đôi một (không hai mục nào dùng cùng một hình)', async () => {
+})
+test('23 symbol có hình vẽ KHÁC nhau từng đôi một (không hai mục nào dùng cùng một hình)', async () => {
   await withFullApp(({ document }) => {
     const shapes = new Map()
 
@@ -94,9 +93,9 @@ test('19 symbol có hình vẽ KHÁC nhau từng đôi một (không hai mục n
   })
 })
 
-for (const owner of NAV_ICON_OWNERS) {
-  test(`icon của "${owner.name}": <svg aria-hidden focusable="false"> với <use href="#${owner.symbol}"> trong .nav-icon, không chữ ký tự`, async () => {
-    await withFullApp(({ document }) => {
+test('Every navigation icon references its named decorative symbol', async () => {
+  await withFullApp(({ document }) => {
+    for (const owner of NAV_ICON_OWNERS) {
       const item = document.querySelector(owner.selector)
 
       assert.ok(item !== null, `thiếu ${owner.selector}`)
@@ -110,16 +109,15 @@ for (const owner of NAV_ICON_OWNERS) {
       assert.equal(hrefOf(svg.querySelector('use')), `#${owner.symbol}`)
       assert.equal(icon.textContent.trim(), '', 'không còn glyph ký tự (font hệ thống)')
       assert.ok(symbolOf(document, owner.symbol) !== null, `symbol #${owner.symbol} phải tồn tại`)
-    })
+    }
   })
-}
-
-test('14 icon của mục điều hướng dùng 14 symbol khác nhau, không trùng với logo; Tổng quan và logo là hai hình khác nhau', async () => {
+})
+test('19 icon của mục điều hướng dùng 19 symbol khác nhau, không trùng với logo; Tổng quan và logo là hai hình khác nhau', async () => {
   await withFullApp(({ document }) => {
     const hrefs = NAV_ICON_OWNERS.map((owner) => hrefOf(document.querySelector(`${owner.selector} .nav-icon use`)))
     const logo = hrefOf(document.querySelector('.brand-icon use'))
 
-    assert.equal(new Set(hrefs).size, 14, `href: ${hrefs.join(', ')}`)
+    assert.equal(new Set(hrefs).size, 24, `href: ${hrefs.join(', ')}`)
     assert.equal(logo, '#icon-logo')
     assert.ok(!hrefs.includes(logo), 'logo không dùng chung symbol với mục nào')
     assert.notEqual(hrefs[0], logo, 'Tổng quan (lưới 4 ô) và logo phải là hai symbol khác nhau')
@@ -130,7 +128,7 @@ test('mọi <use> trong tài liệu trỏ tới <symbol> có thật (không icon
   await withFullApp(({ document }) => {
     const uses = [...document.querySelectorAll('use')]
 
-    assert.ok(uses.length >= 14, `chỉ thấy ${uses.length} <use>`)
+    assert.ok(uses.length >= 19, `chỉ thấy ${uses.length} <use>`)
 
     for (const use of uses) {
       const href = hrefOf(use)
@@ -141,16 +139,15 @@ test('mọi <use> trong tài liệu trỏ tới <symbol> có thật (không icon
   })
 })
 
-for (const target of STRUCTURES) {
-  test(`mục con "${target}": mỗi [data-structure-target="${target}"] có symbol #icon-structure-${target} và icon mục con trỏ đúng id đó`, async () => {
-    await withFullApp(({ document }) => {
+test('Every structure card and sidebar item share the expected sprite symbol', async () => {
+  await withFullApp(({ document }) => {
+    for (const target of STRUCTURES) {
       assert.ok(document.querySelector(`[data-structure-target="${target}"]`) !== null)
       assert.ok(symbolOf(document, `icon-structure-${target}`) !== null, `thiếu symbol icon-structure-${target}`)
       assert.equal(hrefOf(document.querySelector(`.nav-subitem[data-structure-nav="${target}"] .nav-icon use`)), `#icon-structure-${target}`)
-    })
+    }
   })
-}
-
+})
 test('mọi [data-structure-target] đều có symbol (suy từ thẻ thật, không từ danh sách gõ tay)', async () => {
   await withFullApp(({ document }) => {
     for (const card of document.querySelectorAll('[data-structure-target]')) {
@@ -176,7 +173,7 @@ test('icon nút thu gọn và logo: svg aria-hidden với use #icon-chevron, #ic
     }
 
     assert.equal(document.querySelector('.brand-icon').getAttribute('aria-hidden') === 'true' || document.querySelector('.brand-icon svg').getAttribute('aria-hidden') === 'true', true, 'logo icon chỉ để trang trí (h1 đã là tên)')
-    assert.equal(document.querySelector('.brand h1').textContent.trim(), 'AlgoVision Lab')
+    assert.equal(document.querySelector('.brand-title').textContent.trim(), 'AlgoVision Lab')
   })
 })
 

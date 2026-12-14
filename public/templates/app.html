@@ -1,6 +1,6 @@
 <a class="skip-link" href="#main-content">Bỏ qua điều hướng, tới nội dung chính</a>
 
-<div class="app-layout">
+<div class="app-layout is-sidebar-collapsed">
 <!-- Sprite Phosphor Regular (MIT) và logo AlgoVision. Nguồn: docs/design/ui4-r2-assets.md. -->
 <svg class="icon-sprite" aria-hidden="true" focusable="false">
     <symbol id="icon-home" viewBox="0 0 256 256"><path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"/></symbol>
@@ -13,20 +13,31 @@
     <symbol id="icon-structure-matrix" viewBox="0 0 256 256"><path d="M24 48h208v160H24z M40 64v128h176V64z M88 64h16v128H88z M152 64h16v128h-16z M40 120h176v16H40z"/></symbol>
     <symbol id="icon-structure-stack" viewBox="0 0 256 256"><path d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z"/></symbol>
     <symbol id="icon-structure-queue" viewBox="0 0 256 256"><path d="M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm104,56H40a8,8,0,0,0,0,16h96a8,8,0,0,0,0-16Zm0,64H40a8,8,0,0,0,0,16h96a8,8,0,0,0,0-16Zm112-24a8,8,0,0,1-3.76,6.78l-64,40A8,8,0,0,1,168,200V120a8,8,0,0,1,12.24-6.78l64,40A8,8,0,0,1,248,160Zm-23.09,0L184,134.43v51.14Z"/></symbol>
+    <symbol id="icon-structure-doubly-linked-list" viewBox="0 0 256 256"><path d="M16 56h52v52H16zM188 148h52v52h-52zM80 74h71l-14-14 12-12 35 34-35 34-12-12 14-14H80zM176 182h-71l14 14-12 12-35-34 35-34 12 12-14 14h71z"/></symbol>
+    <symbol id="icon-structure-circular-linked-list" viewBox="0 0 256 256"><path d="M212 105a86 86 0 1 0 4 34h-18a68 68 0 1 1-7-40l-28-1v18h74V43h-18v63zM107 105h42v42h-42z"/></symbol>
+    <symbol id="icon-structure-circular-queue" viewBox="0 0 256 256"><path d="M27 130a101 101 0 0 1 176-67l22-21v69h-69l23-23A70 70 0 0 0 58 130zM61 157h134v28H61zM31 157h20v28H31z"/></symbol>
+    <symbol id="icon-structure-deque" viewBox="0 0 256 256"><path d="M13 128l45-42 14 15-18 17h148l-18-17 14-15 45 42-45 42-14-15 18-17H54l18 17-14 15zM87 68h83v20H87zM87 168h83v20H87z"/></symbol>
+    <symbol id="icon-structure-priority-queue" viewBox="0 0 256 256"><path d="M128 15l49 46-14 14-25-23v64h-20V52L93 75 79 61zM37 135h182v20H37zM63 172h130v20H63zM91 209h74v20H91z"/></symbol>
+    <symbol id="icon-structure-binary-heap" viewBox="0 0 256 256"><path d="M128 28l39 44-14 13-15-17v50h45v24H73v-24h45V68l-15 17-14-13zM43 169h58v35H43zm112 0h58v35h-58z"/></symbol>
     <symbol id="icon-structure-linked-list" viewBox="0 0 256 256"><path d="M137.54,186.36a8,8,0,0,1,0,11.31l-9.94,10A56,56,0,0,1,48.38,128.4L72.5,104.28A56,56,0,0,1,149.31,102a8,8,0,1,1-10.64,12,40,40,0,0,0-54.85,1.63L59.7,139.72a40,40,0,0,0,56.58,56.58l9.94-9.94A8,8,0,0,1,137.54,186.36Zm70.08-138a56.08,56.08,0,0,0-79.22,0l-9.94,9.95a8,8,0,0,0,11.32,11.31l9.94-9.94a40,40,0,0,1,56.58,56.58L172.18,140.4A40,40,0,0,1,117.33,142,8,8,0,1,0,106.69,154a56,56,0,0,0,76.81-2.26l24.12-24.12A56.08,56.08,0,0,0,207.62,48.38Z"/></symbol>
     <symbol id="icon-structure-bst" viewBox="0 0 256 256"><path d="M168,112h48a16,16,0,0,0,16-16V48a16,16,0,0,0-16-16H168a16,16,0,0,0-16,16V64h-8a32,32,0,0,0-32,32v24H80v-8A16,16,0,0,0,64,96H32a16,16,0,0,0-16,16v32a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h32v24a32,32,0,0,0,32,32h8v16a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V160a16,16,0,0,0-16-16H168a16,16,0,0,0-16,16v16h-8a16,16,0,0,1-16-16V96a16,16,0,0,1,16-16h8V96A16,16,0,0,0,168,112ZM64,144H32V112H64v32Zm104,16h48v48H168Zm0-112h48V96H168Z"/></symbol>
+    <symbol id="icon-structure-avl-tree" viewBox="0 0 256 256"><path d="M108 25h40v40h-40zm11 48h18v34h49v20H70v-20h49zm-66 65h36v36H53zm116 0h36v36h-36zM96 204h64v20H96z"/></symbol>
+    <symbol id="icon-structure-trie" viewBox="0 0 256 256"><path d="M108 22h40v42h-40zm10 49h20v33h70v20H48v-20h70zm-80 62h40v40H38zm70 0h40v40h-40zm70 0h40v40h-40zm-60 48h20v24h40v20h-60z"/></symbol>
+    <symbol id="icon-structure-red-black-tree" viewBox="0 0 256 256"><path d="M128 18a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm-10 72h20v31h63v20H55v-20h63zm-87 63h56v56H31zm133 0h62v16h-62zm0 46h62v16h-62zm0-30h16v30h-16zm46 0h16v30h-16z"/></symbol>
     <symbol id="icon-structure-hash-table" viewBox="0 0 256 256"><path d="M224,88H175.4l8.47-46.57a8,8,0,0,0-15.74-2.86l-9,49.43H111.4l8.47-46.57a8,8,0,0,0-15.74-2.86L95.14,88H48a8,8,0,0,0,0,16H92.23L83.5,152H32a8,8,0,0,0,0,16H80.6l-8.47,46.57a8,8,0,0,0,6.44,9.3A7.79,7.79,0,0,0,80,224a8,8,0,0,0,7.86-6.57l9-49.43H144.6l-8.47,46.57a8,8,0,0,0,6.44,9.3A7.79,7.79,0,0,0,144,224a8,8,0,0,0,7.86-6.57l9-49.43H208a8,8,0,0,0,0-16H163.77l8.73-48H224a8,8,0,0,0,0-16Zm-76.5,64H99.77l8.73-48h47.73Z"/></symbol>
+    <symbol id="icon-structure-hash-table-expansion" viewBox="0 0 256 256"><path d="M28 44h90v20H28zm0 42h59v20H28zm0 42h90v20H28zm113-48h68v20h-68zm0 42h87v20h-87zm0 42h68v20h-68zM94 174l26-26 14 14-26 26-14-14z"/></symbol>
     <symbol id="icon-structure-graph" viewBox="0 0 256 256"><path d="M200,152a31.84,31.84,0,0,0-19.53,6.68l-23.11-18A31.65,31.65,0,0,0,160,128c0-.74,0-1.48-.08-2.21l13.23-4.41A32,32,0,1,0,168,104c0,.74,0,1.48.08,2.21l-13.23,4.41A32,32,0,0,0,128,96a32.59,32.59,0,0,0-5.27.44L115.89,81A32,32,0,1,0,96,88a32.59,32.59,0,0,0,5.27-.44l6.84,15.4a31.92,31.92,0,0,0-8.57,39.64L73.83,165.44a32.06,32.06,0,1,0,10.63,12l25.71-22.84a31.91,31.91,0,0,0,37.36-1.24l23.11,18A31.65,31.65,0,0,0,168,184a32,32,0,1,0,32-32Zm0-64a16,16,0,1,1-16,16A16,16,0,0,1,200,88ZM80,56A16,16,0,1,1,96,72,16,16,0,0,1,80,56ZM56,208a16,16,0,1,1,16-16A16,16,0,0,1,56,208Zm56-80a16,16,0,1,1,16,16A16,16,0,0,1,112,128Zm88,72a16,16,0,1,1,16-16A16,16,0,0,1,200,200Z"/></symbol>
     <symbol id="icon-chevron" viewBox="0 0 256 256"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></symbol>
     <symbol id="icon-logo" viewBox="0 0 24 24"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v14h14V5H5Zm2 9h2v3H7zm4-4h2v7h-2zm4-3h2v10h-2z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 256 256"><path d="M128 68a60 60 0 1 0 0 120 60 60 0 0 0 0-120zM128 84a44 44 0 1 1 0 88 44 44 0 1 1 0-88zM120 16h16v35h-16zM120 205h16v35h-16zM16 120h35v16H16zM205 120h35v16h-35zM44 33l25 25-11 11-25-25zM198 187l25 25-11 11-25-25zM33 212l25-25 11 11-25 25zM187 58l25-25 11 11-25 25z"/></symbol>
     <symbol id="icon-theme" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></symbol>
     <symbol id="icon-motion" viewBox="0 0 256 256"><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"/></symbol>
 </svg>
-<aside class="sidebar" id="sidebar">
+<aside class="sidebar" id="sidebar" aria-label="Thanh điều hướng">
     <div class="brand">
     <div class="brand-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-logo"/></svg></div>
     <div class="brand-text">
-        <h1>AlgoVision Lab</h1>
+        <div class="brand-title">AlgoVision Lab</div>
         <p>Algorithm Visualizer</p>
     </div>
     </div>
@@ -59,6 +70,63 @@
         </li>
         </ul>
 
+        <ul class="nav-list" aria-label="Sắp xếp nâng cao">
+        <li><button class="nav-subitem av2-interactive" type="button" data-sort-nav="counting" aria-label="Counting Sort">
+            <span class="nav-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-sort"/></svg></span>
+            <span class="nav-label">Counting Sort</span>
+        </button></li>
+        <li><button class="nav-subitem av2-interactive" type="button" data-sort-nav="radix" aria-label="Radix Sort">
+            <span class="nav-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-sort"/></svg></span>
+            <span class="nav-label">Radix Sort</span>
+        </button></li>
+        <li><button class="nav-subitem av2-interactive" type="button" data-sort-nav="shell" aria-label="Shell Sort">
+            <span class="nav-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-sort"/></svg></span>
+            <span class="nav-label">Shell Sort</span>
+        </button></li>
+        </ul>
+
+        <ul class="nav-list" aria-label="Tìm kiếm nâng cao">
+        <li><button class="nav-subitem av2-interactive" type="button" data-search-nav="jump" aria-label="Jump Search">
+            <span class="nav-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-search"/></svg></span>
+            <span class="nav-label">Jump Search</span>
+        </button></li>
+        <li><button class="nav-subitem av2-interactive" type="button" data-search-nav="interpolation" aria-label="Interpolation Search">
+            <span class="nav-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-search"/></svg></span>
+            <span class="nav-label">Interpolation Search</span>
+        </button></li>
+        <li><button class="nav-subitem av2-interactive" type="button" data-search-nav="exponential" aria-label="Exponential Search">
+            <span class="nav-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-search"/></svg></span>
+            <span class="nav-label">Exponential Search</span>
+        </button></li>
+        </ul>
+
+        <ul class="nav-list" aria-label="Đồ thị có trọng số">
+        <li><button class="nav-subitem av2-interactive" type="button" data-weighted-nav="dijkstra" aria-label="Dijkstra">
+            <span class="nav-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-structure-graph"/></svg></span>
+            <span class="nav-label">Dijkstra</span>
+        </button></li>
+        <li><button class="nav-subitem av2-interactive" type="button" data-weighted-nav="prim" aria-label="Prim">
+            <span class="nav-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-structure-graph"/></svg></span>
+            <span class="nav-label">Prim</span>
+        </button></li>
+        <li><button class="nav-subitem av2-interactive" type="button" data-weighted-nav="kruskal" aria-label="Kruskal">
+            <span class="nav-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-structure-graph"/></svg></span>
+            <span class="nav-label">Kruskal</span>
+        </button></li>
+        <li><button class="nav-subitem av2-interactive" type="button" data-weighted-nav="topological-sort" aria-label="Topological Sort">
+            <span class="nav-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-structure-graph"/></svg></span>
+            <span class="nav-label">Topological Sort</span>
+        </button></li>
+        <li><button class="nav-subitem av2-interactive" type="button" data-weighted-nav="bellman-ford" aria-label="Bellman-Ford">
+            <span class="nav-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-structure-graph"/></svg></span>
+            <span class="nav-label">Bellman-Ford</span>
+        </button></li>
+        <li><button class="nav-subitem av2-interactive" type="button" data-weighted-nav="floyd-warshall" aria-label="Floyd-Warshall">
+            <span class="nav-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-structure-graph"/></svg></span>
+            <span class="nav-label">Floyd-Warshall</span>
+        </button></li>
+        </ul>
+
         <p class="section-label" id="nav-group-structures">CẤU TRÚC DỮ LIỆU</p>
         <ul class="nav-list" aria-labelledby="nav-group-structures">
         <li>
@@ -73,14 +141,18 @@
     </nav>
 
     <div class="sidebar-footer">
-    <button class="sidebar-collapse" id="sidebar-collapse" type="button" aria-expanded="true" aria-controls="sidebar" aria-label="Thu gọn thanh bên">
+    <button class="sidebar-collapse" id="sidebar-collapse" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Mở rộng thanh bên">
         <span class="sidebar-collapse-icon" aria-hidden="true"><svg focusable="false"><use href="#icon-chevron"/></svg></span>
     </button>
+    <button class="dashboard-chip" id="sidebar-pin" type="button" aria-pressed="false" hidden>Ghim thanh bên</button>
     </div>
 </aside>
+<div class="sidebar-backdrop" aria-hidden="true"></div>
+<div class="sidebar-tooltip" aria-hidden="true"></div>
 
-<main class="main-content" id="main-content" tabindex="-1">
+<div class="page-shell">
     <header class="topbar">
+    <button class="dashboard-chip" id="sidebar-open" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="sidebar">Điều hướng</button>
     <nav aria-label="Đường dẫn trang">
         <ol class="breadcrumb">
             <li>AlgoVision Lab</li>
@@ -88,7 +160,7 @@
         </ol>
     </nav>
     <div class="theme-picker">
-        <button type="button" id="theme-toggle" aria-label="Giao diện: Hệ thống. Chuyển sang Sáng"><svg aria-hidden="true" focusable="false"><use href="#icon-theme"/></svg></button>
+        <button type="button" id="theme-toggle" aria-label="Giao diện: Hệ thống. Chuyển sang Sáng"><svg aria-hidden="true" focusable="false"><use href="#icon-theme"/></svg><svg class="fx-sun" aria-hidden="true" focusable="false"><use href="#icon-sun"/></svg></button>
         <button type="button" id="motion-toggle" aria-label="Giảm chuyển động" aria-pressed="false"><svg aria-hidden="true" focusable="false"><use href="#icon-motion"/></svg></button>
     </div>
     <button type="button" class="dashboard-chip" id="global-search-open" aria-haspopup="dialog" aria-controls="global-search" aria-keyshortcuts="Control+K Meta+K"><svg aria-hidden="true" focusable="false"><use href="#icon-search"/></svg>Tìm chủ đề <kbd aria-hidden="true">Ctrl+K</kbd></button>
@@ -97,6 +169,8 @@
         <p>AlgoVision Lab được thiết kế cho máy tính. Hãy dùng cửa sổ rộng hơn nếu bạn cần thêm chỗ cho mô phỏng.</p>
         <button class="control-button" id="narrow-viewport-dismiss" type="button">Bỏ qua khuyến nghị</button>
     </div>
+<main class="main-content" id="main-content" tabindex="-1">
+    <h1 class="visually-hidden">AlgoVision Lab</h1>
     
     <section id="dashboard-section" class="dashboard-section" hidden>
         <div class="dashboard-hero">
@@ -396,10 +470,20 @@
                         <li><button type="button" class="dashboard-chip" data-dashboard-open="structure:matrix">Matrix</button></li>
                         <li><button type="button" class="dashboard-chip" data-dashboard-open="structure:stack">Stack</button></li>
                         <li><button type="button" class="dashboard-chip" data-dashboard-open="structure:queue">Queue</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="structure:circular-queue">Circular Queue</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="structure:deque">Deque</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="structure:priority-queue">Priority Queue</button></li>
                         <li><button type="button" class="dashboard-chip" data-dashboard-open="structure:linked-list">Linked List</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="structure:doubly-linked-list">Doubly Linked List</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="structure:circular-linked-list">Circular Singly Linked List</button></li>
                         <li><button type="button" class="dashboard-chip" data-dashboard-open="structure:bst">Binary Search Tree</button></li>
                         <li><button type="button" class="dashboard-chip" data-dashboard-open="structure:hash-table">Hash Table</button></li>
                         <li><button type="button" class="dashboard-chip" data-dashboard-open="structure:graph">Graph</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="structure:binary-heap">Binary Heap</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="structure:avl-tree">AVL Tree</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="structure:trie">Trie</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="structure:red-black-tree">Red-Black Tree</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="structure:hash-table-expansion">Hash Table mở rộng</button></li>
                     </ul>
                 </div>
                 <div class="dashboard-quick-group dashboard-quick-algorithms">
@@ -407,6 +491,21 @@
                     <ul class="dashboard-chips">
                         <li><button type="button" class="dashboard-chip dashboard-chip-blue" data-dashboard-target="sorting">Sắp xếp</button></li>
                         <li><button type="button" class="dashboard-chip dashboard-chip-blue" data-dashboard-target="searching">Tìm kiếm</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="sorting:merge">Merge Sort</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="sorting:quick">Quick Sort</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="sorting:heap">Heap Sort</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="sorting:counting">Counting Sort</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="sorting:radix">Radix Sort</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="sorting:shell">Shell Sort</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="searching:jump">Jump Search</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="searching:interpolation">Interpolation Search</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="searching:exponential">Exponential Search</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="weighted:dijkstra">Dijkstra</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="weighted:prim">Prim</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="weighted:kruskal">Kruskal</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="weighted:topological-sort">Topological Sort</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="weighted:bellman-ford">Bellman-Ford</button></li>
+                        <li><button type="button" class="dashboard-chip av2-interactive" data-dashboard-open="weighted:floyd-warshall">Floyd-Warshall</button></li>
                     </ul>
                 </div>
             </div>
@@ -432,6 +531,8 @@
                 <li><button type="button" class="dashboard-chip" data-dashboard-open="searching:binary">Binary Search</button></li>
             </ol>
         </section>
+        <button type="button" class="dashboard-chip le-launch" data-le-open="comparison" aria-haspopup="dialog">Công cụ học thuật toán</button>
+        <button type="button" class="dashboard-chip le-launch" data-le-open="paths" aria-haspopup="dialog">Lộ trình học</button>
     </section>
 
     <section class="page-heading">
@@ -463,8 +564,9 @@
             <button type="button" class="library-chip" data-category-filter="all" aria-pressed="true">Tất cả</button>
             <button type="button" class="library-chip" data-category-filter="sorting" aria-pressed="false">Sắp xếp</button>
             <button type="button" class="library-chip" data-category-filter="searching" aria-pressed="false">Tìm kiếm</button>
-            <button type="button" class="library-chip" data-category-filter="graph" aria-pressed="false">Duyệt đồ thị</button>
+            <button type="button" class="library-chip" data-category-filter="graph" aria-pressed="false">Đồ thị</button>
         </div>
+        <button type="button" class="dashboard-chip le-launch" data-le-open="comparison" aria-haspopup="dialog">Công cụ học thuật toán</button>
         <p class="library-count" role="status" aria-live="off">Hiển thị 0 mục</p>
         <p class="library-legend" data-tab="algorithms">Thanh 5 đoạn ở thẻ Sắp xếp và Tìm kiếm so sánh tốc độ tăng của thời gian chạy xấu nhất theo thang O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²): càng nhiều đoạn đầy càng chậm khi dữ liệu lớn. Luôn đọc cùng ký hiệu O(...) trên thẻ.</p>
     </div>
@@ -539,6 +641,27 @@
             <span class="card-status"><span class="structure-card-link card-link">Mở trình mô phỏng →</span></span>
         </button>
 
+        <button type="button" class="structure-card av2-interactive" data-structure-target="circular-queue" data-category="linear">
+            <span class="structure-card-icon" aria-hidden="true">↻</span>
+            <span class="structure-card-title">Circular Queue</span>
+            <span class="structure-card-description">Dùng modulo để quay vòng chỉ số Front và Rear trên bộ đệm cố định.</span>
+            <span class="card-status"><span class="structure-card-link card-link">Mở trình mô phỏng →</span></span>
+        </button>
+
+        <button type="button" class="structure-card av2-interactive" data-structure-target="deque" data-category="linear">
+            <span class="structure-card-icon" aria-hidden="true">↔</span>
+            <span class="structure-card-title">Deque</span>
+            <span class="structure-card-description">Thêm, lấy hoặc xem phần tử từ cả hai đầu.</span>
+            <span class="card-status"><span class="structure-card-link card-link">Mở trình mô phỏng →</span></span>
+        </button>
+
+        <button type="button" class="structure-card av2-interactive" data-structure-target="priority-queue" data-category="linear">
+            <span class="structure-card-icon" aria-hidden="true">⇧</span>
+            <span class="structure-card-title">Priority Queue</span>
+            <span class="structure-card-description">Dùng min-heap; số ưu tiên nhỏ hơn đứng trước, đồng hạng giữ thứ tự vào.</span>
+            <span class="card-status"><span class="structure-card-link card-link">Mở trình mô phỏng →</span></span>
+        </button>
+
         <button
             type="button"
             class="structure-card"
@@ -549,6 +672,20 @@
                 Khám phá cách các nút dữ liệu liên kết với nhau,
                 cùng thao tác thêm, chèn, xóa và tìm kiếm.
             </span>
+            <span class="card-status"><span class="structure-card-link card-link">Mở trình mô phỏng →</span></span>
+        </button>
+
+        <button type="button" class="structure-card av2-interactive" data-structure-target="doubly-linked-list" data-category="linear">
+            <span class="structure-card-icon" aria-hidden="true">↔</span>
+            <span class="structure-card-title">Doubly Linked List</span>
+            <span class="structure-card-description">Duyệt hai chiều và cập nhật liên kết next/prev khi chèn hoặc xóa.</span>
+            <span class="card-status"><span class="structure-card-link card-link">Mở trình mô phỏng →</span></span>
+        </button>
+
+        <button type="button" class="structure-card av2-interactive" data-structure-target="circular-linked-list" data-category="linear">
+            <span class="structure-card-icon" aria-hidden="true">↻</span>
+            <span class="structure-card-title">Circular Singly Linked List</span>
+            <span class="structure-card-description">Duyệt một vòng và kiểm tra liên kết từ TAIL về HEAD.</span>
             <span class="card-status"><span class="structure-card-link card-link">Mở trình mô phỏng →</span></span>
         </button>
 
@@ -587,6 +724,41 @@
             </span>
             <span class="card-status"><span class="structure-card-link card-link">Mở trình mô phỏng →</span></span>
         </button>
+
+        <button type="button" class="structure-card av2-interactive" data-structure-target="binary-heap" data-category="tree">
+            <span class="structure-card-icon" aria-hidden="true">▽</span>
+            <span class="structure-card-title">Binary Heap</span>
+            <span class="structure-card-description">Cây nhị phân đầy đủ với Min Heap và Max Heap.</span>
+            <span class="card-status"><span class="structure-card-link card-link">Mở trình mô phỏng →</span></span>
+        </button>
+
+        <button type="button" class="structure-card av2-interactive" data-structure-target="avl-tree" data-category="tree">
+            <span class="structure-card-icon" aria-hidden="true">↶</span>
+            <span class="structure-card-title">AVL Tree</span>
+            <span class="structure-card-description">Cây tìm kiếm nhị phân tự cân bằng bằng các phép xoay.</span>
+            <span class="card-status"><span class="structure-card-link card-link">Mở trình mô phỏng →</span></span>
+        </button>
+
+        <button type="button" class="structure-card av2-interactive" data-structure-target="trie" data-category="tree">
+            <span class="structure-card-icon" aria-hidden="true"><svg><use href="#icon-structure-trie"></use></svg></span>
+            <span class="structure-card-title">Trie</span>
+            <span class="structure-card-description">Lưu từ theo ký tự và gợi ý từ dùng chung tiền tố.</span>
+            <span class="card-status"><span class="structure-card-link card-link">Mở trình mô phỏng →</span></span>
+        </button>
+
+        <button type="button" class="structure-card av2-interactive" data-structure-target="red-black-tree" data-category="tree">
+            <span class="structure-card-icon" aria-hidden="true"><svg><use href="#icon-structure-red-black-tree"></use></svg></span>
+            <span class="structure-card-title">Red-Black Tree</span>
+            <span class="structure-card-description">Theo dõi đổi màu và xoay khi thêm hoặc xóa khóa.</span>
+            <span class="card-status"><span class="structure-card-link card-link">Mở trình mô phỏng →</span></span>
+        </button>
+
+        <button type="button" class="structure-card av2-interactive" data-structure-target="hash-table-expansion" data-category="hash">
+            <span class="structure-card-icon" aria-hidden="true">⋯</span>
+            <span class="structure-card-title">Hash Table mở rộng</span>
+            <span class="structure-card-description">So sánh Quadratic Probing, Double Hashing và chuyển bảng khi tải tăng.</span>
+            <span class="card-status"><span class="structure-card-link card-link">Mở trình mô phỏng →</span></span>
+        </button>
     </div>
     </section>
     </div>
@@ -599,7 +771,7 @@
         <h3>Thuật toán sắp xếp</h3>
         <p>Chọn một thuật toán để bắt đầu tìm hiểu.</p>
         </div>
-        <span class="count-label">03 THUẬT TOÁN</span>
+        <span class="count-label">09 THUẬT TOÁN</span>
     </div>
 
     <div class="algorithm-grid">
@@ -653,6 +825,72 @@
             <span class="card-link">Trực quan hóa →</span>
         </span>
         </button>
+
+        <button type="button" class="algorithm-card av2-interactive" data-av2-sort="merge" data-category="sorting">
+        <div class="card-top">
+            <span class="algorithm-symbol" aria-hidden="true">⇄</span>
+            <span class="difficulty medium"><span class="visually-hidden">Độ khó: </span><span class="difficulty-symbol" aria-hidden="true">◐</span> TRUNG BÌNH</span>
+        </div>
+        <h4>Merge Sort</h4>
+        <p>Sắp hai nửa rồi trộn theo thứ tự, giữ thứ tự khi bằng nhau.</p>
+        <div class="card-footer">
+            <span class="card-metric"><span>Thời gian (xấu nhất)</span><code>O(n log n)</code></span>
+            <span class="card-metric"><span>Bộ nhớ (xấu nhất)</span><code>O(n)</code></span>
+            <span class="complexity-bar" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span></span>
+        </div>
+        <span class="card-status"><span class="card-link">Trực quan hóa →</span></span>
+        </button>
+
+        <button type="button" class="algorithm-card av2-interactive" data-av2-sort="quick" data-category="sorting">
+        <div class="card-top">
+            <span class="algorithm-symbol" aria-hidden="true">⇥</span>
+            <span class="difficulty medium"><span class="visually-hidden">Độ khó: </span><span class="difficulty-symbol" aria-hidden="true">◐</span> TRUNG BÌNH</span>
+        </div>
+        <h4>Quick Sort</h4>
+        <p>Dùng chốt để phân hoạch rồi sắp từng đoạn còn lại.</p>
+        <div class="card-footer">
+            <span class="card-metric"><span>Thời gian (xấu nhất)</span><code>O(n²)</code></span>
+            <span class="card-metric"><span>Bộ nhớ (xấu nhất)</span><code>O(n)</code></span>
+            <span class="complexity-bar" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></span>
+        </div>
+        <span class="card-status"><span class="card-link">Trực quan hóa →</span></span>
+        </button>
+
+        <button type="button" class="algorithm-card av2-interactive" data-av2-sort="heap" data-category="sorting">
+        <div class="card-top">
+            <span class="algorithm-symbol" aria-hidden="true">⇣</span>
+            <span class="difficulty medium"><span class="visually-hidden">Độ khó: </span><span class="difficulty-symbol" aria-hidden="true">◐</span> TRUNG BÌNH</span>
+        </div>
+        <h4>Heap Sort</h4>
+        <p>Vun Max Heap rồi chuyển từng cực đại vào hậu tố đã sắp xếp.</p>
+        <div class="card-footer">
+            <span class="card-metric"><span>Thời gian (xấu nhất)</span><code>O(n log n)</code></span>
+            <span class="card-metric"><span>Bộ nhớ</span><code>O(1)</code></span>
+            <span class="complexity-bar" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span></span>
+        </div>
+        <span class="card-status"><span class="card-link">Trực quan hóa →</span></span>
+        </button>
+        <button type="button" class="algorithm-card av2-interactive" data-av2-sort="counting" data-category="sorting">
+            <div class="card-top"><span class="algorithm-symbol" aria-hidden="true">Σ</span><span class="algorithm-card-kind">Sắp xếp</span></div>
+            <h4>Counting Sort</h4>
+            <p>Đếm tần suất và dùng tổng tích lũy để đặt phần tử ổn định.</p>
+            <div class="card-footer"><span class="card-link">Trực quan hóa →</span></div>
+        </button>
+
+        <button type="button" class="algorithm-card av2-interactive" data-av2-sort="radix" data-category="sorting">
+            <div class="card-top"><span class="algorithm-symbol" aria-hidden="true">⋮</span><span class="algorithm-card-kind">Sắp xếp</span></div>
+            <h4>Radix Sort</h4>
+            <p>Phân phối và thu xô FIFO theo từng chữ số, từ hàng đơn vị.</p>
+            <div class="card-footer"><span class="card-link">Trực quan hóa →</span></div>
+        </button>
+
+        <button type="button" class="algorithm-card av2-interactive" data-av2-sort="shell" data-category="sorting">
+            <div class="card-top"><span class="algorithm-symbol" aria-hidden="true">↦</span><span class="algorithm-card-kind">Sắp xếp</span></div>
+            <h4>Shell Sort</h4>
+            <p>Chèn theo các nhóm cách nhau một khoảng, giảm khoảng đến 1.</p>
+            <div class="card-footer"><span class="card-link">Trực quan hóa →</span></div>
+        </button>
+
     </div>
     </section>
 
@@ -662,7 +900,7 @@
         <h3>Thuật toán tìm kiếm</h3>
         <p>Chọn một thuật toán để khám phá cách hoạt động.</p>
         </div>
-        <span class="count-label">02 THUẬT TOÁN</span>
+        <span class="count-label">05 THUẬT TOÁN</span>
     </div>
 
     <div class="algorithm-grid">
@@ -707,6 +945,27 @@
             <span class="card-link">Trực quan hóa →</span>
         </span>
         </button>
+
+        <button type="button" class="algorithm-card av2-interactive" data-av2-search="jump" data-category="searching">
+            <div class="card-top"><span class="algorithm-symbol" aria-hidden="true">⇥</span><span class="algorithm-card-kind">Tìm kiếm</span></div>
+            <h4>Jump Search</h4>
+            <p>Nhảy theo khối rồi quét tuyến tính trong khối ứng viên.</p>
+            <div class="card-footer"><span class="card-link">Trực quan hóa →</span></div>
+        </button>
+
+        <button type="button" class="algorithm-card av2-interactive" data-av2-search="interpolation" data-category="searching">
+            <div class="card-top"><span class="algorithm-symbol" aria-hidden="true">≈</span><span class="algorithm-card-kind">Tìm kiếm</span></div>
+            <h4>Interpolation Search</h4>
+            <p>Ước lượng chỉ số dựa trên giá trị hai biên của vùng tìm kiếm.</p>
+            <div class="card-footer"><span class="card-link">Trực quan hóa →</span></div>
+        </button>
+
+        <button type="button" class="algorithm-card av2-interactive" data-av2-search="exponential" data-category="searching">
+            <div class="card-top"><span class="algorithm-symbol" aria-hidden="true">↗</span><span class="algorithm-card-kind">Tìm kiếm</span></div>
+            <h4>Exponential Search</h4>
+            <p>Nhân đôi biên tìm kiếm rồi áp dụng tìm nhị phân trong vùng đã chặn.</p>
+            <div class="card-footer"><span class="card-link">Trực quan hóa →</span></div>
+        </button>
     </div>
     </section>
 
@@ -744,6 +1003,50 @@
         </span>
         </button>
     </div>
+    </section>
+    <section class="algorithm-section" id="weighted-graph-algorithm-library" hidden>
+        <div class="section-heading">
+            <div><h3>Thuật toán đồ thị</h3><p>Xếp thứ tự phụ thuộc, tìm đường đi ngắn nhất và cây khung nhỏ nhất.</p></div>
+            <span class="count-label">06 THUẬT TOÁN</span>
+        </div>
+        <div class="algorithm-grid">
+            <button type="button" class="algorithm-card av2-interactive" data-dashboard-open="weighted:dijkstra" data-category="graph">
+                <div class="card-top"><span class="algorithm-symbol" aria-hidden="true">◇</span><span class="algorithm-card-kind">Đồ thị</span></div>
+                <h4>Dijkstra</h4>
+                <p>Tìm đường đi ngắn nhất khi mọi trọng số đều không âm.</p>
+                <span class="card-status"><span class="card-link">Trực quan hóa →</span></span>
+            </button>
+            <button type="button" class="algorithm-card av2-interactive" data-dashboard-open="weighted:prim" data-category="graph">
+                <div class="card-top"><span class="algorithm-symbol" aria-hidden="true">◇</span><span class="algorithm-card-kind">Đồ thị</span></div>
+                <h4>Prim</h4>
+                <p>Mở rộng từng cây bằng cạnh nhẹ nhất nối tới đỉnh chưa thăm.</p>
+                <span class="card-status"><span class="card-link">Trực quan hóa →</span></span>
+            </button>
+            <button type="button" class="algorithm-card av2-interactive" data-dashboard-open="weighted:kruskal" data-category="graph">
+                <div class="card-top"><span class="algorithm-symbol" aria-hidden="true">◇</span><span class="algorithm-card-kind">Đồ thị</span></div>
+                <h4>Kruskal</h4>
+                <p>Xét các cạnh từ nhẹ đến nặng và dùng DSU để tránh tạo chu trình.</p>
+                <span class="card-status"><span class="card-link">Trực quan hóa →</span></span>
+            </button>
+            <button type="button" class="algorithm-card av2-interactive" data-dashboard-open="weighted:topological-sort" data-category="graph">
+                <div class="card-top"><span class="algorithm-symbol" aria-hidden="true">⇥</span><span class="algorithm-card-kind">Đồ thị</span></div>
+                <h4>Topological Sort</h4>
+                <p>Xếp thứ tự đỉnh theo quan hệ phụ thuộc.</p>
+                <span class="card-status"><span class="card-link">Trực quan hóa →</span></span>
+            </button>
+            <button type="button" class="algorithm-card av2-interactive" data-dashboard-open="weighted:bellman-ford" data-category="graph">
+                <div class="card-top"><span class="algorithm-symbol" aria-hidden="true">±</span><span class="algorithm-card-kind">Đồ thị</span></div>
+                <h4>Bellman-Ford</h4>
+                <p>Tìm đường đi từ một nguồn và phát hiện chu trình âm có thể tới.</p>
+                <span class="card-status"><span class="card-link">Trực quan hóa →</span></span>
+            </button>
+            <button type="button" class="algorithm-card av2-interactive" data-dashboard-open="weighted:floyd-warshall" data-category="graph">
+                <div class="card-top"><span class="algorithm-symbol" aria-hidden="true">▦</span><span class="algorithm-card-kind">Đồ thị</span></div>
+                <h4>Floyd-Warshall</h4>
+                <p>Tính khoảng cách và truy vết đường đi cho mọi cặp đỉnh.</p>
+                <span class="card-status"><span class="card-link">Trực quan hóa →</span></span>
+            </button>
+        </div>
     </section>
     </div>
 
@@ -1480,7 +1783,7 @@
 
         <label for="stack-value">Giá trị</label>
         <input
-            id="stack-value"
+            id="stack-value" aria-describedby="stack-status"
             type="number"
             step="any"
             placeholder="Ví dụ: 40"/>
@@ -1579,7 +1882,7 @@
 
                     <label for="queue-value">Giá trị cần thêm</label>
                     <input
-                        id="queue-value"
+                        id="queue-value" aria-describedby="queue-status"
                         type="number"
                         step="any"
                         placeholder="Ví dụ: 40"/>
@@ -2688,3 +2991,678 @@
     </footer>
 </main>
 </div>
+</div>
+
+<template id="lesson-shell">
+    <div class="r2-shell">
+        <div class="r2-topbar">
+            <div class="r2-topbar-inner">
+                <div class="r2-brand"><span class="r2-brand-mark">A</span><span>AlgoVision Lab</span></div>
+                <div class="r2-breadcrumb"></div>
+                <details class="r2-topic-picker">
+                    <summary>Chọn chủ đề <svg aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></summary>
+                    <div class="r2-topic-menu">
+                        <label class="r2-speed-label">Tốc độ phát
+                            <select class="r2-speed">
+                                <option value="0.5">0,5×</option>
+                                <option value="1" selected>1×</option>
+                                <option value="2">2×</option>
+                                <option value="4">4×</option>
+                            </select>
+                        </label>
+                    </div>
+                </details>
+            </div>
+        </div>
+        <main class="r2-page" id="r2-main-content" tabindex="-1">
+            <h1 class="r2-title"></h1><p class="r2-subtitle"></p>
+            <div class="r2-tabs-bar">
+                <div class="r2-tabs" role="tablist" aria-label="Nội dung bài">
+                    <button type="button" role="tab" id="r2-run-tab" aria-controls="r2-run-panel">Thực thi</button>
+                    <button type="button" role="tab" id="r2-know-tab" aria-controls="r2-know-panel">Kiến thức</button>
+                </div>
+                <span class="r2-example-number"></span>
+            </div>
+            <section class="r2-tab-panel" id="r2-run-panel" role="tabpanel" aria-labelledby="r2-run-tab">
+                <div class="r2-execution-grid">
+                    <section class="r2-panel r2-simulation" aria-labelledby="r2-simulation-heading">
+                        <div class="r2-panel-heading"><h2 id="r2-simulation-heading">Mô phỏng</h2></div>
+                        <div class="r2-scene" tabindex="0" role="region" aria-label="Vùng mô phỏng có thể cuộn"></div>
+                    </section>
+                    <section class="r2-panel r2-code-panel" aria-labelledby="r2-code-heading">
+                        <div class="r2-panel-heading"><h2 id="r2-code-heading">Mã giả</h2><span class="r2-line-label"></span></div>
+                        <ol class="r2-code-lines" tabindex="0" aria-label="Mã giả theo từng dòng"></ol>
+                    </section>
+                </div>
+                <p class="r2-narration" role="status" aria-live="polite" aria-atomic="true"></p>
+                <p class="r2-weighted-metrics" data-weighted-metrics hidden></p>
+                <div class="r2-playback">
+                    <div class="r2-buttons">
+                        <button type="button" class="r2-reset">Đặt lại</button>
+                        <button type="button" class="r2-prev">Bước trước</button>
+                        <button type="button" class="r2-play">Phát</button>
+                        <button type="button" class="r2-next">Bước tiếp</button>
+                    </div>
+                    <span class="r2-step-count"></span>
+                    <input class="r2-slider" type="range" min="0" step="1" aria-label="Tua đến bước">
+                </div>
+                <details class="le-inspector" data-le-recursion hidden>
+                    <summary>Theo dõi đệ quy</summary>
+                    <p><strong>Ngăn xếp (đáy → đỉnh)</strong> <code data-le-call-stack></code></p>
+                    <p data-le-call-action></p>
+                    <p><strong>Cây lời gọi đã thực thi</strong></p>
+                    <div class="le-call-scroll"><ol data-le-call-tree></ol></div>
+                    <p data-le-frame-info></p>
+                </details>
+                <details class="le-inspector" data-le-inspector>
+                    <summary>Kiểm tra thực thi</summary>
+                    <div class="le-inspector-body" data-le-inspector-body></div>
+                </details>
+            </section>
+            <section class="r2-tab-panel" id="r2-know-panel" role="tabpanel" aria-labelledby="r2-know-tab">
+                <div class="r2-knowledge-grid">
+                    <div class="r2-knowledge-left">
+                        <section class="r2-panel r2-definition">
+                            <h2>Kiến thức</h2><p data-field="definition"></p>
+                            <div class="r2-idea"><h3>Ý tưởng thực hiện</h3><p data-field="idea"></p></div>
+                        </section>
+                        <section class="r2-panel r2-example">
+                            <h2>Ví dụ trong mô phỏng</h2><p data-field="example"></p>
+                            <button type="button">Quay lại bước đang xem</button>
+                        </section>
+                    </div>
+                    <section class="r2-panel r2-complexity">
+                        <h2>Độ phức tạp</h2>
+                        <dl><div><dt>Thời gian</dt><dd data-field="time"></dd></div><div><dt>Bộ nhớ phụ</dt><dd data-field="space"></dd></div></dl>
+                        <h3>Điều kiện áp dụng</h3><p data-field="condition"></p>
+                    </section>
+                </div>
+                <div data-le-knowledge>
+                    <details class="le-reference">
+                        <summary>Mã tham khảo</summary>
+                        <div class="le-actions">
+                            <label>Ngôn ngữ
+                                <select>
+                                    <option value="c">C</option>
+                                    <option value="cpp">C++</option>
+                                    <option value="java">Java</option>
+                                    <option value="python">Python</option>
+                                </select>
+                            </label>
+                            <button type="button" disabled>Sao chép mã</button>
+                        </div>
+                        <p data-le-scope></p>
+                        <p>Mã viết cho AlgoVision Lab · MIT</p>
+                        <p role="status"></p>
+                        <pre><code></code></pre>
+                    </details>
+                    <div class="le-knowledge-links">
+                        <section data-le-links><h3>Kiến thức tiên quyết</h3></section>
+                        <section data-le-links><h3>Khái niệm liên quan</h3></section>
+                        <section data-le-links><h3>So sánh tương thích</h3></section>
+                        <section data-le-links><h3>Bài học tiếp theo</h3></section>
+                    </div>
+                </div>
+                <div class="le-actions le-knowledge-tools">
+                    <button type="button" data-le-inspect>Kiểm tra bước hiện tại</button>
+                    <button type="button" data-le-open="comparison" aria-haspopup="dialog">So sánh thuật toán</button>
+                    <button type="button" data-le-open="complexity" aria-haspopup="dialog">Biểu đồ độ phức tạp</button>
+                    <button type="button" data-le-open="practice" aria-haspopup="dialog">Luyện tập từ bước hiện tại</button>
+                    <button type="button" data-le-open="presets" aria-haspopup="dialog">Tình huống mẫu</button>
+                    <button type="button" data-le-open="recursion" aria-haspopup="dialog">Bài học đệ quy</button>
+                </div>
+                <p class="r2-footnote">Chi phí thuật toán được tách khỏi chi phí lưu các bước mô phỏng.</p>
+            </section>
+        </main>
+    </div>
+</template>
+<template id="av2-sort-form">
+    <form class="av2-input" novalidate>
+        <label for="av2-array" data-input-label>Mảng số nguyên (1–12 phần tử, −999 đến 999)</label>
+        <input type="text" id="av2-array" name="initial" maxlength="72" autocomplete="off" spellcheck="false" aria-describedby="av2-input-feedback">
+        <label hidden>Đích (−999 đến 999)
+            <input type="number" name="searchTarget" min="-999" max="999" step="1" aria-describedby="av2-input-feedback">
+        </label>
+        <button type="submit">Nạp mảng</button>
+        <button type="button">Dùng ví dụ mẫu</button>
+        <label hidden>Dữ liệu mẫu
+            <select name="sortPreset">
+                <option value="">Chọn mẫu</option>
+                <option value="empty">Mảng rỗng</option>
+                <option value="single">Một phần tử</option>
+                <option value="ordered">Đã sắp xếp</option>
+                <option value="reversed">Đảo ngược</option>
+            </select>
+        </label>
+        <fieldset hidden>
+            <legend>Thao tác danh sách</legend>
+            <label>Chọn thao tác <select name="operation">
+                <option value="forward">Duyệt xuôi</option>
+                <option value="backward">Duyệt ngược</option>
+                <option value="search">Tìm kiếm</option>
+                <option value="insert-front">Chèn đầu</option>
+                <option value="insert-back">Chèn cuối</option>
+                <option value="insert-at">Chèn tại chỉ số</option>
+                <option value="delete-front">Xóa đầu</option>
+                <option value="delete-back">Xóa cuối</option>
+                <option value="delete-at">Xóa tại chỉ số</option>
+            </select></label>
+            <label hidden>Giá trị <input name="value" type="number" min="-999" max="999" step="1"></label>
+            <label hidden>Chỉ số (từ 0) <input name="index" type="number" min="0" max="8" step="1"></label>
+            <button type="submit" value="operation">Tạo mô phỏng thao tác</button>
+            <button type="button" name="resetList">Đặt lại danh sách</button>
+        </fieldset>
+        <p id="av2-input-feedback" role="status" data-sort-feedback></p>
+        <p data-sort-selection aria-live="polite" hidden></p>
+    </form>
+    <a href="https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/">Nguồn: Introduction to Algorithms, ấn bản 4, chương 2 và 7 (MIT Press)</a>
+</template>
+<template id="merge-sort-knowledge">
+    <p data-field="definition">Merge Sort chia mảng thành các đoạn con, sắp xếp chúng rồi trộn từng cặp đoạn đã có thứ tự.</p>
+    <p data-field="idea">Chép hai nửa vào bộ đệm. So hai đầu chưa lấy, ghi giá trị nhỏ hơn về mảng và tiến con trỏ tương ứng. Khi một nửa hết, ghi phần còn lại của nửa kia.</p>
+    <p data-field="example">Sau khi sắp [38, 12, −7] và [24, 12, 5] riêng, bước trộn cuối chọn lần lượt −7, 5, 12, 12, 24, 38. Khi gặp hai số 12, số thuộc nửa trái được lấy trước.</p>
+    <p data-field="time">Θ(n log n) ở cả ba trường hợp với n ≥ 2 cho biến thể luôn trộn.</p>
+    <p data-field="space">O(n) cho bộ đệm và O(log n) cho ngăn xếp đệ quy.</p>
+    <p data-field="condition">Ổn định vì lấy phần tử bên trái khi bằng nhau. “Ghi đệm” và “Ghi mảng” là hai bộ đếm riêng. Với S bước, trace lưu O(nS) ô và metadata.</p>
+</template>
+<template id="quick-sort-knowledge">
+    <p data-field="definition">Quick Sort đặt chốt vào vị trí cuối cùng rồi sắp xếp đệ quy hai đoạn nằm hai bên chốt.</p>
+    <p data-field="idea">Phân hoạch Lomuto chọn phần tử cuối làm chốt. Phần trước biên nhỏ hơn chốt, phần đã quét từ biên trở đi lớn hơn hoặc bằng chốt. Đưa chốt vào biên khi quét xong.</p>
+    <p data-field="example">Với [38, 12, −7, 24, 12, 5], chốt 5 ở vị trí 1 sau lần phân hoạch đầu. Bên trái là −7; các phần tử bên phải đều lớn hơn hoặc bằng 5.</p>
+    <p data-field="time">Θ(n log n) nếu chia cân bằng; trung bình Θ(n log n) trên hoán vị đều của khóa phân biệt; xấu nhất Θ(n²).</p>
+    <p data-field="space">Phân hoạch O(1); ngăn xếp O(log n) khi cân bằng và O(n) khi lệch tối đa.</p>
+    <p data-field="condition">Biến thể này không ổn định. Mảng tăng sẵn hoặc toàn khóa bằng nhau có thể tạo phân hoạch lệch. Mỗi lần đổi hai ô khác nhau tính hai lần ghi. Trace lưu O(nS) với S bước.</p>
+</template>
+<template id="bubble-sort-custom-knowledge">
+    <p>Mảng số hữu hạn, so sánh nhất quán. Duyệt cặp kề từ trái sang phải, swap khi trái &gt; phải. Bất biến cuối lượt: hậu tố đã đúng vị trí, mọi phần tử tiền tố ≤ mọi phần tử hậu tố; ban đầu hậu tố rỗng, mỗi lượt thêm một phần tử lớn nhất. Minh họa: [5,2,4,1] → [2,4,1,5] → [2,1,4,5] → [1,2,4,5].</p>
+    <p>Cờ swapped đặt lại mỗi lượt; không swap thì đoạn còn lại không giảm, dừng sớm. Với n ≥ 2: tốt nhất O(n) khi đã sắp xếp, xấu nhất O(n²) theo số so sánh. Swap kề chỉ khi &gt; hỗ trợ ổn định lõi; chưa kiểm định danh phần tử.</p>
+    <p>Lõi O(1) phụ; copy O(n), S snapshot: trace O(n·S). n≥2, hoán vị ngẫu nhiên đều các giá trị phân biệt: trung bình Θ(n²). Các claim này đã được owner nghiệm thu.</p>
+</template>
+<template id="selection-sort-custom-knowledge">
+    <p>Tiền tố tăng dần, đúng vị trí, không lớn hơn hậu tố; ban đầu rỗng. Mỗi lượt minIndex = i, cập nhật khi gặp số nhỏ hơn; swap nếu minIndex ≠ i. Minh họa: [4,3,2,1] → [1,3,2,4] → [1,2,3,4] → [1,2,3,4].</p>
+    <p>n ≥ 2: n(n−1)/2 so sánh, tốt nhất và xấu nhất Θ(n²); swaps ≤ n−1.</p>
+    <p>Lõi O(1) phụ; copy O(n), S snapshot: trace O(n·S). Swap không kề có thể phá ổn định; chưa kiểm định danh. n≥2, C cố định: trung bình Θ(n²) với mọi phân phối hợp lệ. Các claim này đã được owner nghiệm thu.</p>
+</template>
+<template id="insertion-sort-custom-knowledge">
+    <p>Với số hữu hạn, so sánh nhất quán: đầu mỗi lượt, tiền tố đã không giảm. Giữ riêng key, chỉ dời phần tử &gt; key sang phải rồi chèn key. Snapshot giữa lượt có thể chứa bản sao tạm. Minh họa: [3,1,2] → [1,3,2] → [1,2,3].</p>
+    <p>Lõi, n≥2: tốt nhất Θ(n) khi đã không giảm, xấu nhất Θ(n²); trung bình Θ(n²) với hoán vị ngẫu nhiên đều các giá trị phân biệt. Chỉ dời khi &gt; key giữ ổn định lõi; chưa kiểm định danh.</p>
+    <p>I₀: số nghịch thế ban đầu; H: shifts, C: comparisons, W: swaps. n≥1: H=I₀, W=0, I₀≤C≤I₀+n−1. Lõi O(1) phụ; copy O(n), S snapshot: trace O(n·S). Các claim này đã được owner nghiệm thu.</p>
+</template>
+
+<template id="doubly-linked-list-knowledge">
+    <p data-field="definition">Mỗi nút liên kết đến nút sau (next) và nút trước (prev). HEAD không có prev; TAIL không có next.</p>
+    <p data-field="idea">Duyệt xuôi từ HEAD hoặc duyệt ngược từ TAIL. Khi chèn hoặc xóa, nối lại cả hai chiều ở các nút kề.</p>
+    <p data-field="example">Bài mẫu [10, 20, 30] duyệt xuôi qua 10 → 20 → 30. Duyệt ngược cho thứ tự 30 → 20 → 10.</p>
+    <p data-field="time">Thao tác ở hai đầu O(1); duyệt, tìm hoặc định vị theo chỉ số O(n) xấu nhất.</p>
+    <p data-field="space">O(n) cho danh sách, O(1) phụ cho thao tác lặp.</p>
+    <p data-field="condition">Độ phức tạp mô tả cấu trúc có HEAD/TAIL. Trình mô phỏng tạo bản sao snapshot khi chỉnh sửa. Bộ đếm ghi chỉ tính các trường liên kết thay đổi, khởi tạo liên kết của nút mới hoặc đổi HEAD/TAIL.</p>
+</template>
+<template id="circular-linked-list-knowledge">
+    <p data-field="definition">Mỗi nút có next. TAIL.next trỏ về HEAD; danh sách một nút trỏ về chính nó.</p>
+    <p data-field="idea">Duyệt từ HEAD đến TAIL đúng một lượt. Sau khi xóa đầu hoặc cuối, nối TAIL mới về HEAD mới. Xóa nút duy nhất đặt cả hai đầu mối về rỗng.</p>
+    <p data-field="example">Với [10, 20, 30], duyệt gặp 10 → 20 → 30 rồi dừng dù nút 30 vẫn nối về 10.</p>
+    <p data-field="time">Chèn hai đầu và xóa HEAD O(1) khi có TAIL; xóa TAIL cần tìm nút đứng trước, O(n) xấu nhất.</p>
+    <p data-field="space">O(n) cho danh sách, O(1) phụ cho thao tác lặp.</p>
+    <p data-field="condition">Tìm kiếm và truy cập theo chỉ số mất O(n) xấu nhất. Trace lưu snapshot đã chốt liên kết để có thể tua mà không thay đổi dữ liệu. Bộ đếm ghi gồm các liên kết thay đổi và HEAD/TAIL.</p>
+</template>
+
+<template id="av2-queue-form">
+    <form class="av2-input av2-queue-input" novalidate hidden>
+        <label for="av2-queue-seed">Dữ liệu ban đầu</label>
+        <input id="av2-queue-seed" name="seed" type="text" maxlength="128" autocomplete="off" spellcheck="false" aria-describedby="av2-queue-feedback">
+        <label class="queue-capacity">Sức chứa (1–12)
+            <input name="capacity" type="number" min="1" max="12" step="1" aria-describedby="av2-queue-feedback">
+        </label>
+        <button type="submit" value="load">Nạp dữ liệu</button>
+        <button type="button" name="sample">Dùng ví dụ mẫu</button>
+        <fieldset>
+            <legend>Thao tác hàng đợi</legend>
+            <label>Chọn thao tác <select name="operation" aria-describedby="av2-queue-feedback"></select></label>
+            <label>Giá trị <input name="value" type="number" min="-999" max="999" step="1" aria-describedby="av2-queue-feedback"></label>
+            <label hidden>Ưu tiên <input name="priority" type="number" min="-999" max="999" step="1" aria-describedby="av2-queue-feedback"></label>
+            <button type="submit" value="operate">Tạo mô phỏng thao tác</button>
+            <button type="button" name="resetQueue">Đặt lại hàng đợi</button>
+        </fieldset>
+        <p id="av2-queue-feedback" role="status" aria-live="polite"></p>
+        <p data-queue-result role="status"></p>
+    </form>
+</template>
+<template id="circular-queue-knowledge">
+    <p data-field="definition">Hàng đợi vòng dùng mảng có sức chứa cố định. Phần tử vào trước được lấy ra trước (FIFO).</p>
+    <p data-field="idea">Front là chỉ số phần tử đầu; Rear là chỉ số phần tử cuối. Khi có phần tử, Rear = (Front + Size − 1) mod Capacity. Enqueue dùng (Front + Size) mod Capacity. Dequeue tiến Front theo modulo.</p>
+    <p data-field="example">Với sức chứa 5 và [10, 20, 30], lấy 10 rồi thêm 40, 50 và 60. Lần thêm 60 ghi vào ô 0, còn đầu hàng đợi ở ô 1.</p>
+    <p data-field="time">O(1) cho Enqueue, Dequeue và Peek trên bộ đệm vòng. Trình mô phỏng sao chép mảng khi tạo snapshot.</p>
+    <p data-field="space">O(Capacity) cho bộ đệm; mỗi snapshot lưu tối đa Capacity ô.</p>
+    <p data-field="condition">Size = 0 nghĩa là rỗng; Size = Capacity nghĩa là đầy. Front và Rear trống khi không có phần tử. Bộ đếm ghi tính cả lần xóa ô.</p>
+</template>
+<template id="deque-knowledge">
+    <p data-field="definition">Deque là hàng đợi hai đầu. Có thể thêm, lấy và xem phần tử ở cả đầu lẫn cuối.</p>
+    <p data-field="idea">Biến thể này dùng bộ đệm vòng. Thêm đầu lùi Front một ô theo modulo; lấy đầu tiến Front. Thao tác cuối dùng chỉ số tính từ Front và Size.</p>
+    <p data-field="example">Từ [10, 20, 30], thêm 5 vào đầu và 40 vào cuối. Lấy đầu trả 5, lấy cuối trả 40.</p>
+    <p data-field="time">O(1) cho mỗi thao tác ở đầu hoặc cuối trên bộ đệm vòng.</p>
+    <p data-field="space">O(Capacity) cho bộ đệm; snapshot của mô phỏng sao chép các ô.</p>
+    <p data-field="condition">Thêm ở một đầu rồi lấy ở đầu kia cho FIFO. Thêm và lấy cùng một đầu cho LIFO. Peek đọc nhưng giữ nguyên dữ liệu.</p>
+</template>
+<template id="priority-queue-knowledge">
+    <p data-field="definition">Hàng đợi ưu tiên lấy phần tử có số ưu tiên nhỏ nhất. Khi bằng nhau, phần tử vào trước được lấy trước.</p>
+    <p data-field="idea">Min-heap sắp theo cặp (ưu tiên, thứ tự vào). Enqueue thêm cuối và đẩy lên. Dequeue lấy gốc, chuyển phần tử cuối lên rồi đẩy xuống.</p>
+    <p data-field="example">Với 10:2, 20:1, 30:2 theo thứ tự vào, ba lần lấy lần lượt trả 20, 10 và 30.</p>
+    <p data-field="time">Enqueue và Dequeue O(log n) xấu nhất; Peek O(1). Tạo mẫu bằng n lần thêm có chi phí O(n log n).</p>
+    <p data-field="space">O(n) cho heap và O(1) phụ cho các vòng đẩy lên/xuống. Trace dùng thêm bản sao mảng.</p>
+    <p data-field="condition">Trong mảng heap, con của ô i ở 2i+1 và 2i+2. Bộ đếm so sánh đo số lần so hai mục theo cặp khóa. Mỗi hoán đổi đọc hai ô và ghi hai ô.</p>
+</template>
+
+<template id="av2-ordered-form">
+    <form class="av2-input av2-ordered-input" hidden>
+        <label for="av2-ordered-seed">Dữ liệu ban đầu (0–12 số nguyên, −999 đến 999)</label>
+        <input id="av2-ordered-seed" name="orderedSeed" type="text" aria-describedby="av2-ordered-feedback" autocomplete="off">
+        <label>Chế độ <select name="orderedMode"><option value="min">Min Heap</option><option value="max">Max Heap</option></select></label>
+        <button type="submit" value="ordered-build">Nạp dữ liệu</button>
+        <button type="button" name="orderedPreset">Ví dụ mẫu</button>
+        <button type="button" name="orderedReset">Khôi phục dữ liệu</button>
+        <label>Thao tác <select name="orderedOperation"></select></label>
+        <label>Giá trị <input type="number" name="orderedValue" inputmode="numeric" autocomplete="off" aria-describedby="av2-ordered-feedback"></label>
+        <button type="submit" value="ordered-run">Tạo các bước</button>
+        <p id="av2-ordered-feedback" role="status"></p>
+        <p data-ordered-hints aria-live="polite" hidden></p>
+        <p data-ordered-selection aria-live="polite"></p>
+    </form>
+</template>
+
+<template id="binary-heap-knowledge">
+    <p data-field="definition">Binary Heap là cây nhị phân đầy đủ: điền theo tầng và từ trái sang phải. Min Heap có cha không lớn hơn con, Max Heap áp dụng thứ tự ngược lại.</p>
+    <p data-field="idea">Ô i có con trái 2i+1, con phải 2i+2 và cha floor((i−1)/2) nếu i khác 0. Thêm lá rồi Sift Up. Lấy gốc, thay bằng phần tử cuối rồi Sift Down.</p>
+    <p data-field="example">Chọn một nút để đối chiếu chỉ số cây và mảng. Đổi Min Heap sang Max Heap rồi phát để quan sát quá trình vun đống từ dưới lên.</p>
+    <p data-field="time">Peek O(1). Insert và Extract Root O(log n). Build Heap từ dưới lên Θ(n) vì số nút cần đi xa giảm theo tầng.</p>
+    <p data-field="space">Lõi trên mảng dùng O(1) bộ nhớ phụ ngoài dữ liệu; mỗi snapshot hiển thị giữ O(n) ô.</p>
+    <p data-field="condition">Bất biến thứ tự có thể tạm thời chưa đạt khi đang sift. Heap không bảo đảm FIFO cho khóa bằng nhau; Priority Queue lưu thêm thứ tự đến để xử lý đồng hạng.</p>
+</template>
+
+<template id="heap-sort-knowledge">
+    <p data-field="definition">Heap Sort sắp xếp bằng cách vun Max Heap, đổi gốc với ô cuối vùng heap rồi thu hẹp vùng heap.</p>
+    <p data-field="idea">Phần đầu là heap đang làm việc, phần sau chứa các cực đại đã cố định theo thứ tự tăng dần. Sift Down chỉ đọc và sửa phần đầu.</p>
+    <p data-field="example">Thử [14, −3, 8, 14, 0, 5] và quan sát các ô đánh dấu ✓ tăng dần từ phải sang trái.</p>
+    <p data-field="time">Build Heap Θ(n). Toàn thuật toán O(n log n), xấu nhất Θ(n log n) với n ≥ 2.</p>
+    <p data-field="space">Lõi in-place O(1) bộ nhớ phụ. Trace có S bước tốn O(n·S) ô do sở hữu snapshot riêng.</p>
+    <p data-field="condition">Không ổn định vì đổi chỗ xa có thể đảo các khóa bằng nhau. Mỗi so sánh đọc hai ô; mỗi swap khác vị trí đọc và ghi hai ô.</p>
+</template>
+
+<template id="avl-tree-knowledge">
+    <p data-field="definition">AVL là BST có |height(left) − height(right)| ≤ 1 tại mọi nút đã cân bằng. Cây rỗng cao 0, lá cao 1.</p>
+    <p data-field="idea">Sau khi thêm hoặc xóa, cập nhật chiều cao từ dưới lên. LL và RR xoay một lần; LR và RL xoay cây con trước rồi xoay nút mất cân bằng. Xóa có thể cần sửa nhiều tầng.</p>
+    <p data-field="example">Nạp 30, 10, 20 để thấy LR. Duyệt trung thứ tự trả khóa tăng dần. Khi xóa nút có hai con, nút kế nhiệm di chuyển với ID cũ.</p>
+    <p data-field="time">Search, Insert và Delete O(log n) trên cây đã cân bằng. Inorder Θ(n).</p>
+    <p data-field="space">Cây O(n); ngăn xếp đệ quy O(log n). Lưu S snapshot tốn O(n·S), tách riêng khỏi chi phí thuật toán.</p>
+    <p data-field="condition">Khóa trùng không tạo nút mới. Trong trace, nút có hệ số vượt ±1 là trạng thái tạm thời; bước hoàn tất phải thỏa thứ tự BST và cân bằng AVL.</p>
+</template>
+
+<template id="trie-knowledge">
+    <p data-field="definition">Trie lưu một ký tự trên mỗi cạnh. Dấu ✓ ở nút cho biết đường từ gốc đến nút tạo thành một từ hoàn chỉnh. Nhiều từ có thể dùng chung đường tiền tố.</p>
+    <p data-field="idea">Search kiểm tra cả đường đi và dấu kết thúc. Starts With kiểm tra đường đi. Delete bỏ dấu kết thúc rồi cắt ngược các nút không kết thúc từ và không còn con.</p>
+    <p data-field="example">Thử tìm «an» và «a», rồi xóa «an». «ant» và «ante» vẫn tồn tại. Autocomplete lấy tối đa tám từ theo thứ tự từ điển A–Z, tính cả tiền tố nếu đó là một từ.</p>
+    <p data-field="time">Với L ký tự, truy vấn tiền tố hoặc từ tốn O(L). Gợi ý tốn O(L + P) lượt thăm với P nút được duyệt, cộng chi phí tạo chuỗi kết quả. Một Trie sửa tại chỗ cần O(L) cho Insert và Delete. Mô phỏng sao chép đường từ gốc ở mỗi lần sửa để giữ snapshot, nên một trace sửa có thể tốn O(L²).</p>
+    <p data-field="space">Trie dùng O(N) bộ nhớ cho N nút với bảng chữ cái cố định. Trace chia sẻ nhánh không đổi và lưu riêng đường đang xét.</p>
+    <p data-field="condition">Tối đa mười từ phân biệt, mỗi từ gồm 1–8 chữ cái A–Z, không dấu và không phân biệt hoa thường. Từ hoặc tiền tố rỗng bị từ chối. Số lần ghi đếm việc thêm cạnh, đổi dấu kết thúc hoặc cắt cạnh.</p>
+</template>
+
+<template id="red-black-tree-knowledge">
+    <p data-field="definition">Red-Black Tree là BST, trong đó gốc và mọi lá NIL có màu đen. Nút đỏ không có con đỏ. Mỗi đường từ một nút tới NIL có cùng số nút đen. R là đỏ, B là đen.</p>
+    <p data-field="idea">Sau khi chèn đỏ, xử lý xung đột cha đỏ bằng đổi màu hoặc xoay. Sau khi xóa một nút đen, chuyển hoặc xử lý phần đen thiếu qua nút anh em và các con của nó. Xoay giữ nguyên thứ tự khóa.</p>
+    <p data-field="example">Nạp 30, 10 rồi chèn 20 để quan sát hai phép xoay. Khi xóa nút có hai con, nút kế nhiệm di chuyển với ID cũ. Duyệt Inorder trả các khóa tăng dần.</p>
+    <p data-field="time">Trên cây đã cân bằng, Search, Insert và Delete tốn O(log n) và Inorder Θ(n). Mỗi khung mô phỏng sao chép và kiểm tra toàn cây trong O(n); chi phí này tách khỏi lõi thuật toán.</p>
+    <p data-field="space">Cây O(n). Fix-up lặp dùng O(1) bộ nhớ phụ, còn duyệt Inorder dùng ngăn xếp O(log n). S snapshot tốn O(n·S) bộ nhớ.</p>
+    <p data-field="condition">Khóa nguyên duy nhất từ −999 đến 999, tối đa 12 nút. Trace có thể có xung đột đỏ–đỏ hoặc thiếu một nút đen khi đang sửa. Bước cuối xác nhận lại gốc, thứ tự BST, màu và chiều cao đen.</p>
+</template>
+
+<template id="av2-probe-form">
+    <form class="av2-input av2-ordered-input" hidden>
+        <label for="av2-probe-seed">Khóa ban đầu (tối đa 16 số nguyên)</label>
+        <input id="av2-probe-seed" name="probeSeed" type="text" autocomplete="off" aria-describedby="av2-probe-feedback">
+        <label>Chiến lược
+            <select name="probeStrategy">
+                <option value="quadratic">Quadratic Probing</option>
+                <option value="double">Double Hashing</option>
+                <option value="rehashing">Rehashing tự động</option>
+            </select>
+        </label>
+        <label>Sức chứa ban đầu
+            <select name="probeCapacity">
+                <option value="5">5</option><option value="11">11</option><option value="23">23</option><option value="47">47</option>
+            </select>
+        </label>
+        <button type="submit" value="probe-load">Nạp dữ liệu</button>
+        <button type="button" name="probePreset">Ví dụ mẫu</button>
+        <button type="button" name="probeReset">Khôi phục bảng</button>
+        <label>Thao tác
+            <select name="probeOperation">
+                <option value="insert">Insert</option><option value="search">Search</option><option value="delete">Delete</option>
+                <option value="rehash" hidden disabled>Dọn tombstone</option>
+            </select>
+        </label>
+        <label>Khóa <input name="probeKey" type="number" inputmode="numeric" aria-describedby="av2-probe-feedback"></label>
+        <button type="submit" value="probe-run">Tạo các bước</button>
+        <p id="av2-probe-feedback" role="status"></p>
+        <p data-probe-selection aria-live="polite"></p>
+    </form>
+</template>
+
+<template id="hash-table-expansion-knowledge">
+    <p data-field="definition">Quadratic Probing và Double Hashing đặt khóa trực tiếp vào ô bảng. Rehashing dùng Double Hashing để chuyển các khóa đang sống sang bảng có sức chứa mới.</p>
+    <p data-field="idea">Chuẩn hóa số dư của khóa âm. Quadratic dùng h₁ + i². Double Hashing dùng h₁ + i·h₂ với h₂ = 1 + k mod (m−1). Vì m là số nguyên tố, mọi h₂ từ 1 đến m−1 đều nguyên tố cùng nhau với m.</p>
+    <p data-field="example">Với m = 5, Quadratic cho khóa 15 dãy 0 → 1 → 4. Sau khi nạp 0, 5, 10, ba ô đó đều bận dù bảng còn hai ô trống. Chọn ví dụ Rehashing để thấy khóa thứ tư vượt tải dự kiến 0,70 và kích hoạt chuyển bảng 5 → 11.</p>
+    <p data-field="time">Dò tối đa (m+1)/2 ô cho Quadratic và m ô cho Double Hashing. Một lần rehash quét m cũ, tạo m mới ô và chèn lại n khóa: kỳ vọng O(m cũ + m mới + n) nếu phân bố dò tốt; xấu nhất O(m cũ + m mới + n·m mới). Tăng gần gấp đôi cho chi phí chèn kỳ vọng O(1) phân bổ trong dãy tăng trưởng, với giả định phân bố tốt và tải được kiểm soát. Va chạm đối nghịch, tombstone tích tụ và dọn thủ công không có bảo đảm này.</p>
+    <p data-field="space">Bảng O(m); lúc rehash cần cả bảng cũ lẫn mới. Bộ đếm chỉ tính đọc ô dò, so sánh khóa với ô bận, ghi ô và quét ô bảng cũ; không cộng khởi tạo ô trống. Snapshot và danh sách hướng dò phục vụ hiển thị có chi phí riêng.</p>
+    <p data-field="condition">Ô chưa dùng kết thúc Search; tombstone giữ đường tìm. Insert kiểm hết khả năng gặp khóa trùng trước khi dùng tombstone đầu tiên. Bảng đầy khác chuỗi dò đã cạn. Demo giới hạn 47 ô, từ chối chèn nếu vượt ngưỡng và không thể tăng nữa.</p>
+</template>
+
+<template id="av2-weighted-form">
+    <form class="av2-input av2-ordered-input" novalidate hidden>
+        <label>Thuật toán
+            <select name="weightedKind"><option value="dijkstra">Dijkstra</option><option value="prim">Prim</option><option value="kruskal">Kruskal</option><option value="topological-sort">Topological Sort</option><option value="bellman-ford">Bellman-Ford</option><option value="floyd-warshall">Floyd-Warshall</option></select>
+        </label>
+        <label>Đồ thị mẫu
+            <select name="weightedPreset"><option value="sample">Liên thông</option><option value="forest">Không liên thông</option><option value="empty">Rỗng</option><option value="cycle" hidden>Có chu trình</option></select>
+        </label>
+        <button type="button" name="weightedReset">Khôi phục mẫu</button>
+        <label>Hướng
+            <select name="weightedDirection"><option value="false">Vô hướng</option><option value="true">Có hướng</option></select>
+        </label>
+        <label>Nguồn <select name="weightedSource"></select></label>
+        <label>Đích <select name="weightedTarget"></select></label>
+        <button type="button" name="weightedMatrix" hidden>Chọn ô ma trận</button>
+        <fieldset>
+            <legend>Sửa đồ thị</legend>
+            <label>Thao tác
+                <select name="weightedEdit">
+                    <option value="add-vertex">Thêm đỉnh</option><option value="remove-vertex">Xóa đỉnh</option>
+                    <option value="add-edge">Thêm cạnh</option><option value="remove-edge">Xóa cạnh</option><option value="weight">Đổi trọng số</option>
+                </select>
+            </label>
+            <label>Từ <select name="weightedFrom"></select></label>
+            <label>Đến <select name="weightedTo"></select></label>
+            <label>Trọng số <input type="number" name="weightedWeight" min="-999" max="999" step="1" value="0" aria-describedby="av2-weighted-feedback"></label>
+            <button type="submit" name="weightedApply">Áp dụng</button>
+        </fieldset>
+        <p id="av2-weighted-feedback" role="status"></p>
+        <p data-weighted-selection aria-live="polite"></p>
+        <p class="r2-weighted-hint">Chọn đỉnh hoặc trọng số cạnh trên sơ đồ. Dùng phím mũi tên để chọn, giữ Shift và nhấn phím mũi tên để di chuyển đỉnh.</p>
+    </form>
+</template>
+
+<template id="dijkstra-knowledge">
+    <p data-field="definition">Dijkstra tìm khoảng cách ngắn nhất từ một nguồn bằng cách chốt đỉnh có khoảng cách nhỏ nhất chưa xử lý.</p>
+    <p data-field="idea">Heap lưu cặp (khoảng cách, đỉnh). Khi nới lỏng thành công, thêm mục mới. Khi lấy mục có khoảng cách cũ, bỏ qua. Khi bằng nhau, ưu tiên thứ tự đỉnh trong heap và giữ predecessor đầu tiên đạt khoảng cách tốt nhất.</p>
+    <p data-field="example">Chọn đích để đi ngược qua predecessor rồi đảo thứ tự. Đỉnh không tới được giữ khoảng cách ∞. Cạnh có trọng số 0 vẫn là cạnh hợp lệ.</p>
+    <p data-field="time">O(V + E log(E + 1)) cho heap lưu mục lỗi thời, kể cả tái dựng đường đi.</p>
+    <p data-field="space">O(V + E) cho khoảng cách, predecessor và heap. Trace sao chép bảng và heap ở mỗi bước, tách khỏi chi phí thuật toán.</p>
+    <p data-field="condition">Đồ thị có hướng hoặc vô hướng, mọi trọng số không âm.</p>
+</template>
+<template id="prim-knowledge">
+    <p data-field="definition">Prim xây cây khung nhỏ nhất bằng cách lấy cạnh nhẹ nhất nối cây hiện tại với một đỉnh chưa thăm.</p>
+    <p data-field="idea">Heap giữ các cạnh ứng viên. Bỏ cạnh đã có cả hai đầu trong cây. Khi hết cạnh, bắt đầu ở đỉnh chưa thăm kế tiếp để bao phủ thành phần khác.</p>
+    <p data-field="example">Ví dụ không liên thông trả một rừng khung nhỏ nhất. Chọn đỉnh bắt đầu khác có thể đổi cạnh được chọn khi hòa trọng số và vẫn giữ tổng trọng số tối thiểu.</p>
+    <p data-field="time">O(V + E log(E + 1)) với heap cạnh.</p>
+    <p data-field="space">O(V + E) cho tập đỉnh và heap cạnh. Trace lưu trạng thái để phát lại.</p>
+    <p data-field="condition">Đồ thị vô hướng. Trọng số âm và bằng 0 đều hợp lệ.</p>
+</template>
+<template id="kruskal-knowledge">
+    <p data-field="definition">Kruskal xét cạnh tăng dần theo trọng số, chỉ thêm cạnh nối hai thành phần khác nhau.</p>
+    <p data-field="idea">Find đi theo cha rồi nén đường về gốc. Union nối gốc của tập nhỏ hơn vào gốc của tập lớn hơn. Nếu bằng nhau, dùng thứ tự đỉnh.</p>
+    <p data-field="example">Cạnh nối hai đỉnh đã cùng tập tạo chu trình nên bị bỏ. Tổng trọng số của rừng phải bằng Prim trên cùng đồ thị.</p>
+    <p data-field="time">O(V + E log(E + 1)) khi sắp xếp so sánh. Chi phí DSU với nén và gộp theo kích thước là O(α(V)) khấu hao mỗi thao tác.</p>
+    <p data-field="space">O(V + E) cho thứ tự cạnh, kết quả và DSU. Trace lưu riêng các snapshot.</p>
+    <p data-field="condition">Đồ thị vô hướng, kể cả rời rạc. Trọng số âm và bằng 0 hợp lệ.</p>
+</template>
+
+
+<template id="topological-sort-knowledge">
+    <p data-field="definition">Kahn sắp xếp các đỉnh của đồ thị có hướng sao cho đỉnh đầu của mỗi cạnh đứng trước đỉnh cuối.</p>
+    <p data-field="idea">Đếm bậc vào và dùng hàng đợi FIFO. Khi lấy một đỉnh, giảm bậc vào ở đầu kia của mỗi cạnh đi ra. Đưa đỉnh mới đạt bậc vào 0 vào hàng đợi theo thứ tự đỉnh.</p>
+    <p data-field="example">Hai thành phần độc lập có thể xen kẽ trong nhiều thứ tự hợp lệ. Đồ thị rỗng có thứ tự rỗng.</p>
+    <p data-field="time">Θ(V + E) với danh sách kề. Trace sao chép bảng, hàng đợi và kết quả qua từng bước.</p>
+    <p data-field="space">O(V) phụ trợ ngoài đồ thị và các snapshot.</p>
+    <p data-field="condition">Chỉ đồ thị có hướng. Trọng số không tham gia sắp xếp. Nếu hàng đợi rỗng mà vẫn có đỉnh chưa ra, phần còn lại chứa chu trình và có thể gồm cả các đỉnh phụ thuộc vào chu trình.</p>
+</template>
+<template id="bellman-ford-knowledge">
+    <p data-field="definition">Bellman-Ford tìm khoảng cách từ một đỉnh nguồn khi cạnh có thể có trọng số âm hoặc bằng 0.</p>
+    <p data-field="idea">Nới lỏng mỗi cạnh tối đa V − 1 vòng và lưu đỉnh trước khi cải thiện. Một vòng không đổi cho phép dừng sớm. Nếu còn cạnh nới lỏng được từ nguồn, lan dấu ảnh hưởng theo các cạnh đi ra.</p>
+    <p data-field="example">Ở mẫu chu trình, nguồn tới được vòng có tổng âm. Các đỉnh có thể tới từ vòng mang −∞; đỉnh rời vẫn là ∞. Đường đi hữu hạn được dựng ngược theo đỉnh trước.</p>
+    <p data-field="time">O(VE + V + E), kể cả kiểm chu trình và lan ảnh hưởng. Mỗi cạnh vô hướng tạo hai lượt có hướng.</p>
+    <p data-field="space">O(V + E) cho bảng khoảng cách, đỉnh trước và danh sách cạnh theo hướng. Snapshot có chi phí riêng.</p>
+    <p data-field="condition">Giới hạn 8 đỉnh và trọng số nguyên từ −999 đến 999. Chu trình âm ngoài tầm tới từ nguồn không ảnh hưởng đến khoảng cách.</p>
+</template>
+<template id="floyd-warshall-knowledge">
+    <p data-field="definition">Floyd-Warshall dùng quy hoạch động để tính khoảng cách ngắn nhất cho mọi cặp đỉnh.</p>
+    <p data-field="idea">Thử dùng đỉnh k làm trung gian cho từng ô (i, j). Nếu d[i,k] + d[k,j] cải thiện ô, lấy đỉnh kế tiếp của đường i → k làm đỉnh kế tiếp đi về j.</p>
+    <p data-field="example">Chọn một ô để xem hai đầu trên sơ đồ. Dùng mũi tên để đổi hàng hoặc cột, Home/End đến đầu/cuối hàng, Escape trở lại nút chọn ma trận. Đường đi đầy đủ hiện ở bước cuối.</p>
+    <p data-field="time">Θ(V³) cho lõi và đánh dấu cặp bị ảnh hưởng. Trace tối đa 523 bước với 8 đỉnh, chia sẻ hàng ma trận chưa đổi.</p>
+    <p data-field="space">Θ(V²) cho hai ma trận làm việc. Trace giữ riêng các hàng đã cập nhật và tham chiếu đến các hàng còn lại.</p>
+    <p data-field="condition">Đường chéo âm cho biết có chu trình âm đi được từ đỉnh đó rồi trở về. Chỉ cặp đi được tới chu trình và từ đó tới đích mang −∞. ∞ biểu thị không có đường đi.</p>
+</template>
+
+
+<template id="counting-sort-knowledge">
+    <p data-field="definition">Counting Sort đếm số lần xuất hiện của từng giá trị nguyên để xác định vị trí đầu ra.</p>
+    <p data-field="idea">Dùng chỉ số x − min để gom cả số âm. Tổng tích lũy C[b] cho biết số phần tử nhỏ hơn hoặc bằng giá trị tại ô b. Duyệt đầu vào từ phải sang trái, giảm mốc C[b] rồi ghi phần tử vào đúng vị trí.</p>
+    <p data-field="example">Với [3, −2, 0, 3, −2], hai số −2 đi vào hai vị trí đầu theo đúng thứ tự ban đầu. Theo dõi nhãn # của từng phần tử để kiểm tính ổn định.</p>
+    <p data-field="time">Θ(n + R), với n là số phần tử và R = max − min + 1 là số ô trong miền giá trị.</p>
+    <p data-field="space">Θ(n + R) cho đầu ra và bảng đếm. Trace lưu riêng bảng tại từng bước.</p>
+    <p data-field="condition">Tối đa 12 phần tử, giá trị nguyên từ −999 đến 999 và miền tối đa 64 ô. Một lần đặt đầu ra tính là một lần ghi phần tử.</p>
+</template>
+<template id="radix-sort-knowledge">
+    <p data-field="definition">LSD Radix Sort phân phối ổn định theo từng chữ số từ hàng đơn vị đến hàng cao nhất.</p>
+    <p data-field="idea">Cộng cùng một độ lệch −min(0, min) vào mọi khóa để chuyển về số không âm và giữ nguyên quan hệ thứ tự. Phân phối theo chữ số khóa đã dịch, rồi thu xô từ 0 đến 9 theo FIFO. Kết quả trả giá trị gốc.</p>
+    <p data-field="example">Với [−9, 0, −2, −9], các khóa dịch là [0, 9, 7, 0]. Hai khóa 0 ở cùng xô và giữ thứ tự vào.</p>
+    <p data-field="time">Θ(d(n + b)), với d là số chữ số của khóa lớn nhất sau dịch, b = 10. Mảng toàn khóa 0 chạy một lượt.</p>
+    <p data-field="space">Θ(n + b) cho xô và mảng thu. Trace có bộ nhớ riêng để phục vụ tua bước.</p>
+    <p data-field="condition">Tối đa 12 số nguyên từ −999 đến 999. Khóa dịch tối đa 1.998 nên không vượt bốn chữ số và phép tính chữ số nằm trong miền số nguyên an toàn.</p>
+</template>
+<template id="shell-sort-knowledge">
+    <p data-field="definition">Shell Sort chèn theo khoảng cách: tại mỗi gap, các chỉ số có cùng số dư tạo thành một nhóm.</p>
+    <p data-field="idea">Bắt đầu ở floor(n/2), lấy phần nguyên khi chia đôi sau mỗi lượt, kết thúc ở gap 1 khi n ≥ 2. Giữ khóa, dịch phần tử lớn hơn qua một gap, rồi đặt khóa vào ô trống.</p>
+    <p data-field="example">Với [2a, 2b, 1, 3], gap 2 đưa 2a qua 2b khi chèn 1. Lượt gap 1 có thể giữ thứ tự 2b đứng trước 2a. Thuật toán không ổn định.</p>
+    <p data-field="time">Với dãy chia đôi này, tốt nhất Θ(n log n) trên mảng đã sắp xếp và xấu nhất Θ(n²). Mảng rỗng và một phần tử không cần lượt chèn.</p>
+    <p data-field="space">O(1) bộ nhớ phụ trợ của thuật toán tại chỗ. Mô phỏng lưu từng snapshot để phát lại.</p>
+    <p data-field="condition">Tối đa 12 số nguyên từ −999 đến 999. Bộ đếm ghi chỉ tính ghi phần tử khi dịch hoặc đặt khóa; ô trống biểu diễn vị trí đang chờ.</p>
+</template>
+
+
+<template id="jump-search-knowledge">
+    <p data-field="definition">Jump Search xác định khối có thể chứa đích trên mảng không giảm, rồi quét từng phần tử trong khối.</p>
+    <p data-field="idea">Với n khác 0, dùng kích thước khối max(1, ⌊√n⌋). Xét ô cuối mỗi khối, có chặn chỉ số ở n − 1. Giữ khối đầu tiên có giá trị cuối không nhỏ hơn đích.</p>
+    <p data-field="example">Với [−7, −3, 0, 0, 2, 5, 5, 7, 9], các biên khối là 2, 5 và 8. Tìm 5 giữ khối [3, 5] và trả chỉ số 5.</p>
+    <p data-field="time">O(n/b + b), với b là kích thước khối. Dùng b = ⌊√n⌋ cho xấu nhất Θ(√n), tốt nhất Θ(1).</p>
+    <p data-field="space">O(1) phụ trợ cho lõi. Trình mô phỏng chia sẻ mảng bất biến và lưu dữ liệu của mỗi bước.</p>
+    <p data-field="condition">Nhập mảng không giảm. Trả chỉ số gốc từ 0 của lần xuất hiện đầu tiên hoặc −1 nếu vắng. Một lần xét khóa với đích tính là một so sánh. Kiểm định đầu vào và tạo trace có chi phí riêng.</p>
+</template>
+<template id="interpolation-search-knowledge">
+    <p data-field="definition">Interpolation Search ước lượng chỉ số từ độ lệch giá trị của đích so với hai đầu vùng đang xét.</p>
+    <p data-field="idea">Nếu đích thuộc miền giá trị và hai đầu khác nhau, dùng low + ⌊(đích − A[low]) × (high − low) / (A[high] − A[low])⌋. Nếu hai đầu bằng nhau, xét low. Sau khi không khớp, loại vị trí vừa xét và phần không còn ứng viên.</p>
+    <p data-field="example">Với [−12, −9, −6, −3, 0, 3, 6, 9, 12], tìm 6 ước lượng đúng chỉ số 6. Với dữ liệu tập trung ở một đầu, ước lượng có thể chỉ tiến một ô mỗi vòng.</p>
+    <p data-field="time">Trung bình O(log log n) theo mô hình khóa phân bố đều gần đúng và truy vấn phù hợp. Mảng lệch có thể dẫn đến Θ(n) xấu nhất. Tốt nhất Θ(1).</p>
+    <p data-field="space">O(1) phụ trợ cho lõi. Trace ghi vùng, giá trị hai biên và vị trí ước lượng.</p>
+    <p data-field="condition">Nhập mảng không giảm; demo nhận tối đa 12 số nguyên từ −999 đến 999. Với trùng lặp, trả một chỉ số khớp, hoặc −1 nếu vắng. Đếm cả so sánh đích ở biên, và tái sử dụng giá trị biên khi vị trí ước lượng trùng biên.</p>
+</template>
+<template id="exponential-search-knowledge">
+    <p data-field="definition">Exponential Search chặn vùng tìm kiếm trên mảng không giảm bằng cách nhân đôi chỉ số thử.</p>
+    <p data-field="idea">Xét chỉ số 0 rồi thử 1, 2, 4, 8… trong phạm vi mảng. Khi thấy biên không nhỏ hơn đích hoặc vượt độ dài, chạy tìm nhị phân lặp từ sau chỉ số nhỏ hơn cuối cùng đến biên đã chặn.</p>
+    <p data-field="example">Nếu chỉ số 4 chứa giá trị nhỏ hơn đích, còn chỉ số 8 không nhỏ hơn đích, tìm nhị phân trong đoạn [5, 8]. Với mảng chỉ có 7 ô, biên phải tối đa là 6.</p>
+    <p data-field="time">O(1 + log(p + 1)) với p là chỉ số của lần xuất hiện đầu tiên. Xấu nhất O(log n) khi đích ở xa hoặc vắng.</p>
+    <p data-field="space">O(1) phụ trợ cho lõi tìm kiếm. Bộ sinh bước lưu vết mở rộng và các bước tìm nhị phân để phát lại.</p>
+    <p data-field="condition">Nhập mảng không giảm; nếu có khóa trùng, trả một chỉ số khớp hoặc −1 nếu vắng. Kiểm định đầu vào và tạo trace có chi phí riêng.</p>
+</template>
+
+<template id="le-tools-template">
+    <dialog class="r2-shell le-tools" aria-labelledby="le-tools-title">
+        <header class="le-tools-header">
+            <h2 id="le-tools-title">Công cụ học thuật toán</h2>
+            <button type="button" data-le-close autofocus>Đóng</button>
+        </header>
+        <label class="le-view-picker">Công cụ
+            <select data-le-view>
+                <option value="comparison">So sánh thuật toán</option>
+                <option value="complexity">Biểu đồ độ phức tạp</option>
+                <option value="practice">Luyện tập</option>
+                <option value="presets">Tình huống mẫu</option>
+                <option value="recursion">Bài học đệ quy</option>
+                <option value="paths">Lộ trình học</option>
+            </select>
+        </label>
+        <section data-le-panel="comparison" data-le-comparison aria-labelledby="le-comparison-title">
+            <h3 id="le-comparison-title">So sánh thuật toán</h3>
+            <form class="le-fields" data-le-inputs novalidate>
+                <label>Nhóm bài toán <select name="leGroup"></select></label>
+                <label>Thuật toán A <select name="leLeft"></select></label>
+                <label>Thuật toán B <select name="leRight"></select></label>
+                <label>Dữ liệu mẫu
+                    <select name="lePreset">
+                        <option value="">Tùy chỉnh</option>
+                        <option value="sample">Ví dụ</option>
+                        <option value="edge">Trường hợp biên</option>
+                        <option value="empty">Rỗng</option>
+                    </select>
+                </label>
+                <label data-le-array>Mảng (0–12 số nguyên)
+                    <input type="text" name="leArray" maxlength="72" autocomplete="off" aria-describedby="le-feedback">
+                </label>
+                <label data-le-search-target>Giá trị cần tìm
+                    <input type="number" name="leSearchTarget" min="-999" max="999" step="1" aria-describedby="le-feedback">
+                </label>
+                <fieldset class="le-fields" data-le-graph hidden>
+                    <legend>Đồ thị có trọng số</legend>
+                    <label>Số đỉnh (A–H) <input type="number" name="leVertices" min="0" max="8" step="1"></label>
+                    <label>Các cạnh, ví dụ A-B:4; A-C:0
+                        <input type="text" name="leEdges" maxlength="768" autocomplete="off" aria-describedby="le-feedback">
+                    </label>
+                    <label>Nguồn hoặc đỉnh bắt đầu
+                        <input type="text" name="leSource" maxlength="1" autocomplete="off" aria-describedby="le-feedback">
+                    </label>
+                    <label data-le-graph-target>Đích (có thể bỏ trống)
+                        <input type="text" name="leGraphTarget" maxlength="1" autocomplete="off" aria-describedby="le-feedback">
+                    </label>
+                    <label data-le-directed class="le-checkbox">
+                        <input type="checkbox" name="leDirected"> Có hướng, A-B là A → B
+                    </label>
+                </fieldset>
+                <button type="submit">Nạp dữ liệu so sánh</button>
+            </form>
+            <p id="le-feedback" role="status" aria-atomic="true"></p>
+            <p data-le-group-note></p>
+            <div data-le-results>
+                <div class="le-fields">
+                    <label>Chế độ
+                        <select data-le-mode><option value="shared">Đồng bộ theo bước</option><option value="independent">Kiểm tra riêng</option></select>
+                    </label>
+                    <label>Tốc độ
+                        <select data-le-speed><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+                    </label>
+                </div>
+                <p data-le-sync-note>Mỗi nhịp tiến một bước của từng bài. Bài ngắn giữ nguyên bước cuối. Khi trở lại đồng bộ, cả hai dùng mốc lớn hơn.</p>
+                <div data-le-shared></div>
+                <div class="le-comparison-grid" data-le-panels></div>
+                <p>Số bước minh họa phụ thuộc cách ghi trace. Thời gian playback không phải thời gian chạy thuật toán.</p>
+            </div>
+        </section>
+        <section data-le-panel="complexity" data-le-complexity aria-labelledby="le-complexity-title" hidden>
+            <h3 id="le-complexity-title">Biểu đồ độ phức tạp</h3>
+            <div class="le-fields">
+                <label>Thuật toán <select data-le-complexity-topic></select></label>
+                <label>Cỡ dữ liệu tối đa <input type="range" data-le-size min="1" max="12" value="8" aria-valuetext="8 phần tử"></label>
+                <output data-le-size-result>8 phần tử</output>
+            </div>
+            <p data-le-complexity-time></p>
+            <p data-le-complexity-space></p>
+            <p>Đường lý thuyết mô tả dạng tăng trưởng, với hệ số minh họa bằng 1. Số đo bên dưới đếm thao tác do generator ghi trên các đầu vào xác định. Kết quả không đo thời gian thực thi, byte bộ nhớ hay tốc độ animation.</p>
+            <div class="le-comparison-grid" data-le-charts></div>
+        </section>
+        <section data-le-panel="practice" aria-labelledby="le-practice-title" hidden>
+            <h3 id="le-practice-title">Luyện tập</h3>
+            <label class="le-view-picker">Nguồn câu hỏi
+                <select data-le-practice-topic>
+                    <option value="">Bước đang xem</option>
+                    <option value="sorting">Sắp xếp</option><option value="searching">Tìm kiếm</option>
+                    <option value="structure">Cấu trúc dữ liệu</option><option value="graph">Đồ thị</option>
+                </select>
+            </label>
+            <div class="le-scene" data-le-practice-scene tabindex="0" role="region" aria-label="Snapshot của câu hỏi"></div>
+            <fieldset data-le-answers><legend></legend></fieldset>
+            <div class="le-actions">
+                <button type="button" data-le-check>Kiểm đáp án</button>
+                <button type="button" data-le-hint>Gợi ý</button>
+                <button type="button" data-le-retry>Thử lại</button>
+                <button type="button" data-le-question-next>Câu tiếp</button>
+            </div>
+            <p data-le-practice-feedback role="status" aria-atomic="true"></p>
+        </section>
+        <section data-le-panel="presets" aria-labelledby="le-presets-title" hidden>
+            <h3 id="le-presets-title">Tình huống mẫu</h3>
+            <label class="le-view-picker">Tình huống
+                <select data-le-preset>
+                    <option value="0" data-goal="Quan sát điều kiện dừng sớm của Bubble Sort." data-condition="Mảng nhận tối đa 12 số nguyên. Giữ nguyên thứ tự đầu vào.">Đã sắp xếp</option>
+                    <option value="1" data-goal="Quan sát nhiều cặp sai thứ tự; phần tử trùng có thể không cần đổi." data-condition="Mảng nhận tối đa 12 số nguyên. Giữ nguyên thứ tự đầu vào.">Thứ tự ngược</option>
+                    <option value="2" data-goal="Theo dõi cách Merge Sort lấy nửa trái khi hai khóa bằng nhau." data-condition="Mảng nhận tối đa 12 số nguyên. Giữ nguyên thứ tự đầu vào.">Khóa trùng</option>
+                    <option value="3" data-goal="Phân hoạch Quick Sort dùng so sánh nhỏ hơn nghiêm ngặt." data-condition="Mảng nhận tối đa 12 số nguyên. Giữ nguyên thứ tự đầu vào.">Mọi khóa bằng nhau</option>
+                    <option value="4" data-goal="Bộ sắp xếp hoàn tất mà không đọc phần tử." data-condition="Mảng nhận tối đa 12 số nguyên. Giữ nguyên thứ tự đầu vào.">Mảng rỗng</option>
+                    <option value="5" data-goal="Một phần tử đã đúng thứ tự và không cần so sánh." data-condition="Mảng nhận tối đa 12 số nguyên. Giữ nguyên thứ tự đầu vào.">Một phần tử</option>
+                    <option value="6" data-goal="So kết quả với các vị trí có giá trị 0. Tìm nhị phân trả một chỉ số khớp." data-condition="Mảng không giảm.">Tìm thấy khóa trùng</option>
+                    <option value="7" data-goal="Đích 8 lớn hơn ô cuối. Theo dõi lúc khoảng tìm thành rỗng." data-condition="Mảng không giảm.">Thiếu khóa ở biên</option>
+                    <option value="8" data-goal="Theo dõi bước mở rộng và thu hẹp về chỉ số cuối." data-condition="Mảng không giảm.">Tìm ở chỉ số cuối</option>
+                    <option value="9" data-goal="Theo dõi ước lượng chỉ số khi hai đầu quá xa phần lớn dữ liệu." data-condition="Mảng không giảm; nội suy có thể thu hẹp chậm khi phân bố lệch.">Phân bố lệch</option>
+                    <option value="10" data-goal="So khóa 4, 9 và 14 cùng phần dư 4 khi chia 5." data-condition="Chaining giữ nhiều khóa trong một bucket.">Va chạm cùng bucket</option>
+                    <option value="11" data-goal="Theo dõi chỉ số 4 → 0 trong chuỗi dò rồi dừng sau khi xét đủ 5 ô." data-condition="Linear Probing, 5 ô đã dùng; khóa 29 chưa có trong bảng.">Vòng dò trên bảng đầy</option>
+                    <option value="12" data-goal="Đã lấy hai phần tử. Thêm 50 vào cuối và theo dõi chỉ số trở về ô 0." data-condition="Hàng đợi vòng 4 ô, Front ở ô 2.">Vòng lại đầu hàng đợi</option>
+                    <option value="13" data-goal="Chèn 10 vào cây 30–20 để quan sát mất cân bằng trái–trái và xoay phải." data-condition="Thêm một khóa mới vào cây AVL hợp lệ.">Xoay phải AVL</option>
+                    <option value="14" data-goal="Chèn lần lượt khóa tăng làm cây lệch phải. Tính chiều cao theo số cạnh." data-condition="Khóa khác nhau; dùng phép tính chiều cao có đệ quy.">BST suy biến</option>
+                    <option value="15" data-goal="Theo dõi nhiều thành phần trong rừng khung." data-condition="Đồ thị vô hướng.">Đồ thị không liên thông</option>
+                    <option value="16" data-goal="Kahn còn đỉnh bị chặn khi hàng đợi cạn." data-condition="Đồ thị có hướng. Kahn xét cấu trúc cạnh.">Chu trình có hướng</option>
+                    <option value="17" data-goal="Theo dõi cập nhật khoảng cách qua cạnh âm." data-condition="Đồ thị có hướng, không có chu trình âm trong mẫu.">Cạnh âm, không chu trình</option>
+                    <option value="18" data-goal="Phân biệt đỉnh không tới được và đỉnh có khoảng cách không xác định." data-condition="Nguồn A đi tới chu trình âm; mẫu còn một đỉnh tách rời.">Chu trình âm tới được</option>
+                </select>
+            </label>
+            <p data-le-preset-goal></p>
+            <p data-le-preset-condition></p>
+            <button type="button" data-le-preset-start>Mở trong bài học</button>
+            <button type="button" data-le-preset-restore hidden>Khôi phục ví dụ gốc</button>
+        </section>
+        <section data-le-panel="recursion" aria-labelledby="le-recursion-title" hidden>
+            <h3 id="le-recursion-title">Bài học đệ quy</h3>
+            <label class="le-view-picker">Trace đệ quy <select data-le-recursion-topic></select></label>
+            <p>Cây lời gọi và ngăn xếp cập nhật theo bước. Chọn một lời gọi để xem tham số, độ sâu, điều kiện dừng và kết quả khi trả điều khiển.</p>
+            <button type="button" data-le-recursion-start>Mở trace đệ quy</button>
+        </section>
+        <section class="le-paths" data-le-panel="paths" aria-labelledby="le-paths-title" hidden>
+            <h3 id="le-paths-title">Lộ trình học</h3>
+        </section>
+    </dialog>
+</template>
+
+<template id="le-playback-template">
+    <div class="le-playback">
+        <div class="le-actions">
+            <button type="button" data-le-command="reset">Đặt lại</button>
+            <button type="button" data-le-command="previous">Bước trước</button>
+            <button type="button" data-le-command="toggle">Phát</button>
+            <button type="button" data-le-command="next">Bước tiếp</button>
+        </div>
+        <label>Bước <input type="range" min="0" step="1"></label>
+        <output data-le-step-count></output>
+    </div>
+</template>
+
+<template id="le-result-template">
+    <article class="le-result">
+        <h4 data-le-title></h4>
+        <div class="le-scene" role="region" tabindex="0"></div>
+        <p data-le-position></p>
+        <p data-le-message></p>
+        <p data-le-line></p>
+        <dl data-le-counters></dl>
+        <p data-le-outcome></p>
+        <p data-le-big-o></p>
+        <details>
+            <summary>Cách thuật toán xử lý dữ liệu</summary>
+            <p data-le-approach></p>
+        </details>
+        <div data-le-independent></div>
+    </article>
+</template>

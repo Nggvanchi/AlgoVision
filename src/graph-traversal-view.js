@@ -61,11 +61,7 @@ export function renderTraversalOrder(listElement, step, field, classPrefix, aria
     if (id === step.currentVertexId) {
       item.classList.add('is-current')
       item.setAttribute('aria-current', 'true')
-      const marker = document.createElement('span')
-      marker.className = 'graph-entry-marker'
-      marker.setAttribute('aria-hidden', 'true')
-      marker.textContent = '▶'
-      item.appendChild(marker)
+      appendMarker(item)
     }
     item.append(label)
     listElement.appendChild(item)
@@ -76,4 +72,12 @@ export function formatTraversalResult(step, field) {
   if (!step.finished || step.result === null) return 'Chưa có'
   const order = idsOf(step, field)
   return `Tới được ${order.length}/${listVertices(step.graph).length} đỉnh: ${labelsText(step.graph, order)}`
+}
+
+export function appendMarker(parent) {
+  const marker = parent.ownerDocument.createElement('span')
+  marker.className = 'graph-entry-marker'
+  marker.setAttribute('aria-hidden', 'true')
+  marker.textContent = '▶'
+  parent.appendChild(marker)
 }

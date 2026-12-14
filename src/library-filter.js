@@ -1,3 +1,5 @@
+import { isBackdropClick, refreshFeedback, syncIndicator, watchIndicators } from './motion.js'
+
 // Thư viện (R5b): ô tìm trong trang + chip phân loại + bộ đếm "Hiển thị N mục" + trạng thái rỗng. CHỈ ở hai trang có thanh tab
 // (structures, algorithms); ở mọi nơi khác (Dashboard, Sắp xếp, Tìm kiếm, màn chi tiết) mọi thẻ được hiện lại đầy đủ, vì các thẻ
 // này cũng nằm trong thư viện riêng của trang Sắp xếp và Tìm kiếm. Trạng thái chỉ trong bộ nhớ (quy tắc a: không lưu gì vào trình duyệt).
@@ -23,8 +25,8 @@ export function initGlobalSearch(document, openTopic) {
     if (main.closest('[inert]') || document.querySelector('dialog[open]')) return
 
     catalog ??= Array.from(document.querySelectorAll(':is(#structure-panel, #algorithm-panel) [data-category]'), (card) => {
-      const { dashboardOpen, structureTarget, algorithm, searchAlgorithm } = card.dataset
-      const topic = dashboardOpen ?? (structureTarget ? `structure:${structureTarget}` : algorithm ? `sorting:${algorithm}` : `searching:${searchAlgorithm}`)
+      const { dashboardOpen, structureTarget, algorithm, av2Sort, searchAlgorithm, av2Search } = card.dataset
+      const topic = dashboardOpen ?? (structureTarget ? `structure:${structureTarget}` : (algorithm ?? av2Sort) ? `sorting:${algorithm ?? av2Sort}` : `searching:${searchAlgorithm ?? av2Search}`)
       const button = document.createElement('button')
       button.type = 'button'
       button.className = 'dashboard-chip'
@@ -32,7 +34,7 @@ export function initGlobalSearch(document, openTopic) {
       button.onclick = () => {
         dialog.close()
         openTopic(topic)
-        main.focus(focusOptions)
+        if (!main.hidden) main.focus(focusOptions)
       }
       return [cardText(card), button]
     })
@@ -67,6 +69,7 @@ export function initGlobalSearch(document, openTopic) {
     }
   }
 
+  dialog.onclick = event => { if (isBackdropClick(event)) dialog.close() }
   dialog.querySelector('#global-search-close').onclick = () => dialog.close()
   input.oninput = () => {
     if (!dialog.open) return
@@ -77,6 +80,7 @@ export function initGlobalSearch(document, openTopic) {
       if (query && text.includes(query)) matches.push(button)
     }
     results.replaceChildren(...matches)
+    refreshFeedback(results)
     status.textContent = matches.length ? `${matches.length} kết quả` : query && 'Không tìm thấy kết quả'
   }
 }
@@ -96,6 +100,8 @@ export function initLibraryFilter(document, { scheduler = {
   }
   const empty = document.querySelector('.library-empty')
   const tabs = document.querySelector('.library-tabs')
+  const chips = [...root.querySelectorAll('[data-tab]')]
+  watchIndicators(chips, 'aria-pressed')
   const categories = { structures: 'all', algorithms: 'all' }
   let page = null
 
@@ -134,12 +140,14 @@ export function initLibraryFilter(document, { scheduler = {
       if (announcement.textContent !== message) announcement.textContent = message
     }, 275)
     empty.hidden = shown > 0
-    root.querySelectorAll('[data-tab]').forEach((group) => {
+    for (const group of chips) {
       group.hidden = group.dataset.tab !== page
-    })
-    root.querySelectorAll('[data-category-filter]').forEach((chip) => {
-      chip.setAttribute('aria-pressed', String(chip.closest('[data-tab]').dataset.tab === page && chip.dataset.categoryFilter === category))
-    })
+      for (const chip of group.querySelectorAll('[data-category-filter]')) {
+        chip.setAttribute('aria-pressed', String(!group.hidden && chip.dataset.categoryFilter === category))
+      }
+      if (!group.hidden) syncIndicator(group, 'aria-pressed')
+    }
+    refreshFeedback(shown ? document.querySelector(PANELS[page]) : empty)
   }
 
   input.addEventListener('input', apply)

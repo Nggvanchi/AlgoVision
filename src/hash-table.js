@@ -1,4 +1,4 @@
-import { fillText, setText } from './dom-helpers.js'
+import { fillText, setText, showInputError as renderInputError } from './dom-helpers.js'
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
 import { bindPauseOnViewChange, bindPlaybackControls, createStepTools } from './step-tools.js'
@@ -44,7 +44,7 @@ const IDLE_MESSAGE = 'Chọn thao tác, nhập khóa rồi bấm Thực hiện.'
 const RESET_NOTE =
   'Đã tua minh họa về bước đầu. Bảng hiện tại vẫn gồm kết quả thao tác trước; thao tác tiếp theo sẽ chạy trên bảng đó.'
 
-export const strategyNames = {
+const strategyNames = {
   chaining: 'chaining',
   probing: 'linear probing',
 }
@@ -146,7 +146,7 @@ const learningFor = {
   },
 }
 
-export const hashTableOperations = {
+const hashTableOperations = {
   insert: {
     name: 'Insert',
     pseudocode: { chaining: chainingInsertPseudocode, probing: probingInsertPseudocode },
@@ -195,7 +195,7 @@ export function formatResult(step) {
   }
 }
 
-export function describeTable(table) {
+function describeTable(table) {
   const base = `Bảng băm ${strategyNames[table.strategy]}, m = ${table.capacity}, n = ${countEntries(table)}, `
     + `hệ số tải ${formatLoadFactor(loadFactor(table))}`
 
@@ -367,58 +367,58 @@ export function renderHashTable(svg, step) {
 }
 
 export function initHashTable(document, options = {}) {
-  const $ = (selector) => document.querySelector(selector)
+  const $ = id => document.getElementById('hash-table-' + id)
 
-  const section = $('#hash-table-section')
-  const strategySelect = $('#hash-table-strategy')
-  const capacitySelect = $('#hash-table-capacity')
-  const operationSelect = $('#hash-table-operation')
-  const keyInput = $('#hash-table-key')
-  const applyButton = $('#hash-table-apply')
-  const inputError = $('#hash-table-input-error')
-  const sampleButton = $('#hash-table-preset-sample')
-  const collisionButton = $('#hash-table-preset-collision')
-  const clearButton = $('#hash-table-clear')
-  const stepToolsRoot = $('#hash-table-section [data-step-tools]')
-  const frame = $('#hash-table-frame')
-  const svg = $('#hash-table-svg')
-  const resetButton = $('#hash-table-reset')
-  const previousButton = $('#hash-table-previous')
-  const nextButton = $('#hash-table-next')
-  const runButton = $('#hash-table-run')
-  const pauseButton = $('#hash-table-pause')
-  const message = $('#hash-table-message')
-  const status = $('#hash-table-status')
-  const pseudocodeTitle = $('#hash-table-pseudocode-title')
-  const pseudocodeCode = $('#hash-table-pseudocode')
+  const section = $('section')
+  const strategySelect = $('strategy')
+  const capacitySelect = $('capacity')
+  const operationSelect = $('operation')
+  const keyInput = $('key')
+  const applyButton = $('apply')
+  const inputError = $('input-error')
+  const sampleButton = $('preset-sample')
+  const collisionButton = $('preset-collision')
+  const clearButton = $('clear')
+  const stepToolsRoot = document.querySelector('#hash-table-section [data-step-tools]')
+  const frame = $('frame')
+  const svg = $('svg')
+  const resetButton = $('reset')
+  const previousButton = $('previous')
+  const nextButton = $('next')
+  const runButton = $('run')
+  const pauseButton = $('pause')
+  const message = $('message')
+  const status = $('status')
+  const pseudocodeTitle = $('pseudocode-title')
+  const pseudocodeCode = $('pseudocode')
   const stats = {
-    entryCount: $('#hash-table-entry-count'),
-    capacity: $('#hash-table-capacity-value'),
-    loadFactor: $('#hash-table-load-factor'),
-    tombstones: $('#hash-table-tombstone-count'),
-    currentBucket: $('#hash-table-current-bucket'),
-    comparisons: $('#hash-table-comparisons'),
-    probes: $('#hash-table-probes'),
-    result: $('#hash-table-result'),
+    entryCount: $('entry-count'),
+    capacity: $('capacity-value'),
+    loadFactor: $('load-factor'),
+    tombstones: $('tombstone-count'),
+    currentBucket: $('current-bucket'),
+    comparisons: $('comparisons'),
+    probes: $('probes'),
+    result: $('result'),
   }
-  const probingOnlyCards = [$('#hash-table-probes-card'), $('#hash-table-tombstone-card')]
-  const complexityTag = $('#hash-table-complexity')
-  const complexityTitle = $('#hash-table-complexity-title')
-  const complexityLive = $('#hash-table-complexity-live')
+  const probingOnlyCards = [$('probes-card'), $('tombstone-card')]
+  const complexityTag = $('complexity')
+  const complexityTitle = $('complexity-title')
+  const complexityLive = $('complexity-live')
   const complexityCells = {
-    best: $('#hash-table-complexity-best'),
-    bestNote: $('#hash-table-complexity-best-note'),
-    average: $('#hash-table-complexity-average'),
-    averageNote: $('#hash-table-complexity-average-note'),
-    worst: $('#hash-table-complexity-worst'),
-    worstNote: $('#hash-table-complexity-worst-note'),
-    space: $('#hash-table-complexity-space'),
-    spaceNote: $('#hash-table-complexity-space-note'),
+    best: $('complexity-best'),
+    bestNote: $('complexity-best-note'),
+    average: $('complexity-average'),
+    averageNote: $('complexity-average-note'),
+    worst: $('complexity-worst'),
+    worstNote: $('complexity-worst-note'),
+    space: $('complexity-space'),
+    spaceNote: $('complexity-space-note'),
   }
   const learningCells = {
-    description: $('#hash-table-learning-description'),
-    advantages: $('#hash-table-learning-advantages'),
-    disadvantages: $('#hash-table-learning-disadvantages'),
+    description: $('learning-description'),
+    advantages: $('learning-advantages'),
+    disadvantages: $('learning-disadvantages'),
   }
 
   const requiredElements = [
@@ -439,13 +439,13 @@ export function initHashTable(document, options = {}) {
   strategySelect.value = committedTable.strategy
   capacitySelect.value = String(committedTable.capacity)
 
-  const stepTools = createStepTools(stepToolsRoot, { seek: (index) => simulation.seek(index) })
 
   const simulation = createSimulationController({
-    getDelay: stepTools.getDelay,
+    getDelay: () => stepTools.getDelay(),
     onChange: render,
     scheduler: options.scheduler,
   })
+  const stepTools = createStepTools(stepToolsRoot, simulation)
 
   const isRunning = () => simulation.getSnapshot().state === 'running'
 
@@ -531,21 +531,6 @@ export function initHashTable(document, options = {}) {
     })
   }
 
-  function renderControls({ stepCount, controls }) {
-    const running = isRunning()
-
-    renderPlaybackControls(stepCount, controls)
-
-    // Đang chạy thì khóa mọi thứ có thể đổi bảng giữa chừng minh họa.
-    const lockable = [
-      applyButton, operationSelect, keyInput, strategySelect, capacitySelect,
-      sampleButton, collisionButton, clearButton,
-    ]
-    for (const element of lockable) {
-      if (element) element.disabled = running
-    }
-  }
-
   function render(snapshot) {
     stepTools.sync(snapshot)
     const step = snapshot.step ?? createIdleStep()
@@ -556,20 +541,12 @@ export function initHashTable(document, options = {}) {
     renderStats(step)
     renderOperationInfo(step)
     if (message.textContent !== step.message) message.textContent = step.message
-    renderControls(snapshot)
+    renderPlaybackControls(snapshot.stepCount, snapshot.controls)
   }
 
-  function showInputError(text) {
-    if (inputError) {
-      inputError.textContent = text
-      inputError.hidden = text === ''
-    }
-    keyInput.setAttribute('aria-invalid', text === '' ? 'false' : 'true')
-  }
+  const showInputError = text => renderInputError(inputError, text, keyInput)
 
-  function setStatus(text) {
-    setText(status, text)
-  }
+  const setStatus = setText.bind(null, status)
 
   // Trả về khóa hợp lệ hoặc null (đã báo lỗi).
   function readKey(operationName) {
@@ -638,7 +615,8 @@ export function initHashTable(document, options = {}) {
   }
 
   applyButton.addEventListener('click', applyOperation)
-  const renderPlaybackControls = bindPlaybackControls(nextButton, previousButton, runButton, pauseButton, simulation)
+  const lockedInputs = [applyButton, operationSelect, keyInput, strategySelect, capacitySelect, sampleButton, collisionButton, clearButton]
+  const renderPlaybackControls = bindPlaybackControls(nextButton, previousButton, runButton, pauseButton, simulation, lockedInputs)
   resetButton.addEventListener('click', resetIllustration)
   strategySelect.addEventListener('change', recreateEmptyTable)
   capacitySelect.addEventListener('change', recreateEmptyTable)

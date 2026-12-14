@@ -35,7 +35,7 @@ export function createPlaybackToggle(runButton, pauseButton, nextButton) {
   }
 }
 
-export function bindPlaybackControls(nextButton, previousButton, runButton, pauseButton, simulation) {
+export function bindPlaybackControls(nextButton, previousButton, runButton, pauseButton, simulation, lockedInputs) {
   nextButton.addEventListener('click', simulation.next)
   previousButton.addEventListener('click', simulation.previous)
   runButton.addEventListener('click', simulation.run)
@@ -52,17 +52,26 @@ export function bindPlaybackControls(nextButton, previousButton, runButton, paus
     nextButton.disabled = !hasSteps || !controls.next
     previousButton.disabled = !controls.previous
     syncToggle()
+    for (const input of lockedInputs) if (input) input.disabled = controls.pause
   }
 }
 
 // Rời màn hình mô phỏng thì tạm dừng và giữ nguyên bước hiện tại.
-export function bindPauseOnViewChange(document, element, simulation) {
+export function bindPauseOnViewChange(document, element, simulation, cancelInteraction) {
   document.addEventListener('algovision:viewchange', () => {
+    cancelInteraction?.()
     if (element.closest('[hidden]')) simulation.pause()
   })
 }
 
-export function createStepTools(root, { seek }) {
+export function previewTimeline(slider, pause) {
+  const { value } = slider
+  pause?.()
+  slider.value = value
+  return Number(value)
+}
+
+export function createStepTools(root, { seek, pause }) {
   const slider = root.querySelector('[data-step-slider]')
   const label = root.querySelector('[data-step-label]')
   const radios = [...root.querySelectorAll('input[type="radio"]')]
@@ -74,8 +83,9 @@ export function createStepTools(root, { seek }) {
     slider.setAttribute('aria-valuetext', text)
   }
 
-  // Kéo: chỉ cập nhật chữ "Bước x/y". seek chỉ gọi khi thả (change) để vùng aria-live của module đọc đúng một lần.
-  slider.addEventListener('input', () => show(Number(slider.value), Number(slider.max) + 1))
+  // Stop ticking before previewing so a timer cannot overwrite the user's thumb.
+  // Commit and announce the new snapshot only when the native input changes.
+  slider.addEventListener('input', () => show(previewTimeline(slider, pause), Number(slider.max) + 1))
   slider.addEventListener('change', () => seek(Number(slider.value)))
 
   return {

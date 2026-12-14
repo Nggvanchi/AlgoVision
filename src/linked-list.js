@@ -3,21 +3,22 @@ import { LinkedList } from './structures/linkedList.js'
 const INITIAL_VALUES = [10, 20, 30]
 
 export function initLinkedList(document = globalThis.document) {
+  const $ = id => document.getElementById('linked-list-' + id)
   if (!document) {
     throw new Error('Không tìm thấy document để khởi tạo Linked List.')
   }
 
-  const visualizer = document.querySelector('#linked-list-visualizer')
-  const valueInput = document.querySelector('#linked-list-value')
-  const indexInput = document.querySelector('#linked-list-index')
-  const targetInput = document.querySelector('#linked-list-target')
-  const appendButton = document.querySelector('#linked-list-append')
-  const prependButton = document.querySelector('#linked-list-prepend')
-  const insertButton = document.querySelector('#linked-list-insert')
-  const removeButton = document.querySelector('#linked-list-remove')
-  const findButton = document.querySelector('#linked-list-find')
-  const resetButton = document.querySelector('#linked-list-reset')
-  const status = document.querySelector('#linked-list-status')
+  const visualizer = $('visualizer')
+  const valueInput = $('value')
+  const indexInput = $('index')
+  const targetInput = $('target')
+  const appendButton = $('append')
+  const prependButton = $('prepend')
+  const insertButton = $('insert')
+  const removeButton = $('remove')
+  const findButton = $('find')
+  const resetButton = $('reset')
+  const status = $('status')
 
   const requiredElements = [
     visualizer,

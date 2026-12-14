@@ -1,6 +1,6 @@
 import { hasVertex, listVertices } from './structures/graph.js'
 import { labelOf } from './algorithms/graphStep.js'
-import { createCellFactory, formatTraversalResult, idsOf, labelsText, renderTraversalOrder } from './graph-traversal-view.js'
+import { appendMarker, createCellFactory, formatTraversalResult, idsOf, labelsText, renderTraversalOrder } from './graph-traversal-view.js'
 
 // Phần hiển thị riêng của DFS: hàm thuần suy trạng thái vẽ từ bước, và vẽ ngăn xếp gọi / thứ tự thăm / bảng mốc vào-ra.
 // Mọi thứ đọc từ step.graph của bước đang hiển thị; id không có trong đồ thị đó bị bỏ qua (không tô, không lỗi).
@@ -86,11 +86,6 @@ function createElement(document, tag, className, text = null) {
   return element
 }
 
-function appendMarker(document, parent) {
-  const marker = createElement(document, 'span', 'graph-entry-marker', '▶')
-  marker.setAttribute('aria-hidden', 'true')
-  parent.appendChild(marker)
-}
 
 // Ngăn xếp gọi là một cột dọc: khung đỉnh ở TRÊN (khác dải hàng đợi nằm ngang của BFS), nhãn chữ "đỉnh"/"đáy".
 export function renderDfsStack(listElement, step) {
@@ -117,7 +112,7 @@ export function renderDfsStack(listElement, step) {
     if (isTop) {
       item.classList.add('is-current')
       item.setAttribute('aria-current', 'true')
-      appendMarker(document, item)
+      appendMarker(item)
     }
     item.appendChild(createElement(document, 'span', 'graph-dfs-stack-call', `DFS(${label})`))
     item.appendChild(createElement(document, 'span', 'graph-dfs-stack-time', `vào ${stampText(stampOf(step, 'discovery', id))}`))

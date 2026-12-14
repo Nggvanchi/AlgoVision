@@ -1,3 +1,4 @@
+import { getNodeCount } from '../structures/bst.js'
 // Khuôn bước chung cho mọi thao tác BST. Các trường lưu dữ liệu; tầng hiển thị lo định dạng chữ.
 // tree: snapshot cây tại bước đó (không bao giờ bị sửa sau khi tạo).
 // currentId / foundId / successorId: null hoặc id có trong tree.nodes của chính bước đó.
@@ -22,3 +23,6 @@ export function createBstStepFactory(operation, value) {
     ...fields,
   })
 }
+
+// Bound for a single search path, with its opening and final checkpoints.
+export const bstTraversalBound = tree => getNodeCount(tree) + 2

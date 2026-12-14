@@ -20,3 +20,6 @@
 <!-- Commit refactor không đổi hành vi, assert cũ bị đổi có chủ ý, v.v. -->
 
 ## Còn tồn tại (không nằm trong PR này)
+
+## Provenance và phạm vi xác minh
+<!-- Ghi BASE/candidate tree, thay đổi coverage, asset budgets và evidence. Ghi rõ browser/CI chưa chạy và gate còn mở. -->

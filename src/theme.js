@@ -1,3 +1,5 @@
+import { clearFrameMotion } from './motion.js'
+
 export function initTheme(document) {
   const root = document.documentElement
   const theme = document.getElementById('theme-toggle')
@@ -18,6 +20,7 @@ export function initTheme(document) {
   }
 
   theme.onclick = () => {
+    clearFrameMotion(document)
     mode = (mode + 1) % 3
     if (mode) root.setAttribute('data-theme', modes[mode])
     else root.removeAttribute('data-theme')
@@ -25,10 +28,11 @@ export function initTheme(document) {
   }
   motion.onclick = () => {
     if (systemMotion.matches) return
+    clearFrameMotion(document)
     root.toggleAttribute('data-motion')
     syncMotion()
   }
-  systemMotion.addEventListener('change', syncMotion)
+  systemMotion.addEventListener('change', () => { clearFrameMotion(document); syncMotion() })
   syncTheme()
   syncMotion()
 }

@@ -16,12 +16,16 @@ import { createFakeScheduler } from './helpers/fake-scheduler.js'
 const template = await readFile(new URL('../public/templates/app.html', import.meta.url), 'utf8')
 const SPEED = 700
 
-function setupGraph() {
+function setupGraph({ omitOptionalControls = false } = {}) {
   const window = new Window()
   const { document } = window
   const scheduler = createFakeScheduler()
 
   document.body.innerHTML = template
+  if (omitOptionalControls) {
+    document.getElementById('graph-input-error').remove()
+    document.getElementById('graph-preset-sample').remove()
+  }
   initNavigation(document)
   const handle = graphView.initGraph(document, { scheduler })
 
@@ -74,8 +78,8 @@ function setupGraph() {
   return ui
 }
 
-function withGraph(run) {
-  const ui = setupGraph()
+function withGraph(run, options) {
+  const ui = setupGraph(options)
   try {
     run(ui)
   } finally {
@@ -296,6 +300,21 @@ test('Truy vấn thiếu đỉnh: báo lỗi, không sinh bước', () => {
     ui.$('#graph-apply').click()
     assert.equal(ui.$('#graph-input-error').textContent, 'Hãy chọn đỉnh u.')
   })
+
+  withGraph((ui) => {
+    ui.open()
+    ui.change('#graph-operation', 'has-edge')
+    ui.choose('#graph-source', null)
+    ui.$('#graph-apply').click()
+    assert.equal(ui.$('#graph-next').disabled, true, 'Thiếu vùng báo lỗi vẫn không sinh bước')
+
+    ui.query('has-edge', 'A', 'D')
+    ui.$('#graph-run').click()
+    assert.equal(ui.$('#graph-apply').disabled, true)
+    ui.scheduler.advance(SPEED * 10)
+    assert.equal(ui.text('#graph-result'), 'Không có cạnh A – D')
+    assert.equal(ui.$('#graph-apply').disabled, false)
+  }, { omitOptionalControls: true })
 })
 
 test('Đang Run: khóa mọi nút thao tác, preset, ô chọn loại đồ thị, ô chọn biểu diễn, select đỉnh; xong thì mở lại', () => {

@@ -54,7 +54,7 @@ Local budget refactoring: rút gọn catalog/knowledge, bỏ lặp map dòng mã
 
 ## Tổ chức repository sau khi R2 đạt gate
 
-Tuân theo [GH-01–09 trong roadmap](../roadmap.md#gh--github-repository-restructure-mở-rộng-phạm-vi-kế-hoạch): inventory → audit tham chiếu → đề xuất tổ chức → exact paths và approval → README/architecture/screenshots thật → metadata review → kiểm kê refs/evidence → verification. Không xóa hoặc di chuyển file khi chưa có approval riêng. Không thay dependency C4 → C5 → UI3 acceptance → GH → FC.
+Tuân theo [GH-01–09 trong roadmap](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/roadmap.md#gh--github-repository-restructure-mở-rộng-phạm-vi-kế-hoạch): inventory → audit tham chiếu → đề xuất tổ chức → exact paths và approval → README/architecture/screenshots thật → metadata review → kiểm kê refs/evidence → verification. Không xóa hoặc di chuyển file khi chưa có approval riêng. Không thay dependency C4 → C5 → UI3 acceptance → GH → FC.
 
 ## Asset Budget Rebaseline — owner approved (11/12/2026)
 

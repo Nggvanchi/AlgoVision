@@ -4,17 +4,16 @@
 
 ## Trạng thái R2
 
-Ngày 13/12/2026, owner chấp nhận FE-10 `PASS_SCOPED` và các sai lệch trực quan không nghiêm trọng đã ghi nhận; các phạm vi chưa xác minh đầy đủ giữ nguyên. FE-11 chỉ chuẩn bị cleanup cục bộ, không cấp quyền publish, CI, deployment hoặc merge.
+Ngày 13/12/2026, owner xác nhận FE-10 `PASS_SCOPED`, FE-13 technical `PASS` và C4-R10 đạt CR-01–07, 10/10 evidence. Phạm vi nghiệm thu này gắn với baseline R2.
 
 | Provenance | Nguồn |
 | --- | --- |
-| Production candidate | [`d235256425426ae4426c75910c9ebc87df099e48`](https://github.com/Nggvanchi/AlgoVision/commit/d235256425426ae4426c75910c9ebc87df099e48) |
-| QA execution | [`3eab4353d4203368ca131d6f4718804ced584efe`](https://github.com/Nggvanchi/AlgoVision/commit/3eab4353d4203368ca131d6f4718804ced584efe) |
-| Windows qualification | [Run 49013231927, job 150757261328](https://github.com/Nggvanchi/AlgoVision/actions/runs/49013231927/job/150757261328) |
+| Baseline R2 | [`e3243bde578936925d6d8acd99bd1f31db9580fd`](https://github.com/Nggvanchi/AlgoVision/commit/e3243bde578936925d6d8acd99bd1f31db9580fd) |
+| C4-R10 QA execution | [`c5f42bbdf454b145b9849515a377bee8d55b3d59`](https://github.com/Nggvanchi/AlgoVision/commit/c5f42bbdf454b145b9849515a377bee8d55b3d59) |
+| C4-R10 Windows qualification | [Run 49067041426, job 150931680150](https://github.com/Nggvanchi/AlgoVision/actions/runs/49067041426/job/150931680150) |
+| FE-10 và các mốc trước C4-R10 | [Mục lục tài liệu tại baseline](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/README.md#trạng-thái-r2) |
 
-Các checkpoint R2 cũ trong roadmap, backlog, QA guide và evidence index ghi trạng thái tại thời điểm tương ứng; không dùng chúng thay cho trạng thái FE-10. [Mục lục trước FE-11](https://github.com/Nggvanchi/AlgoVision/blob/d235256425426ae4426c75910c9ebc87df099e48/docs/README.md) và [README trước FE-11](https://github.com/Nggvanchi/AlgoVision/blob/d235256425426ae4426c75910c9ebc87df099e48/README.md) giữ nguyên tại baseline.
-
-C4 vẫn BLOCKED, các security gates và hồ sơ LAB-2 giữ nguyên. CI chính và C4 không phải workflow trùng lặp; workflow R2 một lần và harness được giữ ở QA commit, không đưa vào production. Không suy ra phạm vi visual/browser chưa xác minh đã PASS hoặc sản phẩm đã phát hành.
+AV2-A–C đạt LOCAL PASS. AV2-D–J đạt LOCAL TECHNICAL PASS. Phase 3 đạt LOCAL TECHNICAL COMPLETE. AV2-J đạt 2.845/2.845 regression. Browser QA AV2-D–J còn mở tại Phase 7. Bộ tham chiếu R2 giữ 17 chủ đề, 240 bước và 34 trang PDF. C4 gốc vẫn BLOCKED. LAB-2, P2.1, local config, security gates và điều kiện phát hành theo [roadmap](roadmap.md). Kiểm thử Windows và nghiệm thu phát hành cho các thay đổi AV2 chờ approval riêng.
 
 ## Bắt đầu ở đâu?
 
@@ -23,7 +22,7 @@ C4 vẫn BLOCKED, các security gates và hồ sơ LAB-2 giữ nguyên. CI chín
 | Chạy và hiểu sản phẩm | [README](../README.md) |
 | Kiến trúc và luồng dữ liệu | [Architecture](architecture.md) |
 | Thiết kế hiện hành và mục tiêu R2 | [Current design](design/current.md) · [R2 contract](design/r2-contract.md) |
-| Kế hoạch, phụ thuộc và các gate | [Roadmap](roadmap.md) |
+| Kế hoạch, phụ thuộc và các gate | [Roadmap](roadmap.md) · [Interaction Design & Motion System](roadmap.md#6-phase-5--interaction-design--motion-system) |
 | Việc còn mở và residual | [Backlog](backlog.md) |
 | Số liệu theo SHA, không dùng thay cho chạy test mới | [Development baseline](development-baseline.md) |
 | Kiểm thử và nghiệm thu | [Test guide](../tests/README.md) · [QA guide](../qa/README.md) · [Evidence index](qa/README.md) |
@@ -33,9 +32,9 @@ C4 vẫn BLOCKED, các security gates và hồ sơ LAB-2 giữ nguyên. CI chín
 
 ## Hồ sơ thiết kế
 
-- [Quyết định thiết kế](design/decisions.md), [Spec v1](design/spec.md) và [Typography / assets](design/ui4-r2-assets.md).
-- [Foundation](design/v2-foundation.md), [Dashboard / Library](design/v2-dashboard-library.md), [Adaptive layout](design/v2-adaptive-layout.md).
-- [Learning panel](design/v2-learning-panel.md), [Contrast](design/v2-learning-panel-contrast.md), [Sorting / Searching](design/v2-sorting-searching.md), [Data structures](design/v2-data-structures.md).
+- [Thiết kế hiện hành](design/current.md) và [hợp đồng R2](design/r2-contract.md).
+- [Quyết định thiết kế lịch sử](design/decisions.md), [typography và giấy phép](design/ui4-r2-assets.md).
+- [Bộ spec v2 đã ghim](https://github.com/Nggvanchi/AlgoVision/tree/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/design) dùng để đối chiếu lịch sử.
 
 ## Hồ sơ học thuật
 

@@ -30,12 +30,15 @@ export function binarySearchStepLimit(length) {
   return 32 - Math.clz32(length) + 2
 }
 
-export function generateBinarySearchSteps(numbers, target) {
-  const limit = binarySearchStepLimit(numbers.length)
+export function generateBinarySearchSteps(numbers, target, { start = 0, end = numbers.length - 1 } = {}) {
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end >= numbers.length || start > end + 1) {
+    throw new RangeError('Phạm vi tìm nhị phân không hợp lệ.')
+  }
+  const limit = binarySearchStepLimit(end - start + 1)
   const steps = []
   let comparisons = 0
-  let left = 0
-  let right = numbers.length - 1
+  let left = start
+  let right = end
   let mid = -1
 
   const createStep = (fields) => ({

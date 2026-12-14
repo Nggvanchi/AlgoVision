@@ -1,4 +1,4 @@
-import { fillText } from './dom-helpers.js'
+import { fillText, showInputError as renderInputError } from './dom-helpers.js'
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
 import { bindPauseOnViewChange, bindPlaybackControls, createStepTools } from './step-tools.js'
@@ -54,6 +54,7 @@ const FULL_COMPLEXITY = {
   spaceNote: 'Ngăn xếp đệ quy sâu bằng chiều cao cây, tức O(n) khi cây suy biến.',
 }
 
+const unsortedTraversal = 'Dãy kết quả không bảo đảm tăng dần; đệ quy tốn ngăn xếp O(h+1).'
 const TRAVERSAL_LEARNING = {
   inorder: {
     description:
@@ -67,14 +68,14 @@ const TRAVERSAL_LEARNING = {
     description:
       'Thăm gốc → trái → phải. Với BST khóa phân biệt, chèn lại dãy này khôi phục hình dạng và giá trị, không bảo đảm ID cũ.',
     advantages: 'Phù hợp để sao chép hoặc lưu lại cấu trúc cây.',
-    disadvantages: 'Dãy kết quả không bảo đảm tăng dần; đệ quy tốn ngăn xếp O(h+1).',
+    disadvantages: unsortedTraversal,
   },
   postorder: {
     description:
       'Thăm cây con trái, cây con phải, rồi mới tới nút. Nút cha luôn được xử lý sau tất cả các con của nó.',
     advantages:
       'Phù hợp khi phải xử lý con trước cha: giải phóng cả cây, tính chiều cao hay kích thước của từng cây con.',
-    disadvantages: 'Dãy kết quả không bảo đảm tăng dần; đệ quy tốn ngăn xếp O(h+1).',
+    disadvantages: unsortedTraversal,
   },
 }
 
@@ -88,30 +89,23 @@ const traversal = (order) => ({
   formatResult: (step) => `Đã thăm ${step.output.length} nút`,
 })
 
-const minMax = (kind) => ({
-  name: kind === 'min' ? 'Min' : 'Max',
-  needsValue: false,
-  complexity: {
-    ...PATH_COMPLEXITY,
-    bestNote: `Gốc không có con ${kind === 'min' ? 'trái' : 'phải'}.`,
-  },
-  learning: kind === 'min'
-    ? {
-      description:
-        'Giá trị nhỏ nhất nằm ở nút trái cùng: từ gốc đi sang trái mãi tới khi không còn con trái. Chỉ đi theo con trỏ, không cần so sánh khóa.',
+function minMax(kind) {
+  const min = kind === 'min'
+  const side = min ? 'trái' : 'phải'
+  return {
+    name: min ? 'Min' : 'Max',
+    needsValue: false,
+    complexity: { ...PATH_COMPLEXITY, bestNote: `Gốc không có con ${side}.` },
+    learning: {
+      description: `Giá trị ${min ? 'nhỏ' : 'lớn'} nhất nằm ở nút ${side} cùng: từ gốc đi sang ${side} mãi tới khi không còn con ${side}. Chỉ đi theo con trỏ, không cần so sánh khóa.`,
       advantages: 'Chỉ đi trên một đường, không phải xét toàn bộ phần tử như trên mảng chưa sắp xếp.',
-      disadvantages: 'Cây lệch trái (chèn dãy giảm dần) buộc phải đi qua cả n nút.',
-    }
-    : {
-      description:
-        'Giá trị lớn nhất nằm ở nút phải cùng: từ gốc đi sang phải mãi tới khi không còn con phải. Chỉ đi theo con trỏ, không cần so sánh khóa.',
-      advantages: 'Chỉ đi trên một đường, không phải xét toàn bộ phần tử như trên mảng chưa sắp xếp.',
-      disadvantages: 'Cây lệch phải (như cây suy biến 1…15) buộc phải đi qua cả n nút.',
+      disadvantages: `Cây lệch ${side} (${min ? 'chèn dãy giảm dần' : 'như cây suy biến 1…15'}) buộc phải đi qua cả n nút.`,
     },
-  pseudocode: bstMinMaxPseudocode[kind],
-  generate: (tree) => generateBstMinMaxSteps(tree, kind),
-  formatResult: (step) => (step.result === null ? 'Cây rỗng' : String(step.result)),
-})
+    pseudocode: bstMinMaxPseudocode[kind],
+    generate: tree => generateBstMinMaxSteps(tree, kind),
+    formatResult: step => step.result === null ? 'Cây rỗng' : String(step.result),
+  }
+}
 
 export const bstOperations = {
   insert: {
@@ -267,50 +261,50 @@ export function renderBstTree(svg, step) {
 }
 
 export function initBst(document, options = {}) {
-  const $ = (selector) => document.querySelector(selector)
+  const $ = id => document.getElementById('bst-' + id)
 
-  const section = $('#bst-section')
-  const operationSelect = $('#bst-operation')
-  const valueInput = $('#bst-value')
-  const applyButton = $('#bst-apply')
-  const inputError = $('#bst-input-error')
-  const balancedButton = $('#bst-preset-balanced')
-  const degenerateButton = $('#bst-preset-degenerate')
-  const clearButton = $('#bst-clear')
-  const stepToolsRoot = $('#bst-section [data-step-tools]')
-  const treeFrame = $('#bst-tree-frame')
-  const treeSvg = $('#bst-tree')
-  const emptyMessage = $('#bst-empty')
-  const outputRow = $('#bst-output-row')
-  const outputValue = $('#bst-output')
-  const resetButton = $('#bst-reset')
-  const previousButton = $('#bst-previous')
-  const nextButton = $('#bst-next')
-  const runButton = $('#bst-run')
-  const pauseButton = $('#bst-pause')
-  const message = $('#bst-message')
-  const status = $('#bst-status')
-  const nodeCount = $('#bst-node-count')
-  const heightValue = $('#bst-height')
-  const currentValue = $('#bst-current-value')
-  const comparisons = $('#bst-comparisons')
-  const resultValue = $('#bst-result')
-  const pseudocodeTitle = $('#bst-pseudocode-title')
-  const pseudocodeCode = $('#bst-pseudocode')
-  const complexityTag = $('#bst-complexity')
-  const complexityTitle = $('#bst-complexity-title')
+  const section = $('section')
+  const operationSelect = $('operation')
+  const valueInput = $('value')
+  const applyButton = $('apply')
+  const inputError = $('input-error')
+  const balancedButton = $('preset-balanced')
+  const degenerateButton = $('preset-degenerate')
+  const clearButton = $('clear')
+  const stepToolsRoot = document.querySelector('#bst-section [data-step-tools]')
+  const treeFrame = $('tree-frame')
+  const treeSvg = $('tree')
+  const emptyMessage = $('empty')
+  const outputRow = $('output-row')
+  const outputValue = $('output')
+  const resetButton = $('reset')
+  const previousButton = $('previous')
+  const nextButton = $('next')
+  const runButton = $('run')
+  const pauseButton = $('pause')
+  const message = $('message')
+  const status = $('status')
+  const nodeCount = $('node-count')
+  const heightValue = $('height')
+  const currentValue = $('current-value')
+  const comparisons = $('comparisons')
+  const resultValue = $('result')
+  const pseudocodeTitle = $('pseudocode-title')
+  const pseudocodeCode = $('pseudocode')
+  const complexityTag = $('complexity')
+  const complexityTitle = $('complexity-title')
   const complexityCells = {
-    best: $('#bst-complexity-best'),
-    balanced: $('#bst-complexity-balanced'),
-    degenerate: $('#bst-complexity-degenerate'),
-    space: $('#bst-complexity-space'),
-    bestNote: $('#bst-complexity-best-note'),
-    spaceNote: $('#bst-complexity-space-note'),
+    best: $('complexity-best'),
+    balanced: $('complexity-balanced'),
+    degenerate: $('complexity-degenerate'),
+    space: $('complexity-space'),
+    bestNote: $('complexity-best-note'),
+    spaceNote: $('complexity-space-note'),
   }
   const learningCells = {
-    description: $('#bst-learning-description'),
-    advantages: $('#bst-learning-advantages'),
-    disadvantages: $('#bst-learning-disadvantages'),
+    description: $('learning-description'),
+    advantages: $('learning-advantages'),
+    disadvantages: $('learning-disadvantages'),
   }
 
   const requiredElements = [
@@ -328,13 +322,13 @@ export function initBst(document, options = {}) {
   let idleMessage = IDLE_MESSAGE
   let renderedOperation = null
 
-  const stepTools = createStepTools(stepToolsRoot, { seek: (index) => simulation.seek(index) })
 
   const simulation = createSimulationController({
-    getDelay: stepTools.getDelay,
+    getDelay: () => stepTools.getDelay(),
     onChange: render,
     scheduler: options.scheduler,
   })
+  const stepTools = createStepTools(stepToolsRoot, simulation)
 
   function getSelectedOperation() {
     return bstOperations[operationSelect.value] ? operationSelect.value : 'insert'
@@ -400,16 +394,9 @@ export function initBst(document, options = {}) {
     if (outputValue) outputValue.textContent = step.output.length > 0 ? step.output.join(', ') : '—'
   }
 
-  function renderControls({ state, stepCount, controls }) {
-    const isRunning = state === 'running'
-
+  function renderControls({ stepCount, controls }) {
     renderPlaybackControls(stepCount, controls)
-
-    // Đang chạy thì khóa thao tác: không đổi cây giữa chừng minh họa.
-    for (const element of [applyButton, operationSelect, balancedButton, degenerateButton, clearButton]) {
-      if (element) element.disabled = isRunning
-    }
-    valueInput.disabled = isRunning || !bstOperations[getSelectedOperation()].needsValue
+    valueInput.disabled = controls.pause || !bstOperations[getSelectedOperation()].needsValue
   }
 
   function render(snapshot) {
@@ -423,13 +410,7 @@ export function initBst(document, options = {}) {
     renderControls(snapshot)
   }
 
-  function showInputError(text) {
-    if (inputError) {
-      inputError.textContent = text
-      inputError.hidden = text === ''
-    }
-    valueInput.setAttribute('aria-invalid', text === '' ? 'false' : 'true')
-  }
+  const showInputError = text => renderInputError(inputError, text, valueInput)
 
   function clearStatus() {
     if (status) status.textContent = ''
@@ -493,7 +474,8 @@ export function initBst(document, options = {}) {
   }
 
   applyButton.addEventListener('click', applyOperation)
-  const renderPlaybackControls = bindPlaybackControls(nextButton, previousButton, runButton, pauseButton, simulation)
+  const lockedInputs = [applyButton, operationSelect, balancedButton, degenerateButton, clearButton]
+  const renderPlaybackControls = bindPlaybackControls(nextButton, previousButton, runButton, pauseButton, simulation, lockedInputs)
   resetButton.addEventListener('click', resetIllustration)
 
   // Đổi thao tác thì bỏ minh họa cũ (cây đã chốt không mất), hiển thị mã giả của thao tác mới.

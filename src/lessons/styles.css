@@ -158,8 +158,12 @@
     --r2-example:#30284B; --r2-focus:#93C5FD;
   }
 }
+:root[data-theme=dark] .r2-shell .r2-scene { background:#EDF0F7 }
+@media(prefers-color-scheme:dark) {
+  :root:not([data-theme]) .r2-shell .r2-scene { background:#EDF0F7 }
+}
 .r2-shell .r2-brand-mark,.r2-shell .r2-buttons .r2-play { background:#6237BE; color:#fff }
-.r2-shell .r2-scene { background:#FFFFFF; border-bottom-left-radius:16px; border-bottom-right-radius:16px }
+.r2-shell .r2-scene { background:#FFFFFF; transition:background-color var(--fx-theme); border-bottom-left-radius:16px; border-bottom-right-radius:16px }
 :root[data-motion] .r2-shell * { transition:none!important; animation:none!important; scroll-behavior:auto!important }
 
 /* Shared presentation for catalogue and custom workspaces. BASE controls, IDs,
@@ -200,3 +204,213 @@
 .r2-code-lines:focus-visible { outline-offset:1px }
 .r2-speed-label { display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px; padding:8px; font-weight:600 }
 .r2-speed { min-height:44px; min-width:80px; font:inherit; color:var(--r2-text); background:var(--r2-surface); border:1px solid var(--r2-muted); border-radius:8px }
+
+.av2-input,.av2-input fieldset { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+.av2-input { margin-top:16px }
+.av2-input > :is(label,p,fieldset) { flex-basis:100% }
+.av2-input p:empty { display:none }
+.av2-input fieldset { min-width:0; border:1px solid var(--r2-border); border-radius:8px }
+.av2-input fieldset label { display:grid; gap:4px }
+.av2-input input { min-width:0; width:8ch }
+.av2-input > input { flex:1 1 15rem; width:auto }
+.av2-input :is(input,select,button) { color:inherit; background:var(--r2-surface); min-height:44px; padding:6px 12px; border:1px solid var(--r2-muted); border-radius:8px }
+.av2-input button[type=submit] { background:var(--r2-primary); color:white }
+.av2-input [aria-invalid=true] { border-color:var(--av-danger); box-shadow:inset 0 0 0 1px var(--av-danger) }
+.av2 .r2-scene { justify-content:flex-start }
+.av2 .r2-scene svg { max-width:none }
+.av2 .r2-scene [font-size="23"] { font-size:16px }
+.av2-list .r2-scene text { pointer-events:none }
+.av2-list [data-pick] [data-node-id]:is(:hover,[data-selected]) { stroke:var(--r2-focus); stroke-width:3 }
+:root { --av2-tap:1px; --av2-feedback:140ms }
+:is(.av2 :is(button,summary,input,select),.av2-interactive,.r2-enabled .library-tab) { transition-property:translate,transform,background-color,box-shadow,border-color; transition-duration:var(--av2-feedback) }
+:is(.av2 button,.av2-interactive):hover:not(:disabled) { box-shadow:inset 0 0 0 2px var(--av-focus) }
+.av2 input[type=range]:active:not(:disabled) { transform:translateY(var(--av2-tap)) }
+:root[data-motion] { --av2-tap:0 }
+@media(prefers-reduced-motion:reduce) { :root { --av2-tap:0 } }
+.av2-input :is(label,select) { max-width:100% }
+.av2 .r2-tab-panel:not([hidden]) { animation:av2-enter var(--av2-feedback) }
+@keyframes av2-enter { from { opacity:.84 } }
+
+.av2-queue-input > .queue-capacity { display:grid; flex-basis:auto; gap:4px }
+.av2-queue .r2-scene text { pointer-events:none }
+.av2-queue [data-queue-value] { cursor:pointer; transition:stroke var(--av2-feedback) }
+.av2-queue [data-queue-value]:is(:hover,[data-queue-selected]) { stroke:var(--r2-focus); stroke-width:3 }
+.av2-queue .r2-play:disabled { cursor:default }
+@media (max-width:680px) {
+  .av2-queue-input > input { flex-basis:100% }
+  .av2-queue-input fieldset > button { flex-grow:1 }
+}
+
+.av2-ordered-input > label:has(select, input) { flex-basis:auto; display:flex; align-items:center; gap:6px }
+.av2-input [role=status][data-state] { padding:6px 10px; border-inline-start:3px solid currentColor }
+.av2-input [role=status][data-state=error] { color:var(--av-danger) }
+.av2-input [role=status][data-state=success] { color:var(--av-success) }
+.av2-ordered-input :is(input, select):focus-visible { outline:3px solid var(--r2-focus); outline-offset:2px }
+.av2-ordered-input input[name=orderedValue][type=text] { width:13ch }
+.av2-ordered-input [data-ordered-hints] { color:var(--r2-muted); overflow-wrap:anywhere }
+.av2-interactive .structure-card-icon svg { width:20px; height:20px; fill:currentColor }
+.r2-scene:has([data-ordered-key]) text { pointer-events:none }
+.r2-scene [data-ordered-key] { cursor:pointer; transition:stroke-width var(--av2-feedback) }
+.r2-scene [data-ordered-key]:is(:hover, [data-ordered-selected]) { stroke:var(--r2-focus); stroke-width:3 }
+.r2-scene [data-ordered-key]:active { stroke-width:4 }
+.r2-scene [data-ordered-selected] { stroke-dasharray:5 2; animation:av2-selection-feedback var(--av2-feedback) }
+@keyframes av2-selection-feedback { from { stroke-opacity:.45 } }
+.av2 .r2-play:disabled { cursor:default }
+
+.av2-input button[name=weightedApply] { background:#6237BE; color:#fff }
+.av2-input button[name=weightedApply]:disabled { background:var(--r2-surface); color:var(--r2-muted); cursor:default }
+.r2-weighted-metrics { overflow-wrap:anywhere; line-height:1.55; color:var(--r2-text) }
+.r2-weighted-hint { color:var(--r2-muted); margin:0; font-size:.875rem }
+.r2-scene:has([data-weighted-key]) text { pointer-events:none }
+.r2-scene [data-weighted-key] { cursor:pointer; transition:stroke-width var(--av2-feedback) }
+.r2-scene [data-weighted-vertex] { cursor:grab; touch-action:none }
+.r2-scene [data-weighted-vertex]:active { cursor:grabbing }
+.r2-scene [data-weighted-key]:is(:hover,[data-weighted-selected]) { stroke:#15588A; stroke-width:3 }
+.r2-scene [data-weighted-selected] { stroke-dasharray:5 2 }
+@media (prefers-reduced-motion:reduce) {
+  .r2-scene [data-weighted-key] { transition:none }
+}
+:root[data-motion] .r2-scene [data-weighted-key] { transition:none }
+
+.r2-scene [data-weighted-cell] { cursor:pointer; transition:stroke-width var(--av2-feedback) }
+.r2-scene [data-weighted-cell]:is(:hover, [data-weighted-cell-selected]) { stroke:var(--r2-focus); stroke-width:3 }
+.r2-scene [data-weighted-cell-selected] { stroke-dasharray:5 2 }
+.r2-scene [data-weighted-cell]:active { stroke-width:4 }
+
+/* LE-A uses native disclosure and dialog. The original lesson and playback grid stay in place. */
+.le-launch { margin-block-start:8px }
+.le-tools { width:min(1080px, calc(100% - 24px)); max-height:calc(100% - 24px); margin:auto; padding:clamp(12px, 3vw, 24px); border:1px solid var(--r2-border); border-radius:16px; box-shadow:var(--shadow-card); overflow:auto }
+.le-tools::backdrop { background:rgb(15 23 42 / .65) }
+.le-tools-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px }
+.le-tools section > :is(h3,p,.le-fields),.le-result > :is(p,dl),.le-chart > :is(p,table) { margin-block:8px }
+.le-view-picker { display:inline-grid; gap:4px; margin-block:12px 4px }
+.le-fields,.le-actions { display:flex; flex-wrap:wrap; align-items:end; gap:8px }
+.le-fields > label { display:grid; gap:4px; max-width:100%; flex:1 1 10rem }
+.le-fields > button { align-self:end }
+.le-fields > fieldset { flex-basis:100%; min-inline-size:0; margin:0; border:1px solid var(--r2-border); border-radius:8px }
+.le-fields input:not([type=checkbox]),.le-fields select { width:100%; min-inline-size:0 }
+.le-fields .le-checkbox { display:flex; align-items:center; min-height:44px; gap:8px }
+.le-tools :is(button,select,summary,input:not([type=checkbox])),.le-knowledge-tools button,.le-inspector summary {
+  min-height:44px; max-width:100%; border:1px solid var(--r2-muted); border-radius:8px; padding:6px 10px; background:var(--r2-surface); color:var(--r2-text)
+}
+.le-tools :is(button,select,summary),.le-knowledge-tools button,.le-inspector summary { cursor:pointer }
+.le-tools :is(button,select):hover:not(:disabled),.le-knowledge-tools button:hover,.le-inspector summary:hover { border-color:var(--r2-primary); box-shadow:inset 0 0 0 1px var(--r2-primary) }
+.le-tools button:active:not(:disabled),.le-knowledge-tools button:active { box-shadow:inset 0 0 0 2px var(--r2-primary) }
+.le-tools [aria-invalid=true] { border-color:var(--av-danger); box-shadow:inset 0 0 0 1px var(--av-danger) }
+#le-feedback[data-state=error] { border-inline-start:3px solid currentColor; padding-inline-start:8px; color:var(--av-danger) }
+.le-comparison-grid,.le-inspector-body { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 340px),1fr)); gap:12px }
+.le-result,.le-chart,.le-inspector { min-width:0; padding:12px; border:1px solid var(--r2-border); border-radius:12px; background:var(--r2-surface); overflow-wrap:anywhere }
+.le-result h4,.le-chart h4 { margin:0 0 10px }
+.le-scene { overflow:auto; background:white; border-radius:8px }
+.le-scene svg { display:block; width:100%; min-width:360px; height:auto }
+.le-result dl { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 8px }
+.le-result dt,.le-result dd { margin:0 }
+.le-result [data-le-line],.le-result dd,.le-chart table,.le-inspector-body li { font-family:var(--r2-mono) }
+.le-result [data-le-outcome] { font-weight:700 }
+.le-playback { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-block:8px }
+.le-playback label { flex:1 1 130px; display:flex; align-items:center; gap:6px }
+.le-playback input { flex:1; min-width:0 }
+.le-chart svg { display:block; width:100%; color:var(--r2-text); fill:currentColor; font-size:12px }
+.le-chart table { width:100%; border-collapse:collapse; font-size:.875rem }
+.le-chart caption { text-align:start; margin-block:6px }
+.le-chart :is(td,th) { border-bottom:1px solid var(--r2-border); padding:4px; text-align:end }
+.le-inspector { margin-block-start:12px }
+.le-inspector summary { line-height:30px }
+.le-inspector-body { margin-block-start:8px }
+.le-inspector-body ul { padding-inline-start:20px; margin-block:4px }
+.le-knowledge-tools { margin-block-start:16px }
+
+[data-le-answers] { display:grid; gap:4px; min-width:0; margin:12px 0; padding:8px; border:1px solid var(--r2-border); border-radius:8px }
+[data-le-answers] legend { max-width:100%; overflow-wrap:anywhere; font-weight:650 }
+[data-le-answers] label { display:flex; align-items:center; min-height:44px; padding:4px 8px; border:1px solid var(--r2-border); border-radius:8px; gap:8px; cursor:pointer; overflow-wrap:anywhere }
+[data-le-answers] label:has(input:checked),[data-le-call-tree] [aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--r2-primary); background:var(--r2-example) }
+[data-le-practice-feedback][data-state] { border-inline-start:3px solid currentColor; padding-inline-start:8px }
+[data-le-practice-feedback][data-state=success] { color:var(--av-success) }
+[data-le-practice-feedback][data-state=error] { color:var(--av-danger) }
+.le-call-scroll { overflow:auto; max-height:20rem }
+[data-le-call-tree], [data-le-call-tree] ol { padding-inline-start:1.15rem; margin-block:4px }
+[data-le-call-tree] button { min-height:44px; max-width:100%; margin-block:2px; border:1px solid var(--r2-muted); background:var(--r2-surface); border-radius:8px; padding:4px 8px; overflow-wrap:anywhere }
+[data-le-call-tree] button:hover { box-shadow:inset 0 0 0 1px var(--r2-primary) }
+
+.le-reference,
+.le-knowledge-links,
+.le-paths details {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0 12px;
+  margin-block: 12px;
+}
+
+.le-reference summary,
+.le-paths summary,
+.le-knowledge-links a,
+.le-paths a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.le-reference summary,
+.le-paths summary {
+  display: list-item;
+  align-content: center;
+  cursor: pointer;
+}
+
+.le-reference pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--av-bg);
+  padding: 12px;
+}
+
+.le-reference code {
+  font-family: var(--r2-mono);
+}
+
+/* Animate committed marks and feedback. Keep text, focus and controls immediately usable. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion]) {
+    & [data-fx-frame] > [style*="--fx-from:"] {
+      animation: fx-travel var(--fx-surface) var(--fx-ease);
+    }
+
+    & :is(.r2-scene, .le-scene) [data-fx-frame] :is([data-state=active], [data-state=swap],
+      [data-sort-state=active], [data-sort-state=swap], [data-search-state=active],
+      rect:is([stroke="#C47C10"], [stroke="#C04585"]),
+      line[stroke-width="5"], line[stroke-width="4"]):where(:not([style*="--fx-from:"])) {
+      animation: fx-mark var(--fx-control) var(--fx-ease);
+    }
+
+    & :is(.r2-code-line.is-active, .pseudocode-line.is-active,
+      [data-le-practice-feedback][data-state], [data-le-practice-feedback][data-fx-feedback],
+      .le-reference [role=status][data-fx-feedback],
+      [data-le-panel]:not([hidden]), [data-le-counters] > dd,
+      .le-chart svg, .le-inspector-body > div:last-child li,
+      .le-reference[open] > :not(summary),
+      :is([data-le-inspector], [data-le-recursion])[open] > :not(summary),
+      .r2-shell:has([data-fx-frame]) .r2-step-count) {
+      animation: fx-learn var(--fx-control) var(--fx-ease);
+    }
+
+    & :is([data-le-answers] label, [data-le-call-tree] button) {
+      transition: background-color var(--fx-control), box-shadow var(--fx-control);
+    }
+
+    & :is(.le-knowledge-links, .le-paths) a:is(:hover, :focus-visible),
+    & :is([data-le-preset-goal], [data-le-preset-condition], .le-reference [role=status]):not(:empty) {
+      box-shadow: inset 3px 0 var(--r2-primary);
+    }
+  }
+}
+
+@keyframes fx-travel { from { translate: var(--fx-from) } }
+@keyframes fx-mark { from { stroke-width: 3 } }
+@keyframes fx-learn { from { box-shadow: inset 3px 0 var(--r2-primary) } }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion]) :is([data-le-practice-feedback], .le-reference [role=status])[data-fx-feedback=b] {
+    animation-name: fx-learn-repeat;
+  }
+}
+@keyframes fx-learn-repeat { from { box-shadow: inset 3px 0 var(--r2-primary) } }

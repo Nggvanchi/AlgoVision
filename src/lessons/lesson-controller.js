@@ -8,18 +8,18 @@ export function createR2LessonController({ onChange = () => {}, loadLesson = cre
   const getSnapshot = () => ({ lesson, tab, ...simulation.getSnapshot() })
   const notify = () => { if (!switching && !disposed && lesson) onChange(getSnapshot()) }
   const simulation = createSimulationController({ getDelay, scheduler, onChange: notify })
-  function open(id, { reference = true } = {}) {
+  function open(id, { reference = true, input } = {}) {
     if (disposed) return
-    if (lesson?.topic.id === id) return
+    if (lesson?.topic.id === id && input === undefined) return
     // Validate before changing the active lesson.
-    const next = loadLesson(id)
+    const saved = input === undefined ? positions.get(id) : null
+    const next = saved?.lesson ?? loadLesson(id, input)
     if (!next?.steps?.length || next.topic.id !== id) throw new TypeError('Bài học R2 không hợp lệ.')
     switching = true
     try {
       simulation.pause()
-      if (lesson) positions.set(lesson.topic.id, { index: simulation.getSnapshot().stepIndex, tab })
+      if (lesson) positions.set(lesson.topic.id, { lesson, index: simulation.getSnapshot().stepIndex, tab })
       lesson = next
-      const saved = positions.get(id)
       tab = saved?.tab ?? 'run'
       simulation.load(next.steps)
       // Use the reference position only when the actual trace contains it.

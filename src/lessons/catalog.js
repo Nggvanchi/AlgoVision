@@ -27,3 +27,32 @@ export const topics = Object.freeze(entries.map(([id, name, subtitle, referenceS
 }))
 export const topicById = id => topics.find(topic => topic.id === id) ?? null
 export const topicByRoute = route => topics.find(topic => topic.route === route) ?? null
+
+// Extension topics have their own routes and no PDF or reference-step metadata.
+export const extensionTopics = Object.freeze([
+  ['circular-queue', 'Circular Queue', 'Hàng đợi vòng', 'structures'],
+  ['deque', 'Deque', 'Hàng đợi hai đầu', 'structures'],
+  ['priority-queue', 'Priority Queue', 'Hàng đợi ưu tiên', 'structures'],
+  ['doubly-linked-list', 'Doubly Linked List', 'Danh sách liên kết đôi', 'structures'],
+  ['circular-linked-list', 'Circular Singly Linked List', 'Danh sách liên kết đơn vòng', 'structures'],
+  ['merge-sort', 'Merge Sort', 'Sắp xếp trộn'],
+  ['quick-sort', 'Quick Sort', 'Sắp xếp nhanh'],
+  ['jump-search', 'Jump Search', 'Nhảy theo khối rồi quét tuyến tính trong khối ứng viên'],
+  ['interpolation-search', 'Interpolation Search', 'Ước lượng chỉ số dựa trên giá trị hai biên của vùng tìm kiếm'],
+  ['exponential-search', 'Exponential Search', 'Nhân đôi biên tìm kiếm rồi áp dụng tìm nhị phân trong vùng đã chặn'],
+  ['binary-heap', 'Binary Heap', 'Cây nhị phân đầy đủ', 'structures'],
+  ['heap-sort', 'Heap Sort', 'Sắp xếp bằng đống'],
+  ['counting-sort', 'Counting Sort', 'Đếm tần suất và dùng tổng tích lũy để đặt phần tử ổn định'],
+  ['radix-sort', 'Radix Sort', 'Phân phối và thu xô FIFO theo từng chữ số, từ hàng đơn vị'],
+  ['shell-sort', 'Shell Sort', 'Chèn theo các nhóm cách nhau một khoảng, giảm khoảng đến 1'],
+  ['avl-tree', 'AVL Tree', 'Cây tìm kiếm nhị phân tự cân bằng', 'structures'],
+  ['trie', 'Trie', 'Cây tiền tố để lưu từ và gợi ý khi nhập', 'structures'],
+  ['red-black-tree', 'Red-Black Tree', 'Cây tìm kiếm nhị phân cân bằng bằng màu và phép xoay', 'structures'],
+  ['dijkstra', 'Dijkstra', 'Đường đi ngắn nhất có trọng số'],
+  ['prim', 'Prim', 'Cây khung nhỏ nhất bằng hàng đợi ưu tiên'],
+  ['kruskal', 'Kruskal', 'Cây khung nhỏ nhất bằng tập hợp rời nhau'],
+  ['topological-sort', 'Topological Sort', 'Xếp thứ tự đỉnh theo quan hệ phụ thuộc'],
+  ['bellman-ford', 'Bellman-Ford', 'Tìm đường đi từ một nguồn và phát hiện chu trình âm có thể tới'],
+  ['floyd-warshall', 'Floyd-Warshall', 'Tính khoảng cách và truy vết đường đi cho mọi cặp đỉnh'],
+  ['hash-table-expansion', 'Hash Table mở rộng', 'Quadratic Probing, Double Hashing và Rehashing', 'structures'],
+].map(([id, name, subtitle, category = 'algorithms']) => Object.freeze({ id, name, subtitle, category, route: `/${category}/${id}` })))

@@ -2,6 +2,37 @@
 
 Tài liệu ghi số liệu lịch sử theo từng mốc. Khi cần xác nhận trạng thái ở một SHA khác, chạy lại các lệnh tương ứng trên môi trường của SHA đó.
 
+## Phase 6 / CL-02 — Candidate kiểm định cục bộ
+
+BASE CL-01: tree `b6f055fd97d8a42c84c55ed3dda0261be63d9df6`, 417 file và 2.896 ca. CL-02 dùng chung validation và trace bounds, đồng thời tổ chức test theo chức năng và tái sử dụng fixture cho các ma trận điều hướng. Hồ sơ CL-02 ghi exact tree, mapping, coverage và recovery replay.
+
+Build Cloud: 348.783 B JS, 97.443 B CSS, 172.476 B WOFF2, tổng dist 1.056.050 B. Giữ nguyên phương pháp tính và hard budgets. Browser QA và cold Dashboard thực tế tiếp tục ở Phase 7. HOLD MERGE.
+
+## Phase 6 / CL-01 — Local technical baseline
+
+BASE FX-D `909b2f5e6b4519a99a9a6492399afae7e139c84a`, 426 file. CL-01 giữ 42 chủ đề, 168 mã tham khảo, 240 reference snapshot và các guard. Candidate dùng chung helper trạng thái/controls, gộp các ca Dashboard trùng setup và thay bản spec trùng bằng link Git bất biến. Quyền xóa remote tiếp tục thuộc Phase 8.
+
+| Raw asset (B) | FX-D | CL-01 | Trần |
+| --- | ---: | ---: | ---: |
+| JS | 349983 | 349185 | 350000 |
+| CSS | 97460 | 97443 | 140000 |
+| WOFF2 | 172476 | 172476 | 175000 |
+| Total dist | 1057267 | 1056452 | 1200000 |
+
+Coverage, đối chứng, patch và candidate tree nằm trong evidence CL-01. Browser QA và cold Dashboard thực tế giữ Phase 7. HOLD MERGE.
+
+## Phase 5 / FX-C — Local technical baseline (13/12/2026)
+
+**Checkpoint Phase 5 / FX-C — LOCAL TECHNICAL PASS, HOLD MERGE.** FX-B là baseline chính. Đối chiếu FX-A riêng để tiếp nhận quyền sở hữu inert, trả focus khi đổi breakpoint và heading của nội dung. FX-07 giữ preview tách snapshot, dừng timer trước khi tua và chỉ commit theo hành vi timeline đã duyệt. FX-08 đồng bộ phản hồi inline và lỗi input. FX-09 chia sẻ pointer capture cho Graph cũ và Graph có trọng số, giữ tọa độ riêng với topology và trace. Targeted 634/634; full regression 2.897/2.897, giữ 2.884 test identity; security/meta 620/620. Reference R2 17/240/34 và 168 ví dụ mã giữ nguyên. Build, encoding và hard budgets PASS. JS/CSS/WOFF2/dist 349.794/95.609/172.476/1.055.227 B; replay HTTP Dashboard 740.198 B. Browser QA và cold Dashboard thực tế chuyển Phase 7. FX-D, Deep Repository Cleanup, Final QA, release gates và main-only giữ nguyên.
+
+Trần AV2 giữ nguyên. JS còn 206 B. Cold Dashboard trên browser NOT VERIFIED.
+
+## Phase 4 / LE-C — Local technical baseline (13/12/2026)
+
+**Checkpoint Phase 4 / LE-C — LOCAL TECHNICAL PASS, HOLD MERGE.** Trên exact LE-B. Targeted 912/912; regression 2.873/2.873, giữ đủ 2.866 danh tính ca LE-B; meta/security 620/620. LE-08 cung cấp 168 ví dụ C/C++/Java/Python viết cho 42 chủ đề, 520 lượt fixture kiểm bằng toolchain có sẵn. LE-09 dùng topic ID để dẫn tới kiến thức tiên quyết, khái niệm liên quan, cặp so sánh tương thích và bài tiếp theo. LE-10 có năm lộ trình bao phủ catalog, theo thứ tự kiến thức tiên quyết. Giữ nguyên reference R2: 17 bài, 240 snapshot và 34 trang. Build, encoding và raw budget PASS. JS/CSS/WOFF2/dist: 347.684/90.158/172.476/1.046.559 B. Replay HTTP tám đường dẫn Dashboard: 731.530 B. Phase 4 LOCAL TECHNICAL COMPLETE. Browser QA AV2-D–J/LE-A–C và cold Dashboard thực tế giữ Phase 7. Phase 5 gồm FX-01–FX-12 và Overlay Taskbar theo hợp đồng đã duyệt. Deep Repository Cleanup, main-only và phê duyệt riêng cho remote cleanup giữ nguyên.
+
+Trần AV2 JS/CSS/WOFF2/dist/Cold Dashboard giữ 350.000/140.000/175.000/1.200.000/1.000.000 B. Cold Dashboard trên browser NOT VERIFIED. Bundle phấn đấu dưới 330.000 B JS chưa đạt.
+
 ## R2 — Windows CI và Asset Budget Recovery (11/12/2026)
 
 **Checkpoint 11/12/2026 — R2 Windows CI và Asset Budget Recovery (local partial, HOLD MERGE).** [Run 48660249922](https://github.com/Nggvanchi/AlgoVision/actions/runs/48660249922), job 149558922598, attempt 1; candidate `7864967781780cd6e2e1ed2591a1bf4a20fec279`, QA `82013c78b06182a828a4ba6c615c90ba8c2c2a89`. Frozen install, 2646/2646 tests, encoding 319 file và build lần 1 PASS; bước 9 FAIL JS 198770/174000 B, CSS log khoảng 79750/74500 B; WOFF2 source 172104 B, dist NV. Không có build lần 2, browser hoặc ảnh runtime. Giữ nguyên run và branch QA lịch sử; R01 PASS, R10 FAIL, 10 gate NV. Dependency khôi phục trên Windows, không phải môi trường cục bộ.
@@ -76,8 +107,8 @@ RC đã đóng trong phạm vi kỹ thuật và desktop. BASE `29053a6c7cd731541
 - R2 Preview `dpl_3xChZ9hMzLs4t9g8b3Z9N6N3mvPb`: 7 PASS/0 FAIL/1 NOT VERIFIED (R01), contrast 38/38, độc lập 124/124 tỷ lệ, navigation 17/17 theo evidence. B03/B05 đã khắc phục trên candidate mới; không nâng P2D lịch sử.
 - P2Ec Production `dpl_Cyo55tLrc7FvscQjShTRodv5LuUd`, [alias](https://algo-vision-gamma.vercel.app), READY exact source merge SHA. Một phiên/một lượt mở theo báo cáo Work, Chrome CDP (version NV), 1363 × 936 CSS px, DPR 1; 6 PASS (S02–S07)/0 FAIL/1 NOT VERIFIED (S01 response byte/hash và deployment ID từ response). Contrast 16/16, đối chiếu độc lập 42/42 tỷ lệ từ CSV, navigation 17/17. Bốn ảnh WEBP đã đọc và hash ở evidence review; không dùng ảnh thay phép đo.
 - Production CTA Dark border 7.130–7.258:1, chữ normal/hover 4.677/4.909:1; card border Light/Dark 3.414/5.116:1, focus 6.695/9.626:1. Bubble Sort 106 bước, 1×, index 3 → 3 và 12 giá trị giữ nguyên sau 2.344 s, tick quan sát 691/644/660 ms; Paused theo báo cáo. Sidebar 256 → 72 → 256 px, clientWidth = scrollWidth = 1348 px; console extension 1 → 120, 0 app-origin/unknown trong log thu được. Không chạy browser độc lập.
-- Owner scoped acceptance chỉ cho Bento Visual Foundation. Giữ System Dark preference, narrow viewport, screen reader, cross-browser, SVG glyph bounding box residual, browser provenance đầy đủ, DEP0190 và các giới hạn trong [backlog](backlog.md#ui5-p2--residual-và-prototype-fidelity-08122026). Không thay MA/C4 hoặc release verdict.
-- Prototype Fidelity Contract đã được owner duyệt: `AlgoVision-UI4-D2R3(2).html`, 679642 B, SHA-256 `a1effd34c75578fb97aded3efbc1d304c762612e71cf627648f1355de97094a9`, After là visual reference; xem [roadmap](roadmap.md#prototype-fidelity-contract-owner-approved). Chưa đối chiếu ảnh render trực tiếp, P3A/P3B chưa triển khai.
+- Owner scoped acceptance chỉ cho Bento Visual Foundation. Giữ System Dark preference, narrow viewport, screen reader, cross-browser, SVG glyph bounding box residual, browser provenance đầy đủ, DEP0190 và các giới hạn trong [backlog](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/backlog.md#ui5-p2--residual-v%C3%A0-prototype-fidelity-08122026). Không thay MA/C4 hoặc release verdict.
+- Prototype Fidelity Contract đã được owner duyệt: `AlgoVision-UI4-D2R3(2).html`, 679642 B, SHA-256 `a1effd34c75578fb97aded3efbc1d304c762612e71cf627648f1355de97094a9`, After là visual reference; xem [roadmap](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/roadmap.md#prototype-fidelity-contract-owner-approved). Chưa đối chiếu ảnh render trực tiếp, P3A/P3B chưa triển khai.
 - P2Ed chỉ tài liệu. P2 CLOSED — SCOPED TECHNICAL ACCEPTANCE khi PR closeout merge và hậu kiểm PASS. Giữ mọi historical verdict, C4 BLOCKED, P2.1 LOCKED, local config BLOCKED, RIGHTS_NOT_VERIFIED, GH PLANNED/DEFERRED và dependency release; không tác động laptop, ngân sách bổ sung 0 đồng.
 
 ## MA — Shared Lifecycle Helper: nghiệm thu và closeout (08/12/2026)
@@ -288,7 +319,7 @@ Các số đo dưới đây lấy từ log CI thực tế tại SHA tương ứn
 - OPT-03 RED ISO-03/04/06, BASE GREEN ISO-01/02/05; GREEN CL 8/8 và ISO 6/6; 3/3 negative controls (bỏ BST pause, Hash pause, guard) phát hiện đúng lỗi, restore đúng helper. Script điều khiển Python lỗi cú pháp trước test/mutation, đã sửa script và hoàn tất; không phải lỗi sản phẩm.
 - Báo cáo Cloud: full regression 0 fail/skip/todo/cancelled, build PASS, JS 153.673/154.000 B, CSS 58.065/58.500 B, encoding 274/274, integrity 272/272 blob/mode. Evidence runtime do Cloud báo cáo, raw logs độc lập NV; CI Ubuntu/Windows NV, benchmark thời gian/bộ nhớ NV. OPT-02C/03C CLOSED chỉ phạm vi Cloud đã được owner duyệt; SB-05–07 DEFERRED.
 - OPT-01A docs candidate độc lập từ main, không gộp vào index OPT-03. C4 legacy provenance giữ 264 + 7 + 2 file; CfT giữ 270 ngoài allowlist + 3 file, tổng 273. Sửa docs hoặc thêm test/xóa scaffold sẽ làm sai gate nếu dùng làm SHA C4 mới. Không publish/merge, không tự rebaseline/đổi allowlist hoặc pin; chỉ tích hợp sau plan/approval riêng.
-- Giữ hai run FAIL, Raw Budget CLOSED, Final B/UI3-10 PARTIAL, academic 40/40 OP, D1R-05 NV, P2.1 LOCKED, local config BLOCKED. Ngân sách 0 đồng. Xem [roadmap](roadmap.md#d3--checkpoint-hiện-hành-01122026) và [backlog](backlog.md#d3--residual-hiện-hành).
+- Giữ hai run FAIL, Raw Budget CLOSED, Final B/UI3-10 PARTIAL, academic 40/40 OP, D1R-05 NV, P2.1 LOCKED, local config BLOCKED. Ngân sách 0 đồng. Xem [roadmap](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/roadmap.md#d3--checkpoint-hiện-hành-01122026) và [backlog](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/backlog.md#d3--residual-hi%E1%BB%87n-h%C3%A0nh).
 
 ## C3 Evidence P3–P5
 
@@ -308,7 +339,7 @@ Các số đo dưới đây lấy từ log CI thực tế tại SHA tương ứn
 
 ## C3 Evidence P1 P2
 
-Evidence remote-only, không phải local QA. Xem [checkpoint](roadmap.md#c3-p24-closeout) và [residual](backlog.md#c3-residual).
+Evidence remote-only, không phải local QA. Xem [checkpoint](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/roadmap.md#c3-p24-closeout) và [residual](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/backlog.md#c3-residual).
 
 | Pin | SHA |
 |---|---|
@@ -338,7 +369,7 @@ ZIP CRC, SHA-256 và SHA256SUMS đã đối chiếu trong sandbox; artifact F1.6
 
 ## C2-P5 — Evidence tổng hợp
 
-Baseline sản phẩm: merge `50ed5207519bad044775f4787f16ebf23c21263e`, tree `a76a8ee597aedbf6d13e3ed3684aa6a0ac1982a2`; P5 là review hồ sơ remote, không chạy lại local QA. C2-P4 CLOSED; quyết định P5.2 và điều kiện đóng C2 ở [roadmap](roadmap.md#c2-p5--closeout-remote-only).
+Baseline sản phẩm: merge `50ed5207519bad044775f4787f16ebf23c21263e`, tree `a76a8ee597aedbf6d13e3ed3684aa6a0ac1982a2`; P5 là review hồ sơ remote, không chạy lại local QA. C2-P4 CLOSED; quyết định P5.2 và điều kiện đóng C2 ở [roadmap](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/roadmap.md#c2-p5--closeout-remote-only).
 
 | Checkpoint | Local tests PASS | JS raw B | CSS raw B | CI hậu merge |
 |---|---:|---:|---:|---|
@@ -356,7 +387,7 @@ Baseline sản phẩm: merge `50ed5207519bad044775f4787f16ebf23c21263e`, tree `a
 - Browser B-010: Chrome 152.0.7977.83 localhost, 360/1280×900 DPR 1, 5.532 assertions, 24 preset, 48 lượt BFS/DFS, 4 cặp ảnh khớp byte; không lỗi console/request trong phạm vi đo. Reuse theo báo cáo 13 hash khớp, không chạy mới; không suy thành cross-browser hoặc production smoke.
 - M0 #100 đã CLOSED; #101 đồng bộ đúng 6 file M0, giữ 2 file Graph. Candidate PR #99 `f0c1bbb71868375c25ce56e73730e89c41da471e` và merge #99 khớp tree đã duyệt; 259 file ngoài phạm vi Graph nguyên vẹn. [CI tích hợp 46176598510](https://github.com/Nggvanchi/AlgoVision/actions/runs/46176598510) và [CI hậu merge 46176993561](https://github.com/Nggvanchi/AlgoVision/actions/runs/46176993561) SUCCESS đúng SHA, Ubuntu/Windows 2.450/2.450 mỗi OS, fail/skip/todo/cancelled=0, build/encoding 261 file PASS. CI hậu merge: Ubuntu 76,82 s, Windows 75,06 s (test duration).
 - CI build hiển thị JS 153,67 kB (`index-BrQKDAlC.js`), CSS 58,06 kB (`index-Ce-bQ5Ju.css`) trên cả hai OS; PASS ngân sách raw 154.000/58.500 B. Số CI làm tròn, exact byte chưa đo lại trên merge SHA. [Vercel production](https://vercel.com/nggvanchi-4548/algo-vision/7JYLi4ckSpbC6rLiDkHJ1dfZQDVR) READY đúng merge SHA, alias algo-vision-gamma.vercel.app, không alias error; production interaction NOT VERIFIED.
-- Evidence lịch sử và các giới hạn giữ nguyên; không suy đã kiểm artifact local hoặc runtime isolation/process cleanup. Xem [residual](backlog.md#c2-p5--residual-hiện-hành).
+- Evidence lịch sử và các giới hạn giữ nguyên; không suy đã kiểm artifact local hoặc runtime isolation/process cleanup. Xem [residual](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/backlog.md#c2-p5--residual-hi%E1%BB%87n-h%C3%A0nh).
 
 ## C2-P1a — Baseline đo trên runtime hiện hữu
 
@@ -364,7 +395,7 @@ Baseline sản phẩm: merge `50ed5207519bad044775f4787f16ebf23c21263e`, tree `a
 - Build dùng cấu hình Vite mặc định và chuyển thư mục output ra ngoài repo. Bundle raw **JS 153.440 B / CSS 58.016 B**, gzip mức 9 bằng Node zlib **44.862 B / 10.577 B**. Dư địa raw so với trần 154.000/58.500 B lần lượt là **560/484 B**. Inventory native Rolldown có 57 module, với SHA-256 của asset trùng build canonical.
 - **34 workload** cho Graph, Insertion và Searching. Seed `0xC2`, 5 lượt warmup và 20 mẫu mỗi workload, tổng 680 phép đo. Node dùng `--expose-gc` và `--max-old-space-size=512`, timeout 30 giây mỗi tiến trình. Hồ sơ ghi median, p95, IQR, MAD, delta heap/RSS tại các điểm lấy mẫu và maxRSS suốt vòng đời tiến trình.
 - CPU affinity, power mode, tải nền và metadata CIM vẫn `NOT VERIFIED`. Searching Compare dùng happy-dom. Lượt đo P1a không có QA trình duyệt. Lỗi runner ban đầu và hồ sơ recovery được lưu cùng evidence.
-- Hồ sơ P1a `EDU4-P2-1795777683205/c2-p1a-1795796211680/syntax-recovery-1795797269012` gồm `final-summary.json`, `benchmark-results.json`, `benchmark-commands.json`, `native-module-inventory.json` và log test/build. Closeout tài liệu tái sử dụng 205 mục manifest P1a và 181 mục hồ sơ readiness P1b. Trạng thái trial và các gate nằm ở [checkpoint C2-P1](roadmap.md#c2-p1--checkpoint-baseline-và-closeout-tài-liệu).
+- Hồ sơ P1a `EDU4-P2-1795777683205/c2-p1a-1795796211680/syntax-recovery-1795797269012` gồm `final-summary.json`, `benchmark-results.json`, `benchmark-commands.json`, `native-module-inventory.json` và log test/build. Closeout tài liệu tái sử dụng 205 mục manifest P1a và 181 mục hồ sơ readiness P1b. Trạng thái trial và các gate nằm ở [checkpoint C2-P1](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/roadmap.md#c2-p1--checkpoint-baseline-và-closeout-tài-liệu).
 
 ## UI v2-3d.2a — contrast patch, Windows 2026-11-15
 
@@ -383,7 +414,7 @@ Baseline sản phẩm: merge `50ed5207519bad044775f4787f16ebf23c21263e`, tree `a
 - Gate lần này: pnpm test **1796/1796 PASS**, 0 fail/skip/todo/cancelled, **41,136 s**.
   Build PASS, Vite 8.3.5, 160 ms; JS raw/gzip **153111/44652 B**, CSS **57973/10641 B**.
   JS không đổi, CSS +67 B raw so base; dưới trần 154000/58500 B. Encoding/diff PASS.
-- [Báo cáo](design/v2-learning-panel-contrast.md); giữ nguyên evidence 297 PASS cũ.
+- [Báo cáo](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/design/v2-learning-panel-contrast.md); giữ nguyên evidence 297 PASS cũ.
 
 ## UI v2-3d.1 — Learning Panel Dropdown, Windows 2026-11-15
 
@@ -396,7 +427,7 @@ Baseline sản phẩm: merge `50ed5207519bad044775f4787f16ebf23c21263e`, tree `a
   CSS 57906/10624 B (gzip Node zlib mặc định). JS tăng 268 B, CSS giảm 496 B;
   dư 889/594 B dưới trần JS/CSS 154000/58500 B.
 - Mutation nguồn 3/3 bị bắt đúng, heap 512 MB, timeout 30 s/test; restore/verify
-  và so nguyên byte PASS. Chi tiết, hash và giới hạn bằng chứng tại [hợp đồng](design/v2-learning-panel.md).
+  và so nguyên byte PASS. Chi tiết, hash và giới hạn bằng chứng tại [hợp đồng](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/design/v2-learning-panel.md).
 - Browser nghiệm thu: Chrome executable 152.0.7977.83 thoát 4294930433 do Crashpad;
   Edge executable 157.0.4341.46 tạo CDP nhưng kết nối loopback bị EACCES,
   kèm lỗi AppContainer; browser tích hợp timeout trang local. Không có viewport
@@ -424,7 +455,7 @@ Baseline sản phẩm: merge `50ed5207519bad044775f4787f16ebf23c21263e`, tree `a
 - Build PASS, Vite 8.3.5, 139 ms, tổng lệnh 450 ms; JS raw/gzip **152843/44574 B**, CSS **58402/10707 B**, không đổi so với lượt trước. Gzip Node zlib mặc định; dư **1157/98 B** dưới trần 154000/58500 B. So base v2-3b: JS raw +109 B, CSS raw -78 B.
 - Browser lại tại window.innerWidth 1600px/height 900: heading đứng trước panel ba section; Giải thuật → Bubble Sort → Quay lại giữ đúng hidden/title/h2; không page overflow hoặc Stage/Panel overlap. Panel 380px, bốn Big-O card client/scroll 166/166px. Browser version, exact 701/901 và các khoảng trống QA còn NOT VERIFIED như hợp đồng, không kế thừa thành PASS toàn diện.
 - Mutation cũ được kế thừa sau đối chiếu byte: CSS/navigation không đổi; template chỉ đổi vị trí h2, đảo riêng phép chuyển trong bộ nhớ khớp SHA sau restore trước. Không chạy mutation mới. Template SHA aa9c5b4da5c5046296ae169c37738775407b49b602b64afec6fb3147e2e2f2c5; CSS fd2d047cdec180b24e0463e07a1eac42fa436ec19f17d43690485a0ea205b1a6; navigation eb0986c7e29e7e94a31e127b86cb1f53674f69721d4040687aedd316bd4392a4.
-- Diff chưa commit, chờ nghiệm thu; không còn blocker P1 đã biết trong phạm vi kiểm, CSS còn ít headroom. Dev server đã dừng. Giữ nguyên các bản ghi FAIL lịch sử dưới đây; [hợp đồng và evidence](design/v2-adaptive-layout.md).
+- Diff chưa commit, chờ nghiệm thu; không còn blocker P1 đã biết trong phạm vi kiểm, CSS còn ít headroom. Dev server đã dừng. Giữ nguyên các bản ghi FAIL lịch sử dưới đây; [hợp đồng và evidence](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/design/v2-adaptive-layout.md).
 
 ### Lịch sử trước sửa vị trí h2 Library
 
@@ -434,7 +465,7 @@ Baseline sản phẩm: merge `50ed5207519bad044775f4787f16ebf23c21263e`, tree `a
 - Build PASS trước full suite, Vite 294 ms: JS raw/gzip 152843/44574 B; CSS 58402/10707 B. Dư 1157/98 B dưới trần JS/CSS 154000/58500 B. So base: JS +109/+28 B, CSS -78/+123 B. Gzip Node zlib mặc định.
 - Browser hai blocker PASS trong 110 case resize chín chi tiết (Hash thêm 1454/1456), không card/page overflow/overlap hoặc heading jump. Sorting 1600px Panel 380px: cả bốn card client/scroll 166/166px, thay lỗi 76/81px. window.innerWidth thực và giới hạn ở hợp đồng; exact 701/901 và browser version NOT VERIFIED. Keyboard mẫu slider/radio/accordion PASS, console warn/error rỗng; không suy thành QA toàn diện.
 - Ba mutation mới: Big-O bốn cột, h2 Sorting→h3, hidden h2 Giải thuật đảo điều kiện. Đối chứng GREEN, mutant RED đúng assert, heap 512 MB/timeout 15 s, không tràn heap; restore/verify nguyên byte sau từng phép, snapshot đã clear. CSS SHA fd2d047cdec180b24e0463e07a1eac42fa436ec19f17d43690485a0ea205b1a6; template 544dae256baca98f785f2846c3eebbb4d87d84f75c37ea50fe052c668c888740; navigation eb0986c7e29e7e94a31e127b86cb1f53674f69721d4040687aedd316bd4392a4.
-- **Full suite FAIL** sau restore: library-panels.test.js:28 không cho thêm h2 trực tiếp vào algorithm-panel vốn chỉ có ba section. Tổng PASS/FAIL chưa chốt từ phần summary, không dùng nhóm 344 PASS hoặc số 1770 cũ làm full gate hiện tại. Dừng sửa code, không sửa test Library, không chạy lại build sau regression. Chi tiết và phương án cần duyệt ở [hợp đồng](design/v2-adaptive-layout.md). Không commit/push/merge; dev server đã dừng.
+- **Full suite FAIL** sau restore: library-panels.test.js:28 không cho thêm h2 trực tiếp vào algorithm-panel vốn chỉ có ba section. Tổng PASS/FAIL chưa chốt từ phần summary, không dùng nhóm 344 PASS hoặc số 1770 cũ làm full gate hiện tại. Dừng sửa code, không sửa test Library, không chạy lại build sau regression. Chi tiết và phương án cần duyệt ở [hợp đồng](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/design/v2-adaptive-layout.md). Không commit/push/merge; dev server đã dừng.
 
 ### Lịch sử triển khai và các lượt dừng trước đó
 
@@ -448,7 +479,7 @@ Baseline sản phẩm: merge `50ed5207519bad044775f4787f16ebf23c21263e`, tree `a
 - TDD mới RED 8/8 → GREEN 8/8; thêm wrapper Stage/Panel năm màn, giữ ID/focus/reading order và live ngoài details. Test layout v2-3b thay một assertion block bằng ba assertion Grid/fallback/wrapper; không giảm test. Nhóm liên quan 118/118 PASS, 8,454 s.
 - Full suite sau mutation restore **1770/1770 PASS**, 0 fail/skipped/todo/cancelled, **40,575 s**. Build PASS trước browser QA, Vite 8.3.5, 136 ms: JS raw/gzip **152734/44546 B** (không đổi), CSS **58292/10677 B** (raw -188 B, gzip +93 B so baseline). Headroom JS/CSS 1266/208 B dưới trần 154000/58500 B.
 - Mutation nguồn min-width Stage, threshold Hash, wrapper Stage: đối chứng GREEN exit 0, mutant RED đúng assert exit 1; heap 512 MB, timeout 15 s, không tràn heap. Mỗi đối chứng 0,6 s/16 dòng; mutant 0,6 s, 34/4111/43 dòng. Restore/verify KHỚP nguyên byte sau từng phép, snapshot đã clear. CSS SHA-256 `803d8471c4089773332638ca21fb0885a2bd19a93f7ac4c26bef622e683f84f9`; template `0b5d77912cc41cc4900fcd849513dbaa0349d563f177313b6fa49b63340265f2`.
-- Browser tích hợp mở được local trong lượt này. 75 case resize trên năm màn không thấy page overflow/Stage–Panel overlap trong mẫu; ngưỡng đo và giới hạn ở [hợp đồng](design/v2-adaptive-layout.md). Browser version chính xác NOT VERIFIED; viewport yêu cầu 701/901 thực là 702/902.
+- Browser tích hợp mở được local trong lượt này. 75 case resize trên năm màn không thấy page overflow/Stage–Panel overlap trong mẫu; ngưỡng đo và giới hạn ở [hợp đồng](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/design/v2-adaptive-layout.md). Browser version chính xác NOT VERIFIED; viewport yêu cầu 701/901 thực là 702/902.
 - **Browser regression / P1:** Sorting tại viewport 1600px, Learning Panel 380px, hai card Big-O có scrollWidth 81px > clientWidth 76px. Dừng sửa code theo chỉ dẫn; không chạy thêm build/test sau phát hiện browser regression. Chưa nghiệm thu layout/breakpoint, không đóng gate dù test/build PASS. Đã dừng dev server; không commit/push/merge. Phần QA còn lại NOT VERIFIED được ghi riêng trong hợp đồng.
 
 ## UI v2-3b — Data Structures, Windows 2026-11-14
@@ -470,7 +501,7 @@ Trạng thái hiện tại: MERGED PR #57 tại `f14986febf78878404ee5d8e0b7e8ea
 - TDD 7 test mới: RED 6 fail/1 pass trước CSS, GREEN 7/7 sau CSS. Nhóm regression liên quan 80/80 PASS (3,842 s); sau đó bổ sung assert computed style 360/760/1280 trong test mới, 7/7 PASS (0,676 s). Full suite **FAIL: 1760/1762 PASS, 2 FAIL, 0 skipped/todo/cancelled, 50,583 s**. Hai regression: `tests/dead-code-removed.test.js:101` yêu cầu đúng một nơi dùng `var(--panel-bg)` nhưng gom panel đã bỏ nơi dùng; `tests/hash-table-layout.test.js:128` đọc rule `.hash-table-frame` riêng không tìm thấy padding sau khi gom vào selector chung. Không sửa/giảm test; dừng triển khai theo gate người dùng, chờ duyệt xử lý CSS. Computed style tương đương không đủ bảo vệ các hợp đồng nguồn này.
 - Build trước full suite PASS, Vite 8.3.5, 144 ms: JS raw/gzip 152734/44546 B (không đổi), CSS raw/gzip 58477/10578 B (+77/+31 B). Dư 1266 B JS và 23 B CSS dưới trần 154000/58500 B; không nâng ngân sách. CSS giữ nguyên sau build/mutation; không chạy lại build sau khi gate test FAIL.
 - Mutation nguồn CSS, heap 512 MB, timeout 15 s/test: slider 0→240px (GREEN 0,6 s/16 dòng, mutant exit 1, 0,6 s/34 dòng); wrapper border 0→1px (GREEN 0,6 s/16 dòng, mutant exit 1, 0,6 s/36 dòng); control border-control→border (GREEN 0,7 s/16 dòng, mutant exit 1, 0,6 s/30 dòng). Tất cả mutant RED đúng assert, không tràn heap. Restore/verify KHỚP nguyên byte sau mỗi phép; snapshot tạm đã clear. CSS SHA-256 `c7158ca9a3ba30ffc1f58dc83c0ddba938b42bdd14076e05a85b69212f124a60`.
-- Browser NOT VERIFIED: Vite local `127.0.0.1:5199` khởi chạy nhưng browser tích hợp trả `net::ERR_CONNECTION_TIMED_OUT`; đã dừng dev server. Không tác động Chrome cá nhân. CI/Vercel smoke/zoom thật 200%/đa trình duyệt/thiết bị thật/screen reader chưa xác minh. [Hợp đồng và checklist](design/v2-data-structures.md). Chưa đóng exit gate UI v2-3.
+- Browser NOT VERIFIED: Vite local `127.0.0.1:5199` khởi chạy nhưng browser tích hợp trả `net::ERR_CONNECTION_TIMED_OUT`; đã dừng dev server. Không tác động Chrome cá nhân. CI/Vercel smoke/zoom thật 200%/đa trình duyệt/thiết bị thật/screen reader chưa xác minh. [Hợp đồng và checklist](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/design/v2-data-structures.md). Chưa đóng exit gate UI v2-3.
 
 ## UI v2-3a — Sorting & Searching, test/build PASS, Windows 2026-11-14
 
@@ -482,7 +513,7 @@ Trạng thái hiện tại: MERGED PR #56 tại `6ec0d593593be18bb94a543b182e632
 - Lần trước full suite FAIL 1754/1755 do đổi comment mốc `/* Bảng phân tích thuật toán */`, khiến assert tại `tests/step-tools-css.test.js:88` đỏ. Đã khôi phục chính xác comment tại chỗ cũ, không sửa test hoặc logic CSS. Lần kiểm chứng mới nhất: test cũ và 7 test mới **17/17 PASS**, 0,847 s; full suite **1755/1755 PASS**, 0 FAIL/skipped/todo/cancelled, 46,798 s. Tăng 7 test so với baseline 1748.
 - Build mới nhất **PASS**, Vite 8.3.5, 160 ms: JS raw 152734 B, CSS raw 58400 B; gzip Node zlib mặc định 44546/10547 B. So với baseline: JS raw/gzip +0/+0 B, CSS raw/gzip +406/+12 B. Dư 1266 B JS và 100 B CSS dưới trần 154000/58500 B. Đây là số đo artifact build mới, thay cho ước lượng lightningcss riêng trước đó.
 - Ba mutation nguồn CSS đều bị bắt đúng assert, heap 512 MB, timeout 15 s/test, không tràn heap: font nhãn 12→8px (đối chứng 0,9 s / 16 dòng, mutant exit 1, 0,7 s / 34 dòng); viền wrapper 0→1px (0,8 s / 16 dòng; exit 1, 0,7 s / 36 dòng); min-width slider 0→240px (0,8 s / 16 dòng; exit 1, 0,7 s / 34 dòng). Mọi đối chứng exit 0/GREEN; mọi mutant ĐỎ đúng thông điệp. Snapshot restore/verify KHỚP sau từng phép; SHA-256 trước sửa comment `5ff0ba26bf59e266b7fc8d6c8c5fe01f9b5c0d94d11fe14ce92256e1d183319f`. CSS cuối `d5a9a47b342e7f077b86cea44049cfb36f2e46bb9d0a10fe4cf2d63521fa9ab1`; đối chiếu SHA sau chuẩn hóa duy nhất comment KHỚP bản đã khôi phục mutation. Không chạy mutation mới trong lượt sửa comment; không còn mutation tạm.
-- Browser **NOT VERIFIED**: Vite `127.0.0.1:5199` khởi chạy, browser tích hợp trả `net::ERR_CONNECTION_TIMED_OUT`. Không tác động Chrome cá nhân. CI, Vercel smoke, zoom 200%, browser khác, thiết bị thật và screen reader chưa xác minh. Checklist ở [hợp đồng v2-3a](design/v2-sorting-searching.md).
+- Browser **NOT VERIFIED**: Vite `127.0.0.1:5199` khởi chạy, browser tích hợp trả `net::ERR_CONNECTION_TIMED_OUT`. Không tác động Chrome cá nhân. CI, Vercel smoke, zoom 200%, browser khác, thiết bị thật và screen reader chưa xác minh. Checklist ở [hợp đồng v2-3a](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/design/v2-sorting-searching.md).
 - Test/build/bundle đạt gate kỹ thuật; nghiệm thu UI/browser còn NOT VERIFIED, chưa đóng exit gate UI v2-3. Giữ diff để review, không commit/push/merge. Kiểm UTF-8 không BOM/LF, diff và phạm vi thực hiện sau cập nhật báo cáo.
 
 ## UI v2-2 — Dashboard & Library, Windows 2026-11-14

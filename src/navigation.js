@@ -1,4 +1,6 @@
+import { extensionTopics, topics } from './lessons/catalog.js'
 import { initGlobalSearch } from './library-filter.js'
+import { syncIndicator, watchIndicators } from './motion.js'
 
 const topicId = (kind, name) => `${kind}:${name}`
 
@@ -16,13 +18,13 @@ const pagePaths = {
   dashboard: '/', algorithms: '/algorithms', structures: '/structures',
   sorting: '/algorithms/sorting', searching: '/algorithms/searching',
 }
-const algorithmPaths = {
-  'sorting:bubble': 'bubble-sort',
-  'sorting:selection': 'selection-sort',
-  'sorting:insertion': 'insertion-sort',
-  'searching:linear': 'linear-search',
-  'searching:binary': 'binary-search',
-}
+// The catalog owns detail paths. BFS/DFS use structure routes.
+const algorithmPaths = Object.fromEntries([...topics, ...extensionTopics]
+  .filter(topic => topic.route.startsWith('/algorithms/'))
+  .map(({ id, route }) => {
+    const [name, suffix] = id === 'topological-sort' ? [id] : id.split(/-(sort|search)$/)
+    return [topicId({ sort: 'sorting', search: 'searching' }[suffix] ?? 'weighted', name), route]
+  }))
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 
@@ -54,8 +56,18 @@ export function initNavigation(document) {
 
   const structureLibrary = document.querySelector('#structure-library')
   const graphLibrary = document.querySelector('#graph-algorithm-library')
+  const weightedLibrary = document.querySelector('#weighted-graph-algorithm-library')
+  const weightedNavItems = [...document.querySelectorAll('[data-weighted-nav]')]
+  const sortNavItems = [...document.querySelectorAll('[data-sort-nav]')]
+  const searchNavItems = [...document.querySelectorAll('[data-search-nav]')]
+  const extensionsInSidebar = new Map([
+    ...weightedNavItems.map(item => [item, 'weighted:' + item.dataset.weightedNav]),
+    ...sortNavItems.map(item => [item, 'sorting:' + item.dataset.sortNav]),
+    ...searchNavItems.map(item => [item, 'searching:' + item.dataset.searchNav]),
+  ])
   const libraryTabs = document.querySelector('.library-tabs')
   const libraryTabButtons = [...document.querySelectorAll('.library-tab')]
+  watchIndicators([libraryTabs], 'aria-selected')
   // Hai panel bọc các section thư viện; panel ẩn khi mọi section con ẩn (không để lại vùng rỗng trong cây trợ năng).
   const libraryPanels = [document.querySelector('#structure-panel'), document.querySelector('#algorithm-panel')]
   const structureCards = [...document.querySelectorAll('[data-structure-target]')]
@@ -68,6 +80,8 @@ export function initNavigation(document) {
       .filter(([, section]) => section !== null),
   )
 
+  const lessonStructures = new Set(extensionTopics.filter(topic => topic.category === 'structures').map(topic => topic.id))
+  const hasStructure = id => structureSections.has(id) || lessonStructures.has(id)
   const structureNavList = document.querySelector('#structure-nav-list')
   let structureNavItems = []
 
@@ -86,7 +100,7 @@ export function initNavigation(document) {
   const graphOperation = document.querySelector('#graph-operation')
 
   function pathForView() {
-    if (Object.hasOwn(algorithmPaths, currentTopic)) return '/algorithms/' + algorithmPaths[currentTopic]
+    if (Object.hasOwn(algorithmPaths, currentTopic)) return algorithmPaths[currentTopic]
     if (!currentStructure) return pagePaths[currentPage]
     const operation = graphOperation?.value
     const suffix = currentStructure === 'graph' && (operation === 'bfs' || operation === 'dfs') ? '/' + operation : ''
@@ -109,11 +123,11 @@ export function initNavigation(document) {
     applyingLocation = true
     try {
       const page = Object.keys(pagePaths).find((key) => pagePaths[key] === path)
-      const algorithm = Object.keys(algorithmPaths).find((key) => '/algorithms/' + algorithmPaths[key] === path)
+      const algorithm = Object.keys(algorithmPaths).find((key) => algorithmPaths[key] === path)
       const match = /^\/structures\/([a-z-]+)(?:\/(bfs|dfs))?$/.exec(path)
       if (page) showPage(page)
       else if (algorithm) openTopic(algorithm)
-      else if (match && structureSections.has(match[1]) && (!match[2] || match[1] === 'graph')) {
+      else if (match && hasStructure(match[1]) && (!match[2] || match[1] === 'graph')) {
         openTopic('structure:' + match[1] + (match[2] ? ':' + match[2] : ''), true)
       } else {
         showPage('dashboard')
@@ -130,17 +144,11 @@ export function initNavigation(document) {
 
   const textOf = (element, fallback) => element?.textContent.replace(/\s+/g, ' ').trim() || fallback
 
+  const sections = [dashboardSection, sortingLibrary, sortingVisualizer, searchLibrary,
+    searchVisualizer, structureLibrary, graphLibrary, weightedLibrary, ...structureSections.values()].filter(Boolean)
+
   function hideAllSections() {
-    dashboardSection.hidden = true
-    sortingLibrary.hidden = true
-    sortingVisualizer.hidden = true
-    searchLibrary.hidden = true
-    searchVisualizer.hidden = true
-    structureLibrary.hidden = true
-    graphLibrary.hidden = true
-    structureSections.forEach((section) => {
-      section.hidden = true
-    })
+    for (const section of sections) section.hidden = true
   }
 
   // Mục cha (.nav-item) active theo trang; ở chi tiết một cấu trúc, mục con tương ứng cũng active. aria-current="page" chỉ
@@ -170,20 +178,32 @@ export function initNavigation(document) {
   // Breadcrumb (chỉ chữ, mục cuối đậm) và document.title theo màn hình hiện tại. Không phát sự kiện nào.
   // Thanh tab chỉ hiện ở thư viện Cấu trúc và trang Giải thuật; tab đang chọn là tab trùng tên trang (aria-selected + roving tabindex).
   function syncLibraryTabs() {
-    libraryTabs.hidden = !(currentPage === 'algorithms' || (currentPage === 'structures' && !structureLibrary.hidden))
-    libraryTabButtons.forEach((tab) => {
+    libraryTabs.hidden = !((currentPage === 'algorithms' && !currentDetail) || (currentPage === 'structures' && !structureLibrary.hidden))
+    libraryTabButtons.forEach(tab => {
       const selected = tab.dataset.libraryTab === currentPage
-
       tab.setAttribute('aria-selected', String(selected))
       tab.tabIndex = selected ? 0 : -1
     })
+    syncIndicator(libraryTabs, 'aria-selected')
   }
 
   function renderTopbar() {
     if (pageHeading) pageHeading.hidden = currentDetail !== null || currentPage === 'dashboard' || currentPage === 'algorithms'
-    if (algorithmHeading) algorithmHeading.hidden = currentPage !== 'algorithms'
+    if (algorithmHeading) algorithmHeading.hidden = currentPage !== 'algorithms' || currentDetail !== null
 
     syncLibraryTabs()
+    if (currentPage === 'sorting' || currentPage === 'searching') {
+      const currentParent = [...navItems].find(item => item.dataset.page === currentPage)
+      const currentChild = [...extensionsInSidebar.values()].includes(currentTopic)
+      if (currentChild) currentParent?.removeAttribute('aria-current')
+      else currentParent?.setAttribute('aria-current', 'page')
+    }
+    for (const [item, topic] of extensionsInSidebar) {
+      const active = currentTopic === topic
+      item.classList.toggle('active', active)
+      if (active) item.setAttribute('aria-current', 'page')
+      else item.removeAttribute('aria-current')
+    }
     libraryPanels.forEach((panel) => {
       panel.hidden = [...panel.children].every((child) => child.hidden)
     })
@@ -270,6 +290,7 @@ export function initNavigation(document) {
       sortingLibrary.hidden = false
       searchLibrary.hidden = false
       graphLibrary.hidden = false
+      if (weightedLibrary) weightedLibrary.hidden = false
     }
   }
 
@@ -288,7 +309,10 @@ export function initNavigation(document) {
     sorting: { library: sortingLibrary, visualizer: sortingVisualizer, selector: '.algorithm-card[data-algorithm' },
     searching: { library: searchLibrary, visualizer: searchVisualizer, selector: '[data-search-algorithm' },
   }
-  const algorithmLabel = (kind, algorithm) => textOf(document.querySelector(`${detailViews[kind].selector}="${algorithm}"] h4`), algorithm)
+  const extensionCard = (kind, algorithm) => `[data-av2-${kind === 'sorting' ? 'sort' : 'search'}="${algorithm}"]`
+  const findAlgorithm = (kind, algorithm) => document.querySelector(
+    `${detailViews[kind].selector}="${algorithm}"], ${extensionCard(kind, algorithm)}`)
+  const algorithmLabel = (kind, algorithm) => textOf(findAlgorithm(kind, algorithm)?.querySelector('h4'), algorithm)
 
   function showAlgorithmDetail(kind, algorithm) {
     if (!enterFrom(kind)) return
@@ -326,8 +350,16 @@ export function initNavigation(document) {
   function openTopic(spec, fromLocation = false) {
     const [kind, name, operation] = spec.split(':')
 
+    if (kind === 'weighted' && Object.hasOwn(algorithmPaths, spec)) {
+      renderPage('algorithms')
+      hideAllSections()
+      currentDetail = textOf(weightedLibrary?.querySelector(`[data-dashboard-open="weighted:${name}"] h4`), name)
+      notifyViewChange(spec)
+      return
+    }
+
     if (kind === 'structure') {
-      if (!structureSections.has(name)) return
+      if (!hasStructure(name)) return
       renderPage('structures')
       const selectedOperation = operation ?? (fromLocation && name === 'graph' ? 'has-edge' : null)
       if (name === 'graph' && selectedOperation && graphOperation && graphOperation.value !== selectedOperation) {
@@ -340,9 +372,13 @@ export function initNavigation(document) {
       return
     }
 
+    const view = detailViews[kind]
+    if (!view) return
     renderPage(kind)
-    document.querySelector(kind === 'sorting' ? `.algorithm-card[data-algorithm="${name}"]` : `[data-search-algorithm="${name}"]`)?.click()
+    findAlgorithm(kind, name)?.click()
   }
+
+  for (const [item, topic] of extensionsInSidebar) item.onclick = () => openTopic(topic)
 
   document.querySelectorAll('[data-dashboard-open]').forEach((element) => {
     element.addEventListener('click', () => {
@@ -353,9 +389,13 @@ export function initNavigation(document) {
     })
   })
 
-  document.querySelectorAll('.algorithm-card[data-algorithm]').forEach((card) => {
-    card.addEventListener('click', () => showAlgorithmDetail('sorting', card.dataset.algorithm))
-  })
+  for (const [attribute, field, kind] of [
+    ['algorithm', 'algorithm', 'sorting'], ['av2-sort', 'av2Sort', 'sorting'], ['av2-search', 'av2Search', 'searching'],
+  ]) {
+    document.querySelectorAll(`[data-${attribute}]`).forEach(card => {
+      card.addEventListener('click', () => showAlgorithmDetail(kind, card.dataset[field]))
+    })
+  }
 
   document.querySelectorAll('[data-search-algorithm]').forEach((card) => {
     card.addEventListener('click', () => {
@@ -401,7 +441,7 @@ export function initNavigation(document) {
   // Mở màn chi tiết của một cấu trúc và phát ĐÚNG MỘT viewchange (topic = structure:<tên>). Thẻ ở thư viện và mục con của
   // sidebar dùng chung hàm này. Trả về false khi không có section tương ứng (không đổi gì, không phát sự kiện).
   function openStructure(target) {
-    if (!structureSections.has(target)) return false
+    if (!hasStructure(target)) return false
 
     structureLibrary.hidden = true
     structureSections.forEach((section, sectionTarget) => {
@@ -431,7 +471,7 @@ export function initNavigation(document) {
     if (!structureNavList) return
 
     structureCards
-      .filter((card) => structureSections.has(card.dataset.structureTarget))
+      .filter((card) => hasStructure(card.dataset.structureTarget))
       .forEach((card) => {
         const target = card.dataset.structureTarget
         const item = document.createElement('li')

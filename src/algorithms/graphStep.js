@@ -8,7 +8,7 @@ import { adjacencyListSize, cloneGraph, countVertices, hasVertex } from '../stru
 // matrixCell { rowId, colId }: ô ma trận đang đọc, hoặc null. outputIds: đỉnh đã ghi nhận, chỉ tăng.
 // reads: số phần tử danh sách kề hoặc số ô ma trận đã đọc; bước kết luận không tăng.
 // result: null cho tới bước cuối.
-export const REPRESENTATIONS = ['list', 'matrix']
+const REPRESENTATIONS = ['list', 'matrix']
 
 export function createGraphStepFactory(operation, { representation, sourceId, targetId = null }, extraDefaults = {}) {
   return (fields) => ({

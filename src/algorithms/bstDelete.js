@@ -1,5 +1,5 @@
-import { cloneTree, getNodeCount, validateValue } from '../structures/bst.js'
-import { createBstStepFactory } from './bstStep.js'
+import { cloneTree, validateValue } from '../structures/bst.js'
+import { createBstStepFactory, bstTraversalBound as bstDeleteStepLimit } from './bstStep.js'
 import { assertWithinStepLimit } from './stepLimit.js'
 
 // Sinh các bước xóa x khỏi BST, đủ ba trường hợp; nút hai con dùng successor (nhỏ nhất của cây con phải).
@@ -59,9 +59,7 @@ function keepExisting(tree, ids) {
 // Số bước tối đa n + 2: không tìm thấy 1 + k + 1 (k ≤ n nút đã xét); lá 1 + d + 2 với d ≤ n − 1 tổ tiên;
 // một con d + 3 với d ≤ n − 2; hai con d + m + 5 (m lần đi trái tìm successor) với d + m + 3 ≤ n
 // (tổ tiên, z, z.left, z.right và m nút trên đường tới successor là các nút khác nhau).
-export function bstDeleteStepLimit(tree) {
-  return getNodeCount(tree) + 2
-}
+export { bstDeleteStepLimit }
 
 export function generateBstDeleteSteps(tree, value) {
   validateValue(value)

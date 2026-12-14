@@ -1,37 +1,22 @@
-# AlgoVision — Hướng dẫn cho Codex
+# Hướng dẫn đóng góp cho AlgoVision Lab
 
-AlgoVision là website giáo dục trực quan hóa cấu trúc dữ liệu và giải thuật. Mục tiêu là giải thích hành vi thuật toán bằng mô phỏng đúng với code, dễ tiếp cận và không lưu tiến độ cá nhân.
+Trả lời tiếng Việt. Viết code và mã giả bằng tiếng Anh. Đọc [roadmap](docs/roadmap.md), [kiến trúc](docs/architecture.md), [thiết kế hiện hành](docs/design/current.md) và [việc còn mở](docs/backlog.md) trước khi sửa.
 
-## Kiến trúc và tài liệu
+## Hợp đồng sản phẩm
 
-- Tra [kiến trúc](docs/architecture.md) trước khi sửa module và [hợp đồng giao diện](docs/design/current.md) trước khi sửa UI.
-- Kiểm [roadmap](docs/roadmap.md) trước khi chọn giai đoạn. Tra [backlog](docs/backlog.md) cho các gate và việc còn mở, [baseline](docs/development-baseline.md) cho số đo theo SHA.
-- Quy tắc chi tiết: [thuật toán](.agents/rules/algorithms.md), [test](.agents/rules/tests.md), [Windows và PowerShell](.agents/rules/cross-platform.md).
+- Mô phỏng phải theo snapshot thật. Giữ ID ổn định, dữ liệu bất biến, cận số bước, counters chính xác và Big-O đúng với implementation. Tuân theo [quy tắc thuật toán](.agents/rules/algorithms.md).
+- Giữ nội dung học thuật, route, keyboard, focus, contrast và reduced motion. Không thêm tài khoản, theo dõi cá nhân hoặc dữ liệu học tập giả.
+- Giữ HTML, CSS và ES Modules. Dùng chung helper, controller và fixture khi giữ semantics.
+- Giữ sức mạnh assertions và mọi security gate. Tổ chức test theo chức năng. Khi gộp hoặc xóa test theo phê duyệt, lập mapping, giữ oracle độc lập và kiểm mutation hoặc negative control. Tuân theo [quy tắc test](.agents/rules/tests.md).
 
-## Quy tắc sản phẩm và kỹ thuật
+## Workspace và Git
 
-- Trả lời bằng tiếng Việt, giải thích lý do kỹ thuật rõ ràng; báo file thay đổi, kết quả kiểm tra thực tế và vấn đề còn tồn tại.
-- Không thêm theo dõi tiến độ cá nhân, lịch sử truy cập hoặc lưu trạng thái học tập. Không dùng số giả: dữ liệu phải thật hoặc ghi rõ “Minh họa”.
-- Dữ liệu bước là nguồn cho mô phỏng. Mỗi bước tương ứng một thao tác mã giả. Giữ Big-O, nội dung học thuật, ID ổn định, snapshot bất biến và giới hạn số bước.
-- Giữ framework, dependency và các module hiện có.
-- Số test không được giảm; không sửa test để che lỗi. Bugfix dùng TDD; timer dùng scheduler giả thay vì thời gian thực.
-- Ưu tiên: đúng đắn → dễ bảo trì → dễ kiểm thử → UX → trình bày.
-- File văn bản UTF-8 không BOM, LF. Trên PowerShell 5.1 tránh redirect/`Out-File`/`Set-Content` để ghi file; dùng công cụ sửa file hoặc Node.
+- Theo Plan → Approve → Implement → Verify. Kiểm repo, branch, HEAD và working tree trước khi sửa. Dùng exact tree hoặc patch nếu owner chỉ định. Bảo toàn thay đổi ngoài phạm vi.
+- Không commit trực tiếp lên `main`. Không push, merge, force-push, reset hard, clean, stash, restore hoặc bỏ hooks. Quy tắc áp dụng cả khi dùng tùy chọn Git toàn cục hay shell con.
+- Chỉ stage path cụ thể. Chỉ commit khi được yêu cầu riêng. Dùng Conventional Commit tiếng Việt và file message UTF-8 không BOM cho `git commit -F`. Không thêm attribution AI.
+- [Git policy và workspace guard](.agents/scripts/) hỗ trợ kiểm tra an toàn. Parser phân loại argv. M0 guard áp dụng checkpoint đã pin. Runtime enforcement và quyền branch protection được xác minh riêng.
+- Dùng UTF-8 không BOM, LF. [Windows, PowerShell và dependency](.agents/rules/cross-platform.md).
 
-## Git và an toàn
+## Hoàn tất
 
-- Quy trình: **Plan → Approve → Implement → Verify**. Mỗi giai đoạn một branch từ `main`, một mục tiêu; chỉ bắt đầu sau khi người dùng duyệt kế hoạch. Nếu gặp lỗi nền, xung đột hoặc việc ngoài phạm vi, dừng và báo cáo.
-- Không commit trực tiếp lên `main`; không push (kể cả refspec tới `main`), merge, force-push (kể cả `-f` hoặc refspec `+`), `git reset --hard`, `git clean`, `git stash`, `git restore` hoặc bỏ hooks bằng `--no-verify`/`git commit -n`. Quy tắc cũng áp dụng khi lệnh có tùy chọn toàn cục như `git -C`; không né bằng shell con, đường dẫn Git khác hoặc biến môi trường.
-- Chỉ `git add` file cụ thể. Commit riêng theo mục đích, Conventional Commits tiếng Việt; message UTF-8 không BOM qua file ngoài repo và `git commit -F`. Không thêm attribution AI.
-- Trước khi sửa, kiểm tra branch, HEAD và working tree; không đụng thay đổi chưa commit ngoài phạm vi.
-- Các quy tắc Git ở đây là hướng dẫn, không phải bộ lọc lệnh. Cấu hình Claude Code đã gỡ từng có 64 deny rule cho Bash/PowerShell và tắt attribution; chúng không tự áp dụng cho Codex. Quyền sandbox/approval phụ thuộc phiên; chưa xác minh bộ chặn lệnh hoặc cấu hình attribution tương đương trong Codex. Branch protection trên GitHub phải được kiểm tra riêng, không suy ra từ tài liệu này.
-
-## Lệnh dự án
-
-Xem [lệnh cài và chạy](README.md#chạy-dự-án) và [lệnh kiểm thử](README.md#kiểm-thử-và-chất-lượng).
-
-Chạy skill `check` để kiểm tra trước khi báo hoàn tất/commit. Không tuyên bố test/build pass nếu chưa chạy và đọc kết quả thật. CI chạy duy nhất job `test (windows-latest)`; kết quả CI chỉ xác nhận sau khi workflow thực tế hoàn tất.
-
-## Quy trình giai đoạn
-
-Theo skill `module-workflow`: lập kế hoạch và chờ duyệt; triển khai đúng phạm vi; kiểm tra diff, đường dẫn, encoding, test và build; báo cáo file/số liệu/vấn đề còn lại rồi dừng chờ review. Không commit/push/merge nếu chưa được yêu cầu riêng.
+Dùng [workflow module](.agents/skills/module-workflow/SKILL.md) và [skill check](.agents/skills/check/SKILL.md). Chạy các gate liên quan, đọc kết quả thật và bàn giao tree, diff, test, budget, bằng chứng và phần chưa xác minh. Dùng [mẫu PR](.github/pull_request_template.md) khi cần soạn nội dung review.
