@@ -14,7 +14,7 @@ import { mountPractice } from './practice.js'
 
 const make = (doc, tag, text) => Object.assign(doc.createElement(tag), { textContent: text })
 const topicEntries = ids => ids.map(id => [id, learningTopic(id).name])
-export const cloneTemplate = (doc, id) => doc.getElementById(id).content.firstElementChild.cloneNode(true)
+export const cloneTemplate = (doc, id) => doc.importNode(doc.getElementById(id).content.firstElementChild, true)
 const setText = (node, value) => { if (node.textContent !== value) node.textContent = value }
 
 function bindPlayback(root, controller, label) {

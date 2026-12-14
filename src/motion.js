@@ -49,7 +49,7 @@ export function syncIndicator(group, attribute) {
 }
 
 export function watchIndicators(groups, attribute) {
-  const Observer = groups[0]?.ownerDocument.defaultView.ResizeObserver
+  const Observer = groups[0]?.ownerDocument.defaultView?.ResizeObserver
   if (!Observer) return
   const observer = new Observer(entries => {
     const changed = new Set(entries.map(({ target }) => groups.includes(target) ? target : target.parentElement))

@@ -216,7 +216,6 @@ export function mountR2Shell(host, { initialTopic = 'array', ids = supportedLess
     liveSeek = () => !inputForm.hidden || forms.some(form => !form.hidden) || controller.getSnapshot().lesson.study
   }
   const tabGroup = $('.r2-tabs')
-  const tabResize = watchIndicators([tabGroup], 'aria-selected')
   let activeTab
   const refreshGeometry = () => { fitStatusChips(scene); syncIndicator(tabGroup, 'aria-selected') }
   let interrupt = false
@@ -251,6 +250,7 @@ export function mountR2Shell(host, { initialTopic = 'array', ids = supportedLess
   const pause = () => { clearFrameMotion(root); ui.weightedWorkspace?.cancelDrag(); controller.pause() }
   controller.open(initialTopic)
   host.append(root)
+  const tabResize = watchIndicators([tabGroup], 'aria-selected')
   refreshGeometry()
   const closeOutside = event => { if (picker.open && !picker.contains(event.target)) picker.open = false }
   doc.addEventListener('pointerdown', closeOutside)
