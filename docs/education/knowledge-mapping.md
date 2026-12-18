@@ -320,7 +320,7 @@ Bằng chứng: [PR #67](https://github.com/Nggvanchi/AlgoVision/pull/67), merge
 
 Owner nghiệm thu **40 OP/80 mapping ID**, policy B, rights matrix theo hành vi và catalog 8 source ID với giới hạn nguồn. Giữ nguyên 80 hàng lịch sử và disposition mục 8: **2 READY (OP-16/17)/38 DEFER**, EDU-2/3/4 nhận **5/27/8 OP**; mỗi gap giữ nơi xử lý và acceptance đã ghi.
 
-**Academic PASS 0/40; RIGHTS_NOT_VERIFIED** và mọi source_status chưa xác minh giữ nguyên. CLOSED chỉ là gate hồ sơ nguồn/mapping; EDU-2–4 vẫn phải nghiệm thu claim và quyền cho nội dung thực tế. Không dùng PRESENT/READY hoặc closeout để suy academic PASS; DEFER không miễn G-EDU/G-RELEASE. Scope/dependency không đổi; không tự mở OP-18/EDU-2–4. Các ghi chú PARTIAL/chưa đóng EDU-1 trước mục này là lịch sử; xem [closeout roadmap](../roadmap.md#edu-1g--closeout-hiện-hành-nguồn-và-mapping).
+**Academic PASS 0/40; RIGHTS_NOT_VERIFIED** và mọi source_status chưa xác minh giữ nguyên. CLOSED chỉ là gate hồ sơ nguồn/mapping; EDU-2–4 vẫn phải nghiệm thu claim và quyền cho nội dung thực tế. Không dùng PRESENT/READY hoặc closeout để suy academic PASS; DEFER không miễn G-EDU/G-RELEASE. Scope/dependency không đổi; không tự mở OP-18/EDU-2–4. Các ghi chú PARTIAL/chưa đóng EDU-1 trước mục này là lịch sử; xem [closeout roadmap](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/roadmap.md#edu-1g--closeout-hiện-hành-nguồn-và-mapping).
 
 [F001]: https://github.com/Nggvanchi/AlgoVision/blob/89cdc6187f0464276b8e4882d75061f13bda5129/src/structures/array.js
 [F002]: https://github.com/Nggvanchi/AlgoVision/blob/89cdc6187f0464276b8e4882d75061f13bda5129/tests/array.test.js
@@ -416,7 +416,7 @@ Giữ nguyên **8 source ID, 40 OP/80 mapping ID**, routing lịch sử **2 READ
 
 ## 14. EDU2-F — Owner closeout, 25/11/2026
 
-**EDU-2 CLOSED theo owner acceptance**, 5/5 OP (OP-16–20); academic acceptance toàn dự án **5/40**, không nâng 35 OP còn lại. Quyết định closeout đã được owner phê duyệt; bản đồng bộ docs EDU2-F **chưa commit/PR/merge**. [Roadmap hiện hành](../roadmap.md#edu2-f--closeout-hiện-hành-25112026) và [backlog](../backlog.md#edu2-f--closeout-và-việc-còn-lại-25112026) ghi các residual bắt buộc; không mở EDU-3 implementation hoặc miễn gate.
+**EDU-2 CLOSED theo owner acceptance**, 5/5 OP (OP-16–20); academic acceptance toàn dự án **5/40**, không nâng 35 OP còn lại. Quyết định closeout đã được owner phê duyệt; bản đồng bộ docs EDU2-F **chưa commit/PR/merge**. [Roadmap hiện hành](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/roadmap.md#edu2-f--closeout-hiện-hành-25112026) và [backlog](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/backlog.md#edu2-f--closeout-v%C3%A0-vi%E1%BB%87c-c%C3%B2n-l%E1%BA%A1i-25112026) ghi các residual bắt buộc; không mở EDU-3 implementation hoặc miễn gate.
 
 | OP | Acceptance và G5 bridge được giữ nguyên |
 |---|---|

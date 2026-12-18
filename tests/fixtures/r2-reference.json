@@ -1,0 +1,3588 @@
+{
+  "sourceSha256": "31589eb6799ebb798bb9b823d23c8892a2536f7aeac05ef53ba7a6f0b26d8a8c",
+  "topics": [
+    {
+      "id": "array",
+      "name": "Array (Legacy)",
+      "subtitle": "Mảng cơ bản",
+      "category": "structures",
+      "route": "/structures/array",
+      "referenceStep": 6,
+      "stepCount": 8,
+      "pdfPages": [
+        1,
+        2
+      ],
+      "code": [
+        "B ← bản sao của A",
+        "for j từ n−1 về i:",
+        "    B[j+1] ← B[j]",
+        "B[i] ← x",
+        "return B"
+      ],
+      "knowledge": {
+        "definition": "Một dãy có thứ tự. Chỉ số bắt đầu từ 0 và thay đổi theo vị trí phần tử.",
+        "idea": "Muốn chèn vào giữa, mở một chỗ bằng cách dịch phần đuôi sang phải rồi ghi giá trị mới.",
+        "example": "Chèn 15 ở chỉ số 1 của [10, 20, 30, 40, 50]. Chỉ số của 20 tăng từ 1 lên 2.",
+        "time": "O(n − i + 1)",
+        "space": "O(1)",
+        "condition": "Mô hình chèn tại chỗ khi còn chỗ, n là độ dài, i là chỉ số. Bản sao kết quả của AlgoVision cần O(n) thời gian và bộ nhớ."
+      },
+      "lines": [
+        null,
+        1,
+        3,
+        3,
+        3,
+        3,
+        4,
+        5
+      ],
+      "messages": [
+        "Chèn 15 vào chỉ số 1.",
+        "Sao chép dãy trước khi chèn.",
+        "Dịch 50 từ chỉ số 4 sang 5.",
+        "Dịch 40 từ chỉ số 3 sang 4.",
+        "Dịch 30 từ chỉ số 2 sang 3.",
+        "Dịch 20 từ chỉ số 1 sang 2.",
+        "Ghi 15 vào vị trí vừa mở.",
+        "Trả về dãy sáu phần tử."
+      ],
+      "referenceScene": {
+        "shapes": [
+          [
+            "rect",
+            85.0,
+            124.0,
+            72.0,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            164.0,
+            124.0,
+            72.0,
+            59.0,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ],
+          [
+            "rect",
+            243.0,
+            124.0,
+            72.0,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            322.0,
+            124.0,
+            72.0,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            401.0,
+            124.0,
+            72.0,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            480.0,
+            124.0,
+            72.0,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ]
+        ],
+        "labels": [
+          [
+            121.0,
+            111.0,
+            13.0,
+            "0",
+            "#59647B",
+            "middle"
+          ],
+          [
+            121.0,
+            160.5,
+            23.0,
+            "10",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            200.0,
+            111.0,
+            13.0,
+            "1",
+            "#59647B",
+            "middle"
+          ],
+          [
+            200.0,
+            160.5,
+            23.0,
+            "15",
+            "#895006",
+            "middle"
+          ],
+          [
+            279.0,
+            111.0,
+            13.0,
+            "2",
+            "#59647B",
+            "middle"
+          ],
+          [
+            279.0,
+            160.5,
+            23.0,
+            "20",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            358.0,
+            111.0,
+            13.0,
+            "3",
+            "#59647B",
+            "middle"
+          ],
+          [
+            358.0,
+            160.5,
+            23.0,
+            "30",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            437.0,
+            111.0,
+            13.0,
+            "4",
+            "#59647B",
+            "middle"
+          ],
+          [
+            437.0,
+            160.5,
+            23.0,
+            "40",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            516.0,
+            111.0,
+            13.0,
+            "5",
+            "#59647B",
+            "middle"
+          ],
+          [
+            516.0,
+            160.5,
+            23.0,
+            "50",
+            "#402E6A",
+            "middle"
+          ]
+        ],
+        "edges": []
+      },
+      "referenceChip": {
+        "y": 227.0,
+        "label": "Đã chèn",
+        "width": 86.703125
+      }
+    },
+    {
+      "id": "static-array",
+      "name": "Static Array",
+      "subtitle": "Mảng tĩnh",
+      "category": "structures",
+      "route": "/structures/static-array",
+      "referenceStep": 3,
+      "stepCount": 5,
+      "pdfPages": [
+        3,
+        4
+      ],
+      "code": [
+        "kiểm tra 0 ≤ i < n",
+        "B ← bản sao của A",
+        "B[i] ← x",
+        "return B"
+      ],
+      "knowledge": {
+        "definition": "Các ô có địa chỉ theo chỉ số. Sức chứa của mảng được xác định từ đầu.",
+        "idea": "Kiểm tra biên trước, sau đó ghi đúng một ô. Các chỉ số khác vẫn trỏ tới cùng phần tử.",
+        "example": "Ghi 99 vào A[2] của mảng năm ô. Giá trị 30 bị thay thế, kích thước vẫn là 5.",
+        "time": "O(1)",
+        "space": "O(1)",
+        "condition": "Chi phí ghi tại chỗ theo mô hình. Nếu sao chép toàn bộ mảng n ô để giữ trạng thái cũ, chi phí là O(n)."
+      },
+      "lines": [
+        null,
+        1,
+        2,
+        3,
+        4
+      ],
+      "messages": [
+        "Ghi 99 tại chỉ số 2.",
+        "Chỉ số 2 nằm trong miền 0–4.",
+        "Tạo bản sao năm ô.",
+        "Đổi ô thứ ba từ 30 thành 99.",
+        "Kích thước và sức chứa vẫn bằng 5."
+      ],
+      "referenceScene": {
+        "shapes": [
+          [
+            "rect",
+            124.5,
+            124.0,
+            72.0,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            203.5,
+            124.0,
+            72.0,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            282.5,
+            124.0,
+            72.0,
+            59.0,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ],
+          [
+            "rect",
+            361.5,
+            124.0,
+            72.0,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            440.5,
+            124.0,
+            72.0,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ]
+        ],
+        "labels": [
+          [
+            160.5,
+            111.0,
+            13.0,
+            "0",
+            "#59647B",
+            "middle"
+          ],
+          [
+            160.5,
+            160.5,
+            23.0,
+            "10",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            239.5,
+            111.0,
+            13.0,
+            "1",
+            "#59647B",
+            "middle"
+          ],
+          [
+            239.5,
+            160.5,
+            23.0,
+            "20",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            318.5,
+            111.0,
+            13.0,
+            "2",
+            "#59647B",
+            "middle"
+          ],
+          [
+            318.5,
+            160.5,
+            23.0,
+            "99",
+            "#895006",
+            "middle"
+          ],
+          [
+            397.5,
+            111.0,
+            13.0,
+            "3",
+            "#59647B",
+            "middle"
+          ],
+          [
+            397.5,
+            160.5,
+            23.0,
+            "40",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            476.5,
+            111.0,
+            13.0,
+            "4",
+            "#59647B",
+            "middle"
+          ],
+          [
+            476.5,
+            160.5,
+            23.0,
+            "50",
+            "#402E6A",
+            "middle"
+          ]
+        ],
+        "edges": []
+      },
+      "referenceChip": {
+        "y": 227.0,
+        "label": "A[2] = 99",
+        "width": 95.375
+      }
+    },
+    {
+      "id": "dynamic-array",
+      "name": "Dynamic Array",
+      "subtitle": "Mảng động",
+      "category": "structures",
+      "route": "/structures/dynamic-array",
+      "referenceStep": 3,
+      "stepCount": 7,
+      "pdfPages": [
+        5,
+        6
+      ],
+      "code": [
+        "if size == capacity:",
+        "    B ← cấp phát(2 × capacity)",
+        "    chép A[0..size−1] sang B",
+        "    A ← B; capacity ← 2 × capacity",
+        "A[size] ← x",
+        "size ← size + 1"
+      ],
+      "knowledge": {
+        "definition": "Số phần tử đang dùng có thể nhỏ hơn sức chứa đã cấp phát.",
+        "idea": "Nếu đã đầy, nhân đôi sức chứa và chép các phần tử cũ trước khi thêm phần tử mới.",
+        "example": "[10, 20] đã đầy ở sức chứa 2. Thêm 30 cần chép 2 giá trị sang vùng có 4 ô.",
+        "time": "O(1) khấu hao",
+        "space": "O(n) khi mở rộng",
+        "condition": "Một lần mở rộng tốn O(n) thời gian. Đây là mô hình nhân đôi; mã mô phỏng tạo bản sao ở mọi lần thêm."
+      },
+      "lines": [
+        null,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "messages": [
+        "Thêm 30 vào vùng hai ô đang đầy.",
+        "Hai ô đều đã dùng; cần tăng sức chứa.",
+        "Cấp phát vùng mới có bốn ô.",
+        "Sao chép 10 và 20 vào vùng mới.",
+        "Vùng mới trở thành vùng lưu trữ hiện tại.",
+        "Ghi 30 vào chỉ số 2.",
+        "Mảng dùng ba trong bốn ô."
+      ],
+      "referenceScene": {
+        "shapes": [
+          [
+            "rect",
+            164.0,
+            124.0,
+            72.0,
+            59.0,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ],
+          [
+            "rect",
+            243.0,
+            124.0,
+            72.0,
+            59.0,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ],
+          [
+            "rect",
+            322.0,
+            124.0,
+            72.0,
+            59.0,
+            "#EDEEF2",
+            "#D4D8E2",
+            1.0
+          ],
+          [
+            "rect",
+            401.0,
+            124.0,
+            72.0,
+            59.0,
+            "#EDEEF2",
+            "#D4D8E2",
+            1.0
+          ]
+        ],
+        "labels": [
+          [
+            200.0,
+            111.0,
+            13.0,
+            "0",
+            "#59647B",
+            "middle"
+          ],
+          [
+            200.0,
+            160.5,
+            23.0,
+            "10",
+            "#895006",
+            "middle"
+          ],
+          [
+            279.0,
+            111.0,
+            13.0,
+            "1",
+            "#59647B",
+            "middle"
+          ],
+          [
+            279.0,
+            160.5,
+            23.0,
+            "20",
+            "#895006",
+            "middle"
+          ],
+          [
+            358.0,
+            111.0,
+            13.0,
+            "2",
+            "#59647B",
+            "middle"
+          ],
+          [
+            358.0,
+            160.5,
+            23.0,
+            "·",
+            "#888B9A",
+            "middle"
+          ],
+          [
+            437.0,
+            111.0,
+            13.0,
+            "3",
+            "#59647B",
+            "middle"
+          ],
+          [
+            437.0,
+            160.5,
+            23.0,
+            "·",
+            "#888B9A",
+            "middle"
+          ]
+        ],
+        "edges": []
+      },
+      "referenceChip": {
+        "y": 227.0,
+        "label": "Đã chép 2 ô",
+        "width": 113.609375
+      }
+    },
+    {
+      "id": "matrix",
+      "name": "Matrix",
+      "subtitle": "Ma trận",
+      "category": "structures",
+      "route": "/structures/matrix",
+      "referenceStep": 4,
+      "stepCount": 6,
+      "pdfPages": [
+        7,
+        8
+      ],
+      "code": [
+        "kiểm tra hàng r và cột c",
+        "k ← r × số_cột + c",
+        "B ← bản sao của A",
+        "B[k] ← x",
+        "return B"
+      ],
+      "knowledge": {
+        "definition": "Hai tọa độ hàng và cột xác định một phần tử. Với lưu trữ theo hàng, các ô cùng hàng nằm cạnh nhau.",
+        "idea": "Kiểm tra biên của cả hai tọa độ. Với C cột, chỉ số tuyến tính là hàng × C + cột.",
+        "example": "Lưới 2 × 3: hàng 1, cột 2 ứng với chỉ số 5. Ghi 99 vào ô trước đó chứa 60.",
+        "time": "O(1)",
+        "space": "O(1)",
+        "condition": "Chi phí tính địa chỉ và ghi một ô. Tạo bản sao của ma trận R × C cần O(RC) bộ nhớ và thời gian."
+      },
+      "lines": [
+        null,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "messages": [
+        "Chuẩn bị cập nhật hàng 1, cột 2.",
+        "Hàng 1, cột 2 thuộc lưới 2 × 3.",
+        "Tính chỉ số tuyến tính: 1 × 3 + 2 = 5.",
+        "Sao chép dữ liệu trước khi ghi.",
+        "Ghi 99 vào ô [1, 2].",
+        "Trả về ma trận đã cập nhật."
+      ],
+      "referenceScene": {
+        "shapes": [
+          [
+            "rect",
+            176.0,
+            76.0,
+            75.0,
+            51.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            268.0,
+            76.0,
+            75.0,
+            51.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            360.0,
+            76.0,
+            75.0,
+            51.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            176.0,
+            141.0,
+            75.0,
+            51.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            268.0,
+            141.0,
+            75.0,
+            51.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            360.0,
+            141.0,
+            75.0,
+            51.0,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ]
+        ],
+        "labels": [
+          [
+            212.0,
+            63.0,
+            14.0,
+            "cột 0",
+            "#59647B",
+            "middle"
+          ],
+          [
+            100.0,
+            109.0,
+            14.0,
+            "hàng 0",
+            "#59647B",
+            "start"
+          ],
+          [
+            213.5,
+            108.5,
+            23.0,
+            "10",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            304.0,
+            63.0,
+            14.0,
+            "cột 1",
+            "#59647B",
+            "middle"
+          ],
+          [
+            305.5,
+            108.5,
+            23.0,
+            "20",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            396.0,
+            63.0,
+            14.0,
+            "cột 2",
+            "#59647B",
+            "middle"
+          ],
+          [
+            397.5,
+            108.5,
+            23.0,
+            "30",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            100.0,
+            174.0,
+            14.0,
+            "hàng 1",
+            "#59647B",
+            "start"
+          ],
+          [
+            213.5,
+            173.5,
+            23.0,
+            "40",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            305.5,
+            173.5,
+            23.0,
+            "50",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            397.5,
+            173.5,
+            23.0,
+            "99",
+            "#895006",
+            "middle"
+          ]
+        ],
+        "edges": []
+      },
+      "referenceChip": {
+        "y": 234.0,
+        "label": "[1, 2]",
+        "width": 62.71875
+      }
+    },
+    {
+      "id": "stack",
+      "name": "Stack",
+      "subtitle": "Ngăn xếp",
+      "category": "structures",
+      "route": "/structures/stack",
+      "referenceStep": 3,
+      "stepCount": 5,
+      "pdfPages": [
+        9,
+        10
+      ],
+      "code": [
+        "kiểm tra ngăn xếp và x",
+        "B ← bản sao của stack",
+        "thêm x vào cuối B",
+        "return B"
+      ],
+      "knowledge": {
+        "definition": "LIFO: phần tử được thêm cuối cùng là phần tử được lấy đầu tiên.",
+        "idea": "Push ghi giá trị vào đỉnh mới. Peek đọc đỉnh, còn Pop lấy giá trị đó ra.",
+        "example": "Push 40 vào ngăn xếp [10, 20, 30]. Đỉnh là 40 và lần Pop tiếp theo sẽ lấy 40.",
+        "time": "O(1)",
+        "space": "O(1)",
+        "condition": "Thêm vào đỉnh khi đã có chỗ. Phiên bản dùng mảng sao chép trong dự án cần O(n) cho Push."
+      },
+      "lines": [
+        null,
+        1,
+        2,
+        3,
+        4
+      ],
+      "messages": [
+        "Thêm 40 vào đỉnh ngăn xếp.",
+        "Các phần tử và giá trị 40 hợp lệ.",
+        "Sao chép ngăn xếp hiện tại.",
+        "40 trở thành đỉnh mới.",
+        "Trả về ngăn xếp có bốn phần tử."
+      ],
+      "referenceScene": {
+        "shapes": [
+          [
+            "rect",
+            194.0,
+            192.0,
+            150.0,
+            34.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            194.0,
+            152.0,
+            150.0,
+            34.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            194.0,
+            112.0,
+            150.0,
+            34.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            194.0,
+            72.0,
+            150.0,
+            34.0,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ]
+        ],
+        "labels": [
+          [
+            269.0,
+            216.0,
+            23.0,
+            "10",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            269.0,
+            176.0,
+            23.0,
+            "20",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            269.0,
+            136.0,
+            23.0,
+            "30",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            269.0,
+            96.0,
+            23.0,
+            "40",
+            "#895006",
+            "middle"
+          ],
+          [
+            366.0,
+            96.0,
+            16.0,
+            "← TOP",
+            "#6237BE",
+            "start"
+          ]
+        ],
+        "edges": []
+      }
+    },
+    {
+      "id": "queue",
+      "name": "Queue",
+      "subtitle": "Hàng đợi",
+      "category": "structures",
+      "route": "/structures/queue",
+      "referenceStep": 3,
+      "stepCount": 5,
+      "pdfPages": [
+        11,
+        12
+      ],
+      "code": [
+        "kiểm tra queue không rỗng",
+        "x ← queue[0]",
+        "B ← queue[1..n−1]",
+        "return (B, x)"
+      ],
+      "knowledge": {
+        "definition": "FIFO: phần tử vào sớm nhất rời hàng trước. Hai đầu có nhiệm vụ khác nhau.",
+        "idea": "Dequeue ghi nhớ giá trị ở Front, bỏ phần tử đầu rồi trả về giá trị đã ghi nhớ.",
+        "example": "Với [10, 20, 30], Dequeue trả 10. Hàng còn [20, 30], trong đó Rear vẫn là 30.",
+        "time": "O(1)",
+        "space": "O(1)",
+        "condition": "Mô hình có chỉ số đầu hoặc con trỏ đầu. Cài đặt dùng slice(1) trong dự án cần O(n) để tạo hàng mới."
+      },
+      "lines": [
+        null,
+        1,
+        2,
+        3,
+        4
+      ],
+      "messages": [
+        "Lấy phần tử đầu khỏi hàng đợi.",
+        "Hàng đợi có ba phần tử.",
+        "Ghi nhớ giá trị đầu hàng là 10.",
+        "Hàng còn 20 và 30; Front chuyển đến 20.",
+        "Trả về hàng mới và phần tử đã lấy: 10."
+      ],
+      "referenceScene": {
+        "shapes": [
+          [
+            "rect",
+            243.0,
+            124.0,
+            72.0,
+            59.0,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ],
+          [
+            "rect",
+            322.0,
+            124.0,
+            72.0,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ]
+        ],
+        "labels": [
+          [
+            279.0,
+            111.0,
+            13.0,
+            "0",
+            "#59647B",
+            "middle"
+          ],
+          [
+            279.0,
+            160.5,
+            23.0,
+            "20",
+            "#895006",
+            "middle"
+          ],
+          [
+            358.0,
+            111.0,
+            13.0,
+            "1",
+            "#59647B",
+            "middle"
+          ],
+          [
+            358.0,
+            160.5,
+            23.0,
+            "30",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            319.0,
+            61.0,
+            16.0,
+            "FRONT   →   REAR",
+            "#59647B",
+            "middle"
+          ]
+        ],
+        "edges": []
+      },
+      "referenceChip": {
+        "y": 227.0,
+        "label": "Front = 20",
+        "width": 101.546875
+      }
+    },
+    {
+      "id": "linked-list",
+      "name": "Linked List",
+      "subtitle": "Danh sách liên kết",
+      "category": "structures",
+      "route": "/structures/linked-list",
+      "referenceStep": 3,
+      "stepCount": 6,
+      "pdfPages": [
+        13,
+        14
+      ],
+      "code": [
+        "prev ← nút ở chỉ số i−1",
+        "p ← tạo_nút(x)",
+        "p.next ← prev.next",
+        "prev.next ← p",
+        "size ← size + 1"
+      ],
+      "knowledge": {
+        "definition": "Mỗi nút lưu giá trị và liên kết next. HEAD là điểm bắt đầu để tìm một vị trí.",
+        "idea": "Tìm nút trước vị trí chèn. Cho nút mới trỏ đến nút kế tiếp cũ trước khi nối nút trước vào nút mới.",
+        "example": "Chèn 15 sau 10: nối 15 tới 20 trước, rồi đổi next của 10 thành 15.",
+        "time": "O(n) xấu nhất",
+        "space": "O(1)",
+        "condition": "Tìm nút trước có thể phải duyệt cả danh sách. Sau khi đã có nút trước, đổi liên kết tốn O(1); xuất danh sách ra mảng tốn O(n)."
+      },
+      "lines": [
+        null,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "messages": [
+        "Chèn 15 ở chỉ số 1.",
+        "Chọn nút 10 làm prev.",
+        "Tạo nút 15 bên ngoài chuỗi.",
+        "Nối next của 15 đến 20 trước.",
+        "Nối 10 đến 15. Chuỗi chính đã liền mạch.",
+        "Cập nhật kích thước thành 4."
+      ],
+      "referenceScene": {
+        "shapes": [
+          [
+            "rect",
+            62.0,
+            102.0,
+            79.0,
+            48.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            190.0,
+            102.0,
+            79.0,
+            48.0,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ],
+          [
+            "rect",
+            318.0,
+            102.0,
+            79.0,
+            48.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            190.0,
+            193.0,
+            78.0,
+            44.0,
+            "#E6F0FC",
+            "#7BA5D2",
+            1.0
+          ]
+        ],
+        "labels": [
+          [
+            101.5,
+            133.0,
+            23.0,
+            "10",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            229.5,
+            133.0,
+            23.0,
+            "20",
+            "#895006",
+            "middle"
+          ],
+          [
+            357.5,
+            133.0,
+            23.0,
+            "30",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            432.0,
+            132.0,
+            19.0,
+            "∅",
+            "#59647B",
+            "start"
+          ],
+          [
+            229.0,
+            222.0,
+            23.0,
+            "15",
+            "#2C5FA1",
+            "middle"
+          ],
+          [
+            160.0,
+            223.0,
+            17.0,
+            "p",
+            "#2C5FA1",
+            "start"
+          ],
+          [
+            62.0,
+            83.0,
+            14.0,
+            "HEAD",
+            "#59647B",
+            "start"
+          ]
+        ],
+        "edges": []
+      }
+    },
+    {
+      "id": "bst",
+      "name": "Binary Search Tree",
+      "subtitle": "Cây tìm kiếm nhị phân",
+      "category": "structures",
+      "route": "/structures/bst",
+      "referenceStep": 2,
+      "stepCount": 4,
+      "pdfPages": [
+        15,
+        16
+      ],
+      "code": [
+        "cur = root",
+        "while cur != null",
+        "    if x == cur.value: return cur",
+        "    if x < cur.value: cur = cur.left",
+        "    else: cur = cur.right",
+        "return null"
+      ],
+      "knowledge": {
+        "definition": "Trong cây tìm kiếm, khóa của cây con trái nhỏ hơn khóa nút hiện tại, cây con phải lớn hơn.",
+        "idea": "So sánh tại mỗi nút và chọn đúng một nhánh cho đến khi khớp khóa hoặc gặp liên kết rỗng.",
+        "example": "Tìm 30: từ 40 rẽ trái, từ 20 rẽ phải, gặp 30. Chỉ ba nút được xét.",
+        "time": "O(h)",
+        "space": "O(1)",
+        "condition": "Tìm kiếm lặp; h là chiều cao cây tính theo số mức. Cây cân bằng có h = O(log n), cây lệch có h = O(n)."
+      },
+      "lines": [
+        null,
+        4,
+        5,
+        3
+      ],
+      "messages": [
+        "Bắt đầu tìm 30 từ gốc.",
+        "30 nhỏ hơn 40 nên đi sang con trái.",
+        "30 lớn hơn 20 nên đi sang con phải.",
+        "Đã tìm thấy 30."
+      ],
+      "referenceScene": {
+        "shapes": [
+          [
+            "circle",
+            319.0,
+            39.0,
+            22.0,
+            null,
+            "#E6F0FC",
+            "#7BA5D2",
+            2.0
+          ],
+          [
+            "circle",
+            194.0,
+            114.0,
+            22.0,
+            null,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ],
+          [
+            "circle",
+            447.0,
+            114.0,
+            22.0,
+            null,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            "circle",
+            108.0,
+            197.0,
+            22.0,
+            null,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            "circle",
+            247.0,
+            197.0,
+            22.0,
+            null,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            "circle",
+            392.0,
+            197.0,
+            22.0,
+            null,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            "circle",
+            518.0,
+            197.0,
+            22.0,
+            null,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ]
+        ],
+        "labels": [
+          [
+            319.0,
+            45.0,
+            19.0,
+            "40",
+            "#2C5FA1",
+            "middle"
+          ],
+          [
+            194.0,
+            120.0,
+            19.0,
+            "20",
+            "#895006",
+            "middle"
+          ],
+          [
+            447.0,
+            120.0,
+            19.0,
+            "60",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            108.0,
+            203.0,
+            19.0,
+            "10",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            247.0,
+            203.0,
+            19.0,
+            "30",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            392.0,
+            203.0,
+            19.0,
+            "50",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            518.0,
+            203.0,
+            19.0,
+            "70",
+            "#402E6A",
+            "middle"
+          ]
+        ],
+        "edges": [
+          [
+            319.0,
+            39.0,
+            194.0,
+            114.0,
+            "#2C5FA1",
+            3.0
+          ],
+          [
+            319.0,
+            39.0,
+            447.0,
+            114.0,
+            "#D6D8E5",
+            3.0
+          ],
+          [
+            194.0,
+            114.0,
+            108.0,
+            197.0,
+            "#D6D8E5",
+            3.0
+          ],
+          [
+            194.0,
+            114.0,
+            247.0,
+            197.0,
+            "#D6D8E5",
+            3.0
+          ],
+          [
+            447.0,
+            114.0,
+            392.0,
+            197.0,
+            "#D6D8E5",
+            3.0
+          ],
+          [
+            447.0,
+            114.0,
+            518.0,
+            197.0,
+            "#D6D8E5",
+            3.0
+          ]
+        ]
+      },
+      "referenceChip": {
+        "y": 243.0,
+        "label": "Khóa cần tìm   30",
+        "width": 152.015625
+      }
+    },
+    {
+      "id": "hash-table",
+      "name": "Hash Table",
+      "subtitle": "Bảng băm",
+      "category": "structures",
+      "route": "/structures/hash-table",
+      "referenceStep": 4,
+      "stepCount": 5,
+      "pdfPages": [
+        17,
+        18
+      ],
+      "code": [
+        "i = key mod m",
+        "for each e in bucket[i]:",
+        "    if e.key == key:",
+        "        return \"đã tồn tại\"",
+        "thêm key vào cuối bucket[i]"
+      ],
+      "knowledge": {
+        "definition": "Hàm băm xác định ô đích. Với separate chaining, nhiều khóa có thể nằm trong cùng một chuỗi.",
+        "idea": "Tính ô đích, duyệt chuỗi để loại khóa trùng rồi nối khóa mới.",
+        "example": "2, 7 và 12 đều có phần dư 2 khi chia 5. Chèn 12 cần so với 2 và 7.",
+        "time": "O(1 + k)",
+        "space": "O(1)",
+        "condition": "k là độ dài chuỗi ở ô đích; khóa mới cần một nút. Khi mọi khóa cùng ô, k có thể bằng n."
+      },
+      "lines": [
+        null,
+        1,
+        3,
+        3,
+        5
+      ],
+      "messages": [
+        "Bắt đầu chèn khóa 12.",
+        "12 mod 5 = 2, xét ô 2.",
+        "So sánh 12 với 2: khác, xét phần tử tiếp theo.",
+        "So sánh 12 với 7: khác, xét phần tử tiếp theo.",
+        "Không có khóa nào bằng 12. Thêm 12 vào cuối chain của ô 2."
+      ],
+      "referenceScene": {
+        "shapes": [
+          [
+            "rect",
+            62.0,
+            37.0,
+            54.0,
+            32.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            62.0,
+            77.0,
+            54.0,
+            32.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            62.0,
+            117.0,
+            54.0,
+            32.0,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ],
+          [
+            "rect",
+            158.0,
+            117.0,
+            62.0,
+            32.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            257.0,
+            117.0,
+            62.0,
+            32.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            356.0,
+            117.0,
+            62.0,
+            32.0,
+            "#D9F3E6",
+            "#37A584",
+            2.0
+          ],
+          [
+            "rect",
+            62.0,
+            157.0,
+            54.0,
+            32.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            "rect",
+            62.0,
+            197.0,
+            54.0,
+            32.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ]
+        ],
+        "labels": [
+          [
+            89.0,
+            60.0,
+            23.0,
+            "0",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            143.0,
+            60.0,
+            17.0,
+            "∅",
+            "#59647B",
+            "start"
+          ],
+          [
+            89.0,
+            100.0,
+            23.0,
+            "1",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            143.0,
+            100.0,
+            17.0,
+            "∅",
+            "#59647B",
+            "start"
+          ],
+          [
+            89.0,
+            140.0,
+            23.0,
+            "2",
+            "#895006",
+            "middle"
+          ],
+          [
+            189.0,
+            140.0,
+            23.0,
+            "2",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            288.0,
+            140.0,
+            23.0,
+            "7",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            387.0,
+            140.0,
+            23.0,
+            "12",
+            "#11654F",
+            "middle"
+          ],
+          [
+            89.0,
+            180.0,
+            23.0,
+            "3",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            143.0,
+            180.0,
+            17.0,
+            "∅",
+            "#59647B",
+            "start"
+          ],
+          [
+            89.0,
+            220.0,
+            23.0,
+            "4",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            143.0,
+            220.0,
+            17.0,
+            "∅",
+            "#59647B",
+            "start"
+          ]
+        ],
+        "edges": []
+      },
+      "referenceChip": {
+        "y": 251.0,
+        "label": "Separate chaining   ·   m = 5",
+        "width": 226.03125
+      }
+    },
+    {
+      "id": "graph",
+      "name": "Graph",
+      "subtitle": "Đồ thị",
+      "category": "structures",
+      "route": "/structures/graph",
+      "referenceStep": 2,
+      "stepCount": 5,
+      "pdfPages": [
+        19,
+        20
+      ],
+      "code": [
+        "deg ← 0",
+        "for each w in Adj[u]:",
+        "  ghi nhận w; deg ← deg + 1",
+        "return deg"
+      ],
+      "knowledge": {
+        "definition": "Đỉnh biểu diễn đối tượng, cạnh biểu diễn quan hệ. Danh sách kề ghi các đỉnh nối trực tiếp với mỗi đỉnh.",
+        "idea": "Để liệt kê các đỉnh kề u, đọc lần lượt từng mục trong Adj[u] và tăng bộ đếm.",
+        "example": "Adj[A] = [B, C]. Với đồ thị vô hướng này, bậc của A bằng 2.",
+        "time": "O(1 + deg(u))",
+        "space": "O(1) để đếm",
+        "condition": "Nếu lưu danh sách kết quả, cần O(deg(u)). Với ma trận kề, phải đọc một hàng V ô."
+      },
+      "lines": [
+        null,
+        1,
+        3,
+        3,
+        4
+      ],
+      "messages": [
+        "Liệt kê đỉnh kề của A bằng danh sách kề.",
+        "Khởi tạo deg = 0, bắt đầu duyệt Adj[A].",
+        "Ghi nhận B: deg = 1.",
+        "Ghi nhận C: deg = 2.",
+        "Đỉnh kề của A: B, C; deg = 2 (đã đọc 2)."
+      ],
+      "referenceScene": {
+        "shapes": [
+          [
+            "circle",
+            149.0,
+            128.0,
+            23.0,
+            null,
+            "#F1ECFD",
+            "#AE9AD4",
+            3.0
+          ],
+          [
+            "circle",
+            326.0,
+            51.0,
+            23.0,
+            null,
+            "#FFF0C8",
+            "#C47C10",
+            3.0
+          ],
+          [
+            "circle",
+            326.0,
+            196.0,
+            23.0,
+            null,
+            "#F1ECFD",
+            "#AE9AD4",
+            3.0
+          ],
+          [
+            "circle",
+            497.0,
+            51.0,
+            23.0,
+            null,
+            "#F1ECFD",
+            "#AE9AD4",
+            3.0
+          ],
+          [
+            "circle",
+            497.0,
+            196.0,
+            23.0,
+            null,
+            "#F1ECFD",
+            "#AE9AD4",
+            3.0
+          ]
+        ],
+        "labels": [
+          [
+            149.0,
+            135.0,
+            22.0,
+            "A",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            326.0,
+            58.0,
+            22.0,
+            "B",
+            "#895006",
+            "middle"
+          ],
+          [
+            326.0,
+            203.0,
+            22.0,
+            "C",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            497.0,
+            58.0,
+            22.0,
+            "D",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            497.0,
+            203.0,
+            22.0,
+            "E",
+            "#402E6A",
+            "middle"
+          ]
+        ],
+        "edges": [
+          [
+            149.0,
+            128.0,
+            326.0,
+            51.0,
+            "#895006",
+            5.0
+          ],
+          [
+            149.0,
+            128.0,
+            326.0,
+            196.0,
+            "#C1BBCF",
+            3.0
+          ],
+          [
+            326.0,
+            51.0,
+            497.0,
+            51.0,
+            "#C1BBCF",
+            3.0
+          ],
+          [
+            326.0,
+            196.0,
+            497.0,
+            196.0,
+            "#C1BBCF",
+            3.0
+          ]
+        ]
+      },
+      "referenceChip": {
+        "y": 239.0,
+        "label": "Đỉnh kề    B",
+        "width": 107.9375
+      }
+    },
+    {
+      "id": "bubble-sort",
+      "name": "Bubble Sort",
+      "subtitle": "Sắp xếp nổi bọt",
+      "category": "algorithms",
+      "route": "/algorithms/bubble-sort",
+      "referenceStep": 2,
+      "stepCount": 44,
+      "pdfPages": [
+        21,
+        22
+      ],
+      "code": [
+        "for i = 0 to n - 2",
+        "    swapped = false",
+        "    for j = 0 to n - i - 2",
+        "        if A[j] > A[j + 1]",
+        "            swap(A[j], A[j + 1])",
+        "            swapped = true",
+        "    if swapped == false",
+        "        break"
+      ],
+      "knowledge": {
+        "definition": "Mỗi lượt đưa phần tử lớn nhất của đoạn chưa sắp về cuối đoạn đó.",
+        "idea": "So hai phần tử liền kề và chỉ đổi chỗ khi sai thứ tự. Kết thúc sớm sau một lượt không có lần đổi chỗ nào.",
+        "example": "48 > 24 nên cặp đầu cần đổi chỗ. Bước so sánh xuất hiện trước bước ghi dữ liệu.",
+        "time": "O(n²) xấu nhất",
+        "space": "O(1)",
+        "condition": "Tốt nhất O(n) nhờ dừng sớm. Thời gian trung bình O(n²); bộ nhớ phụ tính cho thuật toán tại chỗ."
+      },
+      "lines": [
+        null,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        4,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        7,
+        4,
+        4,
+        5,
+        4,
+        4,
+        5,
+        4,
+        5,
+        4,
+        7,
+        4,
+        5,
+        4,
+        4,
+        4,
+        5,
+        4,
+        7,
+        4,
+        4,
+        4,
+        5,
+        4,
+        7,
+        4,
+        4,
+        4,
+        8,
+        null
+      ],
+      "messages": [
+        "Mảng ban đầu. Sẵn sàng bắt đầu Bubble Sort.",
+        "So sánh 48 và 24.",
+        "Đổi chỗ 48 và 24 vì thứ tự chưa đúng.",
+        "So sánh 48 và 36.",
+        "Đổi chỗ 48 và 36 vì thứ tự chưa đúng.",
+        "So sánh 48 và 12.",
+        "Đổi chỗ 48 và 12 vì thứ tự chưa đúng.",
+        "So sánh 48 và 60.",
+        "So sánh 60 và 42.",
+        "Đổi chỗ 60 và 42 vì thứ tự chưa đúng.",
+        "So sánh 60 và 30.",
+        "Đổi chỗ 60 và 30 vì thứ tự chưa đúng.",
+        "So sánh 60 và 54.",
+        "Đổi chỗ 60 và 54 vì thứ tự chưa đúng.",
+        "Kết thúc lượt 1. Phần tử lớn nhất của phần chưa sắp xếp đã về đúng vị trí.",
+        "So sánh 24 và 36.",
+        "So sánh 36 và 12.",
+        "Đổi chỗ 36 và 12 vì thứ tự chưa đúng.",
+        "So sánh 36 và 48.",
+        "So sánh 48 và 42.",
+        "Đổi chỗ 48 và 42 vì thứ tự chưa đúng.",
+        "So sánh 48 và 30.",
+        "Đổi chỗ 48 và 30 vì thứ tự chưa đúng.",
+        "So sánh 48 và 54.",
+        "Kết thúc lượt 2. Phần tử lớn nhất của phần chưa sắp xếp đã về đúng vị trí.",
+        "So sánh 24 và 12.",
+        "Đổi chỗ 24 và 12 vì thứ tự chưa đúng.",
+        "So sánh 24 và 36.",
+        "So sánh 36 và 42.",
+        "So sánh 42 và 30.",
+        "Đổi chỗ 42 và 30 vì thứ tự chưa đúng.",
+        "So sánh 42 và 48.",
+        "Kết thúc lượt 3. Phần tử lớn nhất của phần chưa sắp xếp đã về đúng vị trí.",
+        "So sánh 12 và 24.",
+        "So sánh 24 và 36.",
+        "So sánh 36 và 30.",
+        "Đổi chỗ 36 và 30 vì thứ tự chưa đúng.",
+        "So sánh 36 và 42.",
+        "Kết thúc lượt 4. Phần tử lớn nhất của phần chưa sắp xếp đã về đúng vị trí.",
+        "So sánh 12 và 24.",
+        "So sánh 24 và 30.",
+        "So sánh 30 và 36.",
+        "Kết thúc lượt 5. Không có lần đổi chỗ nào nên mảng đã có thứ tự, dừng sớm.",
+        "Hoàn thành! Mảng đã được sắp xếp theo thứ tự tăng dần."
+      ],
+      "referencePrimitives": {
+        "cells": [
+          [
+            46.0,
+            149.8,
+            49.0,
+            55.199999999999996,
+            "#FCE1F1",
+            "#C04585",
+            2.0
+          ],
+          [
+            115.0,
+            94.60000000000002,
+            49.0,
+            110.39999999999999,
+            "#FCE1F1",
+            "#C04585",
+            2.0
+          ],
+          [
+            184.0,
+            122.19999999999999,
+            49.0,
+            82.8,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            253.0,
+            177.39999999999998,
+            49.0,
+            27.599999999999998,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            322.0,
+            67.0,
+            49.0,
+            138.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            391.0,
+            108.39999999999998,
+            49.0,
+            96.6,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            460.0,
+            136.0,
+            49.0,
+            69.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            529.0,
+            80.80000000000001,
+            49.0,
+            124.19999999999999,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ]
+        ],
+        "labels": [
+          [
+            70.5,
+            193.0,
+            20.0,
+            "24"
+          ],
+          [
+            70.0,
+            227.0,
+            13.0,
+            "0"
+          ],
+          [
+            139.5,
+            193.0,
+            20.0,
+            "48"
+          ],
+          [
+            139.0,
+            227.0,
+            13.0,
+            "1"
+          ],
+          [
+            208.5,
+            193.0,
+            20.0,
+            "36"
+          ],
+          [
+            208.0,
+            227.0,
+            13.0,
+            "2"
+          ],
+          [
+            277.5,
+            193.0,
+            20.0,
+            "12"
+          ],
+          [
+            277.0,
+            227.0,
+            13.0,
+            "3"
+          ],
+          [
+            346.5,
+            193.0,
+            20.0,
+            "60"
+          ],
+          [
+            346.0,
+            227.0,
+            13.0,
+            "4"
+          ],
+          [
+            415.5,
+            193.0,
+            20.0,
+            "42"
+          ],
+          [
+            415.0,
+            227.0,
+            13.0,
+            "5"
+          ],
+          [
+            484.5,
+            193.0,
+            20.0,
+            "30"
+          ],
+          [
+            484.0,
+            227.0,
+            13.0,
+            "6"
+          ],
+          [
+            553.5,
+            193.0,
+            20.0,
+            "54"
+          ],
+          [
+            553.0,
+            227.0,
+            13.0,
+            "7"
+          ]
+        ]
+      },
+      "referenceChip": {
+        "y": 248.0,
+        "label": "So sánh   1      Đổi chỗ   1",
+        "width": 202.046875
+      }
+    },
+    {
+      "id": "selection-sort",
+      "name": "Selection Sort",
+      "subtitle": "Sắp xếp chọn",
+      "category": "algorithms",
+      "route": "/algorithms/selection-sort",
+      "referenceStep": 5,
+      "stepCount": 51,
+      "pdfPages": [
+        23,
+        24
+      ],
+      "code": [
+        "for i = 0 to n - 2",
+        "    minIndex = i",
+        "    for j = i + 1 to n - 1",
+        "        if A[j] < A[minIndex]",
+        "            minIndex = j",
+        "    if minIndex != i",
+        "        swap(A[i], A[minIndex])"
+      ],
+      "knowledge": {
+        "definition": "Đầu mỗi lượt, đoạn bên trái đã chứa những phần tử nhỏ nhất ở đúng vị trí.",
+        "idea": "Quét phần còn lại để ghi nhớ minIndex. Chỉ sau khi quét xong mới đưa cực tiểu về vị trí i.",
+        "example": "Khi nhìn thấy 12 ở chỉ số 3, chỉ thay minIndex. Giá trị ở chỉ số 0 vẫn chưa đổi.",
+        "time": "Θ(n²)",
+        "space": "O(1)",
+        "condition": "Có n(n−1)/2 phép so sánh kể cả khi mảng đã sắp. Mỗi lượt thực hiện nhiều nhất một lần đổi chỗ."
+      },
+      "lines": [
+        null,
+        4,
+        5,
+        4,
+        4,
+        5,
+        4,
+        4,
+        4,
+        4,
+        7,
+        7,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        6,
+        4,
+        4,
+        4,
+        4,
+        5,
+        4,
+        7,
+        7,
+        4,
+        4,
+        5,
+        4,
+        5,
+        4,
+        7,
+        7,
+        4,
+        5,
+        4,
+        4,
+        7,
+        7,
+        4,
+        5,
+        4,
+        7,
+        7,
+        4,
+        5,
+        7,
+        7,
+        null
+      ],
+      "messages": [
+        "Mảng ban đầu. Sẵn sàng bắt đầu Selection Sort.",
+        "So sánh giá trị nhỏ nhất hiện tại 48 (vị trí 1) với 24 (vị trí 2).",
+        "Tìm thấy 24 (vị trí 2) nhỏ hơn 48: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 1 và vị trí nhỏ nhất mới 2.",
+        "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 36 (vị trí 3).",
+        "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 12 (vị trí 4).",
+        "Tìm thấy 12 (vị trí 4) nhỏ hơn 24: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 1 và vị trí nhỏ nhất mới 4.",
+        "So sánh giá trị nhỏ nhất hiện tại 12 (vị trí 4) với 60 (vị trí 5).",
+        "So sánh giá trị nhỏ nhất hiện tại 12 (vị trí 4) với 42 (vị trí 6).",
+        "So sánh giá trị nhỏ nhất hiện tại 12 (vị trí 4) với 30 (vị trí 7).",
+        "So sánh giá trị nhỏ nhất hiện tại 12 (vị trí 4) với 54 (vị trí 8).",
+        "Đưa giá trị nhỏ nhất 12 về vị trí 1.",
+        "Vị trí 1 đã được xác định đúng.",
+        "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 36 (vị trí 3).",
+        "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 48 (vị trí 4).",
+        "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 60 (vị trí 5).",
+        "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 42 (vị trí 6).",
+        "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 30 (vị trí 7).",
+        "So sánh giá trị nhỏ nhất hiện tại 24 (vị trí 2) với 54 (vị trí 8).",
+        "Vị trí 2 đã được xác định đúng.",
+        "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 3) với 48 (vị trí 4).",
+        "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 3) với 60 (vị trí 5).",
+        "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 3) với 42 (vị trí 6).",
+        "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 3) với 30 (vị trí 7).",
+        "Tìm thấy 30 (vị trí 7) nhỏ hơn 36: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 3 và vị trí nhỏ nhất mới 7.",
+        "So sánh giá trị nhỏ nhất hiện tại 30 (vị trí 7) với 54 (vị trí 8).",
+        "Đưa giá trị nhỏ nhất 30 về vị trí 3.",
+        "Vị trí 3 đã được xác định đúng.",
+        "So sánh giá trị nhỏ nhất hiện tại 48 (vị trí 4) với 60 (vị trí 5).",
+        "So sánh giá trị nhỏ nhất hiện tại 48 (vị trí 4) với 42 (vị trí 6).",
+        "Tìm thấy 42 (vị trí 6) nhỏ hơn 48: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 4 và vị trí nhỏ nhất mới 6.",
+        "So sánh giá trị nhỏ nhất hiện tại 42 (vị trí 6) với 36 (vị trí 7).",
+        "Tìm thấy 36 (vị trí 7) nhỏ hơn 42: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 4 và vị trí nhỏ nhất mới 7.",
+        "So sánh giá trị nhỏ nhất hiện tại 36 (vị trí 7) với 54 (vị trí 8).",
+        "Đưa giá trị nhỏ nhất 36 về vị trí 4.",
+        "Vị trí 4 đã được xác định đúng.",
+        "So sánh giá trị nhỏ nhất hiện tại 60 (vị trí 5) với 42 (vị trí 6).",
+        "Tìm thấy 42 (vị trí 6) nhỏ hơn 60: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 5 và vị trí nhỏ nhất mới 6.",
+        "So sánh giá trị nhỏ nhất hiện tại 42 (vị trí 6) với 48 (vị trí 7).",
+        "So sánh giá trị nhỏ nhất hiện tại 42 (vị trí 6) với 54 (vị trí 8).",
+        "Đưa giá trị nhỏ nhất 42 về vị trí 5.",
+        "Vị trí 5 đã được xác định đúng.",
+        "So sánh giá trị nhỏ nhất hiện tại 60 (vị trí 6) với 48 (vị trí 7).",
+        "Tìm thấy 48 (vị trí 7) nhỏ hơn 60: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 6 và vị trí nhỏ nhất mới 7.",
+        "So sánh giá trị nhỏ nhất hiện tại 48 (vị trí 7) với 54 (vị trí 8).",
+        "Đưa giá trị nhỏ nhất 48 về vị trí 6.",
+        "Vị trí 6 đã được xác định đúng.",
+        "So sánh giá trị nhỏ nhất hiện tại 60 (vị trí 7) với 54 (vị trí 8).",
+        "Tìm thấy 54 (vị trí 8) nhỏ hơn 60: ghi nhận làm giá trị nhỏ nhất mới. Hai cột được tô: vị trí cần đặt 7 và vị trí nhỏ nhất mới 8.",
+        "Đưa giá trị nhỏ nhất 54 về vị trí 7.",
+        "Vị trí 7 đã được xác định đúng.",
+        "Hoàn thành! Mảng đã được sắp xếp theo thứ tự tăng dần."
+      ],
+      "referencePrimitives": {
+        "cells": [
+          [
+            46.0,
+            94.60000000000002,
+            49.0,
+            110.39999999999999,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ],
+          [
+            115.0,
+            149.8,
+            49.0,
+            55.199999999999996,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            184.0,
+            122.19999999999999,
+            49.0,
+            82.8,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            253.0,
+            177.39999999999998,
+            49.0,
+            27.599999999999998,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ],
+          [
+            322.0,
+            67.0,
+            49.0,
+            138.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            391.0,
+            108.39999999999998,
+            49.0,
+            96.6,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            460.0,
+            136.0,
+            49.0,
+            69.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            529.0,
+            80.80000000000001,
+            49.0,
+            124.19999999999999,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ]
+        ],
+        "labels": [
+          [
+            70.5,
+            193.0,
+            20.0,
+            "48"
+          ],
+          [
+            70.0,
+            227.0,
+            13.0,
+            "0"
+          ],
+          [
+            139.5,
+            193.0,
+            20.0,
+            "24"
+          ],
+          [
+            139.0,
+            227.0,
+            13.0,
+            "1"
+          ],
+          [
+            208.5,
+            193.0,
+            20.0,
+            "36"
+          ],
+          [
+            208.0,
+            227.0,
+            13.0,
+            "2"
+          ],
+          [
+            277.5,
+            193.0,
+            20.0,
+            "12"
+          ],
+          [
+            277.0,
+            227.0,
+            13.0,
+            "3"
+          ],
+          [
+            346.5,
+            193.0,
+            20.0,
+            "60"
+          ],
+          [
+            346.0,
+            227.0,
+            13.0,
+            "4"
+          ],
+          [
+            415.5,
+            193.0,
+            20.0,
+            "42"
+          ],
+          [
+            415.0,
+            227.0,
+            13.0,
+            "5"
+          ],
+          [
+            484.5,
+            193.0,
+            20.0,
+            "30"
+          ],
+          [
+            484.0,
+            227.0,
+            13.0,
+            "6"
+          ],
+          [
+            553.5,
+            193.0,
+            20.0,
+            "54"
+          ],
+          [
+            553.0,
+            227.0,
+            13.0,
+            "7"
+          ]
+        ]
+      },
+      "referenceChip": {
+        "y": 248.0,
+        "label": "MIN   12",
+        "width": 84.765625
+      }
+    },
+    {
+      "id": "insertion-sort",
+      "name": "Insertion Sort",
+      "subtitle": "Sắp xếp chèn",
+      "category": "algorithms",
+      "route": "/algorithms/insertion-sort",
+      "referenceStep": 2,
+      "stepCount": 38,
+      "pdfPages": [
+        25,
+        26
+      ],
+      "code": [
+        "for i = 1 to n - 1",
+        "    key = A[i]",
+        "    j = i - 1",
+        "    while j >= 0 and A[j] > key",
+        "        A[j + 1] = A[j]",
+        "        j = j - 1",
+        "    A[j + 1] = key"
+      ],
+      "knowledge": {
+        "definition": "Trước mỗi lượt, đoạn đứng trước khóa đã có thứ tự.",
+        "idea": "Giữ khóa trong biến key, dời các phần tử lớn hơn sang phải rồi đưa key vào khoảng trống.",
+        "example": "Giữ 24, sao chép 48 sang phải. Hai ô tạm thời đều chứa 48 nhưng giá trị 24 vẫn nằm trong key.",
+        "time": "O(n²) xấu nhất",
+        "space": "O(1)",
+        "condition": "Tốt nhất O(n) khi mảng đã sắp. Số lần dời phụ thuộc mức độ sai thứ tự của dữ liệu."
+      },
+      "lines": [
+        null,
+        4,
+        5,
+        7,
+        4,
+        5,
+        4,
+        7,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        7,
+        4,
+        7,
+        4,
+        5,
+        4,
+        5,
+        4,
+        7,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        4,
+        7,
+        4,
+        5,
+        4,
+        7,
+        null
+      ],
+      "messages": [
+        "Bắt đầu Insertion Sort. Phần tử đầu tiên được xem là đoạn đã sắp xếp.",
+        "So sánh 48 với giá trị cần chèn 24.",
+        "Dời 48 sang phải để tạo chỗ chèn 24.",
+        "Chèn 24 vào vị trí 1. Đoạn đầu tiên đã có thứ tự.",
+        "So sánh 48 với giá trị cần chèn 36.",
+        "Dời 48 sang phải để tạo chỗ chèn 36.",
+        "So sánh 24 với giá trị cần chèn 36.",
+        "Chèn 36 vào vị trí 2. Đoạn đầu tiên đã có thứ tự.",
+        "So sánh 48 với giá trị cần chèn 12.",
+        "Dời 48 sang phải để tạo chỗ chèn 12.",
+        "So sánh 36 với giá trị cần chèn 12.",
+        "Dời 36 sang phải để tạo chỗ chèn 12.",
+        "So sánh 24 với giá trị cần chèn 12.",
+        "Dời 24 sang phải để tạo chỗ chèn 12.",
+        "Chèn 12 vào vị trí 1. Đoạn đầu tiên đã có thứ tự.",
+        "So sánh 48 với giá trị cần chèn 60.",
+        "Chèn 60 vào vị trí 5. Đoạn đầu tiên đã có thứ tự.",
+        "So sánh 60 với giá trị cần chèn 42.",
+        "Dời 60 sang phải để tạo chỗ chèn 42.",
+        "So sánh 48 với giá trị cần chèn 42.",
+        "Dời 48 sang phải để tạo chỗ chèn 42.",
+        "So sánh 36 với giá trị cần chèn 42.",
+        "Chèn 42 vào vị trí 4. Đoạn đầu tiên đã có thứ tự.",
+        "So sánh 60 với giá trị cần chèn 30.",
+        "Dời 60 sang phải để tạo chỗ chèn 30.",
+        "So sánh 48 với giá trị cần chèn 30.",
+        "Dời 48 sang phải để tạo chỗ chèn 30.",
+        "So sánh 42 với giá trị cần chèn 30.",
+        "Dời 42 sang phải để tạo chỗ chèn 30.",
+        "So sánh 36 với giá trị cần chèn 30.",
+        "Dời 36 sang phải để tạo chỗ chèn 30.",
+        "So sánh 24 với giá trị cần chèn 30.",
+        "Chèn 30 vào vị trí 3. Đoạn đầu tiên đã có thứ tự.",
+        "So sánh 60 với giá trị cần chèn 54.",
+        "Dời 60 sang phải để tạo chỗ chèn 54.",
+        "So sánh 48 với giá trị cần chèn 54.",
+        "Chèn 54 vào vị trí 7. Đoạn đầu tiên đã có thứ tự.",
+        "Hoàn thành! Mảng đã được sắp xếp theo thứ tự tăng dần."
+      ],
+      "referencePrimitives": {
+        "cells": [
+          [
+            46.0,
+            94.60000000000002,
+            49.0,
+            110.39999999999999,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ],
+          [
+            115.0,
+            94.60000000000002,
+            49.0,
+            110.39999999999999,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ],
+          [
+            184.0,
+            122.19999999999999,
+            49.0,
+            82.8,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            253.0,
+            177.39999999999998,
+            49.0,
+            27.599999999999998,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            322.0,
+            67.0,
+            49.0,
+            138.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            391.0,
+            108.39999999999998,
+            49.0,
+            96.6,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            460.0,
+            136.0,
+            49.0,
+            69.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ],
+          [
+            529.0,
+            80.80000000000001,
+            49.0,
+            124.19999999999999,
+            "#F1ECFD",
+            "#AE9AD4",
+            2.0
+          ]
+        ],
+        "labels": [
+          [
+            70.5,
+            193.0,
+            20.0,
+            "48"
+          ],
+          [
+            70.0,
+            227.0,
+            13.0,
+            "0"
+          ],
+          [
+            139.5,
+            193.0,
+            20.0,
+            "48"
+          ],
+          [
+            139.0,
+            227.0,
+            13.0,
+            "1"
+          ],
+          [
+            208.5,
+            193.0,
+            20.0,
+            "36"
+          ],
+          [
+            208.0,
+            227.0,
+            13.0,
+            "2"
+          ],
+          [
+            277.5,
+            193.0,
+            20.0,
+            "12"
+          ],
+          [
+            277.0,
+            227.0,
+            13.0,
+            "3"
+          ],
+          [
+            346.5,
+            193.0,
+            20.0,
+            "60"
+          ],
+          [
+            346.0,
+            227.0,
+            13.0,
+            "4"
+          ],
+          [
+            415.5,
+            193.0,
+            20.0,
+            "42"
+          ],
+          [
+            415.0,
+            227.0,
+            13.0,
+            "5"
+          ],
+          [
+            484.5,
+            193.0,
+            20.0,
+            "30"
+          ],
+          [
+            484.0,
+            227.0,
+            13.0,
+            "6"
+          ],
+          [
+            553.5,
+            193.0,
+            20.0,
+            "54"
+          ],
+          [
+            553.0,
+            227.0,
+            13.0,
+            "7"
+          ]
+        ]
+      },
+      "referenceChip": {
+        "y": 248.0,
+        "label": "Khóa giữ riêng   24",
+        "width": 162.578125
+      }
+    },
+    {
+      "id": "linear-search",
+      "name": "Linear Search",
+      "subtitle": "Tìm kiếm tuyến tính",
+      "category": "algorithms",
+      "route": "/algorithms/linear-search",
+      "referenceStep": 3,
+      "stepCount": 4,
+      "pdfPages": [
+        27,
+        28
+      ],
+      "code": [
+        "for i = 0 to n - 1",
+        "    if A[i] == target",
+        "        return i",
+        "return -1"
+      ],
+      "knowledge": {
+        "definition": "Quét tuần tự có thể tìm trong mảng chưa sắp xếp.",
+        "idea": "So sánh từng ô với mục tiêu; dừng ở lần khớp đầu tiên hoặc khi hết mảng.",
+        "example": "Tìm 36 trong [48, 24, 36, …]. Đọc ba ô và trả chỉ số 2.",
+        "time": "O(n) xấu nhất",
+        "space": "O(1)",
+        "condition": "Tốt nhất O(1) khi ô đầu khớp. Nếu không có mục tiêu, cần xét đủ n ô."
+      },
+      "lines": [
+        null,
+        2,
+        2,
+        3
+      ],
+      "messages": [
+        "Bắt đầu tìm 36.",
+        "48 khác 36. Chuyển sang phần tử tiếp theo.",
+        "24 khác 36. Chuyển sang phần tử tiếp theo.",
+        "Đã tìm thấy 36 tại vị trí 3."
+      ],
+      "referencePrimitives": {
+        "cells": [
+          [
+            41.5,
+            124.0,
+            63.125,
+            59.0,
+            "#E6F0FC",
+            "#7BA5D2",
+            1.0
+          ],
+          [
+            111.625,
+            124.0,
+            63.125,
+            59.0,
+            "#E6F0FC",
+            "#7BA5D2",
+            1.0
+          ],
+          [
+            181.75,
+            124.0,
+            63.125,
+            59.0,
+            "#D9F3E6",
+            "#37A584",
+            2.0
+          ],
+          [
+            251.875,
+            124.0,
+            63.125,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            322.0,
+            124.0,
+            63.125,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            392.125,
+            124.0,
+            63.125,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            462.25,
+            124.0,
+            63.125,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            532.375,
+            124.0,
+            63.125,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ]
+        ],
+        "labels": [
+          [
+            73.0625,
+            111.0,
+            13.0,
+            "0"
+          ],
+          [
+            73.0625,
+            160.5,
+            23.0,
+            "48"
+          ],
+          [
+            143.1875,
+            111.0,
+            13.0,
+            "1"
+          ],
+          [
+            143.1875,
+            160.5,
+            23.0,
+            "24"
+          ],
+          [
+            213.3125,
+            111.0,
+            13.0,
+            "2"
+          ],
+          [
+            213.3125,
+            160.5,
+            23.0,
+            "36"
+          ],
+          [
+            283.4375,
+            111.0,
+            13.0,
+            "3"
+          ],
+          [
+            283.4375,
+            160.5,
+            23.0,
+            "12"
+          ],
+          [
+            353.5625,
+            111.0,
+            13.0,
+            "4"
+          ],
+          [
+            353.5625,
+            160.5,
+            23.0,
+            "60"
+          ],
+          [
+            423.6875,
+            111.0,
+            13.0,
+            "5"
+          ],
+          [
+            423.6875,
+            160.5,
+            23.0,
+            "42"
+          ],
+          [
+            493.8125,
+            111.0,
+            13.0,
+            "6"
+          ],
+          [
+            493.8125,
+            160.5,
+            23.0,
+            "30"
+          ],
+          [
+            563.9375,
+            111.0,
+            13.0,
+            "7"
+          ],
+          [
+            563.9375,
+            160.5,
+            23.0,
+            "54"
+          ]
+        ]
+      },
+      "referenceChip": {
+        "y": 227.0,
+        "label": "Mục tiêu   36",
+        "width": 120.59375
+      }
+    },
+    {
+      "id": "binary-search",
+      "name": "Binary Search",
+      "subtitle": "Tìm kiếm nhị phân",
+      "category": "algorithms",
+      "route": "/algorithms/binary-search",
+      "referenceStep": 1,
+      "stepCount": 4,
+      "pdfPages": [
+        29,
+        30
+      ],
+      "code": [
+        "left = 0, right = n - 1",
+        "while left <= right",
+        "    mid = floor((left + right) / 2)",
+        "    if A[mid] == target",
+        "        return mid",
+        "    else if A[mid] < target",
+        "        left = mid + 1",
+        "    else",
+        "        right = mid - 1",
+        "return -1"
+      ],
+      "knowledge": {
+        "definition": "Mảng phải được sắp tăng dần. Nếu mục tiêu tồn tại thì nó nằm trong khoảng đang xét.",
+        "idea": "So sánh ô giữa; loại nửa chắc chắn không chứa mục tiêu và cập nhật biên trước lần lặp tiếp theo.",
+        "example": "Tìm 54. A[3] = 36 < 54 nên left chuyển từ 0 đến 4, còn right vẫn là 7.",
+        "time": "O(log n) xấu nhất",
+        "space": "O(1)",
+        "condition": "Phiên bản lặp trên mảng có truy cập theo chỉ số O(1). Tốt nhất O(1) khi ô giữa khớp."
+      },
+      "lines": [
+        null,
+        7,
+        7,
+        5
+      ],
+      "messages": [
+        "Bắt đầu tìm 54.",
+        "36 nhỏ hơn 54. Tiếp tục tìm ở nửa bên phải.",
+        "48 nhỏ hơn 54. Tiếp tục tìm ở nửa bên phải.",
+        "Đã tìm thấy 54 tại vị trí 7."
+      ],
+      "referencePrimitives": {
+        "cells": [
+          [
+            41.5,
+            124.0,
+            63.125,
+            59.0,
+            "#EDEEF2",
+            "#D4D8E2",
+            1.0
+          ],
+          [
+            111.625,
+            124.0,
+            63.125,
+            59.0,
+            "#EDEEF2",
+            "#D4D8E2",
+            1.0
+          ],
+          [
+            181.75,
+            124.0,
+            63.125,
+            59.0,
+            "#EDEEF2",
+            "#D4D8E2",
+            1.0
+          ],
+          [
+            251.875,
+            124.0,
+            63.125,
+            59.0,
+            "#FFF0C8",
+            "#C47C10",
+            2.0
+          ],
+          [
+            322.0,
+            124.0,
+            63.125,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            392.125,
+            124.0,
+            63.125,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            462.25,
+            124.0,
+            63.125,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ],
+          [
+            532.375,
+            124.0,
+            63.125,
+            59.0,
+            "#F1ECFD",
+            "#AE9AD4",
+            1.0
+          ]
+        ],
+        "labels": [
+          [
+            73.0625,
+            111.0,
+            13.0,
+            "0"
+          ],
+          [
+            73.0625,
+            160.5,
+            23.0,
+            "12"
+          ],
+          [
+            143.1875,
+            111.0,
+            13.0,
+            "1"
+          ],
+          [
+            143.1875,
+            160.5,
+            23.0,
+            "24"
+          ],
+          [
+            213.3125,
+            111.0,
+            13.0,
+            "2"
+          ],
+          [
+            213.3125,
+            160.5,
+            23.0,
+            "30"
+          ],
+          [
+            283.4375,
+            111.0,
+            13.0,
+            "3"
+          ],
+          [
+            283.4375,
+            160.5,
+            23.0,
+            "36"
+          ],
+          [
+            353.5625,
+            111.0,
+            13.0,
+            "4"
+          ],
+          [
+            353.5625,
+            160.5,
+            23.0,
+            "42"
+          ],
+          [
+            423.6875,
+            111.0,
+            13.0,
+            "5"
+          ],
+          [
+            423.6875,
+            160.5,
+            23.0,
+            "48"
+          ],
+          [
+            493.8125,
+            111.0,
+            13.0,
+            "6"
+          ],
+          [
+            493.8125,
+            160.5,
+            23.0,
+            "54"
+          ],
+          [
+            563.9375,
+            111.0,
+            13.0,
+            "7"
+          ],
+          [
+            563.9375,
+            160.5,
+            23.0,
+            "60"
+          ]
+        ]
+      },
+      "referenceChip": {
+        "y": 227.0,
+        "label": "Mục tiêu   54      left = 4     right = 7",
+        "width": 276.65625
+      }
+    },
+    {
+      "id": "bfs",
+      "name": "BFS",
+      "subtitle": "Duyệt theo chiều rộng",
+      "category": "algorithms",
+      "route": "/structures/graph/bfs",
+      "referenceStep": 6,
+      "stepCount": 20,
+      "pdfPages": [
+        31,
+        32
+      ],
+      "code": [
+        "visited[s] ← true; dist[s] ← 0; Q ← [s]",
+        "while Q không rỗng:",
+        "  u ← dequeue(Q)",
+        "  for each w in Adj[u]:",
+        "    if not visited[w]:",
+        "      visited[w] ← true; dist[w] ← dist[u] + 1; parent[w] ←\n       u; enqueue(Q, w)",
+        "return dist, parent"
+      ],
+      "knowledge": {
+        "definition": "BFS khám phá đỉnh theo khoảng cách tính bằng số cạnh từ nguồn trong đồ thị không trọng số.",
+        "idea": "Dùng hàng đợi FIFO. Đánh dấu ngay khi đưa vào hàng để mỗi đỉnh chỉ được xếp hàng một lần.",
+        "example": "Từ A khám phá B và C. Cả hai có khoảng cách 1; B đứng trước C trong hàng đợi.",
+        "time": "O(V + E)",
+        "space": "O(V)",
+        "condition": "V đỉnh và E cạnh, dùng danh sách kề. Nếu dùng ma trận kề và thăm hết đỉnh, thời gian là O(V²)."
+      },
+      "lines": [
+        null,
+        1,
+        3,
+        5,
+        6,
+        5,
+        6,
+        3,
+        5,
+        5,
+        6,
+        3,
+        5,
+        5,
+        6,
+        3,
+        5,
+        3,
+        5,
+        7
+      ],
+      "messages": [
+        "BFS từ A bằng danh sách kề.",
+        "Đánh dấu A, dist[A] = 0, đưa A vào hàng đợi.",
+        "Q không rỗng: lấy A khỏi đầu hàng đợi (dist = 0). Hàng đợi còn: (rỗng).",
+        "B chưa được đánh dấu.",
+        "Đánh dấu B: dist[B] = 1, parent[B] = A; đưa B vào cuối hàng đợi.",
+        "C chưa được đánh dấu.",
+        "Đánh dấu C: dist[C] = 1, parent[C] = A; đưa C vào cuối hàng đợi.",
+        "Q không rỗng: lấy B khỏi đầu hàng đợi (dist = 1). Hàng đợi còn: C.",
+        "A đã được đánh dấu: bỏ qua.",
+        "D chưa được đánh dấu.",
+        "Đánh dấu D: dist[D] = 2, parent[D] = B; đưa D vào cuối hàng đợi.",
+        "Q không rỗng: lấy C khỏi đầu hàng đợi (dist = 1). Hàng đợi còn: D.",
+        "A đã được đánh dấu: bỏ qua.",
+        "E chưa được đánh dấu.",
+        "Đánh dấu E: dist[E] = 2, parent[E] = C; đưa E vào cuối hàng đợi.",
+        "Q không rỗng: lấy D khỏi đầu hàng đợi (dist = 2). Hàng đợi còn: E.",
+        "B đã được đánh dấu: bỏ qua.",
+        "Q không rỗng: lấy E khỏi đầu hàng đợi (dist = 2). Hàng đợi còn: (rỗng).",
+        "C đã được đánh dấu: bỏ qua.",
+        "Hàng đợi rỗng: BFS kết thúc. Tới được 5/5 đỉnh từ A (đã đọc 8)."
+      ],
+      "referenceScene": {
+        "shapes": [
+          [
+            "circle",
+            149.0,
+            128.0,
+            23.0,
+            null,
+            "#FFF0C8",
+            "#C47C10",
+            3.0
+          ],
+          [
+            "circle",
+            326.0,
+            51.0,
+            23.0,
+            null,
+            "#E6F0FC",
+            "#7BA5D2",
+            3.0
+          ],
+          [
+            "circle",
+            326.0,
+            196.0,
+            23.0,
+            null,
+            "#E6F0FC",
+            "#7BA5D2",
+            3.0
+          ],
+          [
+            "circle",
+            497.0,
+            51.0,
+            23.0,
+            null,
+            "#F1ECFD",
+            "#AE9AD4",
+            3.0
+          ],
+          [
+            "circle",
+            497.0,
+            196.0,
+            23.0,
+            null,
+            "#F1ECFD",
+            "#AE9AD4",
+            3.0
+          ]
+        ],
+        "labels": [
+          [
+            149.0,
+            135.0,
+            22.0,
+            "A",
+            "#895006",
+            "middle"
+          ],
+          [
+            178.0,
+            116.0,
+            13.0,
+            "d=0",
+            "#2C5FA1",
+            "start"
+          ],
+          [
+            326.0,
+            58.0,
+            22.0,
+            "B",
+            "#2C5FA1",
+            "middle"
+          ],
+          [
+            355.0,
+            39.0,
+            13.0,
+            "d=1",
+            "#2C5FA1",
+            "start"
+          ],
+          [
+            326.0,
+            203.0,
+            22.0,
+            "C",
+            "#2C5FA1",
+            "middle"
+          ],
+          [
+            355.0,
+            184.0,
+            13.0,
+            "d=1",
+            "#2C5FA1",
+            "start"
+          ],
+          [
+            497.0,
+            58.0,
+            22.0,
+            "D",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            497.0,
+            203.0,
+            22.0,
+            "E",
+            "#402E6A",
+            "middle"
+          ]
+        ],
+        "edges": [
+          [
+            149.0,
+            128.0,
+            326.0,
+            51.0,
+            "#2C5FA1",
+            3.0
+          ],
+          [
+            149.0,
+            128.0,
+            326.0,
+            196.0,
+            "#895006",
+            5.0
+          ],
+          [
+            326.0,
+            51.0,
+            497.0,
+            51.0,
+            "#C1BBCF",
+            3.0
+          ],
+          [
+            326.0,
+            196.0,
+            497.0,
+            196.0,
+            "#C1BBCF",
+            3.0
+          ]
+        ]
+      },
+      "referenceChip": {
+        "y": 239.0,
+        "label": "Hàng đợi    B · C",
+        "width": 142.03125
+      }
+    },
+    {
+      "id": "dfs",
+      "name": "DFS",
+      "subtitle": "Duyệt theo chiều sâu",
+      "category": "algorithms",
+      "route": "/structures/graph/dfs",
+      "referenceStep": 10,
+      "stepCount": 23,
+      "pdfPages": [
+        33,
+        34
+      ],
+      "code": [
+        "DFS(u):",
+        "  visited[u] ← true; t ← t + 1; vào[u] ← t",
+        "  for each w in Adj[u]:",
+        "    if not visited[w]:",
+        "      parent[w] ← u; DFS(w)",
+        "  t ← t + 1; ra[u] ← t; return"
+      ],
+      "knowledge": {
+        "definition": "DFS đi sâu theo một nhánh. Mỗi lời gọi đang mở ghi nhớ nơi cần tiếp tục sau khi quay lui.",
+        "idea": "Đánh dấu lúc vào, duyệt các đỉnh kề chưa thăm và ghi mốc ra khi hoàn tất mọi cạnh của đỉnh.",
+        "example": "Sau khi kết thúc D ở mốc 4, lời gọi DFS(D) trả về B. Ngăn xếp còn A và B.",
+        "time": "O(V + E)",
+        "space": "O(V)",
+        "condition": "Với danh sách kề; bộ nhớ gồm các nhãn và ngăn xếp. Dùng ma trận kề và thăm hết đỉnh cần O(V²) thời gian."
+      },
+      "lines": [
+        null,
+        2,
+        4,
+        5,
+        2,
+        4,
+        4,
+        5,
+        2,
+        4,
+        6,
+        6,
+        4,
+        5,
+        2,
+        4,
+        4,
+        5,
+        2,
+        4,
+        6,
+        6,
+        6
+      ],
+      "messages": [
+        "DFS từ A bằng danh sách kề.",
+        "Vào DFS(A): đánh dấu A, vào[A] = 1. Ngăn xếp (đáy → đỉnh): A.",
+        "B chưa được thăm.",
+        "parent[B] = A; gọi DFS(B).",
+        "Vào DFS(B): đánh dấu B, vào[B] = 2. Ngăn xếp (đáy → đỉnh): A, B.",
+        "A đã được thăm: bỏ qua.",
+        "D chưa được thăm.",
+        "parent[D] = B; gọi DFS(D).",
+        "Vào DFS(D): đánh dấu D, vào[D] = 3. Ngăn xếp (đáy → đỉnh): A, B, D.",
+        "B đã được thăm: bỏ qua.",
+        "Đọc hết Adj[D]: ra[D] = 4, trả về B.",
+        "Đọc hết Adj[B]: ra[B] = 5, trả về A.",
+        "C chưa được thăm.",
+        "parent[C] = A; gọi DFS(C).",
+        "Vào DFS(C): đánh dấu C, vào[C] = 6. Ngăn xếp (đáy → đỉnh): A, C.",
+        "A đã được thăm: bỏ qua.",
+        "E chưa được thăm.",
+        "parent[E] = C; gọi DFS(E).",
+        "Vào DFS(E): đánh dấu E, vào[E] = 7. Ngăn xếp (đáy → đỉnh): A, C, E.",
+        "C đã được thăm: bỏ qua.",
+        "Đọc hết Adj[E]: ra[E] = 8, trả về C.",
+        "Đọc hết Adj[C]: ra[C] = 9, trả về A.",
+        "Đọc hết Adj[A]: ra[A] = 10, DFS(A) trả về, ngăn xếp rỗng. Đã thăm 5/5 đỉnh (đã đọc 8)."
+      ],
+      "referenceScene": {
+        "shapes": [
+          [
+            "circle",
+            149.0,
+            128.0,
+            23.0,
+            null,
+            "#E6F0FC",
+            "#7BA5D2",
+            3.0
+          ],
+          [
+            "circle",
+            326.0,
+            51.0,
+            23.0,
+            null,
+            "#FFF0C8",
+            "#C47C10",
+            3.0
+          ],
+          [
+            "circle",
+            326.0,
+            196.0,
+            23.0,
+            null,
+            "#F1ECFD",
+            "#AE9AD4",
+            3.0
+          ],
+          [
+            "circle",
+            497.0,
+            51.0,
+            23.0,
+            null,
+            "#D9F3E6",
+            "#37A584",
+            3.0
+          ],
+          [
+            "circle",
+            497.0,
+            196.0,
+            23.0,
+            null,
+            "#F1ECFD",
+            "#AE9AD4",
+            3.0
+          ]
+        ],
+        "labels": [
+          [
+            149.0,
+            135.0,
+            22.0,
+            "A",
+            "#2C5FA1",
+            "middle"
+          ],
+          [
+            326.0,
+            58.0,
+            22.0,
+            "B",
+            "#895006",
+            "middle"
+          ],
+          [
+            326.0,
+            203.0,
+            22.0,
+            "C",
+            "#402E6A",
+            "middle"
+          ],
+          [
+            497.0,
+            58.0,
+            22.0,
+            "D",
+            "#11654F",
+            "middle"
+          ],
+          [
+            497.0,
+            203.0,
+            22.0,
+            "E",
+            "#402E6A",
+            "middle"
+          ]
+        ],
+        "edges": [
+          [
+            149.0,
+            128.0,
+            326.0,
+            51.0,
+            "#2C5FA1",
+            3.0
+          ],
+          [
+            149.0,
+            128.0,
+            326.0,
+            196.0,
+            "#C1BBCF",
+            3.0
+          ],
+          [
+            326.0,
+            51.0,
+            497.0,
+            51.0,
+            "#2C5FA1",
+            3.0
+          ],
+          [
+            326.0,
+            196.0,
+            497.0,
+            196.0,
+            "#C1BBCF",
+            3.0
+          ]
+        ]
+      },
+      "referenceChip": {
+        "y": 239.0,
+        "label": "Ngăn xếp    A · B",
+        "width": 145.578125
+      }
+    }
+  ]
+}

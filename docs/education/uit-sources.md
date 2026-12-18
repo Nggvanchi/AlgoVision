@@ -1,5 +1,7 @@
 # EDU-1A — Xác minh nguồn UIT
 
+**Xác nhận provenance của owner (LAB-2):** Nội dung học tập và mã nguồn AlgoVision tham khảo kiến thức từ UIT và các website khác, sau đó được ChatGPT và Codex tự viết lại. Danh mục dưới đây giữ nguồn tham khảo và các mốc xác minh đã có. Quyền đối với tài liệu nguồn và các mục Policy B/Nghiệm thu học thuật giữ trạng thái theo hồ sơ từng mục.
+
 Trạng thái hiện hành: xem [closeout EDU-1G](#12-closeout-hiện-hành--edu-1g); chỉ nghiệm thu hồ sơ nguồn/mapping.
 
 **Lịch sử EDU-1A:** Ngày đối soát: 18/11/2026. **EDU-1A PARTIAL — AWAITING_SOURCE_CONFIRMATION.** Owner đã duyệt dừng tìm kiếm lặp lại IT003; cần owner xác nhận nguồn IT003 phù hợp trước EDU-1B. Chưa mapping 9 module/40 thao tác, chưa biên soạn EDU-2–4. Quyết định hiện hành ở mục 9; evidence các lượt trước giữ nguyên.

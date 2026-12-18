@@ -19,6 +19,36 @@ export function showStatus(status, message, isError = false) {
   status.classList.toggle('is-error', isError)
 }
 
+// Keep inline live regions stable when the outcome is unchanged.
+export function writeFeedback(node, state, message = '') {
+  if (node.textContent !== message) node.textContent = message
+  if (state) node.dataset.state = state
+  else node.removeAttribute('data-state')
+}
+
+export function fillSelect(select, entries) {
+  const doc = select.ownerDocument
+  select.replaceChildren(...entries.map(([value, label]) => {
+    const option = doc.createElement('option')
+    option.value = value
+    option.textContent = label
+    return option
+  }))
+}
+
+export function clearInputFeedback(form, feedback) {
+  for (const field of form.querySelectorAll('[aria-invalid]')) field.removeAttribute('aria-invalid')
+  writeFeedback(feedback)
+}
+
+export function showInputError(message, text, input) {
+  if (message) {
+    message.textContent = text
+    message.hidden = text === ''
+  }
+  input?.setAttribute('aria-invalid', String(text !== ''))
+}
+
 export function fillText(cells, values) {
   for (const [key, element] of Object.entries(cells)) {
     if (element) element.textContent = values[key] ?? ''
@@ -49,4 +79,9 @@ export function bindOperation(button, status, operation) {
       showStatus(status, error.message, true)
     }
   })
+}
+
+export function splitInput(value) {
+  const input = value.trim()
+  return input ? input.split(/\s*,\s*|\s+/) : []
 }

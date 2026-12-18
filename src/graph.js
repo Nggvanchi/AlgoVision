@@ -1,4 +1,6 @@
-import { setText } from './dom-helpers.js'
+import { appendMarker } from './graph-traversal-view.js'
+import { bindCanvasDrag } from './canvas-drag.js'
+import { fillSelect, fillText, setText, showInputError as renderInputError } from './dom-helpers.js'
 import { createSimulationController } from './simulation-controller.js'
 import { renderPseudocode, highlightPseudocodeLine } from './pseudocode-view.js'
 import { bindPauseOnViewChange, bindPlaybackControls, createStepTools } from './step-tools.js'
@@ -53,9 +55,9 @@ import {
   renderDfsStack,
   renderDfsTable,
 } from './graph-dfs-view.js'
-import { isTreeEdge } from './graph-traversal-view.js'
+import { createCellFactory, isTreeEdge } from './graph-traversal-view.js'
 
-// Giới hạn của giao diện (tầng structures không giới hạn số đỉnh). 8 đỉnh = 8 vị trí của layout xếp tròn.
+// Giới hạn của giao diện (tầng structures không giới hạn số đỉnh). 8 đỉnh = 8 vị trí của layout.
 const MAX_VERTICES = GRAPH_LAYOUT.slotCount
 const IDLE_MESSAGE = 'Chọn đỉnh u, v để sửa đồ thị, hoặc chọn truy vấn rồi bấm Thực hiện.'
 const RESET_NOTE = 'Đã tua minh họa về bước đầu. Đồ thị đã chốt không đổi.'
@@ -66,7 +68,7 @@ const COMPLETE_PAIRS = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], 
   [2, 3], [2, 4], [2, 5], [3, 4], [3, 5], [4, 5]]
 const TREE_PAIRS = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]]
 
-export const graphPresets = {
+const graphPresets = {
   sample: {
     name: 'Đồ thị mẫu',
     build: (directed) => buildGraph(directed, 7, directed ? [...SAMPLE_PAIRS, [2, 0]] : SAMPLE_PAIRS),
@@ -91,9 +93,7 @@ export const graphOperations = {
     name: 'Kiểm tra kề',
     needsTarget: true,
     pseudocode: { list: listHasEdgePseudocode, matrix: matrixHasEdgePseudocode },
-    generate: (graph, sourceId, targetId, representation) => (
-      generateGraphHasEdgeSteps(graph, sourceId, targetId, representation)
-    ),
+    generate: generateGraphHasEdgeSteps,
   },
   neighbors: {
     name: 'Đỉnh kề và bậc',
@@ -130,6 +130,7 @@ const readsLabels = { list: 'Phần tử danh sách đã đọc', matrix: 'Ô ma
 
 // Lý thuyết theo thao tác × cách biểu diễn (khớp với generator: reads của danh sách = số phần tử Adj[u] đã đọc,
 // của ma trận = số ô đã đọc).
+const matrixTraversalCost = 'Mô hình ma trận có sẵn: đọc R·V ô. Generator hiện tại vẫn tra danh sách kề.'
 export const graphLearning = {
   'has-edge': {
     list: {
@@ -167,7 +168,7 @@ export const graphLearning = {
     matrix: {
       description: 'Giống BFS trên danh sách kề, nhưng với mỗi u lấy khỏi hàng đợi phải đọc cả hàng u của ma trận '
         + '(V ô) để tìm các w có M[u][w] = 1.',
-      advantages: 'Mô hình ma trận có sẵn: đọc R·V ô. Generator hiện tại vẫn tra danh sách kề.',
+      advantages: matrixTraversalCost,
       disadvantages: 'Mỗi lần lấy u ra luôn đọc đủ V ô, kể cả ô bằng 0: tổng R·V ô (R là số đỉnh tới được), tối đa V², '
         + 'tức O(V²) dù đồ thị rất thưa.',
     },
@@ -184,19 +185,19 @@ export const graphLearning = {
     matrix: {
       description: 'Giống DFS trên danh sách kề, nhưng ở mỗi đỉnh u phải dò cả hàng u của ma trận (V ô) để tìm các w có '
         + 'M[u][w] = 1; dò dở thì gọi DFS(w), quay lui rồi dò tiếp từ cột kế tiếp.',
-      advantages: 'Mô hình ma trận có sẵn: đọc R·V ô. Generator hiện tại vẫn tra danh sách kề.',
+      advantages: matrixTraversalCost,
       disadvantages: 'Mỗi đỉnh tới được luôn đọc đủ V ô, kể cả ô bằng 0: tổng R·V ô, tối đa V², tức O(V²) dù đồ thị rất thưa.',
     },
   },
 }
 
 // Số ô nhớ của hai cách biểu diễn cho đồ thị của bước đang hiển thị.
-export function representationSizes(graph) {
+function representationSizes(graph) {
   const vertexCount = countVertices(graph)
   return { list: adjacencyListSize(graph), matrix: vertexCount * vertexCount }
 }
 
-export function describeRepresentationCost(graph) {
+function describeRepresentationCost(graph) {
   const { list, matrix } = representationSizes(graph)
   const formula = graph.directed ? 'V + E' : 'V + 2E'
   return `Đồ thị đang hiển thị (${kindName(graph.directed)}): ${graphTotals(graph)} `
@@ -204,7 +205,7 @@ export function describeRepresentationCost(graph) {
 }
 
 // So sánh thưa/dày tính từ chính đồ thị đang hiển thị (không ghi cứng ví dụ).
-export function describeDensity(graph) {
+function describeDensity(graph) {
   const vertexCount = countVertices(graph)
   if (vertexCount === 0) return 'Đồ thị rỗng: cả hai cách đều chưa tốn ô nào.'
 
@@ -219,14 +220,14 @@ export function describeDensity(graph) {
   return `Ma trận kề tiết kiệm hơn: ${detail}`
 }
 
-export function describeGraph(graph) {
-  return `Đồ thị ${kindName(graph.directed)}, V = ${countVertices(graph)}, E = ${countEdges(graph)}.`
+function describeGraph(graph) {
+  return `Đồ thị ${kindName(graph.directed)}, ${graphTotals(graph)}`
 }
 
 const graphTotals = (graph) => `V = ${countVertices(graph)}, E = ${countEdges(graph)}.`
 
 // Bậc của u trong đồ thị của bước; u không có trong đồ thị (hoặc chưa chọn) thì "—".
-export function formatDegree(graph, vertexId) {
+function formatDegree(graph, vertexId) {
   if (vertexId === null || !hasVertex(graph, vertexId)) return '—'
 
   const label = labelOf(graph, vertexId)
@@ -234,7 +235,7 @@ export function formatDegree(graph, vertexId) {
   return `${label}: ra ${outDegree(graph, vertexId)}, vào ${inDegree(graph, vertexId)}`
 }
 
-export function formatResult(step) {
+function formatResult(step) {
   if (step.operation === 'bfs') return formatBfsResult(step)
   if (step.operation === 'dfs') return formatDfsResult(step)
   if (!step.finished || step.result === null) return 'Chưa có'
@@ -256,9 +257,10 @@ function appendArrowMarker(document, defs, id) {
     viewBox: '0 0 10 10',
     refX: 10,
     refY: 5,
-    markerWidth: 7,
-    markerHeight: 7,
-    orient: 'auto-start-reverse',
+    markerWidth: 10,
+    markerHeight: 10,
+    markerUnits: 'userSpaceOnUse',
+    orient: 'auto',
   })
   marker.appendChild(createSvgElement(document, 'path', { d: 'M0,0 L10,5 L0,10 z', class: 'graph-arrow-head' }))
   defs.appendChild(marker)
@@ -266,9 +268,8 @@ function appendArrowMarker(document, defs, id) {
 
 function edgePath(edge) {
   const { start, end, control } = edge
-  return control
-    ? `M ${start.x} ${start.y} Q ${control.x} ${control.y} ${end.x} ${end.y}`
-    : `M ${start.x} ${start.y} L ${end.x} ${end.y}`
+  const middle = control ? `Q ${control.x} ${control.y}` : 'L'
+  return `M ${start.x} ${start.y} ${middle} ${end.x} ${end.y}`
 }
 
 // Cạnh đang xét của bước (chỉ khi là cạnh có thật); vô hướng thì khớp cả hai chiều.
@@ -296,9 +297,15 @@ function renderEdges(document, svg, step, layout) {
     if (edge.arrow) path.setAttribute('marker-end', `url(#${isCurrent ? 'graph-arrow-current' : 'graph-arrow'})`)
     svg.appendChild(path)
   }
+  // BFS đo theo số cạnh: mỗi cạnh của mô hình này đóng góp một bước.
+  for (const { start, end, control } of layout.edges) {
+    const midpoint = (axis) => (start[axis] + end[axis]) / 2
+    const coordinate = (axis) => control ? (midpoint(axis) + control[axis]) / 2 : midpoint(axis)
+    appendText(document, svg, { class: 'graph-weight', x: coordinate('x'), y: coordinate('y'), dy: '.35em', 'text-anchor': 'middle' }, '1')
+  }
 }
 
-// Nhãn "u"/"v" đặt phía ngoài vòng tròn, cạnh đỉnh: trạng thái có chữ, không chỉ màu.
+// Nhãn "u"/"v" đặt bên ngoài hộp đỉnh: trạng thái có chữ, không chỉ màu.
 function badgePosition(point) {
   const { center } = GRAPH_LAYOUT
   const dx = point.x - center
@@ -325,29 +332,34 @@ function queryVertexMarks(step) {
 // (dfsVertexMarks; openIds = đỉnh trong ngăn xếp gọi, vẽ vòng chấm).
 function renderVertex(document, svg, step, vertex, point, marks) {
   const radius = GRAPH_LAYOUT.vertexRadius
-  const group = createSvgElement(document, 'g', { class: 'graph-vertex', 'data-id': vertex.id, 'data-label': vertex.label })
+  const group = createSvgElement(document, 'g', {
+    class: 'graph-vertex', 'data-id': vertex.id, 'data-label': vertex.label,
+    tabindex: 0, 'aria-label': `Đỉnh ${vertex.label}`,
+  })
   const isCurrent = step.currentVertexId === vertex.id
   const isOutput = marks.doneIds.has(vertex.id)
 
+  function box(className, size) {
+    group.appendChild(createSvgElement(document, 'rect', {
+      class: className, x: point.x - size, y: point.y - size,
+      width: size * 2, height: size * 2, rx: 5,
+    }))
+  }
   if (isCurrent) group.classList.add('is-current')
   if (isOutput) {
     group.classList.add('is-output')
-    group.appendChild(createSvgElement(document, 'circle', { class: 'graph-vertex-ring', cx: point.x, cy: point.y, r: radius + 4 }))
+    if (isTraversal(step.operation) && !step.finished) group.classList.add('is-visited')
+    box('graph-vertex-ring', radius + 4)
   }
   if (marks.queuedIds.has(vertex.id)) {
     group.classList.add('is-queued')
-    group.appendChild(createSvgElement(document, 'circle', {
-      class: 'graph-vertex-queue-ring', cx: point.x, cy: point.y, r: radius + 4,
-    }))
+    box('graph-vertex-queue-ring', radius + 4)
   }
   if (marks.openIds?.has(vertex.id)) {
     group.classList.add('is-open')
-    group.appendChild(createSvgElement(document, 'circle', {
-      class: 'graph-vertex-stack-ring', cx: point.x, cy: point.y, r: radius + 4,
-    }))
+    box('graph-vertex-stack-ring', radius + 4)
   }
-
-  group.appendChild(createSvgElement(document, 'circle', { class: 'graph-vertex-circle', cx: point.x, cy: point.y, r: radius }))
+  box('graph-vertex-box', radius)
   appendText(document, group, { class: 'graph-vertex-label', x: point.x, y: point.y, dy: '0.35em', 'text-anchor': 'middle' }, vertex.label)
 
   if (isCurrent) {
@@ -372,20 +384,13 @@ function renderVertex(document, svg, step, vertex, point, marks) {
   svg.appendChild(group)
 }
 
-function appendMarker(document, parent) {
-  const marker = document.createElement('span')
-  marker.className = 'graph-entry-marker'
-  marker.setAttribute('aria-hidden', 'true')
-  marker.textContent = '▶'
-  parent.appendChild(marker)
-}
 
 // Đánh dấu một phần tử/ô của bảng: đang đọc (▶, aria-current) hoặc đã đọc (lớp is-read, viền nét đứt).
 function markReadState(document, element, state) {
   if (state === 'current') {
     element.classList.add('is-current')
     element.setAttribute('aria-current', 'true')
-    appendMarker(document, element)
+    appendMarker(element)
   } else if (state === 'read') {
     element.classList.add('is-read')
   }
@@ -418,17 +423,19 @@ function matrixReadState(step, rowId, columnId, columnIndex) {
 // Trạng thái đọc theo thao tác của bước: BFS đọc nhiều hàng (mọi đỉnh đã lấy khỏi hàng đợi), DFS đọc hàng của đỉnh
 // đã đóng và đọc dở hàng của đỉnh trong ngăn xếp, truy vấn chỉ hàng u.
 function readStateOf(step, table) {
-  if (step.operation === 'bfs') return table === 'list' ? bfsListReadState : bfsMatrixReadState
-  if (step.operation === 'dfs') return table === 'list' ? dfsListReadState : dfsMatrixReadState
-  return table === 'list' ? listReadState : matrixReadState
+  const list = table === 'list'
+  if (step.operation === 'bfs') return list ? bfsListReadState : bfsMatrixReadState
+  if (step.operation === 'dfs') return list ? dfsListReadState : dfsMatrixReadState
+  return list ? listReadState : matrixReadState
 }
 
 // Bảng danh sách kề của đồ thị trong bước: mỗi đỉnh một hàng "A → B C", sắp theo slot.
-export function renderAdjacencyList(listElement, step) {
+function renderAdjacencyList(listElement, step) {
   const document = listElement.ownerDocument
   const { graph } = step
   const vertices = listVertices(graph)
-  const entryCount = vertices.reduce((total, vertex) => total + graph.adjacency[vertex.id].length, 0)
+  const entryCount = adjacencyListSize(graph) - vertices.length
+  const readState = readStateOf(step, 'list')
 
   listElement.replaceChildren()
   listElement.setAttribute(
@@ -468,7 +475,7 @@ export function renderAdjacencyList(listElement, step) {
       entry.className = 'graph-list-entry'
       entry.dataset.id = neighborId
       entry.dataset.label = labelOf(graph, neighborId)
-      markReadState(document, entry, readStateOf(step, 'list')(step, vertex.id, neighborId, index))
+      markReadState(document, entry, readState(step, vertex.id, neighborId, index))
       entry.append(labelOf(graph, neighborId))
       row.appendChild(entry)
     })
@@ -478,17 +485,13 @@ export function renderAdjacencyList(listElement, step) {
 }
 
 // Bảng ma trận kề suy ra từ đồ thị của bước: hàng là đỉnh đi, cột là đỉnh đến (vô hướng thì đối xứng).
-export function renderAdjacencyMatrix(table, step) {
+function renderAdjacencyMatrix(table, step) {
   const document = table.ownerDocument
   const { graph } = step
   const { ids, cells } = toAdjacencyMatrix(graph)
-  const ones = cells.reduce((total, row) => total + row.filter((value) => value === 1).length, 0)
-  const createCell = (tag, text, attributes = {}) => {
-    const cell = document.createElement(tag)
-    for (const [key, value] of Object.entries(attributes)) cell.setAttribute(key, value)
-    if (text !== null) cell.textContent = text
-    return cell
-  }
+  const ones = adjacencyListSize(graph) - ids.length
+  const createCell = createCellFactory(document)
+  const readState = readStateOf(step, 'matrix')
 
   table.replaceChildren()
   table.setAttribute(
@@ -523,7 +526,7 @@ export function renderAdjacencyMatrix(table, step) {
         'data-col-label': labelOf(graph, columnId),
         'data-value': String(value),
       })
-      markReadState(document, cell, readStateOf(step, 'matrix')(step, rowId, columnId, columnIndex))
+      markReadState(document, cell, readState(step, rowId, columnId, columnIndex))
       cell.append(String(value))
       row.appendChild(cell)
     })
@@ -555,13 +558,14 @@ function renderTraversalBadges(list, step, marks) {
 }
 
 // Vẽ đồ thị của một bước. Id không có trong đồ thị của bước (đỉnh, cạnh, đỉnh đã ghi nhận) bị bỏ qua, không tô.
-export function renderGraph(svg, step) {
+function renderGraph(svg, step, moved = new Map()) {
   const document = svg.ownerDocument
   const { graph } = step
-  const layout = layoutGraph(graph)
+  const layout = layoutGraph(graph, moved)
   const markers = { bfs: bfsVertexMarks, dfs: dfsVertexMarks }
   const marks = (markers[step.operation] ?? queryVertexMarks)(step)
 
+  const focusedId = document.activeElement?.closest('.graph-vertex')?.dataset.id
   svg.replaceChildren()
   svg.setAttribute('width', String(layout.width))
   svg.setAttribute('height', String(layout.height))
@@ -583,84 +587,92 @@ export function renderGraph(svg, step) {
   for (const vertex of listVertices(graph)) {
     renderVertex(document, svg, step, vertex, layout.vertices[vertex.id], marks)
   }
+  if (focusedId && layout.vertices[focusedId]) {
+    svg.querySelector(`.graph-vertex[data-id="${focusedId}"]`)?.focus({ preventScroll: true })
+  }
   return layout
 }
 
 export function initGraph(document, options = {}) {
-  const $ = (selector) => document.querySelector(selector)
+  const $ = (id) => document.getElementById('graph-' + id)
 
-  const section = $('#graph-section')
-  const kindSelect = $('#graph-kind')
-  const representationSelect = $('#graph-representation')
-  const sourceSelect = $('#graph-source')
-  const targetSelect = $('#graph-target')
-  const operationSelect = $('#graph-operation')
-  const applyButton = $('#graph-apply')
-  const addVertexButton = $('#graph-add-vertex')
-  const removeVertexButton = $('#graph-remove-vertex')
-  const addEdgeButton = $('#graph-add-edge')
-  const removeEdgeButton = $('#graph-remove-edge')
-  const inputError = $('#graph-input-error')
+  const section = $('section')
+  const kindSelect = $('kind')
+  const representationSelect = $('representation')
+  const sourceSelect = $('source')
+  const targetSelect = $('target')
+  const operationSelect = $('operation')
+  const applyButton = $('apply')
+  const addVertexButton = $('add-vertex')
+  const removeVertexButton = $('remove-vertex')
+  const addEdgeButton = $('add-edge')
+  const removeEdgeButton = $('remove-edge')
+  const inputError = $('input-error')
   const presetButtons = {
-    sample: $('#graph-preset-sample'),
-    complete: $('#graph-preset-complete'),
-    tree: $('#graph-preset-tree'),
+    sample: $('preset-sample'),
+    complete: $('preset-complete'),
+    tree: $('preset-tree'),
   }
-  const clearButton = $('#graph-clear')
-  const stepToolsRoot = $('#graph-section [data-step-tools]')
-  const svg = $('#graph-svg')
-  const resetButton = $('#graph-reset')
-  const previousButton = $('#graph-previous')
-  const nextButton = $('#graph-next')
-  const runButton = $('#graph-run')
-  const pauseButton = $('#graph-pause')
-  const message = $('#graph-message')
-  const status = $('#graph-status')
-  const pseudocodeTitle = $('#graph-pseudocode-title')
-  const pseudocodeCode = $('#graph-pseudocode')
-  const adjacencyList = $('#graph-adjacency-list')
-  const adjacencyMatrix = $('#graph-adjacency-matrix')
-  const representationPanels = { list: $('#graph-list-panel'), matrix: $('#graph-matrix-panel') }
-  const sourceLabel = $('label[for="graph-source"]')
-  const bfs = {
-    panel: $('#graph-bfs-panel'),
-    badges: $('#graph-bfs-badges'),
-    queue: $('#graph-bfs-queue'),
-    order: $('#graph-bfs-order'),
-    table: $('#graph-bfs-table'),
+  const clearButton = $('clear')
+  const stepToolsRoot = section?.querySelector('[data-step-tools]')
+  const svg = $('svg')
+  const resetButton = $('reset')
+  const previousButton = $('previous')
+  const nextButton = $('next')
+  const runButton = $('run')
+  const pauseButton = $('pause')
+  const message = $('message')
+  const status = $('status')
+  const pseudocodeTitle = $('pseudocode-title')
+  const pseudocodeCode = $('pseudocode')
+  const adjacencyList = $('adjacency-list')
+  const adjacencyMatrix = $('adjacency-matrix')
+  const representationPanels = { list: $('list-panel'), matrix: $('matrix-panel') }
+  const sourceLabel = document.querySelector('label[for="graph-source"]')
+  function traversalPanel(operation, container, marks, renderItems, renderOrder, renderTable) {
+    const panel = $(operation + '-panel')
+    const badges = $(operation + '-badges')
+    const items = $(operation + '-' + container)
+    const order = $(operation + '-order')
+    const table = $(operation + '-table')
+    return (step) => {
+      if (!panel) return
+      const active = step.operation === operation
+      renderTraversalBadges(badges, step, active ? marks(step) : null)
+      panel.hidden = !active
+      if (!active) return
+      if (items) renderItems(items, step)
+      if (order) renderOrder(order, step)
+      if (table) renderTable(table, step)
+    }
   }
-  const dfs = {
-    panel: $('#graph-dfs-panel'),
-    badges: $('#graph-dfs-badges'),
-    stack: $('#graph-dfs-stack'),
-    order: $('#graph-dfs-order'),
-    table: $('#graph-dfs-table'),
-  }
+  const renderBfsPanel = traversalPanel('bfs', 'queue', bfsVertexMarks, renderBfsQueue, renderBfsOrder, renderBfsTable)
+  const renderDfsPanel = traversalPanel('dfs', 'stack', dfsVertexMarks, renderDfsStack, renderDfsOrder, renderDfsTable)
   const complexity = {
-    title: $('#graph-complexity-title'),
-    live: $('#graph-complexity-live'),
-    listSize: $('#graph-list-size'),
-    matrixSize: $('#graph-matrix-size'),
-    density: $('#graph-density'),
-    table: $('#graph-complexity-table'),
-    bfsCost: $('#graph-bfs-cost'),
-    dfsCost: $('#graph-dfs-cost'),
+    title: $('complexity-title'),
+    live: $('complexity-live'),
+    listSize: $('list-size'),
+    matrixSize: $('matrix-size'),
+    density: $('density'),
+    table: $('complexity-table'),
+    bfsCost: $('bfs-cost'),
+    dfsCost: $('dfs-cost'),
   }
   const learningCells = {
-    description: $('#graph-learning-description'),
-    advantages: $('#graph-learning-advantages'),
-    disadvantages: $('#graph-learning-disadvantages'),
+    description: $('learning-description'),
+    advantages: $('learning-advantages'),
+    disadvantages: $('learning-disadvantages'),
   }
   const stats = {
-    vertices: $('#graph-vertex-count'),
-    edges: $('#graph-edge-count'),
-    degree: $('#graph-degree'),
-    readsLabel: $('#graph-reads-label'),
-    reads: $('#graph-reads'),
-    traversalCountLabel: $('#graph-traversal-count-label'),
-    traversalCount: $('#graph-traversal-count'),
-    stackDepth: $('#graph-stack-depth'),
-    result: $('#graph-result'),
+    vertices: $('vertex-count'),
+    edges: $('edge-count'),
+    degree: $('degree'),
+    readsLabel: $('reads-label'),
+    reads: $('reads'),
+    traversalCountLabel: $('traversal-count-label'),
+    traversalCount: $('traversal-count'),
+    stackDepth: $('stack-depth'),
+    result: $('result'),
   }
 
   const requiredElements = [
@@ -678,14 +690,49 @@ export function initGraph(document, options = {}) {
   let committedGraph = graphPresets.sample.build(false)
   let idleMessage = IDLE_MESSAGE
   let renderedInfo = null
+  const moved = new Map()
+  let graphStep
+  let layout
 
-  const stepTools = createStepTools(stepToolsRoot, { seek: (index) => simulation.seek(index) })
+  function drawGraph(step) {
+    graphStep = step
+    layout = renderGraph(svg, step, moved)
+  }
+
+  function moveVertex(id, x, y) {
+    const bound = (value) => Math.min(266, Math.max(35, value))
+    const point = { x: bound(x), y: bound(y) }
+    if (Object.entries(layout.vertices).some(([other, position]) => other !== id
+      && Math.max(Math.abs(position.x - point.x), Math.abs(position.y - point.y)) < 48)) return
+
+    moved.set(id, point)
+    drawGraph(graphStep)
+  }
+
+  const cancelDrag = bindCanvasDrag(svg, '.graph-vertex', vertex => {
+    const { id } = vertex.dataset
+    const { x, y } = layout.vertices[id]
+    vertex.focus({ preventScroll: true })
+    return [id, x, y]
+  }, moveVertex)
+  svg.addEventListener('keydown', (event) => {
+    const id = event.target.dataset.id
+    const direction = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(event.key)
+    if (!id || direction === -1) return
+    event.preventDefault()
+    cancelDrag()
+    const { x, y } = layout.vertices[id]
+    const distance = direction % 2 === 0 ? -8 : 8
+    moveVertex(id, x + (direction < 2 ? distance : 0), y + (direction < 2 ? 0 : distance))
+  })
+
 
   const simulation = createSimulationController({
-    getDelay: stepTools.getDelay,
+    getDelay: () => stepTools.getDelay(),
     onChange: render,
     scheduler: options.scheduler,
   })
+  const stepTools = createStepTools(stepToolsRoot, simulation)
 
   const isRunning = () => simulation.getSnapshot().state === 'running'
 
@@ -717,14 +764,7 @@ export function initGraph(document, options = {}) {
 
     ;[sourceSelect, targetSelect].forEach((select, index) => {
       const previous = keep ? selectedId(select) : defaults[index]
-      const options = [{ value: '', text: '— chưa chọn —' }, ...vertices.map((vertex) => ({ value: vertex.id, text: vertex.label }))]
-
-      select.replaceChildren(...options.map(({ value, text }) => {
-        const option = document.createElement('option')
-        option.value = value
-        option.textContent = text
-        return option
-      }))
+      fillSelect(select, [['', '— chưa chọn —'], ...vertices.map(({ id, label }) => [id, label])])
       select.value = previous !== null && hasVertex(committedGraph, previous) ? previous : ''
     })
   }
@@ -745,7 +785,7 @@ export function initGraph(document, options = {}) {
       renderPseudocode(pseudocodeCode, operation.pseudocode[step.representation])
       setText(pseudocodeTitle, `Mã giả: ${operation.name} (${representationNames[step.representation]})`)
       setText(complexity.title, `${operation.name} · ${representationNames[step.representation]}`.toUpperCase())
-      for (const [key, element] of Object.entries(learningCells)) setText(element, learning[key])
+      fillText(learningCells, learning)
       complexity.table?.querySelectorAll('tbody tr').forEach((row) => {
         const isActive = row.dataset.row === step.operation
         row.classList.toggle('is-active', isActive)
@@ -797,22 +837,6 @@ export function initGraph(document, options = {}) {
     }
   }
 
-  function renderControls({ stepCount, controls }) {
-    const running = isRunning()
-
-    renderPlaybackControls(stepCount, controls)
-
-    // Đang chạy thì khóa mọi thứ có thể đổi đồ thị, đầu vào hoặc cách biểu diễn giữa chừng minh họa.
-    const lockable = [
-      kindSelect, representationSelect, sourceSelect, targetSelect, operationSelect, applyButton,
-      addVertexButton, removeVertexButton, addEdgeButton, removeEdgeButton,
-      ...Object.values(presetButtons), clearButton,
-    ]
-    for (const element of lockable) {
-      if (element) element.disabled = running
-    }
-  }
-
   // Hai bảng cùng vẽ đồ thị của bước; bảng ứng với cách biểu diễn của bước được đánh dấu bằng chữ, không chỉ màu.
   function renderRepresentations(step) {
     if (adjacencyList) renderAdjacencyList(adjacencyList, step)
@@ -826,32 +850,6 @@ export function initGraph(document, options = {}) {
     }
   }
 
-  // Khung BFS (hàng đợi, đã xử lý, dist/parent) hiện theo thao tác của BƯỚC ĐANG HIỂN THỊ, không theo select.
-  function renderBfsPanel(step) {
-    if (!bfs.panel) return
-    const isBfs = step.operation === 'bfs'
-    renderTraversalBadges(bfs.badges, step, isBfs ? bfsVertexMarks(step) : null)
-    bfs.panel.hidden = !isBfs
-    if (!isBfs) return
-
-    if (bfs.queue) renderBfsQueue(bfs.queue, step)
-    if (bfs.order) renderBfsOrder(bfs.order, step)
-    if (bfs.table) renderBfsTable(bfs.table, step)
-  }
-
-  // Khung DFS (ngăn xếp gọi, thứ tự thăm, mốc vào/ra) cũng theo thao tác của BƯỚC ĐANG HIỂN THỊ.
-  function renderDfsPanel(step) {
-    if (!dfs.panel) return
-    const isDfs = step.operation === 'dfs'
-    renderTraversalBadges(dfs.badges, step, isDfs ? dfsVertexMarks(step) : null)
-    dfs.panel.hidden = !isDfs
-    if (!isDfs) return
-
-    if (dfs.stack) renderDfsStack(dfs.stack, step)
-    if (dfs.order) renderDfsOrder(dfs.order, step)
-    if (dfs.table) renderDfsTable(dfs.table, step)
-  }
-
   // Nhãn ô chọn đỉnh mô tả việc nút Thực hiện sắp làm, nên theo select thao tác.
   function renderSourceLabel() {
     setText(sourceLabel, sourceNames.label(getSelectedOperation()))
@@ -861,7 +859,7 @@ export function initGraph(document, options = {}) {
     stepTools.sync(snapshot)
     const step = snapshot.step ?? createIdleStep()
 
-    renderGraph(svg, step)
+    drawGraph(step)
     svg.setAttribute('aria-label', describeGraph(step.graph))
     renderBfsPanel(step)
     renderDfsPanel(step)
@@ -870,22 +868,17 @@ export function initGraph(document, options = {}) {
     renderStats(step)
     renderTraversalCost(step, snapshot.step !== null && snapshot.step !== undefined)
     renderOperationInfo(step)
-    message.textContent = step.message
-    renderControls(snapshot)
+    if (message.textContent !== step.message) message.textContent = step.message
+    renderPlaybackControls(snapshot.stepCount, snapshot.controls)
   }
 
-  function showInputError(text) {
-    if (!inputError) return
-    inputError.textContent = text
-    inputError.hidden = text === ''
-  }
+  const showInputError = text => renderInputError(inputError, text)
 
-  function setStatus(text) {
-    setText(status, text)
-  }
+  const setStatus = setText.bind(null, status)
 
   // Sửa đồ thị: cập nhật tức thì, bỏ minh họa cũ (nếu có), làm mới select đỉnh.
   function commitEdit(graph, statusText) {
+    cancelDrag()
     committedGraph = graph
     idleMessage = IDLE_MESSAGE
     showInputError('')
@@ -896,6 +889,8 @@ export function initGraph(document, options = {}) {
 
   // Thay cả đồ thị (preset, xóa toàn bộ, đổi loại).
   function loadGraph(graph, text, statusText = '') {
+    moved.clear()
+    cancelDrag()
     committedGraph = graph
     idleMessage = text
     kindSelect.value = graph.directed ? 'directed' : 'undirected'
@@ -952,6 +947,7 @@ export function initGraph(document, options = {}) {
 
     const label = labelOf(committedGraph, sourceId)
     const { graph } = removeVertex(committedGraph, sourceId)
+    moved.delete(sourceId)
     const removedEdges = countEdges(committedGraph) - countEdges(graph)
     commitEdit(graph, `Đã xóa đỉnh ${label} và ${removedEdges} cạnh liên quan. ${graphTotals(graph)}`)
   }
@@ -992,6 +988,7 @@ export function initGraph(document, options = {}) {
 
   // Truy vấn chạy trên đồ thị đã chốt; chốt lại bằng steps.at(-1).graph ngay khi sinh bước.
   function applyQuery() {
+    cancelDrag()
     if (isRunning()) return
 
     const operationName = getSelectedOperation()
@@ -1021,6 +1018,7 @@ export function initGraph(document, options = {}) {
 
   // Đổi thao tác hoặc cách biểu diễn: bỏ minh họa cũ (đồ thị đã chốt không mất).
   function discardIllustration() {
+    cancelDrag()
     if (isRunning()) return
     idleMessage = IDLE_MESSAGE
     showInputError('')
@@ -1029,6 +1027,7 @@ export function initGraph(document, options = {}) {
   }
 
   function resetIllustration() {
+    cancelDrag()
     const hasSteps = simulation.getSnapshot().stepCount > 0
     simulation.reset()
     if (hasSteps) setStatus(RESET_NOTE)
@@ -1039,7 +1038,9 @@ export function initGraph(document, options = {}) {
   removeVertexButton.addEventListener('click', handleRemoveVertex)
   addEdgeButton.addEventListener('click', handleAddEdge)
   removeEdgeButton.addEventListener('click', handleRemoveEdge)
-  const renderPlaybackControls = bindPlaybackControls(nextButton, previousButton, runButton, pauseButton, simulation)
+  const lockedInputs = [kindSelect, representationSelect, sourceSelect, targetSelect, operationSelect, applyButton,
+    addVertexButton, removeVertexButton, addEdgeButton, removeEdgeButton, ...Object.values(presetButtons), clearButton]
+  const renderPlaybackControls = bindPlaybackControls(nextButton, previousButton, runButton, pauseButton, simulation, lockedInputs)
   resetButton.addEventListener('click', resetIllustration)
   kindSelect.addEventListener('change', recreateEmptyGraph)
   operationSelect.addEventListener('change', discardIllustration)
@@ -1069,7 +1070,7 @@ export function initGraph(document, options = {}) {
     loadGraph(createGraph(kindSelect.value === 'directed'), 'Đã xóa toàn bộ đồ thị. Hãy thêm đỉnh đầu tiên.')
   })
 
-  bindPauseOnViewChange(document, svg, simulation)
+  bindPauseOnViewChange(document, svg, simulation, cancelDrag)
 
   refreshVertexSelects({ keep: false, defaults: defaultSelection(committedGraph) })
   render(simulation.getSnapshot())

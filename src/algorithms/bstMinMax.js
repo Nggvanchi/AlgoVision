@@ -1,5 +1,4 @@
-import { getNodeCount } from '../structures/bst.js'
-import { createBstStepFactory } from './bstStep.js'
+import { createBstStepFactory, bstTraversalBound as bstMinMaxStepLimit } from './bstStep.js'
 import { assertWithinStepLimit } from './stepLimit.js'
 
 // Sinh các bước tìm giá trị nhỏ nhất (đi trái mãi) hoặc lớn nhất (đi phải mãi).
@@ -30,9 +29,7 @@ const LINE = {
 }
 
 // Số bước: 1 (bắt đầu) + 1 (ở gốc) + (k − 1) lần đi xuống + 1 (kết luận) với k ≤ n nút trên đường; cây rỗng 2.
-export function bstMinMaxStepLimit(tree) {
-  return getNodeCount(tree) + 2
-}
+export { bstMinMaxStepLimit }
 
 export function generateBstMinMaxSteps(tree, kind) {
   if (!Object.hasOwn(bstMinMaxPseudocode, kind)) {

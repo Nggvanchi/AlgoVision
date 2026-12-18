@@ -1,16 +1,8 @@
-import { validateArrayType, validateValue } from './linear-validation.js'
+import { validateNumericCollection, validateValue } from './linear-validation.js'
 
 function validateQueue(queue) {
-  validateArrayType(queue, 'Queue')
-
-  if (!queue.every(Number.isFinite)) {
-    throw new TypeError(
-      'Các phần tử trong Queue phải là số hữu hạn.',
-    )
-  }
+  validateNumericCollection(queue, 'Queue')
 }
-
-export { validateQueue }
 
 export function enqueueQueue(queue, value) {
   validateQueue(queue)

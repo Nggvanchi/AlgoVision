@@ -60,7 +60,7 @@ export function createHashTable(capacity, strategy = 'chaining') {
 
 const isProbing = (table) => table.strategy === 'probing'
 
-export function cloneTable(table) {
+function cloneTable(table) {
   if (isProbing(table)) {
     return { ...table, cells: table.cells.map((cell) => ({ ...cell })) }
   }

@@ -20,7 +20,7 @@ function findMatchingBrace(css, openIndex) {
   throw new Error(`CSS không cân bằng: thiếu dấu } cho khối mở ở ký tự ${openIndex}: "${css.slice(openIndex, openIndex + 60).replace(/\s+/g, ' ')}"`)
 }
 
-const NESTED_AT_RULES = new Set(['media', 'supports', 'layer', 'container'])
+const NESTED_AT_RULES = new Set(['media', 'supports', 'layer', 'container', 'starting-style'])
 const IGNORED_AT_RULES = new Set(['keyframes', '-webkit-keyframes', 'font-face', 'property', 'page'])
 
 function parseRules(css, rules = []) {

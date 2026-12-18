@@ -1,16 +1,8 @@
-import { validateArrayType, validateValue } from './linear-validation.js'
+import { validateNumericCollection, validateValue } from './linear-validation.js'
 
 function validateStack(stack) {
-  validateArrayType(stack, 'Stack')
-
-  if (!stack.every(Number.isFinite)) {
-    throw new TypeError(
-      'Các phần tử trong Stack phải là số hữu hạn.',
-    )
-  }
+  validateNumericCollection(stack, 'Stack')
 }
-
-export { validateStack }
 
 export function pushStackElement(stack, value) {
   validateStack(stack)

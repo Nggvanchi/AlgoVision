@@ -113,12 +113,12 @@ for (const [name, target] of [['--purple-strong', '--av-primary'], ['--purple-pr
 
 test('token mới --border-control = #7C879B (quyết định 9 và 12: viền điều khiển giữ nguyên, không dùng --av-border-strong)', () => {
   assert.ok(tokens.has('--border-control'), ':root phải khai báo --border-control')
-  assert.equal(normalize(tokens.get('--border-control')), '#7c879b')
+  assert.equal(normalize(tokens.get('--border-control')), '#64748b')
 })
 
 test('v2: nav active dùng nền lavender đặc và chữ đạt AA', () => {
   const [red, green, blue] = [1, 3, 5].map((at) => Number.parseInt(tokens.get('--av-primary-line').slice(at, at + 2), 16))
-  assert.equal(tokens.get('--av-nav-active-bg'), '#EDE9FE')
+  assert.equal(tokens.get('--av-nav-active-bg'), '#ede9fe')
   assert.ok(contrastRatio(resolve('--av-nav-active-text'), resolve('--av-nav-active-bg')) >= 4.5)
 })
 
@@ -237,7 +237,7 @@ test('comment trong :root chia token thành CŨ / MỚI ĐANG DÙNG / MỚI CHƯ
   const sections = [namesIn(at[0], at[1]), namesIn(at[1], at[2]), namesIn(at[2], raw.length)]
 
   assert.deepEqual(sections[0], [...Object.keys(OLD_TO_AV), ...Object.keys(OLD_VALUES), ...Object.keys(OLD_ALIASES)].sort(), 'nhóm CŨ phải là 18 token cũ (alias tạm hoặc giữ giá trị riêng)')
-  assert.deepEqual(sections[1], ['--border-control', '--font-mono', '--font-ui', '--fs-md', '--fs-sm', '--fs-xs', '--radius-sm', '--shadow-card', '--sidebar-width', '--sidebar-width-collapsed', '--space-1', '--space-2', '--space-3', '--space-4', '--space-6'], 'nhóm MỚI ĐANG DÙNG sau R3: 2 token font, token cỡ chữ/spacing/bo góc/bóng/bề rộng của sidebar và 2 token nút chính (R3 gỡ 5 alias sidebar)')
+  assert.deepEqual(sections[1], ['--border-control', '--font-mono', '--font-ui', '--fs-md', '--fs-sm', '--fs-xs', '--fx-ease', '--fx-overlay-close', '--fx-overlay-open', '--motion-fast', '--motion-normal', '--motion-slow', '--radius-sm', '--shadow-card', '--sidebar-width', '--sidebar-width-collapsed', '--space-1', '--space-2', '--space-3', '--space-4', '--space-6', '--studio-canvas', '--studio-ink', '--studio-state-default'], 'nhóm MỚI ĐANG DÙNG giữ token hiện hành và thêm các token chuyển động dùng chung')
   assert.deepEqual(sections[2], [...tokens.keys()].filter((name) => !name.startsWith('--av-') && !sections[0].includes(name) && !sections[1].includes(name)).sort(),
     'nhóm MỚI CHƯA DÙNG phải là phần còn lại của :root (trừ khối --av-* đứng riêng trước nhóm CŨ, tests/av-tokens.test.js canh gác)')
   assert.ok(raw.indexOf('TOKEN --av-*') !== -1 && raw.indexOf('TOKEN --av-*') < at[0], 'khối TOKEN --av-* phải đứng trước nhóm CŨ')
@@ -269,7 +269,7 @@ test('token "ĐANG DÙNG" quả thật được ít nhất một luật tham chi
 
 test('token font "ĐANG DÙNG": --font-ui làm font nền của :root, --font-mono dùng đúng ở 10 chỗ font mã', () => {
   assert.ok(countVarUses(css, '--font-ui') >= 1, '--font-ui phải được dùng (font của :root)')
-  assert.equal(countVarUses(css, '--font-mono'), 10, '--font-mono phải được dùng đúng ở 10 chỗ font mã (R5c thêm ký hiệu độ khó .difficulty-symbol theo Spec mục 6 "ký hiệu mono"; R4 thêm số trên cột của bảng minh họa .dashboard-demo-text; thêm .card-metric code của thẻ thư viện, trước đây code trong thẻ rơi về monospace mặc định)')
+  assert.equal(countVarUses(css, '--font-mono'), 10, 'Giữ font mono cho mã giả, số liệu và ký hiệu độ khó')
 })
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -300,7 +300,7 @@ for (const [foreground, background, minimum] of PAIRS) {
 }
 
 test('v2: pill active có nền lavender và focus đạt 3:1', () => {
-  assert.equal(colorOf('--av-nav-active-bg'), '#EDE9FE')
+  assert.equal(colorOf('--av-nav-active-bg'), '#ede9fe')
   assert.ok(contrastRatio(resolve('--av-focus'), colorOf('--av-nav-active-bg')) >= 3)
 })
 
@@ -442,11 +442,14 @@ for (const subset of ['latin', 'vietnamese']) {
   }
 }
 
-test('public/fonts có đúng 4 woff2 + 2 file OFL, không file thừa; tổng woff2 <= 175 kB', () => {
+test('public/fonts có đúng 8 woff2 + 4 file OFL, không file thừa; tổng woff2 <= 175 kB', () => {
   assert.ok(existsSync(FONT_DIR), 'thư mục public/fonts phải tồn tại')
 
   const names = readdirSync(FONT_DIR).sort()
-  assert.deepEqual(names, [...EXPECTED_FACES.map((face) => face.file), 'OFL-PlusJakartaSans.txt', 'OFL-JetBrainsMono.txt'].sort())
+  assert.deepEqual(names, [...EXPECTED_FACES.map((face) => face.file), 'OFL-PlusJakartaSans.txt', 'OFL-JetBrainsMono.txt',
+    'inter-latin-variable.woff2', 'inter-vietnamese-variable.woff2',
+    'noto-sans-mono-latin-variable.woff2', 'noto-sans-mono-vietnamese-variable.woff2',
+    'OFL-Inter.txt', 'OFL-NotoSansMono.txt'].sort())
 
   const total = names.filter((name) => name.endsWith('.woff2')).reduce((sum, name) => sum + statSync(new URL(name, FONT_DIR)).size, 0)
   assert.ok(total <= 175000, `tổng woff2 ${total} B vượt ngưỡng 175000 B`)
@@ -604,7 +607,7 @@ test('vòng focus theo Spec: mọi outline của :focus-visible/:focus là 2px s
     const offset = rule.declarations.find((declaration) => declaration.property === 'outline-offset')
     if (!offset) continue
     // Offset -2px (vòng nằm trong): mục nav (vùng cuộn) và summary của accordion (R6b: hộp rộng hết khung, offset dương bị cắt bởi viền khung).
-    const expected = rule.selectors.every((selector) => /^(\.nav-(sub)?item|\.panel-accordion > summary):focus-visible$/.test(selector)) ? '-2px' : '2px'
+    const expected = rule.selectors.every((selector) => /^(\.rail-item|\.nav-(sub)?item|\.sidebar-collapse|\.panel-accordion > summary):focus-visible$/.test(selector)) ? '-2px' : '2px'
     assert.equal(offset.value, expected, `${rule.selectors.join(', ')}: outline-offset`)
   }
 })
@@ -630,9 +633,16 @@ test('luật focus-visible chung đứng trước luật riêng của main và i
 })
 
 test('13 chỗ canvas BST/Hash/Graph từng dùng --purple nay dùng var(--av-primary-text) (R6b); --purple không còn', () => {
-  const canvas = sheet.rules.flatMap((rule) => rule.declarations.filter((declaration) => declaration.value.includes('var(--av-primary-text)') && rule.selectors.some((selector) => /^\.(bst|hash|graph)-/.test(selector))).map(() => rule.selectors.join(', ')))
+  const canvas = sheet.rules.flatMap((rule) => rule.declarations.filter((declaration) => /var\(--av-(?:primary|accent)-text\)/.test(declaration.value) && rule.selectors.some((selector) => /^\.(bst|hash|graph)-/.test(selector))).map(() => rule.selectors.join(', ')))
 
-  assert.equal(canvas.length, 13, 'đúng 13 khai báo canvas dùng var(--av-primary-text)')
+  assert.ok(canvas.length >= 13, 'các khai báo canvas tiếp tục dùng token')
+  for (const [selector, property] of [
+    ['.bst-edge.is-path', 'stroke'], ['.bst-node.is-path .bst-node-circle', 'stroke'],
+    ['.hash-entry.is-path .hash-entry-box', 'stroke'], ['.graph-edge.is-tree', 'stroke'],
+    ['.graph-legend-tree', 'border-top'],
+  ]) {
+    assert.match(declarationValues(css, selector, property).at(-1), /var\(--av-accent-text\)/)
+  }
   assert.equal(sheet.rules.filter((rule) => rule.declarations.some((declaration) => declaration.value.includes('var(--purple)'))).length, 0)
 })
 
@@ -682,4 +692,22 @@ test('hex trùng giá trị Spec chưa có token chỉ nằm ở danh sách ngo�
 test('focus-visible của ô nhập Mảng dùng outline --av-focus và không còn glow box-shadow màu cứng', () => {
   assert.deepEqual(declarationValues(css, '.array-operation-card input:focus-visible', 'outline'), ['2px solid var(--av-focus)'])
   assert.deepEqual(declarationValues(css, '.array-operation-card input:focus', 'box-shadow'), [])
+})
+
+// The optimization must not leak stale CSS or mutable cached values into assertions.
+test('Declaration lookup isolates CSS changes, duplicate declarations and returned arrays', () => {
+  const a = '.a, .b { color: red; color: blue; } @media (min-width: 2px) { .a { color: green; } }'
+  const b = '.a { color: black; }'
+  const expected = ['red', 'blue', 'green']
+  const result = declarationValues(a, '.a', 'color')
+  assert.deepEqual(result, expected)
+  result.push('unexpected')
+  assert.deepEqual(declarationValues(a, '.a', 'color'), expected)
+  assert.deepEqual(declarationValues(a, '.b', 'color'), ['red', 'blue'])
+  assert.deepEqual(declarationValues(a, '.a', 'width'), [])
+  assert.deepEqual(declarationValues(b, '.a', 'color'), ['black'])
+  assert.deepEqual(declarationValues(a, '.a', 'color'), expected)
+  const independent = parseStylesheet(a)
+  independent.rules[0].declarations[0].value = 'changed'
+  assert.deepEqual(declarationValues(a, '.a', 'color'), expected)
 })

@@ -63,15 +63,15 @@ test('thanh lọc chỉ hiện ở thư viện Cấu trúc và tab Giải thuậ
   })
 })
 
-test('bộ đếm ban đầu 10 mục Cấu trúc và 7 mục Giải thuật; mỗi tab có đúng nhóm chip của mình', () => {
+test('bộ đếm ban đầu 15 mục Cấu trúc và 9 mục Giải thuật; mỗi tab có đúng nhóm chip của mình', () => {
   withFilter(({ document, tab, goTo, count, chip }) => {
     goTo('structures')
-    assert.equal(count(), 'Hiển thị 10 mục')
+    assert.equal(count(), 'Hiển thị 20 mục')
     assert.deepEqual([...document.querySelectorAll('.library-chips:not([hidden]) .library-chip')].map((item) => item.textContent.trim()), ['Tất cả', 'Tuyến tính', 'Cây', 'Đồ thị', 'Bảng băm'])
 
     tab('algorithms').click()
-    assert.equal(count(), 'Hiển thị 7 mục')
-    assert.deepEqual([...document.querySelectorAll('.library-chips:not([hidden]) .library-chip')].map((item) => item.textContent.trim()), ['Tất cả', 'Sắp xếp', 'Tìm kiếm', 'Duyệt đồ thị'])
+    assert.equal(count(), 'Hiển thị 22 mục')
+    assert.deepEqual([...document.querySelectorAll('.library-chips:not([hidden]) .library-chip')].map((item) => item.textContent.trim()), ['Tất cả', 'Sắp xếp', 'Tìm kiếm', 'Đồ thị'])
     assert.ok(chip('all') !== null)
   })
 })
@@ -139,11 +139,11 @@ test('chip tab Cấu trúc: từng loại hiện đúng thẻ, aria-pressed đú
     assert.deepEqual(pressed(), ['all'])
 
     for (const [category, expected] of [
-      ['linear', ['Array (Legacy)', 'Static Array', 'Dynamic Array', 'Matrix', 'Stack', 'Queue', 'Linked List']],
-      ['tree', ['Binary Search Tree']],
+      ['linear', ['Array (Legacy)', 'Static Array', 'Dynamic Array', 'Matrix', 'Stack', 'Queue', 'Circular Queue', 'Deque', 'Priority Queue', 'Linked List', 'Doubly Linked List', 'Circular Singly Linked List']],
+      ['tree', ['Binary Search Tree', 'Binary Heap', 'AVL Tree', 'Trie', 'Red-Black Tree']],
       ['graph', ['Graph']],
-      ['hash', ['Hash Table']],
-      ['all', ['Array (Legacy)', 'Static Array', 'Dynamic Array', 'Matrix', 'Stack', 'Queue', 'Linked List', 'Binary Search Tree', 'Hash Table', 'Graph']],
+      ['hash', ['Hash Table', 'Hash Table mở rộng']],
+      ['all', ['Array (Legacy)', 'Static Array', 'Dynamic Array', 'Matrix', 'Stack', 'Queue', 'Circular Queue', 'Deque', 'Priority Queue', 'Linked List', 'Doubly Linked List', 'Circular Singly Linked List', 'Binary Search Tree', 'Hash Table', 'Graph', 'Binary Heap', 'AVL Tree', 'Trie', 'Red-Black Tree', 'Hash Table mở rộng']],
     ]) {
       chip(category).click()
       assert.deepEqual(titles('#structure-panel'), expected, category)
@@ -153,17 +153,17 @@ test('chip tab Cấu trúc: từng loại hiện đúng thẻ, aria-pressed đú
   })
 })
 
-test('chip tab Giải thuật: Sắp xếp 3, Tìm kiếm 2, Duyệt đồ thị 2', () => {
+test('chip tab Giải thuật: Sắp xếp 5, Tìm kiếm 2, Duyệt đồ thị 2', () => {
   withFilter(({ goTo, tab, chip, titles }) => {
     goTo('structures')
     tab('algorithms').click()
 
     chip('sorting').click()
-    assert.deepEqual(titles('#algorithm-panel'), ['Bubble Sort', 'Selection Sort', 'Insertion Sort'])
+    assert.deepEqual(titles('#algorithm-panel'), ['Bubble Sort', 'Selection Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort', 'Heap Sort', 'Counting Sort', 'Radix Sort', 'Shell Sort'])
     chip('searching').click()
-    assert.deepEqual(titles('#algorithm-panel'), ['Linear Search', 'Binary Search'])
+    assert.deepEqual(titles('#algorithm-panel'), ['Linear Search', 'Binary Search', 'Jump Search', 'Interpolation Search', 'Exponential Search'])
     chip('graph').click()
-    assert.deepEqual(titles('#algorithm-panel'), ['Duyệt đồ thị BFS', 'Duyệt đồ thị DFS'])
+    assert.deepEqual(titles('#algorithm-panel'), ['Duyệt đồ thị BFS', 'Duyệt đồ thị DFS', 'Dijkstra', 'Prim', 'Kruskal', 'Topological Sort', 'Bellman-Ford', 'Floyd-Warshall'])
   })
 })
 
@@ -214,8 +214,8 @@ test('trạng thái rỗng: thông báo hiện khi 0 kết quả; "Xóa bộ l�
 
     assert.equal(input.value, '')
     assert.deepEqual(pressed(), ['all'])
-    assert.equal(titles('#structure-panel').length, 10)
-    assert.equal(count(), 'Hiển thị 10 mục')
+    assert.equal(titles('#structure-panel').length, 20)
+    assert.equal(count(), 'Hiển thị 20 mục')
     assert.equal(empty.hidden, true)
     assert.ok(document.activeElement === input, 'focus phải về ô tìm')
 
@@ -265,12 +265,12 @@ test('rời thư viện thì mọi thẻ hiện lại: trang Sắp xếp và Tì
     assert.deepEqual(titles('#algorithm-panel'), ['Bubble Sort'])
 
     goTo('sorting')
-    assert.deepEqual(titles('#algorithm-panel'), ['Bubble Sort', 'Selection Sort', 'Insertion Sort', 'Linear Search', 'Binary Search', 'Duyệt đồ thị BFS', 'Duyệt đồ thị DFS'])
+    assert.deepEqual(titles('#algorithm-panel'), ['Bubble Sort', 'Selection Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort', 'Heap Sort', 'Counting Sort', 'Radix Sort', 'Shell Sort', 'Linear Search', 'Binary Search', 'Jump Search', 'Interpolation Search', 'Exponential Search', 'Duyệt đồ thị BFS', 'Duyệt đồ thị DFS', 'Dijkstra', 'Prim', 'Kruskal', 'Topological Sort', 'Bellman-Ford', 'Floyd-Warshall'])
     assert.equal(document.querySelectorAll('.is-filtered-out').length, 0)
     assert.equal(filtersHidden(document), true)
 
     goTo('searching')
-    assert.equal(titles('#algorithm-panel').length, 7)
+    assert.equal(titles('#algorithm-panel').length, 22)
 
     goTo('structures')
     tab('algorithms').click()

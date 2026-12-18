@@ -1,6 +1,6 @@
 import { hasEdge, hasVertex, listVertices } from './structures/graph.js'
 import { labelOf } from './algorithms/graphStep.js'
-import { createCellFactory, formatTraversalResult, idsOf, labelsText, renderTraversalOrder } from './graph-traversal-view.js'
+import { formatTraversalResult, idsOf, labelsText, renderTraversalOrder, renderTraversalTable } from './graph-traversal-view.js'
 
 // Phần hiển thị riêng của BFS: hàm thuần suy trạng thái vẽ từ bước, và vẽ hàng đợi / thứ tự xử lý / bảng dist–parent.
 // Mọi thứ đọc từ step.graph của bước đang hiển thị; id không có trong đồ thị đó bị bỏ qua (không tô, không lỗi).
@@ -107,29 +107,10 @@ export function renderBfsOrder(listElement, step) {
 
 // Bảng dist / parent: mỗi đỉnh của đồ thị một hàng, chưa tới (hoặc không tới được) là "—".
 export function renderBfsTable(table, step) {
-  const document = table.ownerDocument
-  const { graph } = step
-  const cell = createCellFactory(document)
-
-  table.replaceChildren(cell('caption', 'Khoảng cách từ s và đỉnh cha (— là chưa tới hoặc không tới được).'))
-  const headRow = document.createElement('tr')
-  ;['Đỉnh', 'dist', 'parent'].forEach((text) => headRow.appendChild(cell('th', text, { scope: 'col' })))
-  const head = document.createElement('thead')
-  head.appendChild(headRow)
-  table.appendChild(head)
-
-  const body = document.createElement('tbody')
-  for (const vertex of listVertices(graph)) {
-    const parentId = step.parentIds?.[vertex.id] ?? null
-    const row = document.createElement('tr')
-    row.dataset.id = vertex.id
-    if (vertex.id === step.currentVertexId) row.classList.add('is-current')
-    row.appendChild(cell('th', vertex.label, { scope: 'row' }))
-    row.appendChild(cell('td', formatDistance(distanceOf(step, vertex.id))))
-    row.appendChild(cell('td', parentId !== null && hasVertex(graph, parentId) ? labelOf(graph, parentId) : '—'))
-    body.appendChild(row)
-  }
-  table.appendChild(body)
+  renderTraversalTable(table, step,
+    'Khoảng cách từ s và đỉnh cha (— là chưa tới hoặc không tới được).',
+    ['Đỉnh', 'dist', 'parent'],
+    (id, parent) => [formatDistance(distanceOf(step, id)), parent])
 }
 
 export function formatBfsResult(step) {

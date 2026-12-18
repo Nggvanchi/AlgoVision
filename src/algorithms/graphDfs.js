@@ -125,7 +125,9 @@ export function dfsStepLimit(graph, representation) {
   return 3 * countVertices(graph) + maxTraversalReads(graph, representation)
 }
 
-export function generateGraphDfsSteps(graph, sourceId, representation) {
+// The observer selects real recursion for the bounded learning graph.
+export function generateGraphDfsSteps(graph, sourceId, representation, observe) {
+  if (observe && countVertices(graph) > 8) throw new RangeError('Bài DFS đệ quy hỗ trợ tối đa 8 đỉnh.')
   validateQuery(graph, representation, [sourceId])
   const limit = dfsStepLimit(graph, representation)
 
@@ -153,16 +155,10 @@ export function generateGraphDfsSteps(graph, sourceId, representation) {
     ...stateFields(graph, state),
     message: `DFS từ ${labelOf(graph, sourceId)} bằng ${representationNames[representation]}.`,
   })]
-  steps.push(enterStep(graph, state, createStep, sourceId))
-
-  while (state.stack.length > 0) {
+  function advance(frame) {
     assertWithinStepLimit(steps, limit, 'DFS')
-    const frame = state.stack.at(-1)
     const read = readNext(graph, representation, frame)
-    if (read === null) {
-      steps.push(finishStep(graph, state, createStep, representation))
-      continue
-    }
+    if (read === null) return null
 
     const { vertexId } = frame
     const { neighborId, isEdge } = read
@@ -179,7 +175,7 @@ export function generateGraphDfsSteps(graph, sourceId, representation) {
       pseudocodeLine: LINE.check,
       message: readMessage(graph, representation, vertexId, neighborId, isEdge, visited),
     }))
-    if (!isEdge || visited) continue
+    if (!isEdge || visited) return read
 
     state.parent[neighborId] = vertexId
     steps.push(createStep({
@@ -188,7 +184,31 @@ export function generateGraphDfsSteps(graph, sourceId, representation) {
       pseudocodeLine: LINE.call,
       message: `parent[${labelOf(graph, neighborId)}] = ${labelOf(graph, vertexId)}; gọi DFS(${labelOf(graph, neighborId)}).`,
     }))
-    steps.push(enterStep(graph, state, createStep, neighborId))
+    return { child: neighborId }
+  }
+  const enter = id => steps.push(enterStep(graph, state, createStep, id))
+  const leave = () => steps.push(finishStep(graph, state, createStep, representation))
+  if (observe) {
+    function walk(id) {
+      observe(steps.length, 'call', labelOf(graph, id))
+      enter(id)
+      const frame = state.stack.at(-1)
+      const start = state.visited.length - 1
+      for (let read = advance(frame); read; read = advance(frame)) {
+        if (read.child) walk(read.child)
+      }
+      if (state.visited.length === start + 1) observe(steps.length, 'base')
+      observe(steps.length, 'return', state.visited.slice(start).map(vertex => labelOf(graph, vertex)))
+      leave()
+    }
+    walk(sourceId)
+  } else {
+    enter(sourceId)
+    while (state.stack.length) {
+      const read = advance(state.stack.at(-1))
+      if (!read) leave()
+      else if (read.child) enter(read.child)
+    }
   }
   return steps
 }

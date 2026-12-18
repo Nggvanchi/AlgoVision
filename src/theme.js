@@ -1,13 +1,24 @@
+import { clearFrameMotion } from './motion.js'
+
 export function initTheme(document) {
   const root = document.documentElement
+  const browser = document.defaultView
+  const { history, location } = browser
   const theme = document.getElementById('theme-toggle')
+  const themeStatus = document.getElementById('theme-status')
   const motion = document.getElementById('motion-toggle')
-  const systemMotion = document.defaultView.matchMedia('(prefers-reduced-motion: reduce)')
-  const modes = ['system', 'light', 'dark']
-  const labels = ['Hệ thống', 'Sáng', 'Tối']
-  let mode = Math.max(0, modes.indexOf(root.getAttribute('data-theme')))
+  const systemMotion = browser.matchMedia('(prefers-reduced-motion: reduce)')
+  function saveTheme() {
+    if (!/^https?:$/.test(location.protocol)) return
+    const url = new URL(location.href)
+    if (root.dataset.theme) url.searchParams.set('theme', root.dataset.theme)
+    else url.searchParams.delete('theme')
+    if (url.href !== location.href) history.replaceState(history.state, '', url)
+  }
+
   function syncTheme() {
-    theme.setAttribute('aria-label', `Giao diện: ${labels[mode]}. Chuyển sang ${labels[(mode + 1) % 3]}`)
+    const mode = root.dataset.theme
+    theme.title = themeStatus.textContent = 'Giao diện ' + (mode === 'light' ? 'sáng' : mode === 'dark' ? 'tối' : 'theo hệ thống')
   }
 
   function syncMotion() {
@@ -18,17 +29,21 @@ export function initTheme(document) {
   }
 
   theme.onclick = () => {
-    mode = (mode + 1) % 3
-    if (mode) root.setAttribute('data-theme', modes[mode])
-    else root.removeAttribute('data-theme')
+    const mode = root.dataset.theme
+    clearFrameMotion(document)
+    if (mode === 'dark') delete root.dataset.theme
+    else root.dataset.theme = mode === 'light' ? 'dark' : 'light'
+    saveTheme()
     syncTheme()
   }
   motion.onclick = () => {
     if (systemMotion.matches) return
+    clearFrameMotion(document)
     root.toggleAttribute('data-motion')
     syncMotion()
   }
-  systemMotion.addEventListener('change', syncMotion)
+  systemMotion.addEventListener('change', () => { clearFrameMotion(document); syncMotion() })
+  browser.addEventListener('popstate', saveTheme)
   syncTheme()
   syncMotion()
 }

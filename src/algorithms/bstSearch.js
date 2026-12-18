@@ -1,5 +1,5 @@
-import { getNodeCount, validateValue } from '../structures/bst.js'
-import { createBstStepFactory } from './bstStep.js'
+import { validateValue } from '../structures/bst.js'
+import { createBstStepFactory, bstTraversalBound as bstSearchStepLimit } from './bstStep.js'
 import { assertWithinStepLimit } from './stepLimit.js'
 
 // Sinh các bước tìm x trên BST. Mỗi bước sau bước 0 là một lần xét nút (so sánh ba nhánh tính là 1),
@@ -21,9 +21,7 @@ const LINE = {
 }
 
 // Số bước: 1 (bắt đầu) + k nút được xét + 1 nếu không tìm thấy; k ≤ n nên tối đa n + 2.
-export function bstSearchStepLimit(tree) {
-  return getNodeCount(tree) + 2
-}
+export { bstSearchStepLimit }
 
 export function generateBstSearchSteps(tree, value) {
   validateValue(value)

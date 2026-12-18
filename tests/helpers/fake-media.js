@@ -1,7 +1,4 @@
-// matchMedia giả cho test sidebar: happy-dom không tính CSS nên bề rộng cửa sổ không quyết định được matches.
-// Giả lập BỀ RỘNG cửa sổ: mỗi query dạng "(max-width: Npx)", "(min-width: Npx)" hoặc "(min-width: Npx) and (max-width: Mpx)" được tính
-// theo bề rộng hiện tại, nên drawer (<= 767) và rail (768-1279) có kết quả riêng. setWidth(w) gọi listener 'change' của đúng các query đổi kết quả.
-// Tương thích test cũ: createFakeMatchMedia(true) = màn hình hẹp (600px), false = màn hình rộng (1280px); setMatches(true/false) tương tự.
+// Happy DOM does not apply viewport or input capabilities to matchMedia.
 export const NARROW_WIDTH = 600
 export const DESKTOP_WIDTH = 1280
 
@@ -15,12 +12,24 @@ export function evaluateQuery(query, width) {
 
 export function createFakeMatchMedia(initial = false) {
   let width = typeof initial === 'number' ? initial : initial ? NARROW_WIDTH : DESKTOP_WIDTH
+  let fine = true
+  const matches = query => query === '(hover: hover) and (pointer: fine)' ? fine
+    : query === '(hover: none) and (pointer: coarse)' ? !fine : evaluateQuery(query, width)
   const listeners = new Map()
   const queries = []
 
   const listenersOf = (query) => {
     if (!listeners.has(query)) listeners.set(query, new Set())
     return listeners.get(query)
+  }
+
+  function change(update) {
+    const before = new Map([...listeners.keys()].map(query => [query, matches(query)]))
+    update()
+    for (const [query, set] of listeners) {
+      const next = matches(query)
+      if (next !== before.get(query)) set.forEach(listener => listener({ matches: next, media: query }))
+    }
   }
 
   return {
@@ -33,7 +42,7 @@ export function createFakeMatchMedia(initial = false) {
       return {
         media: query,
         get matches() {
-          return evaluateQuery(query, width)
+          return matches(query)
         },
         addEventListener(type, listener) {
           if (type === 'change') listenersOf(query).add(listener)
@@ -43,16 +52,8 @@ export function createFakeMatchMedia(initial = false) {
         },
       }
     },
-    setWidth(next) {
-      const before = new Map([...listeners.keys()].map((query) => [query, evaluateQuery(query, width)]))
-
-      width = next
-
-      for (const [query, set] of listeners) {
-        const matches = evaluateQuery(query, width)
-        if (matches !== before.get(query)) set.forEach((listener) => listener({ matches, media: query }))
-      }
-    },
+    setWidth(next) { change(() => { width = next }) },
+    setFinePointer(next) { change(() => { fine = next }) },
     setMatches(value) {
       this.setWidth(value ? NARROW_WIDTH : DESKTOP_WIDTH)
     },
