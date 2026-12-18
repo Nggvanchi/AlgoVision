@@ -592,7 +592,7 @@ import { siftDown, siftUp } from '../src/structures/binaryHeap.js'
     const equal = createQueue('priority-queue', [{ value: 5, priority: 2 }, { value: 1, priority: 2 }], 2)
     const peek = generateQueueSteps(equal, 'peek')
     const code = queuePseudocode('priority-queue', 'peek')
-    assert.equal(code[2], 'read heap[0]')
+    assert.equal(code[2], 'value = heap[0]')
     assert.equal(code.length, 4)
     assert.deepEqual(peek.map(step => step.pseudocodeLine), [1, 2, 3, 4])
     assert.equal(finish(peek).result.value, 5)

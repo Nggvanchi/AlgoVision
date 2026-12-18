@@ -71,17 +71,20 @@ import { mountR2Shell } from '../src/lessons/shell.js'
       replaceChildren(...children) { this.children = children },
       classList: { toggle() {} },
     })
-    const ui = Object.fromEntries(['title', 'subtitle', 'breadcrumb', 'exampleNumber', 'run', 'know', 'scene', 'code', 'line', 'message', 'stepCount', 'slider'].map(key => [key, node()]))
+    const ui = Object.fromEntries(['title', 'topicLabel', 'subtitle', 'breadcrumb', 'exampleNumber', 'run', 'know', 'scene', 'code', 'line', 'message', 'stepCount', 'slider'].map(key => [key, node()]))
     ui.code.ownerDocument = { createElement: node }
     ui.tabs = { run: node(), know: node() }
     ui.buttons = { previous: node(), next: node(), toggle: node() }
+    ui.buttons.toggle.lastChild = { data: '' }
     ui.knowledge = Object.fromEntries(['definition', 'idea', 'example', 'time', 'space', 'condition'].map(key => [key, node()]))
     ui.topicButtons = new Map([['array', node()], ['queue', node()]])
     let rendered = 0
     const controller = createR2LessonController({ onChange: snapshot => updateLessonView(ui, snapshot, { renderScene() { rendered++ } }) })
     controller.open('array', { reference: false })
     assert.equal(ui.title.textContent, 'Array (Legacy)')
+    assert.equal(ui.topicLabel.textContent, 'Array (Legacy)')
     assert.equal(ui.title.writes, 1)
+    assert.equal(ui.buttons.toggle.lastChild.data, 'Phát')
     const codeRows = ui.code.children
     controller.command('next')
     assert.equal(ui.title.writes, 1)
@@ -105,50 +108,56 @@ import { mountR2Shell } from '../src/lessons/shell.js'
 // R2 design css.
 {
   const css = readFileSync(new URL('../src/lessons/styles.css', import.meta.url), 'utf8')
-  test('Light and code panel tokens match the reference contract',()=>{
-    for(const [name,value] of Object.entries({bg:'#FAF9F6',surface:'#FFFFFF',text:'#201F36',muted:'#59647B',primary:'#6237BE',border:'#D6D8E5',code:'#191B33',narration:'#F0ECF9',active:'#463A2B','active-edge':'#FFD17C'}))assert(css.includes(`--r2-${name}:${value}`),name)
-    assert.doesNotMatch(css,/@import|url\(\s*['"]?https?:/i)
+  test('Light and Dark use the shared Soft Violet background and preserve prototype panel tokens', () => {
+    const tokens = {
+      workspace: '#faf8fc,#151320', surface: '#fff,#1e1e2e', text: '#25243a,#f1eef8',
+      muted: '#69697e,#b5b3c9', line: '#e5e2ec,#36354a', primary: '#6942c5,#bda8f5',
+      soft: '#f0ebfa,#302641', code: '#1c1b31,#191929', 'code-active': '#463a29,#4a3b28',
+    }
+    for (const [name, colors] of Object.entries(tokens)) {
+      assert.ok(css.includes('--ui-' + name + ':light-dark(' + colors + ')'), name)
+    }
+    assert.doesNotMatch(css, /@import|url\(\s*['"]?https?:/i)
   })
-  test('Layout, focus and reflow constraints are declared',()=>{
-    for(const pattern of [/646fr\).*664fr\)/,/812fr\).*495fr\)/,/min-height:377px/,/border-radius:17px/,/min-height:46px/,/outline:3px solid var\(--r2-focus\)/,/@media\(max-width:1000px\)/,/@media\(prefers-reduced-motion:reduce\)/])assert.match(css,pattern)
+
+  test('The lesson uses the prototype geometry and the shared motion tokens', () => {
+    const values = ['--ui-width:1280px', '--ui-gutter:32px', '--ui-control-height:38px',
+      '--ui-card-radius:14px', '--ui-gap:16px', '--ui-code-size:.84375rem', 'font:var(--ui-code-size)/1.6', 'font-size:11px',
+      'padding:17px 19px', 'outline:3px solid var(--r2-focus)', 'var(--fx-control)']
+    for (const value of values) assert.ok(css.includes(value), value)
   })
-  test('Desktop lesson geometry retains intrinsic growth and native focus with narrow reflow', () => {
+
+  test('Content can grow intrinsically and both lesson grids stack at the prototype breakpoint', () => {
     const rules = parseStylesheet(css).rules
     const declarations = (selector, media = null) => Object.fromEntries(rules
       .filter(rule => rule.media === media && rule.selectors.includes(selector))
       .flatMap(rule => rule.declarations.map(({ property, value }) => [property, value])))
-    const wide = '@media(min-width:1151px)'
-    const narrow = '@media(max-width:1150px)'
-    assert.equal(declarations('.r2-tabs-bar').height, '56px')
-    assert.equal(declarations('.r2-page').padding, '16px 56px 20px')
-    assert.equal(declarations('.r2-knowledge-left')['grid-template-rows'], 'minmax(239px,auto) minmax(246px,auto)')
-    assert.equal(declarations('.r2-complexity')['min-height'], '504px')
-    assert.equal(declarations('.r2-definition', wide).padding, '20px 27px 6px')
-    assert.equal(declarations('.r2-definition > p', wide)['min-height'], '62px')
-    assert.equal(declarations('.r2-definition h2', wide)['line-height'], '34px')
-    assert.equal(declarations('.r2-idea h3', wide)['line-height'], '23px')
-    assert.equal(declarations('.r2-shell .r2-footnote')['line-height'], '24px')
-    assert.equal(declarations('.r2-example button', wide)['max-width'], '100%')
-    assert.equal(declarations('.r2-step-count', wide)['padding-left'], '41px')
-    assert.equal(declarations('.r2-slider')['min-height'], '44px')
+    assert.equal(declarations('.r2-execution-grid')['grid-template-columns'], 'repeat(2,minmax(0,1fr))')
+    assert.equal(declarations('.r2-knowledge-grid')['grid-template-columns'], 'minmax(0,1.65fr) minmax(0,1fr)')
+    for (const selector of ['.r2-execution-grid', '.r2-knowledge-grid']) {
+      assert.equal(declarations(selector, '@media(max-width:850px)')['grid-template-columns'], 'minmax(0,1fr)')
+    }
     assert.equal(declarations('.r2-slider')['accent-color'], 'var(--r2-primary)')
     assert.equal(declarations('.r2-shell :focus-visible').outline, '3px solid var(--r2-focus)')
-    assert.equal(declarations('.r2-tabs-bar', narrow).height, '55px')
-    assert.equal(declarations('.r2-knowledge-left', '@media(max-width:1000px)')['grid-template-rows'], 'auto auto')
-    for (const selector of ['.r2-shell', '.r2-page', '.r2-definition', '.r2-example', '.r2-complexity', '.r2-knowledge-left']) {
+    assert.equal(declarations('.r2-scene')['min-height'], '235px')
+    assert.equal(declarations('.r2-scene').overflow, 'auto')
+    for (const selector of ['.r2-shell', '.r2-page', '.r2-definition', '.r2-example', '.r2-complexity', '.r2-scene']) {
       for (const rule of rules.filter(rule => rule.selectors.includes(selector))) {
         for (const { property, value } of rule.declarations) {
+          assert.doesNotMatch(property, /^(height|max-height)$/)
           if (/^overflow(?:-[xy])?$/.test(property)) assert.doesNotMatch(value, /\b(?:hidden|clip)\b/)
         }
       }
     }
   })
-  test('Supplementary workspaces use the same light tokens and code colors without overriding semantic cues',()=>{
-    assert.match(css,/:root\.r2-enabled\s*\{[^}]*--av-bg:#FAF9F6/)
-    assert.match(css,/--av-primary:#6237BE/)
-    assert.match(css,/\.r2-enabled \.app-layout \.learning-block pre \{ background:#191B33/)
-    assert.match(css,/\.r2-enabled \.app-layout \.pseudocode-line\.is-active \{ background:#463A2B; color:#FFF2CF; border-left-color:#FFD17C/)
-    assert.doesNotMatch(css,/--(?:av-success|av-danger|av-warning|state-active|bar-cue)\s*:/)
+
+  test('Supplementary workspaces reuse the lesson palette without overriding semantic cues', () => {
+    assert.match(css, /:root\.r2-enabled\s*\{[^}]*--av-bg:var\(--ui-workspace\)/)
+    assert.match(css, /--r2-bg:var\(--ui-workspace\)/)
+    assert.match(css, /--av-primary:var\(--ui-primary\)/)
+    assert.match(css, /\.r2-enabled \.app-layout \.learning-block pre \{ background:var\(--ui-code\)/)
+    assert.match(css, /\.r2-enabled \.app-layout \.pseudocode-line\.is-active \{ background:var\(--ui-code-active\); color:#ffedc8; border-left-color:#f5ce7b/)
+    assert.doesNotMatch(css, /--(?:av-success|av-danger|av-warning|state-active|bar-cue)\s*:/)
   })
 
   // Oracle: expanded Latin subsets and combined Inter OFL notices; unchanged Vietnamese and Noto license assets from pinned Fontsource commit 8d43b4d24a9be5cb5e958cb21cc0345df7bb542f.
@@ -227,7 +236,9 @@ import { mountR2Shell } from '../src/lessons/shell.js'
       shell=mountR2Shell(document.body,{initialTopic:'dfs'})
       const run=document.getElementById('r2-run-tab'), know=document.getElementById('r2-know-tab')
       assert.equal(run.getAttribute('aria-selected'),'true')
-      assert.equal(document.querySelectorAll('.r2-shell [aria-live="polite"]').length,1)
+      const visibleLive = [...document.querySelectorAll('.r2-shell [aria-live="polite"]')]
+        .filter(region => !region.closest('[hidden]'))
+      assert.deepEqual(visibleLive, [document.querySelector('.r2-narration')])
       assert.equal(document.getElementById(run.getAttribute('aria-controls')).getAttribute('aria-labelledby'),run.id)
       run.focus();run.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))
       assert.equal(know.getAttribute('aria-selected'),'true');assert.equal(document.activeElement.id,know.id)

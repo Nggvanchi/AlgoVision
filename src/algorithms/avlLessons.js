@@ -2,14 +2,14 @@ import { maxOrderedItems, validateTreeValues } from './heapLessons.js'
 import { assertWithinStepLimit } from './stepLimit.js'
 
 export const avlCode = Object.freeze([
-  'compare the key and walk left or right',
-  'attach the new leaf or unlink the target',
-  'transplant the inorder successor for two children',
-  'update height; balance = height(left) - height(right)',
-  'if unbalanced, rotate toward the shorter side',
-  'for LR or RL, rotate the child first',
-  'visit left subtree, then node, then right subtree',
-  'return the result',
+  'if key < node.key: node = node.left; else if key > node.key: node = node.right',
+  'if op == insert: attachLeaf(key); else: unlink(node)',
+  'if node.left and node.right: transplant(node, minimum(node.right))',
+  'height = 1 + max(height(left), height(right)); balance = height(left) - height(right)',
+  'if abs(balance) > 1: rotate(node, shorterSide(node))',
+  'if case in [LR, RL]: rotate(heavyChild(node), heavierSide(node))',
+  'inorder(node.left); visit(node); inorder(node.right)',
+  'return result',
 ])
 
 const height = node => node?.height ?? 0

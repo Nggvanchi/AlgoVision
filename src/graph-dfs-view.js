@@ -1,6 +1,6 @@
 import { hasVertex, listVertices } from './structures/graph.js'
 import { labelOf } from './algorithms/graphStep.js'
-import { appendMarker, createCellFactory, formatTraversalResult, idsOf, labelsText, renderTraversalOrder } from './graph-traversal-view.js'
+import { appendMarker, formatTraversalResult, idsOf, labelsText, renderTraversalOrder, renderTraversalTable } from './graph-traversal-view.js'
 
 // Phần hiển thị riêng của DFS: hàm thuần suy trạng thái vẽ từ bước, và vẽ ngăn xếp gọi / thứ tự thăm / bảng mốc vào-ra.
 // Mọi thứ đọc từ step.graph của bước đang hiển thị; id không có trong đồ thị đó bị bỏ qua (không tô, không lỗi).
@@ -131,31 +131,15 @@ export function renderDfsOrder(listElement, step) {
 // Bảng vào / ra / parent / trạng thái: mỗi đỉnh một hàng. Ở bước "gọi DFS(w)" w đã có parent nhưng còn "chưa thăm"
 // (visited đánh dấu ở bước "vào w" ngay sau): đây là chủ ý, khớp mã giả "parent[w] ← u; DFS(w)".
 export function renderDfsTable(table, step) {
-  const document = table.ownerDocument
-  const { graph } = step
-  const cell = createCellFactory(document)
-
-  table.replaceChildren(cell('caption', 'Mốc vào / ra (t tăng 1 mỗi lần vào và mỗi lần ra) và đỉnh cha; — là chưa có.'))
-  const headRow = document.createElement('tr')
-  ;['Đỉnh', 'vào', 'ra', 'parent', 'trạng thái'].forEach((text) => headRow.appendChild(cell('th', text, { scope: 'col' })))
-  const head = document.createElement('thead')
-  head.appendChild(headRow)
-  table.appendChild(head)
-
-  const body = document.createElement('tbody')
-  for (const vertex of listVertices(graph)) {
-    const parentId = step.parentIds?.[vertex.id] ?? null
-    const row = document.createElement('tr')
-    row.dataset.id = vertex.id
-    if (vertex.id === step.currentVertexId) row.classList.add('is-current')
-    row.appendChild(cell('th', vertex.label, { scope: 'row' }))
-    row.appendChild(cell('td', stampText(stampOf(step, 'discovery', vertex.id))))
-    row.appendChild(cell('td', stampText(stampOf(step, 'finish', vertex.id))))
-    row.appendChild(cell('td', parentId !== null && hasVertex(graph, parentId) ? labelOf(graph, parentId) : '—'))
-    row.appendChild(cell('td', dfsStatusText[dfsVertexStatus(step, vertex.id)]))
-    body.appendChild(row)
-  }
-  table.appendChild(body)
+  renderTraversalTable(table, step,
+    'Mốc vào / ra (t tăng 1 mỗi lần vào và mỗi lần ra) và đỉnh cha; — là chưa có.',
+    ['Đỉnh', 'vào', 'ra', 'parent', 'trạng thái'],
+    (id, parent) => [
+      stampText(stampOf(step, 'discovery', id)),
+      stampText(stampOf(step, 'finish', id)),
+      parent,
+      dfsStatusText[dfsVertexStatus(step, id)],
+    ])
 }
 
 // Độ sâu ngăn xếp lớn nhất từ bước 0 tới bước này, suy từ dữ liệu của chính bước: khi vào v, ngăn xếp có đúng

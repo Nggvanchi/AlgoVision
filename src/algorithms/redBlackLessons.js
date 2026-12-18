@@ -35,14 +35,14 @@ function inspectRedBlack(tree) {
 }
 
 export const redBlackCode = Object.freeze([
-  'start at the root (every NIL leaf is black)',
-  'compare the key; follow the BST child',
-  'attach a red node or unlink the target by transplant',
-  'inspect the uncle or sibling and its children',
-  'recolor affected nodes',
-  'rotate left or right and preserve the BST links',
-  'visit nodes in inorder',
-  'return with a black root and equal black heights',
+  'node = root; color(NIL) = BLACK',
+  'if key < node.key: node = node.left; else if key > node.key: node = node.right',
+  'if op == insert: attachRed(key); else: transplant(node)',
+  'relative = uncle(node) if op == insert else sibling(node)',
+  'color[node] = caseColor(node, relative)',
+  'rotate(node, caseDirection(node, relative))',
+  'inorder(node.left); visit(node); inorder(node.right)',
+  'color[root] = BLACK; return result',
 ])
 
 // At most n comparisons, n successor descents, and O(n) fix-up passes.

@@ -26,11 +26,11 @@ export function createList(values, doubly) {
 }
 
 export const listCode = Object.freeze([
-  'start at the chosen end or adjacent endpoint',
-  'visit node; compare its value when searching',
-  'follow next (or prev when walking backward)',
-  'insert or delete; reconnect the adjacent links',
-  'return the result',
+  'node = startNode(head, tail, op)',
+  'visit(node); if op == search: found = node.value == target',
+  'node = node.prev if backward else node.next',
+  'if op == insert: splice(node, value); else: unlink(node)',
+  'return result',
 ])
 const LINE = { start: 1, visit: 2, follow: 3, edit: 4, end: 5 }
 

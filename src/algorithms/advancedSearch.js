@@ -7,25 +7,25 @@ const INTERPOLATION = { init: 1, range: 2, probe: 3, finish: 4 }
 const EXPONENTIAL = { init: 1, first: 2, expand: 3, range: 4, binary: 5, finish: 6 }
 const codes = {
   'jump-search': Object.freeze([
-    'Set block size to max(1, floor(sqrt(n))) for nonempty input',
-    'Check each block’s last index, clamped to n - 1',
-    'Keep the first block whose last value is at least target',
-    'Scan the block left to right; stop on equality or a larger value',
-    'Return the matching index, or -1',
+    'size = floor(sqrt(n)); index = -1',
+    'for low in 0..n - 1 step size: high = min(low + size - 1, n - 1)',
+    '    if A[high] >= target: break',
+    'for i in low..high: if A[i] >= target: index = i if A[i] == target else -1; break',
+    'if index >= 0: return index; return -1',
   ]),
   'interpolation-search': Object.freeze([
-    'Set low = 0 and high = n - 1',
-    'Read both endpoints; stop if target is outside their values',
-    'If endpoints match, probe low; otherwise probe low + floor((target - A[low]) * (high - low) / (A[high] - A[low])); shrink the range on a miss',
-    'Return the matching index, or -1',
+    'low = 0; high = n - 1; index = -1',
+    'while low <= high and A[low] <= target <= A[high]',
+    '    i = low if A[low] == A[high] else low + floor((target - A[low]) * (high - low) / (A[high] - A[low]))\n    if A[i] == target: index = i; break\n    if A[i] < target: low = i + 1; else: high = i - 1',
+    'if index >= 0: return index; return -1',
   ]),
   'exponential-search': Object.freeze([
-    'If the array is empty, return -1',
-    'Check index 0; return on equality or stop if target is smaller',
-    'Check indices 1, 2, 4, ... while in bounds; stop at the first value at least target',
-    'Choose the range from last smaller index + 1 to min(bound, n - 1)',
-    'Run iterative binary search in that range',
-    'Return the matching index, or -1',
+    'if n == 0: return -1',
+    'if A[0] == target: return 0; if A[0] > target: return -1',
+    'last = 0; bound = 1\nwhile bound < n and A[bound] < target: last = bound; bound *= 2',
+    'low = last + 1; high = min(bound, n - 1)',
+    'index = binarySearch(A, low, high, target)',
+    'if index >= 0: return index; return -1',
   ]),
 }
 

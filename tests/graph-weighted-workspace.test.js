@@ -35,7 +35,7 @@ test('Weighted lessons open from Dashboard, Sidebar, Library, Global Search and 
   }
   click('#dashboard-section [data-dashboard-open="weighted:dijkstra"]')
   expect('dijkstra')
-  assert.match($('.r2-code-lines').textContent, /Set distances to infinity/)
+  assert.match($('.r2-code-lines').textContent, /dist = fill\(∞\); dist\[source\] = 0/)
   click('[data-weighted-nav=prim]')
   expect('prim')
   click('#dashboard-section [data-dashboard-target=algorithms]')

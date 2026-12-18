@@ -1,4 +1,4 @@
-import { fillSelect, writeFeedback, splitInput } from '../dom-helpers.js'
+import { clearInputFeedback, fillSelect, writeFeedback, splitInput } from '../dom-helpers.js'
 import { commandsForQueue, createQueue, generateQueueSteps, queueOperations, queuePseudocode } from '../algorithms/queueOperations.js'
 
 const queueTopics = ['circular-queue', 'deque', 'priority-queue']
@@ -29,14 +29,11 @@ export function loadQueueLesson(topic, knowledge, input) {
 
 export function mountQueueWorkspace(form, controller, scene) {
   const { seed, capacity, operation, value, priority, sample, resetQueue } = form.elements
-  const label = form.querySelector('[for=av2-queue-seed]')
+  const label = seed.closest('label').querySelector('span')
   const feedback = form.querySelector('[role=status]')
   const description = form.querySelector('[data-queue-result]')
   let previousKind
-  const clearFeedback = () => {
-    for (const invalid of form.querySelectorAll('[aria-invalid=true]')) invalid.removeAttribute('aria-invalid')
-    announce()
-  }
+  const clearFeedback = () => clearInputFeedback(form, feedback)
   const announce = writeFeedback.bind(null, feedback)
   const updateFields = () => {
     const push = queueOperations[operation.value]?.[0] === 'push'
@@ -111,6 +108,7 @@ export function mountQueueWorkspace(form, controller, scene) {
       capacity.value = lesson.seed.capacity
       if (previousKind !== lesson.topic.id) {
         previousKind = lesson.topic.id
+        if (previousKind === 'circular-queue' && value.value === '') value.value = '40'
         fillSelect(operation, commandsForQueue(previousKind).map(command => [command, queueOperations[command][2]]))
         label.textContent = previousKind === 'priority-queue' ? 'Dữ liệu (giá trị:ưu tiên)' : 'Dữ liệu ban đầu'
         updateFields()

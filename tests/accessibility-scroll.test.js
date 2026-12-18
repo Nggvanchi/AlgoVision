@@ -2,11 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { withFullApp } from './helpers/app-dom.js'
+import { createFakeMatchMedia } from './helpers/fake-media.js'
 import { findScrollingSelectors } from './helpers/css-scroll-selectors.js'
 
 // A11y scroll regions.
 {
   const css = await readFile(new URL('../src/style.css', import.meta.url), 'utf8')
+  const withDrawerLayout = run => withFullApp(run, { matchMedia: createFakeMatchMedia(640).matchMedia })
 
   // Vùng cuộn nhận focus bàn phím (Chrome tự cho focus khi nội dung tràn), nên mỗi vùng phải có vai trò và tên để trình đọc
   // màn hình nói được "đang ở đâu". Test tìm vùng cuộn từ chính style.css (mọi luật overflow auto/scroll) để một vùng cuộn
@@ -54,7 +56,9 @@ import { findScrollingSelectors } from './helpers/css-scroll-selectors.js'
 
   // Bảng đặc tả: vùng cuộn → nhãn tĩnh (label) hoặc phần tử tiêu đề đặt tên (labelledby). Dùng chính khung bọc của phần tử con.
   const SPEC = [
-    { find: (d) => d.querySelector('.sidebar-scroll'), label: 'Danh sách mục điều hướng', tabStop: false },
+    { find: (d) => d.getElementById('sidebar'), label: 'Thanh điều hướng', tabStop: false },
+    { find: (d) => d.querySelector('.sidebar-nav'), label: 'Điều hướng chính', tabStop: false },
+    ...['structures', 'algorithms', 'tools'].map(group => ({ find: d => d.getElementById(`nav-${group}-panel`), labelledby: `nav-${group}`, tabStop: false })),
     { find: (d) => d.querySelector('#learning-pseudocode').closest('pre'), labelledby: 'learning-pseudocode-title', tabStop: true },
     { find: (d) => d.querySelector('#search-learning-pseudocode').closest('pre'), labelledby: 'search-learning-pseudocode-title', tabStop: true },
     { find: (d) => d.querySelector('#bst-pseudocode').closest('pre'), labelledby: 'bst-pseudocode-title', tabStop: true },
@@ -79,13 +83,13 @@ import { findScrollingSelectors } from './helpers/css-scroll-selectors.js'
   ]
 
   test('mọi luật CSS cuộn parse được, chạy được và khớp phần tử trong template (lỗi thì báo rõ, không bỏ qua)', async () => {
-    await withFullApp(({ document }) => {
+    await withDrawerLayout(({ document }) => {
       assert.doesNotThrow(() => collectScrollRegions(document))
     })
   })
 
-  test('template có đúng 22 vùng cuộn, khớp bảng đặc tả (không thừa, không thiếu)', async () => {
-    await withFullApp(({ document }) => {
+  test('mọi vùng cuộn khớp bảng đặc tả, gồm drawer và ba flyout', async () => {
+    await withDrawerLayout(({ document }) => {
       const found = collectScrollRegions(document)
       const specified = SPEC.map((entry) => entry.find(document))
 
@@ -104,7 +108,7 @@ import { findScrollingSelectors } from './helpers/css-scroll-selectors.js'
   })
 
   test('mọi vùng cuộn có vai trò đúng đặc tả và tên truy cập khác rỗng sau khởi tạo', async () => {
-    await withFullApp(({ document }) => {
+    await withDrawerLayout(({ document }) => {
       const problems = []
 
       for (const element of collectScrollRegions(document)) {
@@ -113,6 +117,8 @@ import { findScrollingSelectors } from './helpers/css-scroll-selectors.js'
           if (element.tagName !== 'DIALOG' || (role !== null && role !== 'dialog')) {
             problems.push(`${describe(element)}: role="${role}", cần DIALOG với role dialog ngầm định hoặc explicit`)
           }
+        } else if (element.matches('#sidebar, .sidebar-nav, .nav-flyout')) {
+          if (!element.matches('aside#sidebar, nav.sidebar-nav, section.nav-flyout[aria-labelledby]')) problems.push(`${describe(element)}: vùng điều hướng cần landmark có tên`)
         } else if (role !== 'group') {
           problems.push(`${describe(element)}: role="${role}", cần "group"`)
         }
@@ -153,6 +159,10 @@ import { findScrollingSelectors } from './helpers/css-scroll-selectors.js'
       assert.ok(sidebar.querySelector('button, a[href], input, select, textarea'))
       assert.equal(document.querySelector('#graph-dfs-stack-frame').getAttribute('tabindex'), null)
     })
+  })
+
+  test('findScrollingSelectors kiểm tra cả luật khởi đầu chuyển động', () => {
+    assert.deepEqual(findScrollingSelectors('@starting-style { .a { overflow: auto; } }').map(item => item.selector), ['.a'])
   })
 }
 

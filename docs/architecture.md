@@ -36,7 +36,7 @@ LE-C dùng Knowledge Panel và hộp thoại học tập hiện có. `src/learni
 
 ## Phase 5 — shell và motion
 
-`src/sidebar.js` sở hữu một Taskbar dùng chung. Desktop giữ footprint 72 px ở `.page-shell`. Panel 256 px phủ nội dung. Nhánh drawer dùng cùng điều hướng và giới hạn focus khi nền inert. Navigation tiếp tục sở hữu route, breadcrumb và aria-current. Bridge bài học đổi vùng main, giữ nguyên Taskbar và topbar. `src/motion.js` hủy animation route đang chạy và đọc reduced motion từ ứng dụng và hệ điều hành. Hiệu ứng chạy sau khi điều hướng cập nhật DOM.
+`src/sidebar.js` quản lý rail, flyout và drawer. Desktop dành 72 px trong `.page-shell` cho rail và mở tối đa một flyout 256 px. Drawer dùng cùng điều hướng, giới hạn focus khi nền inert và gỡ inert khi đóng. Navigation sở hữu route, breadcrumb, aria-current và phân nhóm từ catalog. Bridge bài học đổi vùng main, giữ nguyên rail và topbar. `src/motion.js` hủy animation route đang chạy và đọc reduced motion từ ứng dụng và hệ điều hành. Hiệu ứng chạy sau khi điều hướng cập nhật DOM.
 
 FX-C dùng `previewTimeline()` để tạm dừng playback và giữ giá trị thanh trượt đang preview trước lần commit. Các workspace có seek trực tiếp vẫn dùng cùng simulation controller. `writeFeedback()` cập nhật status theo kết quả thao tác và giữ text ổn định khi trạng thái chưa đổi.
 

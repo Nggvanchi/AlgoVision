@@ -130,8 +130,11 @@
 
   --sidebar-width: 256px;
   --sidebar-width-collapsed: 72px;
-  --fx-overlay-open: 240ms;
-  --fx-overlay-close: 180ms;
+  --motion-fast: 120ms;
+  --motion-normal: 160ms;
+  --motion-slow: 220ms;
+  --fx-overlay-open: var(--motion-slow);
+  --fx-overlay-close: var(--motion-normal);
   --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Tím nhấn v2 đạt AA với chữ trắng; nav active dùng nền lavender riêng, không chỉ dựa vào màu. */
@@ -222,39 +225,99 @@
   }
 }
 
-.theme-picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-inline-start: auto;
-  gap: var(--av-space-2);
+.topbar-actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-inline-start:auto;
 }
 
-.theme-picker button {
-  display: inline-grid;
-  place-items: center;
-  min-width: 44px;
-  max-width: 100%;
-  cursor: pointer;
+.theme-picker {
+  display:flex;
+  align-items:center;
+  gap:2px;
+  padding:0;
+  border:1px solid var(--ui-quiet-line);
+  border-radius:var(--ui-card-radius);
+  background:var(--ui-surface);
+}
+
+.theme-picker button,
+#motion-toggle {
+  display:inline-grid;
+  place-items:center;
+  width:var(--ui-icon-control);
+  height:var(--ui-icon-control);
+  padding:0;
+  border:0;
+  border-radius:var(--ui-control-radius);
+  color:var(--ui-muted);
+  background:transparent;
+  cursor:pointer;
+  transition:var(--fx-button-transition);
+}
+
+.theme-picker button:is(:hover,[aria-pressed=true]),
+#motion-toggle:is(:hover,[aria-pressed=true]) {
+  background:var(--ui-lavender);
+  color:var(--ui-soft-ink);
+}
+
+:where(svg:has(> use[href^="#icon-"])) {
+  fill:none;
+  stroke:currentColor;
+  stroke-width:var(--ui-icon-stroke);
+  stroke-linecap:round;
+  stroke-linejoin:round;
 }
 
 .theme-picker svg,
+#motion-toggle svg,
 #global-search-open svg {
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
-  stroke: none;
+  width:var(--ui-icon-size);
+  height:var(--ui-icon-size);
+  flex:none;
 }
 
-:root[data-theme] #theme-toggle,
-#motion-toggle[aria-pressed="true"] {
-  background: var(--av-nav-active-bg);
-  color: var(--av-nav-active-text);
+.r2-topbar #global-search-open {
+  display:grid;
+  place-items:center;
+  min-width:var(--ui-icon-control);
+  min-height:var(--ui-icon-control);
+  padding:0;
+  border-radius:var(--ui-control-radius);
+  box-shadow:none;
+}
+
+.r2-topbar #global-search-open :is(span,kbd) {
+  display:none;
+}
+
+.r2-topbar .r2-topic-picker {
+  margin-inline-start:0;
+}
+
+@media (max-width:850px) {
+  .r2-topbar .r2-breadcrumb {
+    display:none;
+  }
+}
+
+@media (max-width:420px) {
+  .r2-topbar .topbar-actions {
+    margin-inline-start:0;
+  }
+  .r2-topbar .r2-topic-picker {
+    flex:1;
+  }
+  .r2-topbar .r2-topic-picker summary {
+    max-width:none;
+  }
 }
 
 body {
   margin: 0;
-  min-width: 320px;
   min-height: 100vh;
 }
 
@@ -293,369 +356,236 @@ button:disabled,
 }
 
 .sidebar {
-  --taskbar-time: var(--fx-overlay-open);
   position: fixed;
   inset: 0 auto 0 0;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  width: var(--sidebar-width);
-  padding: var(--av-space-5) var(--space-2) var(--space-4);
+  z-index: 16;
+  width: var(--sidebar-width-collapsed);
   background: var(--av-sidebar);
   border-right: 1px solid var(--border);
-  box-shadow: var(--shadow-card);
-  transition: width var(--taskbar-time) var(--fx-ease), box-shadow var(--taskbar-time) var(--fx-ease),
-    background-color var(--fx-theme), border-color var(--fx-theme);
 }
 
-.sidebar :is(.nav-label, .brand-text, .nav-root-label, .section-label) {
-  transition: opacity var(--taskbar-time) var(--fx-ease);
-}
-
+.icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden }
 .sidebar-backdrop,
-#sidebar-open {
-  display: none;
-}
+#sidebar-open { display: none }
 
 .brand {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-3);
-  margin-bottom: var(--space-3);
-  padding: 0 var(--space-3) var(--space-3);
+  min-height: 72px;
   border-bottom: 1px solid var(--border);
 }
 
-/* Logo Lab: biểu đồ trong khung, cùng hình với favicon. */
-.brand-icon {
-  display: grid;
-  flex: none;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  color: var(--av-primary-text);
-}
+.brand-title { color: var(--av-text); font-size: var(--fs-md); font-weight: 800 }
 
-.brand-icon svg {
-  width: 28px;
-  height: 28px;
-  fill: currentColor;
-  stroke: none;
-}
-
-.brand-title {
-  margin: 0;
-  color: var(--text);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -.02em;
-}
-
-.brand p {
-  margin: var(--space-1) 0 0;
-  color: var(--muted);
-  font-size: var(--fs-xs);
-}
-
-.sidebar-nav {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-}
-
-/* Vùng cuộn duy nhất của sidebar: danh sách mục co lại và cuộn khi viewport thấp, brand và đáy luôn thấy. */
-.sidebar-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  /* Thanh cuộn mảnh, tối: chỉ ở sidebar (không đặt trên html/body nên không đổi thanh cuộn của trang). */
-  scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
-}
-
-.nav-list,
+.sidebar-scroll,
 .nav-sublist {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
   padding: 0;
+  margin: 0;
   list-style: none;
 }
 
-.nav-list {
-  gap: var(--space-1);
+.sidebar-scroll {
+  display: grid;
+  gap: 6px;
+  padding: var(--space-4) 0;
 }
 
-.nav-sublist {
-  gap: 2px;
-  margin-top: var(--space-1);
-  padding-left: var(--space-6);
+.rail-divider {
+  border-top: 1px solid var(--ui-quiet-line);
+  margin-top: 5px;
+  padding-top: 11px;
 }
 
-.section-label {
-  margin: 0 0 var(--space-2);
-  padding-left: var(--space-3);
-  color: var(--av-text-subtle);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.nav-list + .section-label {
-  margin-top: var(--space-4);
-}
-
-/* Nhãn gốc "HỌC TẬP" đầu danh sách (Spec mục 7): tiêu đề của cả danh sách, nên khác hẳn hai nhãn nhóm phía dưới: màu tím nhấn (--av-primary-text,
-   nhãn nhóm là --av-text-subtle), cỡ 13px và có đường kẻ chân; nhãn nhóm không có. Nhờ vậy không đọc nhầm là nhãn riêng của "Tổng quan". */
-.nav-root-label {
-  margin: 0 0 var(--space-2);
-  padding: 0 var(--space-3) var(--space-2);
-  border-bottom: 1px solid var(--border);
-  color: var(--av-primary-text);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
+.rail-item,
 .nav-item,
-.nav-subitem {
+.nav-subitem,
+.sidebar-collapse {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  border: 0;
-  border-radius: var(--av-radius-control);
-  background: transparent;
-  color: var(--muted);
-  text-align: left;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 160ms ease, color 160ms ease;
-}
-
-.nav-item {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--fs-md);
-}
-
-.nav-subitem {
   gap: var(--space-2);
-  min-height: 44px;
-  padding: var(--space-1) var(--space-3);
+  min-block-size: 44px;
+  border: 0;
+  border-radius: var(--ui-control-radius);
+  font-family: inherit;
   font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--ui-heading-ink);
+  background: transparent;
+  cursor: pointer;
+  text-align: start;
+  transition: background-color var(--fx-control), color var(--fx-control), transform var(--fx-control);
 }
 
-/* Vòng focus nằm trong mục: vùng cuộn cắt vòng focus vẽ ra ngoài (outline-offset dương của button:focus-visible). */
-.nav-item:focus-visible,
-.nav-subitem:focus-visible {
-  outline-offset: -2px;
+.rail-item {
+  position: relative;
+  margin-inline: auto;
+  inline-size: 48px;
+  justify-content: center;
 }
 
-.sidebar-collapse:hover,
+.rail-item:is(:hover,[aria-expanded="true"]),
 .nav-item:hover,
-.nav-subitem:hover {
-  background: var(--av-surface-2);
-  color: var(--text);
+.nav-subitem:hover,
+.sidebar-collapse:hover {
+  background: var(--ui-lavender);
+  color: var(--ui-soft-ink);
 }
 
-/* Mục đang mở: pill bo đều 10px THỤT VÀO 8px so với mép sidebar (padding ngang của .sidebar), nền --av-nav-active-bg, chữ --av-nav-active-text đậm 600.
-   Khối chỉ 1,2:1 so với nền sidebar nên giữ vạch 3px --av-primary-text làm cue ngoài màu dự phòng, cùng aria-current. */
+
+.rail-item.active,
 .nav-item.active,
 .nav-subitem.active {
-  border-radius: var(--av-radius-control);
   background: var(--av-nav-active-bg);
-  box-shadow: inset 3px 0 0 var(--av-primary-text);
   color: var(--av-nav-active-text);
-  font-weight: 600;
+  font-weight: 800;
 }
 
-.nav-icon {
-  display: grid;
-  flex: none;
-  width: 24px;
-  place-items: center;
-}
-
-.nav-icon svg,
-.sidebar-collapse-icon svg {
-  fill: currentColor;
-  stroke: none;
-}
-
-.nav-icon svg {
-}
-
-.nav-subitem .nav-icon svg {
-  width: 16px;
-  height: 16px;
-}
-
-.nav-icon svg,
-.sidebar-collapse-icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-/* Sprite 0x0 nhưng vẫn được render (display: none làm một số trình duyệt bỏ <symbol>; [hidden] toàn cục cũng là display: none). */
-.icon-sprite {
+.rail-item.active::before {
+  content: '';
   position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
+  inset: 11px auto 11px 0;
+  inline-size: 3px;
+  border-radius: 3px;
+  background: currentColor;
 }
 
-.nav-item:not(.active):hover .nav-icon,
-.nav-subitem:not(.active):hover .nav-icon {
-  color: var(--av-primary-text);
+.rail-item:focus-visible,
+.nav-item:focus-visible,
+.nav-subitem:focus-visible,
+.sidebar-collapse:focus-visible { outline: 2px solid var(--av-focus); outline-offset: -2px }
+
+.nav-icon { display: grid; place-items: center; flex: none }
+.sidebar .sidebar-collapse { display: none }
+.nav-icon svg,
+.nav-flyout button svg,
+.sidebar-collapse svg,
+#sidebar-open svg {
+  inline-size: var(--ui-icon-size);
+  block-size: var(--ui-icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.sidebar-collapse {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  cursor: pointer;
+.nav-flyout {
+  position: fixed;
+  inset: 8px auto 8px calc(var(--sidebar-width-collapsed) + 8px);
+  z-index: 1;
+  inline-size: var(--sidebar-width);
+  padding: var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-quiet-line) transparent;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-quiet-line);
+  border-radius: var(--ui-card-radius);
+  box-shadow: var(--shadow-card);
+  transition: opacity var(--fx-overlay-open) var(--fx-ease), transform var(--fx-overlay-open) var(--fx-ease), display var(--fx-overlay-open) allow-discrete;
 }
 
-.sidebar-footer {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
+.nav-flyout[hidden] { opacity: 0; transform: translateX(-8px); pointer-events: none; transition-duration: var(--fx-overlay-close) }
+@starting-style {
+  .nav-flyout:not([hidden]) { opacity: 0; transform: translateX(-8px) }
 }
 
-.sidebar-collapse {
-  color: var(--muted);
-  transition: background 160ms ease, color 160ms ease;
+.nav-flyout h2,.nav-flyout h3 { margin: 0; color: var(--ui-heading-ink) }
+.nav-flyout h2 { font-size: 17px; padding: var(--space-1) 6px var(--space-3) }
+.nav-flyout h3 {
+  font-size: var(--fs-xs);
+  color: var(--ui-muted);
+  margin-top: 10px;
+  padding: 10px 7px 5px;
+  border-top: 1px solid var(--ui-quiet-line);
 }
 
-/* Tooltip tên mục khi sidebar thu gọn: một phần tử dùng chung, vị trí fixed (src/sidebar.js đặt left/top), để vùng cuộn
-   của sidebar không cắt mất. Chỉ là phần phụ: tên truy cập của mục là chữ thật trong .nav-label. */
+.nav-flyout button { inline-size: 100%; padding: 7px 9px; justify-content: space-between }
+.nav-flyout .nav-subitem { font-size: var(--ui-control-text) }
+.nav-index,.nav-collections { background: var(--ui-workspace); border-radius: var(--ui-control-radius) }
+
 .sidebar-tooltip {
   position: fixed;
-  z-index: 20;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--av-text);
-  box-shadow: var(--shadow-card);
-  color: var(--av-bg);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: none;
+  z-index: 17;
+  inset-inline-start: calc(var(--sidebar-width-collapsed) + 8px);
+  translate: -3px -50%;
   visibility: hidden;
   opacity: 0;
-  transform: translateY(-50%) translateX(-4px);
-  transition: opacity var(--fx-control), transform var(--fx-control), visibility 0s linear var(--fx-control);
+  pointer-events: none;
+  padding: 6px 10px;
+  border: 1px solid var(--ui-quiet-line);
+  border-radius: var(--radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-heading-ink);
+  box-shadow: var(--shadow-card);
+  font-size: var(--ui-note);
+  font-weight: 700;
+  transition: opacity var(--motion-fast), translate var(--motion-fast) var(--fx-ease), visibility var(--motion-fast);
 }
 
-.sidebar-tooltip.is-visible {
-  visibility: visible;
-  opacity: 1;
-  transform: translateY(-50%);
-  transition: opacity var(--fx-control), transform var(--fx-control);
-}
+.sidebar-tooltip.is-visible { visibility: visible; opacity: 1; translate: 0 -50% }
 
-/* The fixed sidebar animates independently of the page shell's rail margin. */
-.app-layout.is-sidebar-collapsed .sidebar {
-  --taskbar-time: var(--fx-overlay-close);
-  width: var(--sidebar-width-collapsed);
-  box-shadow: none;
-}
-
-.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) .nav-label,
-.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) .brand-text,
-.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) .nav-root-label,
-.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) .section-label {
+.app-layout:not([data-taskbar-mobile]) :is(.brand-title,.rail-item .nav-label) {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
+  inline-size: 1px;
+  block-size: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-  opacity: 0;
   white-space: nowrap;
 }
 
-.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) :is(.brand, .nav-item, .nav-subitem) {
-  justify-content: center;
-  padding-right: 0;
-  padding-left: 0;
+@media (min-width: 768px) and (max-height: 430px) {
+  .sidebar-nav { overflow-y: auto; max-block-size: calc(100dvh - 72px) }
 }
 
-.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) .nav-sublist {
-  padding-left: 0;
-}
-
-.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) .nav-list[aria-labelledby] {
-  margin-top: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
-}
-
-.app-layout.is-sidebar-collapsed:not([data-taskbar-mobile]) .sidebar-collapse-icon {
-  transform: rotate(180deg);
-}
-
-[data-taskbar-mobile] .page-shell {
-  margin-left: 0;
-}
-
-[data-taskbar-mobile] #sidebar-open {
-  display: inline-flex;
-}
+[data-taskbar-mobile] .page-shell { margin-left: 0 }
+[data-taskbar-mobile] #sidebar-open { display: inline-flex; align-items: center; gap: 7px }
 
 [data-taskbar-mobile] .sidebar {
-  width: min(var(--sidebar-width), 100%);
-  transform: translateX(0);
-  transition: transform var(--taskbar-time) var(--fx-ease), background-color var(--fx-theme), border-color var(--fx-theme);
+  width: min(296px, 100%);
+  overflow: auto;
+  overscroll-behavior: contain;
+  transition: transform var(--fx-overlay-open) var(--fx-ease), visibility var(--fx-overlay-open);
 }
 
 [data-taskbar-mobile].is-sidebar-collapsed .sidebar {
-  width: min(var(--sidebar-width), 100%);
   visibility: hidden;
   transform: translateX(-100%);
-  transition: transform var(--taskbar-time) var(--fx-ease), visibility 0s linear var(--taskbar-time),
-    background-color var(--fx-theme), border-color var(--fx-theme);
 }
+
+[data-taskbar-mobile] .brand { justify-content: flex-start; padding-inline: 14px; position: sticky; top: 0; z-index: 2; background: inherit }
+[data-taskbar-mobile] .sidebar .sidebar-collapse { display: grid; place-items: center; margin-inline-start: auto; inline-size: 44px }
+[data-taskbar-mobile] .sidebar-scroll { padding: var(--space-2) var(--space-3) var(--space-6) }
+[data-taskbar-mobile] .rail-item { inline-size: 100%; justify-content: flex-start; padding-inline: 12px }
+[data-taskbar-mobile] .nav-flyout {
+  position: static;
+  inline-size: auto;
+  box-shadow: none;
+  padding: 4px 8px 8px;
+  margin: 4px 0 10px 9px;
+}
+[data-taskbar-mobile] .nav-flyout h2 { display: none }
 
 [data-taskbar-mobile] .sidebar-backdrop {
+  display: block;
   position: fixed;
   inset: 0;
-  z-index: 9;
-  display: block;
-  background: rgb(15 23 42 / 48%);
-  transition: opacity var(--fx-overlay-open) var(--fx-ease);
+  z-index: 15;
+  background: rgb(20 15 36 / .38);
+  transition: opacity var(--fx-overlay-open), visibility var(--fx-overlay-open);
 }
 
-[data-taskbar-mobile].is-sidebar-collapsed .sidebar-backdrop {
-  opacity: 0;
-  pointer-events: none;
-  transition-duration: var(--fx-overlay-close);
-}
-
-body:has([data-taskbar-mobile]:not(.is-sidebar-collapsed)) {
-  overflow: hidden;
-}
+[data-taskbar-mobile].is-sidebar-collapsed .sidebar-backdrop { opacity: 0; visibility: hidden; pointer-events: none }
+body:has([data-taskbar-mobile]:not(.is-sidebar-collapsed)) { overflow: hidden }
 
 :is(.main-content, .topbar, .narrow-viewport-notice) {
   max-width: 1600px;
   padding-inline: 40px;
 }
 
-.page-shell :is(.r2-brand, .r2-breadcrumb) {
-  display: none;
-}
 
 /* Đích của skip link nhận focus bằng mã (tabindex="-1"): không vẽ vòng focus quanh cả vùng nội dung. */
 .main-content:focus {
@@ -837,10 +767,16 @@ button.structure-card:hover {
   height: 38px;
   place-items: center;
   border: 1px solid var(--border-control);
-  border-radius: 11px;
+  border-radius: var(--ui-cta-radius);
   background: var(--av-nav-active-bg);
   color: var(--av-primary-text);
   font-size: 20px;
+}
+
+:is(.algorithm-symbol,.structure-card-icon,.card-link) svg {
+  width:var(--ui-icon-size);
+  height:var(--ui-icon-size);
+  flex:none;
 }
 
 .difficulty {
@@ -905,6 +841,9 @@ button.structure-card:hover {
   margin-top: 12px;
 }
 .card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--av-primary-text);
   font-weight: 600;
   margin-left: auto;
@@ -1323,7 +1262,6 @@ button.structure-card:hover {
   color: var(--av-primary-text);
 }
 
-.theme-picker button,
 .learning-panel-picker select {
   min-height: 44px;
   border: 1px solid var(--border-control);
@@ -2657,94 +2595,6 @@ button.structure-card:focus-visible,
   background: var(--av-surface-2);
 }
 
-/* Bảng minh họa Bubble Sort: dữ liệu và số bước lấy từ chính generateBubbleSortSteps (tests/dashboard-demo.test.js khóa), gắn nhãn "Minh họa". */
-.dashboard-demo {
-  min-width: 0;
-  margin: 0;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--panel);
-}
-
-.dashboard-demo-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-  color: var(--muted);
-  font-size: var(--av-fs-caption);
-}
-
-.dashboard-demo-badge {
-  padding: 2px 10px;
-  border: 1px dashed var(--av-border-dashed);
-  border-radius: 999px;
-  color: var(--av-text-muted);
-  font-size: var(--av-fs-label);
-  font-weight: 600;
-}
-
-.dashboard-demo-chart {
-  display: block;
-  width: 100%;
-  max-width: 450px;
-  height: auto;
-  margin-inline: auto;
-}
-
-/* Lớp ngoài đổi màu đúng chỗ tiếp giáp nền, mặt trên và mặt bên. */
-.dashboard-demo-chart .demo-boundary {
-  --demo-boundary-backdrop: #000;
-  --demo-boundary-top: #000;
-}
-
-:root[data-theme="dark"] .dashboard-demo-chart .demo-boundary {
-  --demo-boundary-backdrop: #f0f2fa;
-  --demo-boundary-top: #666;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .dashboard-demo-chart .demo-boundary {
-    --demo-boundary-backdrop: #f0f2fa;
-    --demo-boundary-top: #666;
-  }
-}
-
-.dashboard-demo-chart .demo-boundary-backdrop {
-  fill: var(--demo-boundary-backdrop);
-}
-
-.dashboard-demo-chart .demo-boundary-top {
-  fill: var(--demo-boundary-top);
-}
-
-.dashboard-demo-chart .demo-boundary-side {
-  fill: #f0f2fa;
-}
-
-.dashboard-demo-chart .demo-boundary-inner {
-  fill: #000;
-}
-
-.dashboard-demo-text {
-  fill: var(--text);
-  font-family: var(--font-mono);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.dashboard-demo-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: var(--av-fs-label);
-}
-
 @media (min-width: 768px) and (max-width: 1120px) {
   .dashboard-hero {
     min-height: 300px;
@@ -3023,13 +2873,12 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
   color: var(--text);
   font-size: 14px;
   font-weight: 600;
-  transition: border-color 160ms ease, background 160ms ease;
+  transition: border-color var(--fx-control), background-color var(--fx-control);
   line-height: 1.5;
 }
 
 .dashboard-chip:hover,
-.library-chip:hover,
-#global-search-open:hover {
+.library-chip:hover {
   border-color: var(--av-primary-line);
   background: var(--av-surface-2);
 }
@@ -3059,9 +2908,6 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
     font-size: clamp(30px, 8vw, 44px);
   }
 
-  .dashboard-demo-chart {
-    max-height: 220px;
-  }
 
   .page-heading h2 {
     font-size: var(--av-fs-h2);
@@ -3088,10 +2934,8 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
   border-bottom: 2px solid transparent;
   border-radius: 10px 10px 0 0;
   color: var(--muted);
-  font-weight: 600;
-  font-size: 14px;
-  line-height: 1.5;
-  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+  font: var(--ui-control-weight) var(--ui-control-text)/1.5 var(--font-ui);
+  transition: color var(--fx-control), background-color var(--fx-control), border-color var(--fx-control);
 }
 
 .library-tab:hover {
@@ -3102,7 +2946,6 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
 .library-tab[aria-selected="true"] {
   border-bottom-color: var(--av-primary-line);
   color: var(--text);
-  font-weight: 700;
 }
 
 #algorithm-panel {
@@ -3126,7 +2969,7 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
   margin-bottom: 20px;
   padding: 16px;
   border: 1px solid var(--av-border);
-  border-radius: 18px;
+  border-radius: var(--ui-card-radius);
   background: var(--av-surface-1);
   box-shadow: var(--shadow-card);
 }
@@ -3147,7 +2990,7 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
   min-width: 0;
   min-height: 44px;
   max-width: 420px;
-  padding: 0 14px;
+  padding: 0 var(--ui-field-padding);
   border: 1px solid var(--border-control);
   border-radius: var(--av-radius-control);
   font: inherit;
@@ -3165,7 +3008,7 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
   max-height: calc(100dvh - 3rem);
   padding: 20px;
   border: 1px solid var(--av-border);
-  border-radius: 22px;
+  border-radius: var(--ui-card-radius);
   box-shadow: 0 24px 48px rgba(11, 13, 23, 0.28);
   overflow: auto;
 }
@@ -3191,8 +3034,17 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
   display: inline-flex;
   align-items: center;
   gap: var(--av-space-2);
-  background: var(--av-surface-1);
-  box-shadow: var(--shadow-card);
+  min-height: var(--ui-control-height);
+  color: var(--ui-muted);
+  border: 1px solid var(--ui-quiet-line);
+  background: var(--ui-workspace);
+  border-radius: var(--ui-control-radius);
+  box-shadow: none;
+}
+
+#global-search-open:hover {
+  border-color:var(--ui-primary);
+  background:var(--ui-lavender);
 }
 
 #global-search-open kbd {
@@ -3252,7 +3104,6 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
   flex: 1 1 100%;
 }
 
-#sidebar-pin[aria-pressed="true"],
 .library-chip[aria-pressed="true"] {
   font-weight: 700;
   border-color: var(--av-primary-line);
@@ -4460,16 +4311,21 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
 
 /* FX-B feedback affects only paint properties. Selected and disabled states remain semantic. */
 :root {
-  --fx-control: 140ms;
-  --fx-surface: 180ms;
-  --fx-theme: 240ms;
-  --fx-lift: -3px;
-  --fx-press: 1px;
+  --fx-control: var(--motion-normal);
+  --fx-surface: var(--motion-normal);
+  --fx-theme: var(--motion-slow);
+  --fx-tab: 200ms;
+  --fx-popover: 180ms;
+  --fx-press-time: 100ms;
+  --fx-button-transition: scale var(--fx-press-time) var(--fx-ease), translate var(--fx-control) var(--fx-ease),
+    background-color var(--fx-control), border-color var(--fx-control), color var(--fx-control),
+    box-shadow var(--fx-control), filter var(--fx-control);
+  --fx-lift: -1px;
+  --fx-press: .97;
 }
 
 :is(.app-layout, .le-tools) :is(button, summary) {
-  transition: translate var(--fx-control) var(--fx-ease), background-color var(--fx-control),
-    border-color var(--fx-control), color var(--fx-control), box-shadow var(--fx-control);
+  transition: var(--fx-button-transition);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -4481,11 +4337,11 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
 }
 
 :where(.app-layout, .le-tools) :is(button, summary):not(:disabled, [aria-disabled=true]):active {
-  translate: 0 var(--fx-press);
+  scale: var(--fx-press);
 }
 
 :where(.app-layout, .le-tools) button:is(:disabled, [aria-disabled=true]) {
-  translate: none;
+  scale: none;
   cursor: default;
 }
 
@@ -4501,8 +4357,8 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
   content: '';
   pointer-events: none;
   left: var(--fx-tab-x);
-  transition: top var(--fx-surface) var(--fx-ease), left var(--fx-surface) var(--fx-ease),
-    width var(--fx-surface) var(--fx-ease);
+  transition: top var(--fx-tab) var(--fx-ease), left var(--fx-tab) var(--fx-ease),
+    width var(--fx-tab) var(--fx-ease);
 }
 
 .fx-indicator :is(.library-tab, [role=tab])[aria-selected=true] {
@@ -4514,18 +4370,38 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
 @keyframes fx-feedback-a { from { opacity: .78 } }
 @keyframes fx-feedback-b { from { opacity: .78 } }
 
-:is(#global-search, .le-tools)[open] { animation: fx-dialog var(--fx-surface) var(--fx-ease) }
-:is(#global-search, .le-tools)[open]::backdrop { animation: fx-feedback-a var(--fx-surface) }
-.r2-topic-picker[open] > .r2-topic-menu { animation: fx-menu var(--fx-surface) var(--fx-ease) }
+:is(#global-search, .le-tools)[open] { animation: fx-dialog var(--fx-popover) var(--fx-ease) }
+:is(#global-search, .le-tools)[open]::backdrop { animation: fx-backdrop var(--fx-popover) var(--fx-ease) }
+.r2-topic-picker[open] > .r2-topic-menu { animation: fx-menu var(--fx-popover) var(--fx-ease) }
 
 @keyframes fx-dialog { from { opacity: 0; scale: .98 } }
+@keyframes fx-backdrop { from { opacity: 0 } }
 @keyframes fx-menu { from { opacity: 0; translate: 0 -6px } }
 
+@supports (overlay:auto) and (transition-behavior:allow-discrete) {
+  :is(#global-search,.le-tools),
+  :is(#global-search,.le-tools)::backdrop {
+    opacity:0;
+    transition:opacity var(--fx-popover) var(--fx-ease), scale var(--fx-popover) var(--fx-ease),
+      display var(--fx-popover) allow-discrete, overlay var(--fx-popover) allow-discrete;
+  }
+  :is(#global-search,.le-tools) { scale:.98 }
+  :is(#global-search,.le-tools)[open],
+  :is(#global-search,.le-tools)[open]::backdrop { opacity:1; animation:none }
+  :is(#global-search,.le-tools)[open] { scale:1 }
+  :is(#global-search,.le-tools):not([open]),
+  :is(#global-search,.le-tools):not([open])::backdrop { pointer-events:none }
+  @starting-style {
+    :is(#global-search,.le-tools)[open],
+    :is(#global-search,.le-tools)[open]::backdrop { opacity:0 }
+    :is(#global-search,.le-tools)[open] { scale:.98 }
+  }
+}
+
 .r2-topic-picker summary svg {
-  width: 16px;
-  height: 16px;
-  margin-inline-start: 6px;
-  fill: currentColor;
+  flex: none;
+  width: var(--ui-icon-size);
+  height: var(--ui-icon-size);
   rotate: -90deg;
   transition: rotate var(--fx-control) var(--fx-ease);
 }
@@ -4536,26 +4412,15 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
   transition: background-color var(--fx-theme), color var(--fx-theme), border-color var(--fx-theme);
 }
 
-#theme-toggle > svg {
-  grid-area: 1 / 1;
-  transition: opacity var(--fx-theme), rotate var(--fx-theme) var(--fx-ease);
-}
-#theme-toggle > .fx-sun { opacity: 0; rotate: -25deg }
-:root[data-theme=light] #theme-toggle > svg:not(.fx-sun) { opacity: 0; rotate: 25deg }
-:root[data-theme=light] #theme-toggle > .fx-sun { opacity: 1; rotate: 0deg }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) #theme-toggle > svg:not(.fx-sun) { opacity: 0; rotate: 25deg }
-  :root:not([data-theme]) #theme-toggle > .fx-sun { opacity: 1; rotate: 0deg }
-}
 
 :root[data-motion] {
   --fx-lift: 0px;
-  --fx-press: 0px;
+  --fx-press: 1;
 }
 :root[data-motion] :is([data-fx-feedback], dialog, .r2-topic-menu),
 :root[data-motion] dialog::backdrop { animation: none !important }
 @media (prefers-reduced-motion: reduce) {
-  :root { --fx-lift: 0px; --fx-press: 0px }
+  :root { --fx-lift: 0px; --fx-press: 1 }
   :is([data-fx-feedback], dialog, .r2-topic-menu), dialog::backdrop { animation: none !important }
 }
 

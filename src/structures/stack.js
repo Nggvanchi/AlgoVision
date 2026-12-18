@@ -4,8 +4,6 @@ function validateStack(stack) {
   validateNumericCollection(stack, 'Stack')
 }
 
-export { validateStack }
-
 export function pushStackElement(stack, value) {
   validateStack(stack)
   validateValue(value)

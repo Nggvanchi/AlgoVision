@@ -9,7 +9,14 @@ const PANELS = { structures: '#structure-panel', algorithms: '#algorithm-panel' 
 
 // Bỏ dấu tiếng Việt để "do thi" khớp "Đồ thị", "tim kiem" khớp "Tìm kiếm".
 const normalize = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ')
-const cardText = (card) => normalize([...card.querySelectorAll('h4, p, .structure-card-title, .structure-card-description')].map((part) => part.textContent).join(' '))
+const searchableText = new WeakMap()
+function cardText(card) {
+  if (!searchableText.has(card)) {
+    const parts = card.querySelectorAll('h4, p, .structure-card-title, .structure-card-description')
+    searchableText.set(card, normalize(Array.from(parts, part => part.textContent).join(' ')))
+  }
+  return searchableText.get(card)
+}
 
 export function initGlobalSearch(document, openTopic) {
   const dialog = document.querySelector('#global-search')
@@ -121,13 +128,14 @@ export function initLibraryFilter(document, { scheduler = {
 
     const query = normalize(input.value.trim())
     const category = categories[page]
+    const panel = document.querySelector(PANELS[page])
     let shown = 0
 
-    document.querySelectorAll(`${PANELS[page]} [data-category]`).forEach((card) => {
+    panel.querySelectorAll('[data-category]').forEach((card) => {
       card.hidden = !((category === 'all' || card.dataset.category === category) && cardText(card).includes(query))
       shown += card.hidden ? 0 : 1
     })
-    document.querySelectorAll(`${PANELS[page]} section`).forEach((section) => {
+    panel.querySelectorAll('section').forEach((section) => {
       section.classList.toggle('is-filtered-out', !section.querySelector('[data-category]:not([hidden])'))
     })
 
@@ -147,7 +155,7 @@ export function initLibraryFilter(document, { scheduler = {
       }
       if (!group.hidden) syncIndicator(group, 'aria-pressed')
     }
-    refreshFeedback(shown ? document.querySelector(PANELS[page]) : empty)
+    refreshFeedback(shown ? panel : empty)
   }
 
   input.addEventListener('input', apply)

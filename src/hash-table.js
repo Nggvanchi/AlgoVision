@@ -181,7 +181,7 @@ export function collisionPresetKeys(capacity, strategy) {
   return keys
 }
 
-export function formatResult(step) {
+function formatResult(step) {
   const { key, result, currentBucket } = step
 
   switch (result) {

@@ -1,5 +1,6 @@
 import './style.css'
 import './lessons/styles.css'
+import './home.css'
 import { connectR2Shell } from './lessons/shell.js'
 import { bootApp } from './bootstrap.js'
 import { initNavigation } from './navigation.js'
@@ -16,7 +17,7 @@ function startApp() {
   initSidebar(document)
   initLibraryFilter(document)
   initVisualizers(document)
-  connectR2Shell(document)
+  connectR2Shell(document, { deferMount: true })
   startRoutes()
 }
 

@@ -59,23 +59,26 @@ export function queuePseudocode(kind, operation) {
   const peek = action === 'peek'
   const front = end === 'front'
   const lines = [
-    'start with the current queue',
-    push ? 'if size == capacity: report full and stop' : 'if size == 0: report empty and stop',
+    'front, size, capacity = queue.state',
+    push ? 'if size == capacity: return FULL' : 'if size == 0: return EMPTY',
   ]
   if (heap) {
-    lines.push(push ? 'append (value, priority, sequence)' : peek ? 'read heap[0]' : 'read heap[0]; move the last entry to the root')
+    lines.push(push ? 'heap.append((value, priority, sequence))' : peek ? 'value = heap[0]' : 'value = heap[0]; replaceRootWithLast(heap)')
     if (!peek) {
-      lines.push('compare entries by (priority, sequence)',
-        push ? 'swap upward while the child precedes its parent' : 'swap downward with the smallest child when needed')
+      lines.push('precedes(a, b) = (a.priority, a.sequence) < (b.priority, b.sequence)',
+        push ? 'while precedes(child, parent): swap(child, parent)' : 'while precedes(minChild, parent): swap(parent, minChild)')
     }
   } else {
     lines.push(
       push ? front ? 'index = (front - 1 + capacity) % capacity' : 'index = (front + size) % capacity' :
         front ? 'index = front' : 'index = (front + size - 1) % capacity',
-      push ? 'write slots[index]; update front and size' : peek ? 'read slots[index]' : 'read and clear slots[index]; update front and size',
+      push
+        ? `slots[index] = value; size += 1${front ? '; front = index' : ''}`
+        : peek ? 'value = slots[index]'
+          : `value = slots[index]; slots[index] = EMPTY; size -= 1${front ? '; front = (front + 1) % capacity' : ''}`,
     )
   }
-  return Object.freeze([...lines, 'return the resulting queue and any read value'])
+  return Object.freeze([...lines, push ? 'return queue' : 'return value'])
 }
 
 // Ring operations emit at most five steps. A heap operation uses at most

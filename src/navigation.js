@@ -5,46 +5,55 @@ import { syncIndicator, watchIndicators } from './motion.js'
 const topicId = (kind, name) => `${kind}:${name}`
 
 const pages = {
-  dashboard: { title: 'Tổng quan' },
-  sorting: { title: 'Thuật toán sắp xếp' },
-  searching: { title: 'Thuật toán tìm kiếm' },
-  structures: { title: 'Cấu trúc dữ liệu' },
-  algorithms: { title: 'Giải thuật' },
+  home: 'Trang chủ',
+  dashboard: 'Tổng quan',
+  sorting: 'Thuật toán sắp xếp',
+  searching: 'Thuật toán tìm kiếm',
+  structures: 'Cấu trúc dữ liệu',
+  algorithms: 'Giải thuật',
 }
 
 const PRODUCT_NAME = 'AlgoVision Lab'
 
 const pagePaths = {
-  dashboard: '/', algorithms: '/algorithms', structures: '/structures',
+  home: '/home', dashboard: '/', algorithms: '/algorithms', structures: '/structures',
   sorting: '/algorithms/sorting', searching: '/algorithms/searching',
 }
-// The catalog owns detail paths. BFS/DFS use structure routes.
-const algorithmPaths = Object.fromEntries([...topics, ...extensionTopics]
-  .filter(topic => topic.route.startsWith('/algorithms/'))
-  .map(({ id, route }) => {
-    const [name, suffix] = id === 'topological-sort' ? [id] : id.split(/-(sort|search)$/)
-    return [topicId({ sort: 'sorting', search: 'searching' }[suffix] ?? 'weighted', name), route]
-  }))
-
-const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
-
-// Icon từ sprite trong template (`<symbol id="icon-...">`). Nút của mục con chỉ ghép id từ data-structure-target, nên không có danh sách icon
-// thứ hai trong JS; tests/sidebar-icons.test.js kiểm mỗi cấu trúc có symbol.
-function createIcon(document, symbolId) {
-  const svg = document.createElementNS(SVG_NAMESPACE, 'svg')
-  const use = document.createElementNS(SVG_NAMESPACE, 'use')
-
-  svg.setAttribute('focusable', 'false')
-  use.setAttribute('href', `#${symbolId}`)
-  svg.append(use)
-
-  return svg
+const topicGroups = {
+  structures: [
+    ['Mảng và ma trận', /array|matrix/],
+    ['Ngăn xếp và hàng đợi', /stack|queue|deque/],
+    ['Danh sách liên kết', /linked-list/],
+    ['Cây và heap', /tree|bst|heap|trie/],
+    ['Bảng băm', /hash-table/],
+    ['Đồ thị', /graph/],
+  ],
+  algorithms: [
+    ['Sắp xếp', /-sort$/],
+    ['Tìm kiếm', /-search$/],
+    ['Tham lam trên đồ thị', /^(prim|kruskal)$/],
+    ['Quy hoạch động trên đồ thị', /^floyd-warshall$/],
+    ['Thuật toán đồ thị', /./],
+  ],
 }
+
+function topicSpec({ id, category }) {
+  if (category === 'structures') return 'structure:' + id
+  if (id === 'bfs' || id === 'dfs') return 'structure:graph:' + id
+  const [name, suffix] = id === 'topological-sort' ? [id] : id.split(/-(sort|search)$/)
+  return topicId({ sort: 'sorting', search: 'searching' }[suffix] ?? 'weighted', name)
+}
+
+const catalog = [...topics, ...extensionTopics]
+const algorithmPaths = Object.fromEntries(catalog
+  .filter(topic => topic.route.startsWith('/algorithms/'))
+  .map(topic => [topicSpec(topic), topic.route]))
 
 export function initNavigation(document) {
   const navItems = document.querySelectorAll('.nav-item')
 
   const dashboardSection = document.querySelector('#dashboard-section')
+  const home = document.querySelector('#home-section')
   const pageHeading = document.querySelector('.page-heading')
   const algorithmHeading = document.querySelector('#algorithm-library-heading')
 
@@ -57,14 +66,6 @@ export function initNavigation(document) {
   const structureLibrary = document.querySelector('#structure-library')
   const graphLibrary = document.querySelector('#graph-algorithm-library')
   const weightedLibrary = document.querySelector('#weighted-graph-algorithm-library')
-  const weightedNavItems = [...document.querySelectorAll('[data-weighted-nav]')]
-  const sortNavItems = [...document.querySelectorAll('[data-sort-nav]')]
-  const searchNavItems = [...document.querySelectorAll('[data-search-nav]')]
-  const extensionsInSidebar = new Map([
-    ...weightedNavItems.map(item => [item, 'weighted:' + item.dataset.weightedNav]),
-    ...sortNavItems.map(item => [item, 'sorting:' + item.dataset.sortNav]),
-    ...searchNavItems.map(item => [item, 'searching:' + item.dataset.searchNav]),
-  ])
   const libraryTabs = document.querySelector('.library-tabs')
   const libraryTabButtons = [...document.querySelectorAll('.library-tab')]
   watchIndicators([libraryTabs], 'aria-selected')
@@ -82,8 +83,9 @@ export function initNavigation(document) {
 
   const lessonStructures = new Set(extensionTopics.filter(topic => topic.category === 'structures').map(topic => topic.id))
   const hasStructure = id => structureSections.has(id) || lessonStructures.has(id)
-  const structureNavList = document.querySelector('#structure-nav-list')
-  let structureNavItems = []
+  const topicNav = new Map()
+  const groupToggles = document.querySelectorAll('[data-nav-toggle]')
+  let activeLesson
 
   let currentPage = 'dashboard'
   // Mở một màn chi tiết từ trang Giải thuật (thư viện gộp) thì nhớ để nút Quay lại về đúng trang đó; null khi mở từ nơi khác.
@@ -98,6 +100,19 @@ export function initNavigation(document) {
   let applyingLocation = false
   const browser = document.defaultView
   const graphOperation = document.querySelector('#graph-operation')
+  if (browser.IntersectionObserver) {
+    const syncMotion = () => document.documentElement.toggleAttribute('data-art-hidden', document.hidden)
+    const observer = new browser.IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        const section = target.closest('section')
+        if (isIntersecting) section.setAttribute('data-home-visible', '')
+        section.toggleAttribute('data-home-motion', isIntersecting)
+      }
+    })
+    document.querySelectorAll('.home-art, .dashboard-network').forEach(art => observer.observe(art))
+    document.addEventListener('visibilitychange', syncMotion)
+    syncMotion()
+  }
 
   function pathForView() {
     if (Object.hasOwn(algorithmPaths, currentTopic)) return algorithmPaths[currentTopic]
@@ -117,7 +132,8 @@ export function initNavigation(document) {
     const { hash } = browser.location
     // Skip link là điều hướng nội trang, giữ workspace đang mở.
     if (hash === '#main-content' || hash === '#r2-main-content') return
-    const path = hash ? hash.slice(1) : '/'
+    const about = hash === '#home-about'
+    const path = !hash || about ? '/home' : hash.slice(1)
     if (path === pathForView()) return
 
     applyingLocation = true
@@ -125,10 +141,18 @@ export function initNavigation(document) {
       const page = Object.keys(pagePaths).find((key) => pagePaths[key] === path)
       const algorithm = Object.keys(algorithmPaths).find((key) => algorithmPaths[key] === path)
       const match = /^\/structures\/([a-z-]+)(?:\/(bfs|dfs))?$/.exec(path)
-      if (page) showPage(page)
+      if (page) {
+        const fromHome = currentPage === 'home'
+        showPage(page)
+        if (about) document.getElementById('home-about').scrollIntoView()
+        else if (fromHome) {
+          document.getElementById('main-content').focus()
+          browser.scrollTo(0, 0)
+        }
+      }
       else if (algorithm) openTopic(algorithm)
       else if (match && hasStructure(match[1]) && (!match[2] || match[1] === 'graph')) {
-        openTopic('structure:' + match[1] + (match[2] ? ':' + match[2] : ''), true)
+        openTopic('structure:' + match[1] + (match[2] ? ':' + match[2] : ''))
       } else {
         showPage('dashboard')
         browser.history.replaceState(null, '', '#/')
@@ -141,38 +165,37 @@ export function initNavigation(document) {
   // Tổng quan giữ tiêu đề gốc của index.html; các màn khác là "<mục cuối> - AlgoVision".
   const baseTitle = document.title
   const breadcrumb = document.querySelector('.topbar .breadcrumb')
+  const homeLink = document.querySelector('.home-nav a')
 
   const textOf = (element, fallback) => element?.textContent.replace(/\s+/g, ' ').trim() || fallback
 
-  const sections = [dashboardSection, sortingLibrary, sortingVisualizer, searchLibrary,
+  const sections = [home, dashboardSection, sortingLibrary, sortingVisualizer, searchLibrary,
     searchVisualizer, structureLibrary, graphLibrary, weightedLibrary, ...structureSections.values()].filter(Boolean)
+  const pageSections = { home, dashboard: dashboardSection, sorting: sortingLibrary, searching: searchLibrary, structures: structureLibrary }
 
   function hideAllSections() {
     for (const section of sections) section.hidden = true
   }
 
-  // Mục cha (.nav-item) active theo trang; ở chi tiết một cấu trúc, mục con tương ứng cũng active. aria-current="page" chỉ
-  // nằm trên ĐÚNG MỘT phần tử: mục con khi đang ở chi tiết cấu trúc, ngược lại là .nav-item của trang (mục cha không giữ
-  // aria-current cùng lúc, nếu không trình đọc màn hình báo hai "trang hiện tại").
   function updateNavigation() {
-    navItems.forEach((item) => {
-      item.classList.toggle('active', item.dataset.page === currentPage)
-    })
-    structureNavItems.forEach((item) => {
-      item.classList.toggle('active', item.dataset.structureNav === currentStructure)
-    })
-
-    const current = currentStructure === null
-      ? [...navItems].find((item) => item.dataset.page === currentPage)
-      : structureNavItems.find((item) => item.dataset.structureNav === currentStructure)
-
-    ;[...navItems, ...structureNavItems].forEach((item) => {
-      if (item === current) {
-        item.setAttribute('aria-current', 'page')
-      } else {
-        item.removeAttribute('aria-current')
-      }
-    })
+    const path = pathForView()
+    const child = topicNav.get(path)
+    if (activeLesson !== child) {
+      activeLesson?.classList.remove('active')
+      activeLesson?.removeAttribute('aria-current')
+      child?.classList.add('active')
+      child?.setAttribute('aria-current', 'page')
+      activeLesson = child
+    }
+    for (const item of navItems) {
+      const page = item.dataset.page
+      item.classList.toggle('active', page === currentPage && !(child && page === 'algorithms'))
+      if (!child && page === currentPage) item.setAttribute('aria-current', 'page')
+      else item.removeAttribute('aria-current')
+    }
+    const group = child?.closest('.nav-flyout')?.getAttribute('aria-labelledby') ??
+      ({ structures: 'nav-structures', sorting: 'nav-algorithms', searching: 'nav-algorithms' })[currentPage]
+    for (const item of groupToggles) item.classList.toggle('active', item.id === group)
   }
 
   // Breadcrumb (chỉ chữ, mục cuối đậm) và document.title theo màn hình hiện tại. Không phát sự kiện nào.
@@ -188,27 +211,17 @@ export function initNavigation(document) {
   }
 
   function renderTopbar() {
-    if (pageHeading) pageHeading.hidden = currentDetail !== null || currentPage === 'dashboard' || currentPage === 'algorithms'
+    const landing = currentPage === 'home'
+    if (pageHeading) pageHeading.hidden = currentDetail !== null || landing || currentPage === 'dashboard' || currentPage === 'algorithms'
     if (algorithmHeading) algorithmHeading.hidden = currentPage !== 'algorithms' || currentDetail !== null
 
     syncLibraryTabs()
-    if (currentPage === 'sorting' || currentPage === 'searching') {
-      const currentParent = [...navItems].find(item => item.dataset.page === currentPage)
-      const currentChild = [...extensionsInSidebar.values()].includes(currentTopic)
-      if (currentChild) currentParent?.removeAttribute('aria-current')
-      else currentParent?.setAttribute('aria-current', 'page')
-    }
-    for (const [item, topic] of extensionsInSidebar) {
-      const active = currentTopic === topic
-      item.classList.toggle('active', active)
-      if (active) item.setAttribute('aria-current', 'page')
-      else item.removeAttribute('aria-current')
-    }
+    updateNavigation()
     libraryPanels.forEach((panel) => {
       panel.hidden = [...panel.children].every((child) => child.hidden)
     })
 
-    const labels = [PRODUCT_NAME, pages[currentPage].title]
+    const labels = [PRODUCT_NAME, pages[currentPage]]
 
     if (currentDetail !== null) labels.push(currentDetail)
 
@@ -221,7 +234,7 @@ export function initNavigation(document) {
             const last = document.createElement('strong')
 
             last.textContent = label
-            item.setAttribute('aria-current', 'page')
+            if (!landing) item.setAttribute('aria-current', 'page')
             item.append(last)
           } else {
             item.textContent = label
@@ -232,7 +245,9 @@ export function initNavigation(document) {
       )
     }
 
-    document.title = currentPage === 'dashboard' ? baseTitle : `${labels.at(-1)} - ${PRODUCT_NAME}`
+    if (landing) homeLink.setAttribute('aria-current', 'page')
+    else homeLink.removeAttribute('aria-current')
+    document.title = currentPage === 'dashboard' || landing ? baseTitle : `${labels.at(-1)} - ${PRODUCT_NAME}`
   }
 
   // Báo cho các module mô phỏng biết màn hình vừa đổi để tự tạm dừng nếu bị ẩn.
@@ -265,32 +280,13 @@ export function initNavigation(document) {
     libraryOrigin = null
 
     hideAllSections()
-    updateNavigation()
 
-    if (pageName === 'dashboard') {
-      dashboardSection.hidden = false
-      return
-    }
-
-    if (pageName === 'sorting') {
-      sortingLibrary.hidden = false
-      return
-    }
-
-    if (pageName === 'searching') {
-      searchLibrary.hidden = false
-      return
-    }
-
-    if (pageName === 'structures') {
-      structureLibrary.hidden = false
-    }
-
-    if (pageName === 'algorithms') {
-      sortingLibrary.hidden = false
-      searchLibrary.hidden = false
-      graphLibrary.hidden = false
-      if (weightedLibrary) weightedLibrary.hidden = false
+    if (pageName !== 'algorithms') {
+      pageSections[pageName].hidden = false
+    } else {
+      for (const section of [sortingLibrary, searchLibrary, graphLibrary, weightedLibrary]) {
+        if (section) section.hidden = false
+      }
     }
   }
 
@@ -333,21 +329,13 @@ export function initNavigation(document) {
     notifyViewChange()
   }
 
-  navItems.forEach((item) => {
-    item.addEventListener('click', () => {
-      showPage(item.dataset.page)
-    })
-  })
-
-  document.querySelectorAll('[data-dashboard-target]').forEach((card) => {
-    card.addEventListener('click', () => {
-      showPage(card.dataset.dashboardTarget)
-    })
-  })
+  for (const item of document.querySelectorAll('.nav-item, [data-dashboard-target]')) {
+    item.addEventListener('click', () => showPage(item.dataset.page ?? item.dataset.dashboardTarget))
+  }
 
   // Thẻ và chip của Dashboard mở thẳng một màn chi tiết: data-dashboard-open="<loại>:<tên>[:<thao tác>]" (sorting:bubble, searching:binary,
   // structure:graph:bfs). Đi qua chính thẻ thư viện / mục con có sẵn nên mỗi lần mở chỉ phát MỘT viewchange (topic của màn chi tiết).
-  function openTopic(spec, fromLocation = false) {
+  function openTopic(spec) {
     const [kind, name, operation] = spec.split(':')
 
     if (kind === 'weighted' && Object.hasOwn(algorithmPaths, spec)) {
@@ -361,7 +349,7 @@ export function initNavigation(document) {
     if (kind === 'structure') {
       if (!hasStructure(name)) return
       renderPage('structures')
-      const selectedOperation = operation ?? (fromLocation && name === 'graph' ? 'has-edge' : null)
+      const selectedOperation = operation ?? (name === 'graph' ? 'has-edge' : null)
       if (name === 'graph' && selectedOperation && graphOperation && graphOperation.value !== selectedOperation) {
         // Đổi truy vấn qua Back/Forward vẫn dùng Pause và change của controller hiện tại.
         if (graphOperation.disabled) document.querySelector('#graph-pause')?.click()
@@ -377,8 +365,6 @@ export function initNavigation(document) {
     renderPage(kind)
     findAlgorithm(kind, name)?.click()
   }
-
-  for (const [item, topic] of extensionsInSidebar) item.onclick = () => openTopic(topic)
 
   document.querySelectorAll('[data-dashboard-open]').forEach((element) => {
     element.addEventListener('click', () => {
@@ -449,8 +435,7 @@ export function initNavigation(document) {
     })
     currentStructure = target
     libraryOrigin = null
-    currentDetail = textOf(structureNavItems.find((item) => item.dataset.structureNav === target)?.querySelector('.nav-label'), target)
-    updateNavigation()
+    currentDetail = textOf(topicNav.get(pagePaths.structures + '/' + target), target)
     notifyViewChange(topicId('structure', target))
 
     return true
@@ -464,48 +449,57 @@ export function initNavigation(document) {
     })
   })
 
-  // Mục con của sidebar sinh từ chính các thẻ [data-structure-target] (nhãn lấy từ thẻ, icon là symbol SVG cùng tên), nên danh sách chỉ có một
-  // nguồn. Nút dùng data-structure-nav và class nav-subitem, KHÔNG dùng data-structure-target (thuộc tính của thẻ: mục con
-  // được sinh từ chính các thẻ có thuộc tính đó) và KHÔNG dùng class nav-item (nhiều test lấy .nav-item đầu tiên).
-  function renderStructureNav() {
-    if (!structureNavList) return
+  function renderTopicNav() {
+    for (const [category, groups] of Object.entries(topicGroups)) {
+      const container = document.getElementById(category === 'structures' ? 'structure-nav-list' : 'algorithm-nav-list')
+      const remaining = new Set(catalog.filter(topic => topic.category === category))
+      for (const [label, pattern] of groups) {
+        const entries = [...remaining].filter(({ id }) => pattern.test(id))
+        if (!entries.length) continue
+        const heading = document.createElement('h3')
+        heading.textContent = label
+        const list = document.createElement('ul')
+        list.className = 'nav-sublist'
+        for (const topic of entries) {
+          remaining.delete(topic)
+          const item = document.createElement('li')
+          const button = document.createElement('button')
+          const name = document.createElement('span')
+          button.type = 'button'
+          button.className = 'nav-subitem'
+          name.className = 'nav-label'
+          name.textContent = topic.name
+          button.append(name)
+          const spec = topicSpec(topic)
+          const [kind, id] = spec.split(':')
+          const field = category === 'structures' ? 'structureNav' :
+            { sorting: 'sortNav', searching: 'searchNav', weighted: 'weightedNav' }[kind]
+          if (field) button.dataset[field] = id
+          button.onclick = () => {
+            if (topic.route !== pathForView()) openTopic(spec)
+          }
+          topicNav.set(topic.route, button)
+          item.append(button)
+          list.append(item)
+        }
+        container.append(heading, list)
+      }
+    }
 
-    structureCards
-      .filter((card) => hasStructure(card.dataset.structureTarget))
-      .forEach((card) => {
-        const target = card.dataset.structureTarget
-        const item = document.createElement('li')
-        const button = document.createElement('button')
-        const icon = document.createElement('span')
-        const label = document.createElement('span')
-
-        button.type = 'button'
-        button.className = 'nav-subitem'
-        button.dataset.structureNav = target
-        icon.className = 'nav-icon'
-        icon.setAttribute('aria-hidden', 'true')
-        icon.append(createIcon(document, `icon-structure-${target}`))
-        label.className = 'nav-label'
-        label.textContent = card.querySelector('.structure-card-title')?.textContent.trim() ?? target
-        button.append(icon, label)
-        item.append(button)
-        structureNavList.append(item)
-
-        button.addEventListener('click', () => {
-          // Bấm lại cấu trúc đang mở: không phát gì (không viewchange).
-          if (currentPage === 'structures' && currentStructure === target) return
-
-          // renderPage (không phát sự kiện) rồi openStructure: từ trang khác chỉ có MỘT viewchange, không có sự kiện
-          // topic null xen giữa (sự kiện đó sẽ làm mô phỏng xử lý hai lần).
-          if (currentPage !== 'structures') renderPage('structures')
-          openStructure(target)
-        })
-      })
-
-    structureNavItems = [...structureNavList.querySelectorAll('.nav-subitem')]
+    const tools = document.querySelector('#le-tools-template').content.querySelector('[data-le-view]')
+    const container = document.getElementById('tools-nav-list')
+    for (const option of tools.options) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'nav-subitem'
+      button.textContent = option.textContent
+      button.dataset.leOpen = option.value
+      button.setAttribute('aria-haspopup', 'dialog')
+      container.append(button)
+    }
   }
 
-  renderStructureNav()
+  renderTopicNav()
   initGlobalSearch(document, openTopic)
 
   // Mẫu tabs của ARIA: ←/→ (vòng), Home, End chuyển tab và kích hoạt ngay; focus theo tab vừa chọn.
@@ -539,7 +533,10 @@ export function initNavigation(document) {
   })
 
   graphOperation?.addEventListener('change', () => {
-    if (currentStructure === 'graph') writeRoute()
+    if (currentStructure === 'graph') {
+      updateNavigation()
+      writeRoute()
+    }
   })
 
   showPage('dashboard')
@@ -547,8 +544,7 @@ export function initNavigation(document) {
   return function startRoutes() {
     routesEnabled = true
     restoreRoute()
-    const sync = () => restoreRoute()
-    browser.addEventListener('popstate', sync)
-    browser.addEventListener('hashchange', sync)
+    browser.addEventListener('popstate', restoreRoute)
+    browser.addEventListener('hashchange', restoreRoute)
   }
 }

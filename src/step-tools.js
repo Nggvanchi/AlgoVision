@@ -11,6 +11,10 @@ export function getRunLabel(runMode, startLabel = 'Chạy minh họa') {
   return startLabel
 }
 
+export function syncPlaybackLabel(button, state) {
+  button.lastChild.data = state === 'running' ? 'Tạm dừng' : state === 'completed' ? 'Chạy lại' : 'Phát'
+}
+
 // Một điểm focus cho phát và tạm dừng. Hai command cũ giữ handler, trạng thái
 // disabled và nhãn theo controller. Nút chung chuyển tiếp vào command hiện hành.
 export function createPlaybackToggle(runButton, pauseButton, nextButton) {

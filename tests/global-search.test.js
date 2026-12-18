@@ -50,7 +50,7 @@ test('Global Search: dialog và tên trợ năng nằm đúng vị trí trong te
   const main = template.slice(template.indexOf('<main '), template.indexOf('</main>'))
   const topbar = template.slice(template.indexOf('<header class="topbar">'), template.indexOf('</header>'))
   assert.ok(template.indexOf('</header>') < template.indexOf('<main '))
-  assert.match(topbar, /<\/div>\s*<button[^>]+id="global-search-open"[^>]+aria-haspopup="dialog"[^>]+aria-controls="global-search"/u)
+  assert.match(topbar, /<div class="topbar-actions">[\s\S]*<button[^>]+id="global-search-open"[^>]+aria-label="Tìm chủ đề Ctrl\+K"[^>]+aria-haspopup="dialog"[^>]+aria-controls="global-search"[^>]+aria-keyshortcuts="Control\+K Meta\+K"/u)
   assert.match(main, /id="library-search"[\s\S]*<dialog id="global-search" aria-labelledby="global-search-title">/u)
   const dialog = main.match(/<dialog id="global-search"[\s\S]*?<\/dialog>/u)[0]
   assert.match(dialog, /id="global-search-title"><strong>Tìm chủ đề<\/strong>/u)
@@ -246,7 +246,7 @@ test('Palette: Ctrl/Cmd+K chỉ chặn mặc định khi mở, trả focus về 
       node.dispatchEvent(event)
       return event.defaultPrevented
     }
-    const trigger = $('#theme-toggle')
+    const trigger = $('[data-theme-choice=system]')
     trigger.focus()
     assert.equal(key(trigger, { ctrlKey: true }), true)
     assert.ok(document.activeElement === input)

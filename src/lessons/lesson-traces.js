@@ -8,6 +8,7 @@ import { generateSelectionSortSteps, selectionSortPseudocode } from '../algorith
 import { generateInsertionSortSteps, insertionSortPseudocode } from '../algorithms/insertionSort.js'
 import { generateLinearSearchSteps, linearSearchPseudocode } from '../algorithms/linearSearch.js'
 import { generateBinarySearchSteps, binarySearchPseudocode } from '../algorithms/binarySearch.js'
+import { validateSearchInput } from '../algorithms/advancedSearch.js'
 import { generateBstSearchSteps, bstSearchPseudocode } from '../algorithms/bstSearch.js'
 import { generateHashTableInsertSteps, chainingInsertPseudocode } from '../algorithms/hashTableInsert.js'
 import { generateGraphNeighborsSteps, listNeighborsPseudocode } from '../algorithms/graphNeighbors.js'
@@ -41,21 +42,32 @@ const lessons = {
   'dfs': [listDfsPseudocode, () => generateGraphDfsSteps(graph(), 'v1', 'list')],
 }
 // Translate only display strings, preserving line numbers and source generators.
+const englishPhrases = [
+  ['thêm key vào cuối bucket[i]', 'append key to bucket[i]'],
+  ['ghi nhận w', 'record w'],
+  ['không rỗng', 'is not empty'],
+  ['vào[', 'discovery['],
+  ['ra[', 'finish['],
+  ['T[p] trống', 'T[p] is empty'],
+  ['T[p] là tombstone', 'T[p] is a tombstone'],
+  ['dừng dò', 'break'],
+  ['tiếp tục', 'continue'],
+  ['bảng đầy', 'table full'],
+  ['không tìm thấy', 'not found'],
+  ['xóa e khỏi bucket[i]', 'remove e from bucket[i]'],
+  ['không có x', 'x not found'],
+  ['TH1: lá', 'Case 1: leaf'],
+  ['thay z bằng null trong parent', 'replace z with null in parent'],
+  ['TH2: một con', 'Case 2: one child'],
+  ['thay z bằng con duy nhất của z', 'replace z with its only child'],
+  ['xóa s khỏi cây con phải', 'delete s from the right subtree'],
+  ['s không có con trái', 's has no left child'],
+  ['đã tồn tại', 'already exists'],
+]
+
 export function englishPseudocodeLine(line) {
-  return line.replaceAll('"đã tồn tại"', '"already exists"')
-    .replaceAll('thêm key vào cuối bucket[i]', 'append key to bucket[i]')
-    .replaceAll('ghi nhận w', 'record w').replaceAll('không rỗng', 'is not empty')
-    .replaceAll('vào[', 'discovery[').replaceAll('ra[', 'finish[')
-    .replaceAll('T[p] trống', 'T[p] is empty').replaceAll('T[p] là tombstone', 'T[p] is a tombstone')
-    .replaceAll('dừng dò', 'break').replaceAll('tiếp tục', 'continue')
-    .replaceAll('bảng đầy', 'table full').replaceAll('không tìm thấy', 'not found')
-    .replaceAll('xóa e khỏi bucket[i]', 'remove e from bucket[i]')
-    .replaceAll('không có x', 'x not found').replaceAll('TH1: lá', 'Case 1: leaf')
-    .replaceAll('thay z bằng null trong parent', 'replace z with null in parent')
-    .replaceAll('TH2: một con', 'Case 2: one child')
-    .replaceAll('thay z bằng con duy nhất của z', 'replace z with its only child')
-    .replaceAll('xóa s khỏi cây con phải', 'delete s from the right subtree')
-    .replaceAll('s không có con trái', 's has no left child').replaceAll('đã tồn tại', 'already exists')
+  for (const [original, english] of englishPhrases) line = line.replaceAll(original, english)
+  return line
 }
 export function freezeLessonValue(value) {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {
@@ -65,10 +77,21 @@ export function freezeLessonValue(value) {
   return value
 }
 export const supportedLessonIds = Object.freeze(Object.keys(lessons))
-export function createR2Lesson(id) {
+export function createR2Lesson(id, input) {
   if (!Object.hasOwn(lessons, id)) throw new RangeError(`Unknown R2 topic: ${id}`)
   const [lines, generate] = lessons[id]
   const code = Object.freeze(lines.map(englishPseudocodeLine))
-  const steps = generate().map(step => freezeLessonValue({ ...step, kind: id }))
-  return Object.freeze({ topic: topicById(id), code, knowledge: knowledgeByTopic(id), steps: Object.freeze(steps) })
+  let trace
+  if (id === 'binary-search' && input) {
+    const { values, target } = input
+    validateSearchInput(values, target)
+    const immutableValues = Object.freeze([...values])
+    trace = generateBinarySearchSteps(immutableValues, target).map(step => ({ ...step, values: immutableValues }))
+  } else trace = generate()
+  const steps = Object.freeze(trace.map(step => freezeLessonValue({ ...step, kind: id })))
+  const lesson = { topic: topicById(id), code, knowledge: knowledgeByTopic(id), steps }
+  if (id === 'binary-search' && input !== undefined) return Object.freeze({
+    ...lesson, editableReference: true, advancedSearch: true, values: steps[0].values, target: steps[0].target,
+  })
+  return Object.freeze(lesson)
 }

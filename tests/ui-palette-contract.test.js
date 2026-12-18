@@ -96,13 +96,13 @@ import { readFile } from 'node:fs/promises'
     assert.match(dialog, /<div class="global-search-head">[\s\S]*?id="global-search-title"[\s\S]*?id="global-search-close"[\s\S]*?<\/div>/u)
     assert.equal(lastValue('.global-search-head', 'display'), 'flex')
     assert.equal(lastValue('.global-search-head', 'justify-content'), 'space-between')
-    assert.equal(lastValue('#global-search', 'border-radius'), '22px')
+    assert.equal(lastValue('#global-search', 'border-radius'), 'var(--ui-card-radius)')
     assert.equal(lastValue('#global-search-results button', 'width'), '100%')
     assert.equal(lastValue('#global-search-open kbd', 'font-size'), 'var(--av-fs-label)')
   })
 
   test('UI5-P3B: Library filters dùng bề mặt Soft Bento và thẻ có shadow + reduced-motion', () => {
-    assert.equal(lastValue('.library-filters', 'border-radius'), '18px')
+    assert.equal(lastValue('.library-filters', 'border-radius'), 'var(--ui-card-radius)')
     assert.equal(lastValue('.library-filters', 'background'), 'var(--av-surface-1)')
     assert.equal(lastValue('.library-filters', 'box-shadow'), 'var(--shadow-card)')
     assert.equal(lastValue('.algorithm-card', 'box-shadow'), 'var(--shadow-card)')
@@ -156,8 +156,9 @@ import { readFile } from 'node:fs/promises'
   })
 
   test('UI5-P3B: nền hover của nút mở Palette thắng nền mặc định của ID', () => {
-    assert.equal(lastValue('#global-search-open', 'background'), 'var(--av-surface-1)')
-    assert.equal(lastValue('#global-search-open:hover', 'background'), lastValue('.dashboard-chip:hover', 'background'))
+    assert.equal(lastValue('#global-search-open', 'background'), 'var(--ui-workspace)')
+    assert.equal(lastValue('#global-search-open:hover', 'background'), 'var(--ui-lavender)')
+    assert.equal(lastValue('#global-search-open:hover', 'border-color'), 'var(--ui-primary)')
   })
 }
 

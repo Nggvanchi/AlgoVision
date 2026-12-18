@@ -4,8 +4,6 @@ function validateQueue(queue) {
   validateNumericCollection(queue, 'Queue')
 }
 
-export { validateQueue }
-
 export function enqueueQueue(queue, value) {
   validateQueue(queue)
   validateValue(value)

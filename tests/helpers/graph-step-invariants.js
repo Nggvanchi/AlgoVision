@@ -125,7 +125,7 @@ export function assertBfsStepInvariants(steps) {
 // - parent của w được gán ở bước "gọi" khi w CHƯA thăm (visited đánh dấu ở bước "vào w" ngay sau). Vì vậy: w có parent p thì
 //   p đã thăm và mốc vào của p nhỏ hơn của w; hoặc w đã thăm, hoặc bước này là bước "gọi" với currentEdge = (p, w) và p là đỉnh
 //   ngăn xếp. Đỉnh đã thăm khác nguồn phải có parent; nguồn không có parent.
-export const DFS_CALL_LINE = 5
+const DFS_CALL_LINE = 5
 
 const dfsOptions = {
   references: [

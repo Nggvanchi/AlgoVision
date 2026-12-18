@@ -61,7 +61,8 @@ import { parseStylesheet } from './helpers/css-tokens.js'
         assert.ok(card.querySelector('.card-metric') === null, 'D12: không hiển thị Thời gian/Bộ nhớ cho BFS/DFS')
         assert.equal(card.querySelector('.algorithm-card-kind').textContent.trim(), 'Đồ thị')
         assert.ok(card.querySelector('p').textContent.trim().length > 20, 'phải có mô tả')
-        assert.equal(card.querySelector('.card-link').textContent.trim(), 'Trực quan hóa →')
+        assert.equal(card.querySelector('.card-link').textContent.trim(), 'Trực quan hóa')
+        assert.equal(card.querySelector('.card-link use')?.getAttribute('href'), '#icon-arrow')
       }
     })
   })
@@ -78,14 +79,15 @@ import { parseStylesheet } from './helpers/css-tokens.js'
     })
   })
 
-  test('sidebar không đổi (D11): không mục nav nào active ở trang Giải thuật; aria-current chỉ ở breadcrumb', () => {
+  test('Rail đánh dấu Thư viện và breadcrumb đánh dấu Giải thuật', () => {
     withLibrary(({ document, enter }) => {
       enter()
 
-      assert.equal(document.querySelectorAll('.nav-item.active, .nav-subitem.active').length, 0)
-      assert.equal(document.querySelectorAll('[aria-current="page"]').length, 1)
+      assert.equal(document.querySelectorAll('#sidebar [aria-current="page"]').length, 1)
+      assert.equal(document.querySelector('#sidebar [aria-current="page"]').dataset.page, 'algorithms')
+      assert.equal(document.querySelectorAll('[aria-current="page"]').length, 2)
       assert.ok(document.querySelector('.breadcrumb [aria-current="page"]') !== null)
-      assert.equal(document.querySelectorAll('.nav-item').length, 4, 'sidebar vẫn 4 mục chính, không có mục "Thư viện"')
+      assert.equal(document.querySelectorAll('.rail-item').length, 6)
     })
   })
 
@@ -567,7 +569,8 @@ import { parseStylesheet } from './helpers/css-tokens.js'
         const status = card(document, target).querySelector('.card-status')
 
         assert.ok(status, `${target}: có .card-status`)
-        assert.equal(textOf(status.querySelector('.structure-card-link')), 'Mở trình mô phỏng →', target)
+        assert.equal(textOf(status.querySelector('.structure-card-link')), 'Mở trình mô phỏng', target)
+        assert.equal(status.querySelector('.structure-card-link use')?.getAttribute('href'), '#icon-arrow', target)
         assert.ok(status.querySelector('.structure-card-link').classList.contains('card-link'), `${target}: dùng chung luật .card-link`)
       }
     })

@@ -19,7 +19,7 @@ const toLinear = (channel) => {
   return scaled <= 0.03928 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4
 }
 
-export function luminance(value) {
+function luminance(value) {
   const [red, green, blue] = parseHex(value).map(toLinear)
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 }

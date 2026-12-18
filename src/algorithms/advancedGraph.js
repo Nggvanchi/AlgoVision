@@ -7,25 +7,25 @@ const BELLMAN = { init: 1, pass: 2, relax: 3, stop: 4, cycle: 5, finish: 6 }
 const FLOYD = { init: 1, intermediate: 2, compare: 3, cycle: 4, finish: 5 }
 export const advancedGraphCode = Object.freeze({
   'topological-sort': Object.freeze([
-    'Count incoming edges; enqueue vertices with in-degree zero',
-    'Dequeue a vertex and append it to the output order',
-    'Decrement its neighbors’ in-degree; enqueue newly released vertices',
-    'If vertices remain after the queue empties, report a cycle',
+    'degree = indegrees(V, E); Q = queue(v for v in V if degree[v] == 0)',
+    'while Q: u = Q.popFront(); order.append(u)',
+    '    for v in neighbors(u): if --degree[v] == 0: Q.pushBack(v)',
+    'if length(order) < |V|: return CYCLE; return order',
   ]),
   'bellman-ford': Object.freeze([
-    'Set source distance to 0 and all other distances to infinity',
-    'Start a pass over the edges; repeat at most |V| − 1 times',
-    'Relax reachable edges and record predecessors on improvement',
-    'Stop early if the pass made no improvements',
-    'Find relaxable edges and mark every vertex reachable from their targets',
-    'Report distances and reconstruct a finite target path',
+    'dist = fill(∞); dist[source] = 0',
+    'for pass in 1..|V| - 1: changed = false',
+    '    for (u, v, w) in E: if dist[u] + w < dist[v]: relax(u, v, w); changed = true',
+    '    if not changed: break',
+    'affected = reachableFrom(v for (u, v, w) in E if dist[u] + w < dist[v])',
+    'return dist, affected, finitePathTo(target, prev)',
   ]),
   'floyd-warshall': Object.freeze([
-    'Initialize distances and next hops using direct edges and the zero diagonal',
-    'Choose the next allowed intermediate vertex k',
-    'For each (i, j), test d[i,k] + d[k,j]; update d[i,j] and next[i,j] if smaller',
-    'Find negative diagonal entries; mark pairs that can pass through those vertices',
-    'Return distances and reconstruct a finite path by following next hops',
+    'dist, next = directPaths(V, E); dist[v, v] = 0 for v in V',
+    'for k in V',
+    '    for i, j in V × V: if dist[i,k] + dist[k,j] < dist[i,j]: update(i, j, k)',
+    'for k in V: if dist[k,k] < 0: markReachablePairs(k)',
+    'return dist, next',
   ]),
 })
 const snapshot = entries => Object.freeze({ ...entries })

@@ -42,9 +42,10 @@ export function createRouteMotion(document) {
 export function syncIndicator(group, attribute) {
   const selected = group.querySelector(`[${attribute}="true"]`)
   if (!selected || !group.clientWidth) return
-  group.style.setProperty('--fx-tab-x', `${selected.offsetLeft}px`)
-  group.style.setProperty('--fx-tab-width', `${selected.offsetWidth}px`)
-  group.style.setProperty('--fx-tab-top', `${selected.offsetTop + selected.offsetHeight - 2}px`)
+  const { offsetLeft, offsetWidth, offsetTop, offsetHeight } = selected
+  group.style.setProperty('--fx-tab-x', `${offsetLeft}px`)
+  group.style.setProperty('--fx-tab-width', `${offsetWidth}px`)
+  group.style.setProperty('--fx-tab-top', `${offsetTop + offsetHeight - 2}px`)
   group.classList.add('fx-indicator')
 }
 

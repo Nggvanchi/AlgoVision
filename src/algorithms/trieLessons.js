@@ -47,14 +47,14 @@ export function trieSuggestions(trie, input) {
 }
 
 export const trieCode = Object.freeze([
-  'start at the root',
-  'look up the child for the current letter',
-  'move to the matching child or stop if missing',
-  'create a missing child when inserting',
-  'inspect or change the terminal marker',
-  'prune a non-terminal child with no children',
-  'visit the prefix subtree in lexicographic order',
-  'return the result',
+  'node = root',
+  'for letter in word: child = node.children[letter]',
+  '    if child != NIL: node = child; else if op != insert: break',
+  '    if child == NIL and op == insert: node = attachChild(node, letter)',
+  'if op == insert: node.terminal = true; else if op == delete: node.terminal = false',
+  'while not node.terminal and node.children.empty(): prune(node)',
+  'for child in sorted(node.children): collect(child)',
+  'return result',
 ])
 const LINE = Object.freeze({ start: 1, lookup: 2, move: 3, create: 4, terminal: 5, prune: 6, collect: 7, finish: 8 })
 

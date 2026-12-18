@@ -59,7 +59,7 @@ function advancedSearchScene(step) {
   const { values, target, low, high, currentIndex, foundIndex, size, bound, position, first, last } = step
   const marks = []
   const heading = (value, y) => marks.push(text(18, y, value, 15, undefined, 'start', 700, false))
-  heading(`Đích ${target} · Đọc ${step.reads} · So sánh với đích ${step.comparisons}`, 25)
+  heading(`Mục tiêu ${target}`, 25)
   const phase = {
     init: 'Khởi tạo', jump: 'Nhảy tới cuối khối', block: 'Khối ứng viên', scan: 'Quét tuyến tính',
     range: 'Kiểm tra miền giá trị', probe: 'Xét vị trí nội suy', expand: 'Mở rộng phạm vi',
@@ -89,12 +89,6 @@ function advancedSearchScene(step) {
     heading(`A[low] = ${first} · A[high] = ${last}`, 220)
   }
   return { width: Math.max(646, 36 + values.length * 58), height: 248, marks }
-}
-
-const sortCounters = {
-  reads: 'Đọc', counts: 'Đếm', prefixes: 'Cộng dồn', writes: 'Ghi',
-  passes: 'Lượt', digitReads: 'Đọc chữ số', bucketWrites: 'Vào xô', bucketReads: 'Ra xô',
-  comparisons: 'So sánh', shifts: 'Dịch',
 }
 
 export function advancedSortScene(step) {
@@ -168,6 +162,5 @@ export function advancedSortScene(step) {
     drawItems(output, y + 10, 'output', step.destination)
     y += 80
   }
-  marks.push(text(18, y, Object.entries(step.counters).map(([name, value]) => `${sortCounters[name]} ${value}`).join(' · '), 13, undefined, 'start'))
-  return { width, height: Math.max(190, y + 35), marks }
+  return { width, height: Math.max(170, y), marks }
 }

@@ -5,14 +5,14 @@ export const probeCapacities = Object.freeze([5, 11, 23, 47])
 const probeStrategies = Object.freeze(['quadratic', 'double', 'rehashing'])
 export const maxProbeSeed = 16
 export const probeCode = Object.freeze([
-  'compute h1 and the probe offset for the selected strategy',
-  'probe the next slot; stop after the distinct-slot bound',
-  'remember the first tombstone; continue looking for the key',
-  'if occupied and key matches, finish search or mark deleted',
-  'if a free slot is reachable, insert at the first reusable slot',
-  'if projected live load > 0.70, allocate the next prime table',
-  'scan old slots and reinsert each live key with the new modulus',
-  'return the result and counters',
+  'base = h1(key); offset = probeOffset(key, mode)',
+  'for step in 0..probeLimit - 1: index = (base + offset(step)) % capacity',
+  '    if slot[index] == TOMBSTONE: firstFree ??= index; continue',
+  '    if slot[index].key == key: return matchOrDelete(index, op)',
+  '    if slot[index] == EMPTY: return insertOrMiss(firstFree ?? index, op)',
+  'if projectedLoad > 0.70: newTable = allocate(nextPrime)',
+  '    for slot in oldTable: if slot.live: reinsert(slot.key, newTable)',
+  'return result',
 ])
 
 const empty = Object.freeze({ kind: 'empty' })

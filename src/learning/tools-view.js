@@ -7,7 +7,7 @@ import { formatExecutionValue } from './inspector.js'
 import { readLessonKnowledge } from '../lessons/knowledge.js'
 import { renderR2Scene } from '../lessons/scene.js'
 import { createSvgElement } from '../svg-dom.js'
-import { BASE_DELAY } from '../step-tools.js'
+import { BASE_DELAY, syncPlaybackLabel } from '../step-tools.js'
 import { learningPresets } from './presets.js'
 import { recursionTopics } from './recursion.js'
 import { mountPractice } from './practice.js'
@@ -44,7 +44,7 @@ function bindPlayback(root, controller, label) {
     buttons.reset.disabled = !stepCount
     buttons.toggle.disabled = stepCount <= 1
     buttons.toggle.dataset.playing = String(controls.pause)
-    setText(buttons.toggle, state === 'running' ? 'Tạm dừng' : state === 'completed' ? 'Chạy lại' : 'Phát')
+    syncPlaybackLabel(buttons.toggle, state)
     for (const button of Object.values(buttons)) button.setAttribute('aria-label', `${button.textContent} · ${label}`)
   }
 }
@@ -363,7 +363,7 @@ export function connectLearningTools(document, { scheduler, onOpen, getLesson, o
           const index = learningPresets.findIndex(entry => entry[0] === context)
           if (index >= 0) preset.value = String(index)
           presetDetails()
-          back.hidden = !(context && getLesson?.().lesson.study)
+          back.hidden = !(context && getLesson?.()?.lesson?.study)
         }
         if (mode === 'recursion' && recursionTopics.includes(context)) recursion.value = context
       }

@@ -1,4 +1,4 @@
-# AlgoVision Lab
+# <img src="public/favicon.svg" alt="" width="32" height="32"> AlgoVision Lab
 
 AlgoVision Lab giúp học cấu trúc dữ liệu và giải thuật bằng mô phỏng theo bước, mã giả đồng bộ và số đo thực từ thuật toán. [Mở phiên bản công khai](https://algo-vision-gamma.vercel.app) · [Tài liệu](docs/README.md)
 

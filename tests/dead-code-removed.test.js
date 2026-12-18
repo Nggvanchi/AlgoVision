@@ -45,8 +45,8 @@ test('khối #category-placeholder đã gỡ khỏi template, navigation.js và 
 
 test('trường description của bảng pages (chỉ dùng để điền khối placeholder) đã gỡ; title vẫn còn cho breadcrumb', () => {
   assert.ok(!/description:/.test(navigation), 'navigation.js còn trường description')
-  assert.match(navigation, /title: 'Tổng quan'/)
-  assert.match(navigation, /title: 'Cấu trúc dữ liệu'/)
+  assert.match(navigation, /dashboard: 'Tổng quan'/)
+  assert.match(navigation, /structures: 'Cấu trúc dữ liệu'/)
 })
 
 // Cùng một selector được khai báo hai lần ở cấp trên cùng: khối sau (cùng độ đặc hiệu) ghi đè khối trước, nên khai báo của

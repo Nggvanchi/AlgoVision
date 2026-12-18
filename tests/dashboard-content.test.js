@@ -127,17 +127,17 @@ import { readStyle, parseStylesheet } from './helpers/css-tokens.js'
     })
   })
 
-  test('thứ tự tiêu đề: h2 hero, rồi h3 "Chọn một không gian học" và "Truy cập nhanh", h4 hai nhóm chip; không còn thẻ "Sẽ phát triển"', () => {
+  test('Dashboard ưu tiên lộ trình, nhóm kiến thức và bài học tiêu biểu, không có tiến độ giả', () => {
     withDashboard((document, dashboard) => {
       const headings = [...dashboard.querySelectorAll('h2, h3, h4')].map((heading) => `${heading.tagName} ${normalize(heading.textContent)}`)
 
       assert.deepEqual(headings, [
-        'H2 Nhìn thấy dữ liệu chuyển động.',
-        'H3 Chọn một không gian học',
-        'H3 Truy cập nhanh',
+        'H2 Không gian học thuật toán',
+        'H3 Lộ trình học đề xuất',
+        'H3 Khám phá kiến thức',
+        'H3 Bài học tiêu biểu',
         'H4 Cấu trúc dữ liệu',
         'H4 Giải thuật',
-        'H3 Lộ trình học đề xuất',
       ])
       assert.ok(!/Sẽ phát triển/.test(dashboard.textContent), 'Dashboard không còn thẻ "Sẽ phát triển"')
       assert.ok(dashboard.querySelector('.dashboard-card-upcoming') === null)
@@ -172,7 +172,7 @@ import { readStyle, parseStylesheet } from './helpers/css-tokens.js'
 
       assert.equal(openers.length, 1 + 5 + 20 + 15 + 1 + 3, 'Hero, Bento, chip cấu trúc và AV2, Binary Search và lộ trình')
       const targets = [...dashboard.querySelectorAll('[data-dashboard-target]')]
-      assert.deepEqual(targets.map((element) => element.dataset.dashboardTarget), ['algorithms', 'algorithms', 'sorting', 'searching'])
+      assert.deepEqual(targets.map((element) => element.dataset.dashboardTarget), ['algorithms', 'structures', 'algorithms', 'algorithms', 'sorting', 'searching'])
 
       for (const opener of openers) {
         const [kind, name] = opener.dataset.dashboardOpen.split(':')

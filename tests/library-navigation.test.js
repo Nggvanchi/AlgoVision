@@ -69,11 +69,12 @@ import { initNavigation } from '../src/navigation.js'
       })
     })
 
-    test(`thẻ ${item.kind} ${item.title}: có đoạn "Trực quan hóa →"`, async () => {
+    test(`thẻ ${item.kind} ${item.title}: có nhãn và icon mở mô phỏng`, async () => {
       await run(({ document }) => {
         const card = item.find(document, item.name)
 
-        assert.equal(textOf(card.querySelector('.card-link')), 'Trực quan hóa →')
+        assert.equal(textOf(card.querySelector('.card-link')), 'Trực quan hóa')
+        assert.equal(card.querySelector('.card-link use')?.getAttribute('href'), '#icon-arrow')
       })
     })
   }
@@ -322,8 +323,9 @@ import { initNavigation } from '../src/navigation.js'
       assert.deepEqual(log, [{ page: 'algorithms', topic: null }])
       assert.deepEqual(crumbs(document), ['AlgoVision Lab', 'Giải thuật'])
       assert.equal(document.title, 'Giải thuật - AlgoVision Lab')
-      assert.deepEqual([...document.querySelectorAll('[aria-current="page"]')].map((item) => item.closest('.breadcrumb') !== null), [true], 'aria-current chỉ ở breadcrumb')
-      assert.equal(document.querySelectorAll('.nav-item.active').length, 0, 'sidebar không có mục active ở trang Giải thuật (D11)')
+      assert.equal(document.querySelectorAll('.breadcrumb [aria-current="page"]').length, 1)
+      assert.equal(document.querySelectorAll('#sidebar [aria-current="page"]').length, 1)
+      assert.equal(document.querySelector('#sidebar .nav-item.active').dataset.page, 'algorithms', 'rail đánh dấu Thư viện khi ở trang Giải thuật')
       assert.ok(document.activeElement === tab('algorithms'), 'focus phải ở tab vừa chọn')
     })
   })

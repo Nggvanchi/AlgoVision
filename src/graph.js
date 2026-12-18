@@ -235,7 +235,7 @@ function formatDegree(graph, vertexId) {
   return `${label}: ra ${outDegree(graph, vertexId)}, vào ${inDegree(graph, vertexId)}`
 }
 
-export function formatResult(step) {
+function formatResult(step) {
   if (step.operation === 'bfs') return formatBfsResult(step)
   if (step.operation === 'dfs') return formatDfsResult(step)
   if (!step.finished || step.result === null) return 'Chưa có'
@@ -435,6 +435,7 @@ function renderAdjacencyList(listElement, step) {
   const { graph } = step
   const vertices = listVertices(graph)
   const entryCount = adjacencyListSize(graph) - vertices.length
+  const readState = readStateOf(step, 'list')
 
   listElement.replaceChildren()
   listElement.setAttribute(
@@ -474,7 +475,7 @@ function renderAdjacencyList(listElement, step) {
       entry.className = 'graph-list-entry'
       entry.dataset.id = neighborId
       entry.dataset.label = labelOf(graph, neighborId)
-      markReadState(document, entry, readStateOf(step, 'list')(step, vertex.id, neighborId, index))
+      markReadState(document, entry, readState(step, vertex.id, neighborId, index))
       entry.append(labelOf(graph, neighborId))
       row.appendChild(entry)
     })
@@ -490,6 +491,7 @@ function renderAdjacencyMatrix(table, step) {
   const { ids, cells } = toAdjacencyMatrix(graph)
   const ones = adjacencyListSize(graph) - ids.length
   const createCell = createCellFactory(document)
+  const readState = readStateOf(step, 'matrix')
 
   table.replaceChildren()
   table.setAttribute(
@@ -524,7 +526,7 @@ function renderAdjacencyMatrix(table, step) {
         'data-col-label': labelOf(graph, columnId),
         'data-value': String(value),
       })
-      markReadState(document, cell, readStateOf(step, 'matrix')(step, rowId, columnId, columnIndex))
+      markReadState(document, cell, readState(step, rowId, columnId, columnIndex))
       cell.append(String(value))
       row.appendChild(cell)
     })

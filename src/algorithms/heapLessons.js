@@ -4,12 +4,12 @@ import { assertWithinStepLimit } from './stepLimit.js'
 export const maxOrderedItems = 12
 export const heapCode = Object.freeze([
   'for i from floor(n / 2) - 1 down to 0: siftDown(i)',
-  'append(value); siftUp(last index)',
-  'read the root; on extract, replace it with the last value',
-  'compare parent and child; choose the higher-priority child',
-  'swap the two positions and continue sifting',
-  'swap the maximum with A[end - 1]; shrink the heap',
-  'return the result',
+  'append(value); siftUp(n - 1)',
+  'value = A[0]; if op == extract: replaceRootWithLast(A)',
+  'child = bestChild(parent); compare(A[parent], A[child])',
+  'swap(A[parent], A[child]); siftFromNextPosition()',
+  'swap(A[0], A[end - 1]); end -= 1',
+  'return result',
 ])
 
 export function validateTreeValues(values) {

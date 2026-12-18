@@ -6,6 +6,7 @@ import { avlScene, heapScene } from './scene-ordered.js'
 import { weightedScene } from './scene-weighted.js'
 import { redBlackScene, trieScene } from './scene-trie-red-black.js'
 import { queueScene } from './scene-queue.js'
+import { queueBackIndex } from '../algorithms/queueOperations.js'
 
 import { animateScene } from '../motion.js'
 import { createSvgElement } from '../svg-dom.js'
@@ -28,14 +29,62 @@ export function sceneForStep(step, positions) {
 // SVG text geometry is unavailable while a lesson is hidden or in a non-layout DOM.
 // Keep the deterministic fallback until a visible browser can measure the actual font.
 export function fitStatusChips(container) {
-  for (const label of container.querySelectorAll('text[data-status-chip]')) {
-    const measured = label.getComputedTextLength?.()
-    if (!Number.isFinite(measured) || measured <= 0) continue
-    label.previousElementSibling.setAttribute('width', String(Math.max(60, measured + 28)))
+  const chips = Array.from(container.querySelectorAll('text[data-status-chip]'), label => [
+    label.previousElementSibling, label.getComputedTextLength?.(),
+  ])
+  for (const [background, width] of chips) {
+    if (width > 0 && Number.isFinite(width)) background.setAttribute('width', String(Math.max(60, width + 28)))
   }
 }
+
+function renderCompactCells(container, step) {
+  const doc = container.ownerDocument
+  const layout = doc.getElementById('lesson-cells').content.firstElementChild.cloneNode(true)
+  const [cells, status, cellTemplate] = layout.children
+  const prototype = cellTemplate.content.firstElementChild
+  cellTemplate.remove()
+  const queue = step.queue
+  const front = queue?.size ? queue.front : null
+  const rear = queue ? queueBackIndex(queue) : null
+  const values = queue ? step.working : step.values
+  for (const [index, value] of values.entries()) {
+    const active = queue ? step.indices.includes(index) : index === step.currentIndex
+    const found = queue ? active && index === rear && !step.reads && !!step.writes : index === step.foundIndex
+    const empty = value === null
+    const excluded = !queue && (index < step.left || index > step.right)
+    const item = prototype.cloneNode(true)
+    const [number, tile, marker, description] = item.children
+    number.textContent = String(index)
+    tile.textContent = empty ? '·' : String(value)
+    tile.dataset.state = found ? 'found' : active ? 'active' : empty || excluded ? 'empty' : 'default'
+    marker.textContent = queue
+      ? [index === front && 'F', index === rear && 'R'].filter(Boolean).join(' / ')
+      : active ? 'mid' : ''
+    if (queue) {
+      tile.dataset.index = String(index)
+      tile.dataset.queueValue = empty ? 'trống' : String(value)
+    }
+    description.textContent = `Ô ${index}: ${empty ? 'trống' : value}${found ? ', kết quả' : active ? ', đang xét' : excluded ? ', ngoài khoảng' : ''}`
+    cells.append(item)
+  }
+  const labels = queue
+    ? [`Front = ${front ?? '–'}`, `Rear = ${rear ?? '–'}`, `Size ${queue.size} / ${queue.capacity}`]
+    : [`Mục tiêu ${step.target}`, `left = ${step.left}`, `right = ${step.right}`]
+  for (const label of labels) {
+    const chip = doc.createElement('span')
+    chip.textContent = label
+    status.append(chip)
+  }
+  cells.hidden = !values.length
+  container.replaceChildren(layout)
+}
+
 // Insert snapshot text using textContent rather than markup.
 export function renderR2Scene(container, step, positions, advance) {
+  if (step.kind === 'binary-search' || step.queue?.kind === 'circular-queue') {
+    renderCompactCells(container, step)
+    return
+  }
   const doc = container.ownerDocument
   const { width, height, marks } = sceneForStep(step, positions)
   const svg = createSvgElement(doc, 'svg', { viewBox: `0 0 ${width} ${height}`, width, height })

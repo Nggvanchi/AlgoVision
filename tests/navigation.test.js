@@ -396,10 +396,32 @@ test('page-heading theo thư viện/chi tiết/Quay lại, kể cả xuất phá
           { page, topic: expectedTopic, headingHidden: true },
           { page: origin, topic: null, headingHidden: fromAlgorithms },
         ], 'không thêm/bớt viewchange, heading đã đúng khi event được phát')
-        assert.equal(document.querySelectorAll('#sidebar [aria-current="page"]').length, fromAlgorithms ? 0 : 1)
+        assert.equal(document.querySelectorAll('#sidebar [aria-current="page"]').length, 1)
+        if (fromAlgorithms) assert.equal(document.querySelector('#sidebar [aria-current="page"]').dataset.page, 'algorithms')
       } finally { window.happyDOM.close() }
     }
   }
+})
+
+test('Trang chủ ở URL gốc và Dashboard vẫn nằm ở #/', async () => {
+  const { withFullApp } = await import('./helpers/app-dom.js')
+  await withFullApp(({ document, window }) => {
+    const home = document.querySelector('#home-section')
+    const dashboard = document.querySelector('#dashboard-section')
+    const start = home.querySelector('.home-primary')
+    const homeLink = document.querySelector('.home-nav a')
+    assert.equal(home.hidden, false)
+    assert.equal(dashboard.hidden, true)
+    assert.equal(homeLink.getAttribute('aria-current'), 'page')
+    assert.equal(home.querySelectorAll('input[type=range], pre, [data-dashboard-open]').length, 0)
+
+    window.location.hash = start.hash
+    window.dispatchEvent(new window.HashChangeEvent('hashchange'))
+    assert.equal(home.hidden, true)
+    assert.equal(dashboard.hidden, false)
+    assert.equal(homeLink.hasAttribute('aria-current'), false)
+    assert.equal(document.querySelector('.breadcrumb [aria-current]').textContent, 'Tổng quan')
+  }, { url: 'https://algovision.test/' })
 })
 
 test('Lab deep link: khôi phục chủ đề từ URL khi khởi tạo và giữ breadcrumb của màn đích', async () => {

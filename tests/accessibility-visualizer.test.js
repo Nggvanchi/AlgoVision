@@ -83,9 +83,9 @@ import { contrastRatio, blend } from './helpers/contrast.js'
     assert.equal(value('.primary-button', 'padding'), '11px 16px')
     const press = ':where(.app-layout, .le-tools) :is(button, summary):not(:disabled, [aria-disabled=true]):active'
     const disabled = ':where(.app-layout, .le-tools) button:is(:disabled, [aria-disabled=true])'
-    assert.equal(value(press, 'translate'), '0 var(--fx-press)')
-    assert.equal(values(':root[data-motion]', '--fx-press').at(-1), '0px')
-    assert.equal(value(disabled, 'translate'), 'none')
+    assert.equal(value(press, 'scale'), 'var(--fx-press)')
+    assert.equal(values(':root[data-motion]', '--fx-press').at(-1), '1')
+    assert.equal(value(disabled, 'scale'), 'none')
     assert.equal(value('.primary-button:hover:not(:disabled)', 'background'), 'var(--av-primary-hover)')
     assert.equal(value('button:disabled', 'opacity'), '1')
     assert.equal(value('button:disabled', 'cursor'), 'not-allowed')

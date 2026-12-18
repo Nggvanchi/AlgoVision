@@ -34,10 +34,11 @@ test('Production bridge keeps custom Graph and Search selection, sample state an
   const { withFullApp } = await import('./helpers/app-dom.js')
   const { connectR2Shell } = await import('../src/lessons/shell.js')
   await withFullApp(({ document, window, scheduler }) => {
-    const bridge = connectR2Shell(document, { scheduler })
+    const bridge = connectR2Shell(document, { scheduler, deferMount: true })
     const $ = selector => document.querySelector(selector)
     const set = (selector, value) => { $(selector).value = value; $(selector).dispatchEvent(new window.Event('change', { bubbles: true })) }
     try {
+      assert.equal($('.r2-host').childElementCount, 0, 'Lesson markup is mounted only when a lesson opens')
       $('[data-page="structures"]').click(); $('[data-structure-target="graph"]').click()
       assert.equal($('#main-content').hidden,true)
       assert.equal($('.app-layout').hidden,false)

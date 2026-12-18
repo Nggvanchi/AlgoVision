@@ -2,7 +2,7 @@
 // Parser nhỏ, đủ cho style.css của repo (không có chuỗi chứa dấu ngoặc nhọn); không thay thế được parser CSS đầy đủ.
 import { readFileSync } from 'node:fs'
 
-export const STYLE_PATH = new URL('../../src/style.css', import.meta.url)
+const STYLE_PATH = new URL('../../src/style.css', import.meta.url)
 
 export function readStyle() {
   return readFileSync(STYLE_PATH, 'utf8')

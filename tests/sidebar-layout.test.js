@@ -5,567 +5,104 @@ import { createFakeMatchMedia } from './helpers/fake-media.js'
 import { readStyle, parseStylesheet } from './helpers/css-tokens.js'
 import * as sidebarModule from '../src/sidebar.js'
 
-// Sidebar rail.
+// Grouped sidebar structure and responsive contract.
 {
-  // Keep the historical test identities while verifying the FX-01 replacements.
-  const layoutOf = (document) => document.querySelector('.app-layout')
-  const collapseOf = (document) => document.querySelector('#sidebar-collapse')
-  const isCollapsed = (document) => layoutOf(document).classList.contains('is-sidebar-collapsed')
-  const mouseover = (document, element) => element.dispatchEvent(new document.defaultView.MouseEvent('mouseover', { bubbles: true }))
+  const railIds = ['home', 'dashboard', 'algorithms', 'structures', 'algorithms', 'tools']
 
-  function withWidth(width, run) {
-    const media = createFakeMatchMedia(width)
-
-    return withFullApp((context) => run({ ...context, media }), { matchMedia: media.matchMedia })
+  for (const width of [320, 390, 640, 767, 768, 1024, 1280, 1536]) {
+    test('Navigation breakpoint at ' + width + ' px keeps one usable surface', async () => {
+      const media = createFakeMatchMedia(width)
+      await withFullApp(({ document, sidebar }) => {
+        const layout = document.querySelector('.app-layout')
+        const aside = document.getElementById('sidebar')
+        const shell = document.querySelector('.page-shell')
+        const opener = document.getElementById('sidebar-open')
+        assert.equal(sidebarModule.NARROW_NOTICE_MAX, 767)
+        assert.equal(layout.hasAttribute('data-taskbar-mobile'), width <= 767)
+        assert.equal(aside.hasAttribute('inert'), width <= 767)
+        assert.equal(shell.hasAttribute('inert'), false)
+        assert.equal(sidebar.isCollapsed(), true)
+        if (width <= 767) opener.click()
+        document.getElementById('nav-structures').click()
+        assert.equal(document.getElementById('nav-structures-panel').hidden, false)
+        assert.equal(aside.getAttribute('role'), width <= 767 ? 'dialog' : null)
+        assert.equal(shell.hasAttribute('inert'), width <= 767)
+        document.querySelector('[data-structure-nav="matrix"]').click()
+        assert.equal(document.getElementById('nav-structures-panel').hidden, true)
+        assert.equal(document.getElementById('matrix-section').hidden, false)
+        assert.equal(shell.hasAttribute('inert'), false)
+        assert.equal(sidebar.isCollapsed(), true)
+      }, { matchMedia: media.matchMedia })
+    })
   }
 
-  test('hằng số: mốc cảnh báo 767 và rail đến 1279', () => {
-    assert.equal(sidebarModule.NARROW_NOTICE_MAX, 767)
-    assert.equal(sidebarModule.RAIL_MAX, undefined, 'ngưỡng desktop rail cũ đã được thay thế')
-  })
-
-  test('initSidebar theo dõi riêng bề rộng cảnh báo và rail desktop', async () => {
-    await withWidth(1280, ({ media }) => {
-      assert.ok(media.queries.includes('(max-width: 767px)'))
-      assert.ok(media.queries.includes('(hover: none) and (pointer: coarse)'))
-      assert.ok(media.queries.includes('(hover: hover) and (pointer: fine)'))
-      assert.equal(media.listenerCount(), 3)
-    })
-  })
-
-  test('CSS rail không có cận dưới và khớp mốc ẩn nút thu gọn', () => {
-    const sheet = parseStylesheet(readStyle())
-    const collapsed = sheet.rules.filter(rule => rule.selectors.some(selector => selector.includes('is-sidebar-collapsed')))
-    assert.ok(collapsed.every(rule => rule.media === null))
-    assert.ok(collapsed.every(rule => !rule.selectors.some(selector => selector.includes('.page-shell'))))
-    assert.ok(sheet.rules.some(rule => rule.selectors.includes('[data-taskbar-mobile] .page-shell')))
-  })
-
-  test('rail bật/tắt theo bề rộng: 1280 mở rộng; 1279 và 768 thu gọn; 767 vẫn là rail; trở lại 1280 mở rộng', async () => {
-    await withWidth(1280, ({ document, media, sidebar }) => {
-      for (const width of [1280, 1279, 768, 767, 1280]) {
-        media.setWidth(width)
-        assert.equal(isCollapsed(document), true, `Taskbar mặc định đóng ở ${width}`)
-        assert.equal(sidebar.isCollapsed(), true)
-        assert.equal(collapseOf(document).getAttribute('aria-expanded'), 'false')
-        assert.equal(layoutOf(document).hasAttribute('data-taskbar-mobile'), width <= 767)
-        assert.equal(document.querySelector('#sidebar').hasAttribute('inert'), width <= 767)
-      }
-    })
-  })
-
-  test('khởi tạo ở 1024px: thu gọn ngay, aria-expanded="false", nhãn "Mở rộng thanh bên"', async () => {
-    await withWidth(1024, ({ document }) => {
-      assert.equal(isCollapsed(document), true)
-      assert.equal(collapseOf(document).getAttribute('aria-expanded'), 'false')
-      assert.equal(collapseOf(document).getAttribute('aria-label'), 'Mở rộng thanh bên')
-    })
-  })
-
-  test('thu gọn thủ công (>= 1280) được nhớ trong bộ nhớ qua 1279 <-> 1280, aria-expanded luôn đúng', async () => {
-    await withWidth(1280, ({ document, media }) => {
-      collapseOf(document).click()
-      const pin = document.getElementById('sidebar-pin')
-      pin.click()
-      for (const width of [1279, 1280, 1024]) {
-        media.setWidth(width)
-        assert.equal(isCollapsed(document), false)
-        assert.equal(pin.getAttribute('aria-pressed'), 'true')
-        assert.equal(collapseOf(document).getAttribute('aria-expanded'), 'true')
-      }
-      pin.click()
-      collapseOf(document).click()
-      assert.equal(pin.getAttribute('aria-pressed'), 'false')
-      assert.equal(isCollapsed(document), true)
-    })
-  })
-
-  test('không thu gọn thủ công: rail không "dính" lại sau khi rộng ra (1280 -> 1024 -> 1280 mở rộng)', async () => {
-    await withWidth(1280, ({ document, media }) => {
-      collapseOf(document).click()
-      media.setWidth(1024)
-      assert.equal(isCollapsed(document), false)
-      media.setWidth(1280)
-      assert.equal(isCollapsed(document), false)
-      collapseOf(document).click()
-      assert.equal(isCollapsed(document), true)
-    })
-  })
-
-  test('R6c: mở Visualizer từ sidebar ở desktop tự thu gọn; đổi topic không mất trạng thái; rời Visualizer phục hồi sidebar mở', async () => {
-    await withWidth(1280, ({ document }) => {
+  test('Rail có sáu mục đúng thứ tự, mỗi flyout có một trigger và label hợp lệ', async () => {
+    await withFullApp(({ document }) => {
       const sidebar = document.getElementById('sidebar')
-      const click = selector => document.querySelector(selector).click()
-      collapseOf(document).click()
-      click('.nav-item[data-page="sorting"]')
-      assert.equal(isCollapsed(document), true)
-      for (const algorithm of ['bubble', 'insertion']) {
-        collapseOf(document).click()
-        click(`.algorithm-card[data-algorithm="${algorithm}"]`)
-        assert.equal(isCollapsed(document), true)
-        assert.ok(document.querySelector('.breadcrumb [aria-current="page"]').textContent.trim().length > 0)
+      assert.equal(sidebar.tagName, 'ASIDE')
+      assert.equal(sidebar.querySelector('nav').getAttribute('aria-label'), 'Điều hướng chính')
+      assert.equal(sidebar.querySelector('.sidebar-scroll').getAttribute('aria-label'), 'Danh sách mục điều hướng')
+      assert.deepEqual([...sidebar.querySelectorAll('.rail-item')].map(item => item.dataset.navToggle ?? item.dataset.page), railIds)
+      assert.equal(document.getElementById('sidebar-open').getAttribute('aria-controls'), sidebar.id)
+      for (const trigger of sidebar.querySelectorAll('[data-nav-toggle]')) {
+        const panel = document.getElementById(trigger.getAttribute('aria-controls'))
+        assert.equal(panel.getAttribute('aria-labelledby'), trigger.id)
+        assert.equal(panel.hidden, true)
+        assert.equal(trigger.getAttribute('aria-expanded'), 'false')
+        assert.equal(panel.querySelector('h2').textContent, trigger.textContent.trim())
       }
-      click('.nav-item[data-page="dashboard"]')
-      assert.equal(isCollapsed(document), true)
-      assert.ok(sidebar === document.getElementById('sidebar'))
+      assert.equal(sidebar.querySelector('#sidebar-collapse').getAttribute('aria-label'), 'Đóng điều hướng')
+      assert.equal(document.querySelectorAll('.topbar').length, 1)
+      assert.ok(document.querySelector('.topbar #global-search-open'))
+      assert.equal(document.body.querySelector('a,button').className, 'skip-link')
+      assert.equal(document.querySelectorAll('h1:not([hidden])').length >= 1, true)
     })
   })
 
-  test('R6c: trạng thái thu gọn thủ công trước Visualizer được giữ nguyên sau khi rời', async () => {
-    await withWidth(1280, ({ document, sidebar }) => {
-      document.querySelector('.nav-item[data-page="sorting"]').click()
-      document.querySelector('.algorithm-card[data-algorithm="bubble"]').click()
-      assert.equal(sidebar.isCollapsed(), true)
-      document.querySelector('.nav-item[data-page="dashboard"]').click()
-      assert.equal(sidebar.isCollapsed(), true)
-      assert.equal(collapseOf(document).getAttribute('aria-expanded'), 'false')
-    })
-  })
-
-  test('R6c: lựa chọn mở rộng hoặc thu gọn thủ công trong Visualizer được giữ khi rời', async () => {
-    await withWidth(1280, ({ document }) => {
-      const pin = document.getElementById('sidebar-pin')
-      document.querySelector('.nav-item[data-page="sorting"]').click()
-      document.querySelector('.algorithm-card[data-algorithm="bubble"]').click()
-      collapseOf(document).click()
-      pin.click()
-      document.querySelector('.nav-item[data-page="dashboard"]').click()
-      assert.equal(isCollapsed(document), false)
-      assert.equal(pin.getAttribute('aria-pressed'), 'true')
-      pin.click()
-      document.querySelector('.nav-item[data-page="sorting"]').click()
-      assert.equal(isCollapsed(document), true)
-      assert.equal(pin.getAttribute('aria-pressed'), 'false')
-    })
-  })
-
-  test('R6c: khi đang ở Visualizer, rail dưới 1280 luôn gọn và quay lại desktop vẫn tự gọn tới khi rời', async () => {
-    await withWidth(1280, ({ document, media }) => {
-      document.querySelector('.nav-item[data-page="sorting"]').click()
-      document.querySelector('.algorithm-card[data-algorithm="bubble"]').click()
-      collapseOf(document).click()
-      media.setWidth(767)
-      assert.equal(isCollapsed(document), true)
-      assert.equal(document.querySelector('#sidebar').hasAttribute('inert'), true)
-      media.setWidth(1280)
-      assert.equal(isCollapsed(document), true)
-      assert.equal(document.querySelector('#sidebar').hasAttribute('inert'), false)
-    })
-  })
-
-  test('R6c: vào Visualizer trong rail rồi resize tới 1280 tự thu gọn và phục hồi khi rời', async () => {
-    await withWidth(768, ({ document, media }) => {
-      document.querySelector('.nav-item[data-page="sorting"]').click()
-      document.querySelector('.algorithm-card[data-algorithm="bubble"]').click()
-      media.setWidth(1280)
-      assert.equal(isCollapsed(document), true)
-      assert.equal(document.querySelector('.page-shell').hasAttribute('inert'), false)
-      document.querySelector('.nav-item[data-page="dashboard"]').click()
-      assert.equal(isCollapsed(document), true)
-    })
-  })
-
-  test('toggleCollapse bằng mã khi đang ở rail: vẫn thu gọn (rail), nhưng nhớ ý định thủ công để dùng khi quay lại >= 1280', async () => {
-    await withWidth(1024, ({ document, media, sidebar }) => {
-      sidebar.toggleCollapse()
-      assert.equal(isCollapsed(document), false)
-      media.setWidth(1280)
-      assert.equal(isCollapsed(document), false)
-      sidebar.toggleCollapse()
-      assert.equal(isCollapsed(document), true)
-    })
-  })
-
-  test('nút thu gọn đang giữ focus khi bước vào dải rail: focus chuyển sang mục điều hướng đang mở, không rơi về body', async () => {
-    await withWidth(1280, ({ document, media }) => {
-      collapseOf(document).focus()
-      media.setWidth(1100)
-      assert.ok(document.activeElement === collapseOf(document), 'rail desktop giữ cùng nút')
-      media.setWidth(767)
-      assert.equal(document.activeElement.id, 'sidebar-open')
-    })
-  })
-
-  test('trình duyệt thật đã blur nút (ẩn display: none) TRƯỚC khi báo change, activeElement = body: focus vẫn chuyển sang mục đang mở (đo bằng Chrome ở 1280 -> 1100)', async () => {
-    await withWidth(767, ({ document, media }) => {
-      const opener = document.getElementById('sidebar-open')
-      opener.click()
-      assert.ok(document.activeElement === collapseOf(document))
-      media.setWidth(1100)
-      assert.ok(document.activeElement === collapseOf(document))
-      assert.equal(document.querySelector('.page-shell').hasAttribute('inert'), false)
-      assert.equal(document.querySelector('#sidebar').hasAttribute('aria-modal'), false)
-    })
-  })
-
-  test('nút thu gọn đã mất focus từ trước (focus chuyển sang mục khác hoặc bấm ra ngoài): vào rail không kéo focus về mục nav', async () => {
-    await withWidth(1280, ({ document, media }) => {
-      collapseOf(document).focus()
-      document.querySelector('.nav-item[data-page="searching"]').focus()
-      document.activeElement.blur()
-      media.setWidth(1100)
-      assert.ok(document.activeElement === document.body, 'focus đã rời nút thu gọn bằng cách khác: không động vào')
-
-      media.setWidth(1280)
-      collapseOf(document).focus()
-      document.dispatchEvent(new document.defaultView.MouseEvent('pointerdown', { bubbles: true }))
-      collapseOf(document).blur()
-      media.setWidth(1100)
-      assert.ok(document.activeElement === document.body, 'bấm ra ngoài rồi vào rail: không kéo focus')
-    })
-  })
-
-  test('nút thu gọn không giữ focus khi vào rail: focus của phần tử khác không bị động tới', async () => {
-    await withWidth(1280, ({ document, media }) => {
-      const other = document.querySelector('.nav-item[data-page="searching"]')
-
-      other.focus()
-      media.setWidth(1100)
-
-      assert.ok(document.activeElement === other, 'focus giữ nguyên ở mục đang focus')
-    })
-  })
-
-  test('tooltip hiện ở rail do matchMedia (không cần bấm thu gọn): rê vào mục thì tooltip có nhãn và .is-visible; ở >= 1280 mở rộng thì không', async () => {
-    await withWidth(1100, ({ document, media }) => {
-      const item = document.querySelector('.nav-item[data-page="searching"]')
-      const tooltip = document.querySelector('.sidebar-tooltip')
-      mouseover(document, item)
-      assert.equal(tooltip.classList.contains('is-visible'), true)
-      assert.equal(tooltip.textContent, 'Tìm kiếm')
-      media.setWidth(1280)
-      collapseOf(document).click()
-      assert.equal(tooltip.classList.contains('is-visible'), false)
-      mouseover(document, item)
-      assert.equal(tooltip.classList.contains('is-visible'), false)
-    })
-  })
-
-  test('CSS: trong dải rail dưới 1280 nút thu gọn và chân sidebar bị ẩn; ngoài dải thì không có luật ẩn này', () => {
-    const sheet = parseStylesheet(readStyle())
-    assert.ok(sheet.rules.every(rule => !rule.selectors.includes('.sidebar-footer')
-      || !rule.declarations.some(item => item.property === 'display' && item.value === 'none')))
-    const opener = sheet.rules.find(rule => rule.selectors.includes('[data-taskbar-mobile] #sidebar-open'))
-    assert.ok(opener?.declarations.some(item => item.property === 'display' && item.value === 'inline-flex'))
-  })
-
-  test('sidebar.js không dùng kho lưu trữ nào của trình duyệt cho trạng thái thu gọn (bộ nhớ của phiên)', async () => {
-    const { readFile } = await import('node:fs/promises')
-    const source = await readFile(new URL('../src/sidebar.js', import.meta.url), 'utf8')
-
-    assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|document\.cookie/)
-  })
-
-  test('Desktop Only: viewport hẹp hiện khuyến nghị và vẫn mở được mục điều hướng', async () => {
-    await withWidth(640, ({ document }) => {
+  test('Bỏ qua cảnh báo mobile chuyển focus tới tìm kiếm và giữ lựa chọn qua resize', async () => {
+    const media = createFakeMatchMedia(640)
+    await withFullApp(({ document }) => {
       const notice = document.querySelector('.narrow-viewport-notice')
-      const shell = document.querySelector('.page-shell')
-      const sidebar = document.getElementById('sidebar')
+      const dismiss = document.getElementById('narrow-viewport-dismiss')
       assert.equal(notice.hidden, false)
-      assert.equal(shell.hasAttribute('inert'), false)
-      assert.equal(sidebar.hasAttribute('inert'), true)
-      document.getElementById('sidebar-open').click()
-      assert.equal(shell.hasAttribute('inert'), true)
-      assert.equal(sidebar.getAttribute('aria-modal'), 'true')
-      const item = document.querySelector('[data-structure-nav="queue"]')
-      item.click()
-      assert.equal(item.getAttribute('aria-current'), 'page')
-      assert.equal(document.querySelector('#queue-section').hidden, false)
-      assert.equal(shell.hasAttribute('inert'), false)
-      assert.equal(document.activeElement.id, 'sidebar-open')
-    })
-  })
-
-  test('Desktop Only: bỏ qua khuyến nghị chuyển focus tới Tìm chủ đề và được nhớ qua resize', async () => {
-    await withWidth(640, ({ document, media }) => {
-      const notice = document.querySelector('.narrow-viewport-notice')
-      const dismiss = document.querySelector('#narrow-viewport-dismiss')
-
-      assert.equal(dismiss.type, 'button')
       dismiss.focus()
       dismiss.click()
       assert.equal(notice.hidden, true)
       assert.equal(document.activeElement.id, 'global-search-open')
-
       media.setWidth(1280)
-      media.setWidth(640)
+      media.setWidth(650)
       assert.equal(notice.hidden, true)
       assert.equal(document.activeElement.id, 'global-search-open')
-    })
+    }, { matchMedia: media.matchMedia })
   })
 
-  test('Desktop Only: resize khi nút bỏ qua có focus không làm rơi focus về body', async () => {
-    await withWidth(767, ({ document, media }) => {
+  test('Resize khi cảnh báo còn focus chuyển focus tới tìm kiếm và khôi phục cảnh báo nếu chưa bỏ qua', async () => {
+    const media = createFakeMatchMedia(640)
+    await withFullApp(({ document }) => {
       const notice = document.querySelector('.narrow-viewport-notice')
-      document.querySelector('#narrow-viewport-dismiss').focus()
-      media.setWidth(768)
+      document.getElementById('narrow-viewport-dismiss').focus()
+      media.setWidth(1024)
       assert.equal(notice.hidden, true)
       assert.equal(document.activeElement.id, 'global-search-open')
-
-      media.setWidth(767)
-      assert.equal(notice.hidden, false, 'resize không ghi nhận là đã bỏ qua')
-      assert.equal(document.activeElement.id, 'global-search-open')
-    })
-  })
-
-  test('rail hẹp giữ tooltip và lựa chọn thu gọn thủ công của desktop khi resize', async () => {
-    await withWidth(1280, ({ document, media }) => {
-      const item = document.querySelector('[data-page="dashboard"]')
-      const tooltip = document.querySelector('.sidebar-tooltip')
-      collapseOf(document).click()
-      document.getElementById('sidebar-pin').click()
       media.setWidth(640)
-      mouseover(document, item)
-      assert.equal(tooltip.classList.contains('is-visible'), false)
-      assert.equal(document.querySelector('#sidebar').hasAttribute('inert'), true)
-      media.setWidth(1280)
-      assert.equal(isCollapsed(document), false, 'giữ ghim desktop khi trở lại')
-    })
+      assert.equal(notice.hidden, false)
+    }, { matchMedia: media.matchMedia })
   })
-}
 
-// Sidebar structure.
-{
-  // Redesign Phase 2: sidebar chia nhóm. Test này khóa cấu trúc DOM (landmark, nhóm, mục con, nút ☰ và nút thu gọn) sau khi
-  // toàn bộ app đã khởi tạo (mục con do navigation.js sinh từ [data-structure-target]).
-  const FOCUSABLE = 'a[href], button, select, input, textarea, [tabindex]:not([tabindex="-1"])'
-  const LEGACY_STRUCTURES = ['array', 'static-array', 'dynamic-array', 'matrix', 'stack', 'queue', 'linked-list', 'bst', 'hash-table', 'graph']
-  const STRUCTURES = [...LEGACY_STRUCTURES.slice(0, 6), 'circular-queue', 'deque', 'priority-queue', LEGACY_STRUCTURES[6], 'doubly-linked-list', 'circular-linked-list', ...LEGACY_STRUCTURES.slice(7), 'binary-heap', 'avl-tree', 'trie', 'red-black-tree', 'hash-table-expansion']
-  const NAV_ITEMS = [
-    { page: 'dashboard', label: 'Tổng quan' },
-    { page: 'sorting', label: 'Sắp xếp' },
-    { page: 'searching', label: 'Tìm kiếm' },
-    { page: 'structures', label: 'Tất cả cấu trúc' },
-  ]
-
-  const textOf = (element) => element.textContent.replace(/\s+/g, ' ').trim()
-  const orderOf = (document) => [...document.querySelectorAll('*')]
-
-  test('đúng hai landmark điều hướng: <nav aria-label="Điều hướng chính"> trong aside.sidebar và <nav aria-label="Đường dẫn trang"> trong header.topbar (R3)', async () => {
+  test('Mục cấu trúc khớp thẻ thư viện và rail không chứa thẻ giả', async () => {
     await withFullApp(({ document }) => {
-      const landmarks = document.querySelectorAll('nav, [role="navigation"]')
-
-      assert.equal(landmarks.length, 2, 'hai landmark điều hướng trong cả trang: chính và đường dẫn trang')
-      assert.equal(landmarks[0].tagName, 'NAV')
-      assert.equal(landmarks[0].getAttribute('aria-label'), 'Điều hướng chính')
-      assert.ok(landmarks[0].closest('aside.sidebar') !== null, '<nav> chính phải nằm trong <aside class="sidebar">')
-      assert.equal(landmarks[1].tagName, 'NAV')
-      assert.equal(landmarks[1].getAttribute('aria-label'), 'Đường dẫn trang')
-      assert.ok(landmarks[1].closest('.page-shell > header.topbar') !== null, '<nav> đường dẫn phải nằm trong header.topbar cố định')
-      assert.equal(document.querySelectorAll('aside').length, 1, 'đúng một landmark complementary')
-    })
-  })
-
-  test('aside.sidebar có id="sidebar" (đích aria-controls của nút ☰ và nút thu gọn)', async () => {
-    await withFullApp(({ document }) => {
-      assert.ok(document.querySelector('aside.sidebar#sidebar') !== null, 'thiếu aside.sidebar#sidebar')
-    })
-  })
-
-  for (const { page, label } of NAV_ITEMS) {
-    test(`mục "${label}": đúng một .nav-item[data-page="${page}"], là <button type="button"> nằm trong <nav>, nhãn trong .nav-label`, async () => {
-      await withFullApp(({ document }) => {
-        const items = document.querySelectorAll(`.nav-item[data-page="${page}"]`)
-
-        assert.equal(items.length, 1, `đúng một mục data-page="${page}"`)
-
-        const item = items[0]
-
+      const sidebar = document.getElementById('sidebar')
+      const cards = [...document.querySelectorAll('#structure-library [data-structure-target]')]
+      const items = [...sidebar.querySelectorAll('#structure-nav-list [data-structure-nav]')]
+      assert.equal(cards.length, 20)
+      assert.deepEqual(items.map(item => item.dataset.structureNav).sort(), cards.map(card => card.dataset.structureTarget).sort())
+      for (const card of cards) {
+        const item = items.find(item => item.dataset.structureNav === card.dataset.structureTarget)
+        assert.equal(item.textContent.trim(), card.querySelector('.structure-card-title').textContent.trim())
         assert.equal(item.tagName, 'BUTTON')
-        assert.equal(item.getAttribute('type'), 'button')
-        assert.ok(item.closest('nav[aria-label="Điều hướng chính"]') !== null, 'mục phải nằm trong <nav>')
-        assert.equal(textOf(item.querySelector('.nav-label')), label)
-        assert.equal(item.querySelector('.nav-icon')?.getAttribute('aria-hidden'), 'true', 'icon chỉ để trang trí, ẩn khỏi trình đọc màn hình')
-      })
-    })
-  }
-
-  test('chỉ có đúng bốn .nav-item (mục con KHÔNG mang class nav-item) và mọi data-page đều thuộc bốn trang thật', async () => {
-    await withFullApp(({ document }) => {
-      const pages = [...document.querySelectorAll('.nav-item')].map((item) => item.dataset.page)
-
-      assert.deepEqual(pages, ['dashboard', 'sorting', 'searching', 'structures'])
-    })
-  })
-
-  test('hai nhóm có nhãn "THUẬT TOÁN" và "CẤU TRÚC DỮ LIỆU", mỗi danh sách được đặt tên bằng nhãn nhóm của nó', async () => {
-    await withFullApp(({ document }) => {
-      const labels = [...document.querySelectorAll('.sidebar .section-label')]
-
-      assert.deepEqual(labels.map(textOf), ['THUẬT TOÁN', 'CẤU TRÚC DỮ LIỆU'])
-
-      for (const label of labels) {
-        assert.ok(label.id !== '', `nhãn "${textOf(label)}" cần id để danh sách trỏ aria-labelledby`)
-        assert.ok(document.querySelector(`ul[aria-labelledby="${label.id}"]`) !== null, `thiếu <ul aria-labelledby="${label.id}">`)
       }
-    })
-  })
-
-  test('nhãn gốc "HỌC TẬP" (p.nav-root-label) là phần tử đầu của vùng cuộn, đứng trước Tổng quan; khác lớp với hai nhãn nhóm và không đổi số nhóm', async () => {
-    await withFullApp(({ document }) => {
-      const scroll = document.querySelector('.sidebar-scroll')
-      const root = scroll.firstElementChild
-
-      assert.ok(root.matches('p.nav-root-label'), 'phần tử đầu của .sidebar-scroll phải là p.nav-root-label')
-      assert.equal(textOf(root), 'HỌC TẬP')
-      assert.ok(!root.classList.contains('section-label'), 'nhãn gốc không dùng lớp section-label của nhãn nhóm')
-      assert.ok(orderOf(document).indexOf(root) < orderOf(document).indexOf(document.querySelector('.nav-item[data-page="dashboard"]')), 'HỌC TẬP đứng trước Tổng quan')
-      assert.equal(document.querySelectorAll('.sidebar .section-label').length, 2, 'vẫn hai nhãn nhóm THUẬT TOÁN và CẤU TRÚC DỮ LIỆU')
-      assert.equal(document.querySelectorAll('.sidebar .nav-root-label').length, 1)
-    })
-  })
-
-  test('thứ tự trong DOM: Tổng quan đứng riêng trên cùng, rồi nhóm THUẬT TOÁN (Sắp xếp, Tìm kiếm), rồi nhóm CẤU TRÚC DỮ LIỆU (Tất cả cấu trúc)', async () => {
-    await withFullApp(({ document }) => {
-      const order = orderOf(document)
-      const at = (selector) => order.indexOf(document.querySelector(selector))
-      const [groupAlgorithms, groupStructures] = [...document.querySelectorAll('.sidebar .section-label')].map((label) => order.indexOf(label))
-
-      assert.ok(at('.nav-item[data-page="dashboard"]') < groupAlgorithms, 'Tổng quan nằm trước nhãn nhóm đầu tiên')
-      assert.ok(groupAlgorithms < at('.nav-item[data-page="sorting"]'), 'Sắp xếp thuộc nhóm THUẬT TOÁN')
-      assert.ok(at('.nav-item[data-page="sorting"]') < at('.nav-item[data-page="searching"]'))
-      assert.ok(at('.nav-item[data-page="searching"]') < groupStructures, 'Tìm kiếm vẫn thuộc nhóm THUẬT TOÁN')
-      assert.ok(groupStructures < at('.nav-item[data-page="structures"]'), 'Tất cả cấu trúc thuộc nhóm CẤU TRÚC DỮ LIỆU')
-    })
-  })
-
-  test('15 mục con khớp một-một và đúng thứ tự với 15 thẻ [data-structure-target], nằm dưới "Tất cả cấu trúc"', async () => {
-    await withFullApp(({ document }) => {
-      const cards = [...document.querySelectorAll('[data-structure-target]')].map((card) => card.dataset.structureTarget)
-      const subitems = [...document.querySelectorAll('#structure-nav-list .nav-subitem')].map((item) => item.dataset.structureNav)
-
-      assert.deepEqual(cards, STRUCTURES, 'bảng kỳ vọng phải khớp thẻ thật trong template')
-      assert.deepEqual(subitems, cards)
-
-      const parentItem = document.querySelector('.nav-item[data-page="structures"]')
-      const order = orderOf(document)
-
-      for (const subitem of document.querySelectorAll('#structure-nav-list .nav-subitem')) {
-        assert.ok(order.indexOf(parentItem) < order.indexOf(subitem), `${subitem.dataset.structureNav}: mục con đứng sau mục cha`)
-        assert.ok(subitem.closest('nav[aria-label="Điều hướng chính"]') !== null)
-      }
-    })
-  })
-
-  for (const target of LEGACY_STRUCTURES) {
-    test(`mục con "${target}": <button> có data-structure-nav, KHÔNG có data-structure-target và KHÔNG mang class nav-item`, async () => {
-      await withFullApp(({ document }) => {
-        const subitem = document.querySelector(`.nav-subitem[data-structure-nav="${target}"]`)
-        const card = document.querySelector(`.structure-card[data-structure-target="${target}"]`)
-
-        assert.ok(subitem !== null, `thiếu mục con ${target}`)
-        assert.ok(card !== null, `thiếu thẻ ${target}`)
-        assert.equal(subitem.tagName, 'BUTTON')
-        assert.equal(subitem.getAttribute('type'), 'button')
-        assert.equal(subitem.hasAttribute('data-structure-target'), false, 'data-structure-target dành cho thẻ: navigation.js sinh mục con từ các thẻ có thuộc tính này')
-        assert.equal(subitem.classList.contains('nav-item'), false, 'class nav-item dành cho 4 mục trang: nhiều test lấy mục đầu tiên theo class này')
-        assert.ok(document.querySelector(`#${target}-section`) !== null, `mục con ${target} phải có #${target}-section để mở`)
-        assert.equal(textOf(subitem.querySelector('.nav-label')), textOf(card.querySelector('.structure-card-title')), 'nhãn lấy từ tiêu đề thẻ')
-        assert.equal(subitem.querySelector('.nav-icon use')?.getAttribute('href'), `#icon-structure-${target}`, 'icon mục con là symbol SVG riêng của cấu trúc (không còn sao glyph của thẻ)')
-        assert.equal(subitem.querySelector('.nav-icon').getAttribute('aria-hidden'), 'true')
-      })
-    })
-  }
-
-  test('[data-structure-target] chỉ nằm trên 15 thẻ của thư viện, không phần tử nào trong sidebar mang thuộc tính này', async () => {
-    await withFullApp(({ document }) => {
-      const carriers = [...document.querySelectorAll('[data-structure-target]')]
-
-      assert.equal(carriers.length, 20)
-      assert.ok(carriers.every((card) => card.closest('#structure-library') !== null), 'mọi phần tử data-structure-target nằm trong #structure-library')
-      assert.equal(document.querySelectorAll('.sidebar [data-structure-target]').length, 0)
-    })
-  })
-
-  test('khối "PHIÊN BẢN AlgoVision 0.1.0" đã bỏ (không phải dữ liệu thật: package.json là 0.0.0, repo không có tag)', async () => {
-    await withFullApp(({ document }) => {
-      const sidebarText = textOf(document.querySelector('.sidebar'))
-
-      assert.ok(document.querySelector('.sidebar-bottom') === null, 'không còn khối .sidebar-bottom')
-      assert.equal(sidebarText.includes('PHIÊN BẢN'), false)
-      assert.equal(sidebarText.includes('0.1.0'), false)
-    })
-  })
-
-  test('không có mục giả: không Learn, Progress, Settings, Visualizer, Dijkstra, Dynamic Programming, Sign Out, tìm kiếm, chuông, Dark Mode', async () => {
-    await withFullApp(({ document }) => {
-      // Chỉ xét phần điều hướng: dòng phụ của logo ("Algorithm Visualizer") là chữ thật của thương hiệu.
-      const sidebar = document.querySelector('.sidebar')
-      const text = textOf(sidebar.querySelector('nav'))
-
-      for (const fake of ['Learn', 'Progress', 'Settings', 'Visualizer', 'Dynamic Programming', 'Sign Out', 'Dark Mode', '34+']) {
-        assert.equal(text.includes(fake), false, `sidebar không được có "${fake}"`)
-      }
-
-      assert.equal(sidebar.querySelectorAll('input, select, textarea, a[href]').length, 0, 'sidebar không có ô nhập hay liên kết')
-    })
-  })
-
-  test('vùng cuộn của sidebar: div.sidebar-scroll role="group" có tên, nằm trong <nav> và chứa mọi mục điều hướng', async () => {
-    await withFullApp(({ document }) => {
-      const region = document.querySelector('nav .sidebar-scroll')
-
-      assert.ok(region !== null, 'thiếu .sidebar-scroll trong <nav>')
-      assert.equal(region.tagName, 'DIV')
-      assert.equal(region.getAttribute('role'), 'group')
-      assert.equal(region.getAttribute('aria-label'), 'Danh sách mục điều hướng')
-      assert.equal(region.querySelectorAll('.nav-item').length, 4)
-      assert.equal(region.querySelectorAll('#structure-nav-list .nav-subitem').length, 20)
-      assert.deepEqual([...region.querySelectorAll('[data-weighted-nav]')].map(item => item.dataset.weightedNav), ['dijkstra', 'prim', 'kruskal', 'topological-sort', 'bellman-ford', 'floyd-warshall'])
-    })
-  })
-
-  test('skip link vẫn là phần tử focus được đầu tiên và mục Tổng quan đứng tiếp theo', async () => {
-    await withFullApp(({ document }) => {
-      const focusable = [...document.querySelectorAll(FOCUSABLE)]
-
-      assert.ok(focusable[0] === document.querySelector('.skip-link'), 'phần tử focus đầu tiên phải là skip link')
-      assert.ok(focusable[1] === document.querySelector('.nav-item[data-page=dashboard]'), 'sau skip link là mục Tổng quan')
-    })
-  })
-
-  test('nút thu gọn #sidebar-collapse: ở đáy sidebar, mở sẵn, aria-expanded="true", aria-controls="sidebar", nhãn "Thu gọn thanh bên"', async () => {
-    await withFullApp(({ document }) => {
-      const button = document.querySelector('#sidebar-collapse')
-
-      assert.ok(button !== null, 'thiếu #sidebar-collapse')
-      assert.equal(button.tagName, 'BUTTON')
-      assert.equal(button.getAttribute('type'), 'button')
-      assert.equal(button.getAttribute('aria-expanded'), 'false')
-      assert.equal(button.getAttribute('aria-controls'), 'sidebar')
-      assert.equal(button.getAttribute('aria-label'), 'Mở rộng thanh bên')
-      button.click()
-      assert.equal(button.getAttribute('aria-expanded'), 'true')
-      assert.equal(button.getAttribute('aria-label'), 'Thu gọn thanh bên')
-      assert.equal(button.querySelector('.sidebar-collapse-icon')?.getAttribute('aria-hidden'), 'true', 'mũi tên chỉ để trang trí: tên nút là aria-label')
-      assert.ok(button.closest('.sidebar-footer') !== null, 'nút nằm trong .sidebar-footer ở đáy sidebar')
-      assert.ok(button.closest('nav') === null, 'nút thu gọn không phải mục điều hướng')
-
-      const order = orderOf(document)
-      const lastItem = [...document.querySelectorAll('.nav-subitem')].at(-1)
-
-      assert.ok(order.indexOf(lastItem) < order.indexOf(button), 'nút thu gọn nằm sau mọi mục điều hướng')
-    })
-  })
-
-  test('h1 AlgoVision vẫn là h1 duy nhất, nằm trong .brand của sidebar', async () => {
-    await withFullApp(({ document }) => {
-      const headings = document.querySelectorAll('h1')
-
-      assert.equal(headings.length, 1)
-      assert.equal(textOf(headings[0]), 'AlgoVision Lab')
-      assert.ok(headings[0].closest('#main-content') !== null)
-      assert.equal(textOf(document.querySelector('.sidebar .brand-title')), 'AlgoVision Lab')
-    })
-  })
-
-  test('chỉ có một header, trong main, với breadcrumb và nút tìm chủ đề', async () => {
-    await withFullApp(({ document }) => {
-      const header = document.querySelector('.page-shell > .topbar')
-      assert.ok(header !== null)
-      assert.equal(document.querySelectorAll('.topbar').length, 1)
-      assert.ok(header.querySelector('.breadcrumb') !== null)
-      assert.ok(header.querySelector('#global-search-open') !== null)
+      assert.ok(sidebar.querySelector('[data-structure-target]') === null)
+      assert.doesNotMatch(sidebar.textContent, /Sign Out|Progress|AlgoVision 0\.1\.0/i)
     })
   })
 }
@@ -644,7 +181,7 @@ import * as sidebarModule from '../src/sidebar.js'
       document.querySelector('[data-search-algorithm="binary"]').click()
       assert.equal(crumbs(document).at(-1), textOf(search))
 
-      for (const subitem of document.querySelectorAll('.nav-subitem')) {
+      for (const subitem of document.querySelectorAll('[data-structure-nav]')) {
         subitem.click()
         assert.equal(crumbs(document).at(-1), textOf(subitem.querySelector('.nav-label')))
       }

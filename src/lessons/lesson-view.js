@@ -1,4 +1,6 @@
 import { renderR2Scene } from './scene.js'
+import { highlightPseudocodeLine, renderPseudocode } from '../pseudocode-view.js'
+import { syncPlaybackLabel } from '../step-tools.js'
 
 export function updateLessonView(ui, snapshot, { renderScene = renderR2Scene, interrupt } = {}) {
   const { lesson, tab, step, stepIndex, stepCount, state, controls } = snapshot
@@ -17,6 +19,7 @@ export function updateLessonView(ui, snapshot, { renderScene = renderR2Scene, in
   if (ui.currentLesson !== lesson) {
     ui.currentLesson = lesson
     ui.title.textContent = topic.name
+    ui.topicLabel.textContent = topic.name
     for (const button of ui.knowledgeTools ?? []) button.dataset.leTopic = topic.id
     ui.subtitle.textContent = topic.subtitle
     ui.breadcrumb.textContent = `Thư viện / ${topic.category === 'structures' ? 'Cấu trúc dữ liệu' : 'Giải thuật'}`
@@ -24,7 +27,7 @@ export function updateLessonView(ui, snapshot, { renderScene = renderR2Scene, in
       ? `Ví dụ ${String((topic.pdfPages[0] + 1) / 2).padStart(2, '0')} / 17`
       : lesson.custom ? 'Dữ liệu tùy chỉnh' : 'Ví dụ mẫu')
     if (ui.inputForm) {
-      ui.inputForm.hidden = !!lesson.study || !!topic.pdfPages || !!lesson.queue || !!lesson.ordered || !!lesson.probe || !!lesson.weighted
+      ui.inputForm.hidden = !!lesson.study || (!!topic.pdfPages && !lesson.editableReference) || !!lesson.queue || !!lesson.ordered || !!lesson.probe || !!lesson.weighted
       if (ui.customAction) ui.customAction.hidden = !topic.pdfPages
       ui.root.classList.toggle('av2', !!lesson.study || !topic.pdfPages)
       ui.input.value = lesson.values?.join(', ') ?? ''
@@ -41,21 +44,11 @@ export function updateLessonView(ui, snapshot, { renderScene = renderR2Scene, in
       if (id === topic.id) button.setAttribute('aria-current', 'page')
       else button.removeAttribute('aria-current')
     }
-    const doc = ui.code.ownerDocument
-    ui.code.replaceChildren(...code.map((line, i) => {
-      const row = doc.createElement('li'); row.className = 'r2-code-line'; row.dataset.line = String(i + 1)
-      const number = doc.createElement('span'); number.className = 'r2-code-number'; number.textContent = String(i + 1).padStart(2, '0'); number.setAttribute('aria-hidden', 'true')
-      const value = doc.createElement('span'); value.className = 'r2-code-text'; value.textContent = line
-      row.append(number, value); return row
-    }))
+    renderPseudocode(ui.code, code, 'li', 'r2-code-line')
     for (const key of Object.keys(ui.knowledge)) ui.knowledge[key].textContent = knowledge[key]
   }
-  for (const row of ui.code.children) {
-    const active = Number(row.dataset.line) === step.pseudocodeLine
-    row.classList.toggle('is-active', active)
-    if (active) row.setAttribute('aria-current', 'step'); else row.removeAttribute('aria-current')
-  }
-  ui.line.textContent = step.pseudocodeLine === null ? 'Chưa có dòng thực thi' : `Dòng ${step.pseudocodeLine}`
+  highlightPseudocodeLine(ui.code, step.pseudocodeLine)
+  ui.line.textContent = step.pseudocodeLine === null ? 'Sẵn sàng' : `Dòng ${step.pseudocodeLine}`
   if (ui.currentStep !== step) {
     if (lesson.weighted) ui.weightedWorkspace.render(step, advance)
     else renderScene(ui.scene, step, undefined, advance)
@@ -74,6 +67,6 @@ export function updateLessonView(ui, snapshot, { renderScene = renderR2Scene, in
   ui.buttons.previous.disabled = !controls.previous
   ui.buttons.next.disabled = !controls.next || stepIndex >= stepCount - 1
   ui.buttons.toggle.dataset.playing = String(controls.pause)
-  ui.buttons.toggle.textContent = state === 'running' ? 'Tạm dừng' : state === 'completed' ? 'Chạy lại' : 'Phát'
+  syncPlaybackLabel(ui.buttons.toggle, state)
   ui.buttons.toggle.disabled = stepCount < 2
 }

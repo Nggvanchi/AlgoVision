@@ -237,7 +237,7 @@ test('comment trong :root chia token thành CŨ / MỚI ĐANG DÙNG / MỚI CHƯ
   const sections = [namesIn(at[0], at[1]), namesIn(at[1], at[2]), namesIn(at[2], raw.length)]
 
   assert.deepEqual(sections[0], [...Object.keys(OLD_TO_AV), ...Object.keys(OLD_VALUES), ...Object.keys(OLD_ALIASES)].sort(), 'nhóm CŨ phải là 18 token cũ (alias tạm hoặc giữ giá trị riêng)')
-  assert.deepEqual(sections[1], ['--border-control', '--font-mono', '--font-ui', '--fs-md', '--fs-sm', '--fs-xs', '--fx-ease', '--fx-overlay-close', '--fx-overlay-open', '--radius-sm', '--shadow-card', '--sidebar-width', '--sidebar-width-collapsed', '--space-1', '--space-2', '--space-3', '--space-4', '--space-6', '--studio-canvas', '--studio-ink', '--studio-state-default'], 'nhóm MỚI ĐANG DÙNG giữ token hiện hành và thêm ba token chuyển động Overlay Taskbar')
+  assert.deepEqual(sections[1], ['--border-control', '--font-mono', '--font-ui', '--fs-md', '--fs-sm', '--fs-xs', '--fx-ease', '--fx-overlay-close', '--fx-overlay-open', '--motion-fast', '--motion-normal', '--motion-slow', '--radius-sm', '--shadow-card', '--sidebar-width', '--sidebar-width-collapsed', '--space-1', '--space-2', '--space-3', '--space-4', '--space-6', '--studio-canvas', '--studio-ink', '--studio-state-default'], 'nhóm MỚI ĐANG DÙNG giữ token hiện hành và thêm các token chuyển động dùng chung')
   assert.deepEqual(sections[2], [...tokens.keys()].filter((name) => !name.startsWith('--av-') && !sections[0].includes(name) && !sections[1].includes(name)).sort(),
     'nhóm MỚI CHƯA DÙNG phải là phần còn lại của :root (trừ khối --av-* đứng riêng trước nhóm CŨ, tests/av-tokens.test.js canh gác)')
   assert.ok(raw.indexOf('TOKEN --av-*') !== -1 && raw.indexOf('TOKEN --av-*') < at[0], 'khối TOKEN --av-* phải đứng trước nhóm CŨ')
@@ -269,7 +269,7 @@ test('token "ĐANG DÙNG" quả thật được ít nhất một luật tham chi
 
 test('token font "ĐANG DÙNG": --font-ui làm font nền của :root, --font-mono dùng đúng ở 10 chỗ font mã', () => {
   assert.ok(countVarUses(css, '--font-ui') >= 1, '--font-ui phải được dùng (font của :root)')
-  assert.equal(countVarUses(css, '--font-mono'), 11, '--font-mono phải được dùng đúng ở 10 chỗ font mã (R5c thêm ký hiệu độ khó .difficulty-symbol theo Spec mục 6 "ký hiệu mono"; R4 thêm số trên cột của bảng minh họa .dashboard-demo-text; thêm .card-metric code của thẻ thư viện, trước đây code trong thẻ rơi về monospace mặc định)')
+  assert.equal(countVarUses(css, '--font-mono'), 10, 'Giữ font mono cho mã giả, số liệu và ký hiệu độ khó')
 })
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -607,7 +607,7 @@ test('vòng focus theo Spec: mọi outline của :focus-visible/:focus là 2px s
     const offset = rule.declarations.find((declaration) => declaration.property === 'outline-offset')
     if (!offset) continue
     // Offset -2px (vòng nằm trong): mục nav (vùng cuộn) và summary của accordion (R6b: hộp rộng hết khung, offset dương bị cắt bởi viền khung).
-    const expected = rule.selectors.every((selector) => /^(\.nav-(sub)?item|\.panel-accordion > summary):focus-visible$/.test(selector)) ? '-2px' : '2px'
+    const expected = rule.selectors.every((selector) => /^(\.rail-item|\.nav-(sub)?item|\.sidebar-collapse|\.panel-accordion > summary):focus-visible$/.test(selector)) ? '-2px' : '2px'
     assert.equal(offset.value, expected, `${rule.selectors.join(', ')}: outline-offset`)
   }
 })

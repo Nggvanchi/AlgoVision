@@ -1,5 +1,35 @@
 # Hợp đồng giao diện hiện hành
 
+## AlgoVision Soft Violet
+
+Trang chủ dùng ảnh tham chiếu AlgoVision Home. HTML prototype giữ vai trò chuẩn cho giao diện bài học, còn PDF R2 quy định nội dung, cấu trúc và mức chi tiết của mô phỏng.
+
+Trang chủ mở ở URL gốc hoặc `#/home`. Tổng quan học tập giữ `#/`. Hai màn dùng chung header, hộp tìm kiếm và điều khiển theme. Các liên kết chủ đề dùng router hiện có. Kiến thức nền tảng mở công cụ phân tích độ phức tạp.
+
+Soft Violet dùng nền `#FAF8FC`, bề mặt trắng, tím chính `#6942C5` và chữ tiêu đề `#181633`. Nền lavender, lạnh và ấm giúp phân biệt các nhóm nội dung. Mã giả giữ nền `#1C1B31`. Palette bài học giữ màu trạng thái và nền theo prototype. Font tự host và các thiết lập Sáng, Tối, Hệ thống được dùng chung.
+
+Dashboard, thư viện và bài học dùng chung nền Soft Violet, bề mặt và bảng màu điều khiển. Nút và trường nhập trong bài học cao tối thiểu 38 px, CTA trang chủ 46 px, còn tab và bộ lọc thư viện giữ vùng tương tác 44 px. Sprite SVG dùng nét tròn và màu kế thừa. Phát và Tạm dừng giữ cùng kích thước, nhãn thay đổi theo trạng thái bộ phát.
+
+Rail desktop rộng 72 px với Trang chủ, Tổng quan, Thư viện, Cấu trúc dữ liệu, Giải thuật và Công cụ học tập. Flyout 256 px mở theo yêu cầu và lấy tên, đích từ catalog bài học. Drawer mobile dùng cùng nội dung và quản lý focus khi mở, đóng hoặc qua breakpoint. Nút nhóm hiện tại có vạch nhận diện và bài học hiện tại có `aria-current` trong flyout. Landing tiếp tục dùng menu ngang của ảnh tham chiếu.
+
+Dashboard đặt lộ trình đề xuất cạnh khối giới thiệu với một ảnh minh họa thuật toán. Ba nhóm kiến thức nằm trước bài tiêu biểu. Các lối tắt đầy đủ có thể mở theo nhu cầu. Thư viện gom trường tìm kiếm và bộ lọc thành một hàng khi có đủ chỗ. Không hiển thị tiến độ hoặc lịch sử học không có dữ liệu.
+
+Minh họa trang chủ dùng SVG nhiều lớp. Hiệu ứng trang trí có thời lượng hữu hạn, tạm dừng ngoài viewport hoặc khi tài liệu bị ẩn, và tôn trọng thiết lập giảm chuyển động. Chúng độc lập với bộ phát của bài học.
+
+AV Node là nhận diện của AlgoVision Lab. Favicon, thanh điều hướng và phần minh họa dùng chung hình gốc tại `public/favicon.svg`. Hero đặt nét AV Node trên khay SVG hiện có.
+
+Plus Jakarta Sans dùng cho giao diện và JetBrains Mono dùng cho mã giả. Cỡ chữ dùng chung là 15 px cho nội dung bài học và Kiến thức, 14 px cho điều khiển, 13 px cho ghi chú và 13,5 px cho mã giả ở viewport rộng. Nhấn nút dùng scale 0,97 trong 100 ms. Gạch chân tab chuyển trong 200 ms, hộp thoại trong 180 ms. Thiết lập giảm chuyển động đưa hiệu ứng nhấn về tỷ lệ 1 và rút ngắn chuyển tiếp.
+
+## Candidate Final UI Fidelity
+
+HTML prototype đã duyệt cung cấp palette, typography và kích thước cho candidate cục bộ. PDF R2 cung cấp cấu trúc bài học và cách minh họa. Candidate dùng panel bo 14 px, khoảng cách 16 px, nút và trường nhập cao tối thiểu 38 px, mã giả 12,5 px và hai cột bài học chuyển thành một cột ở 850 px. Viền trường nhập đậm hơn prototype để giúp nhận biết điều khiển. Sidebar, tìm kiếm, tốc độ và công cụ học tập tiếp tục có mặt trong giao diện.
+
+Ba nút Sáng, Tối và Theo hệ thống dùng chung giữa thư viện và bài học. Chế độ Sáng hoặc Tối đi theo tham số `theme` của URL khi điều hướng nội bộ và tải lại. URL không có tham số này dùng tùy chọn hệ điều hành. Thiết kế dùng lại các font tự host và tôn trọng tùy chọn giảm chuyển động của hệ điều hành và của ứng dụng.
+
+Binary Search dùng chung form nhập mảng và generator hiện có. Circular Queue giữ số bước và thứ tự cập nhật của trace hiện hành. Các cảnh lớn cuộn trong khung mô phỏng để giữ dữ liệu đọc được trên màn hẹp. Bộ đếm của sắp xếp và tìm kiếm nâng cao có trong mục Kiểm tra thực thi. Nghiệm thu hình ảnh và runtime của candidate cần bằng chứng riêng.
+
+## Hợp đồng lịch sử
+
 > **R2:** Owner đã chọn PDF/HTML R2 làm hợp đồng thiết kế cho migration mới; [hợp đồng R2](r2-contract.md). Chưa phát hành hoặc nghiệm thu R2. Nội dung Lab bên dưới vẫn áp dụng cho candidate LAB-2 được bảo toàn.
 
 **Algorithm Lab** là chuẩn thiết kế đã được owner duyệt cho LAB. Nguồn là `deep-research-report.md`, 37394 B, SHA-256 `5419b6dfe475a32d13ee026aab343628f38a7a471503e71742203d065abb6e73`. Nghiệm thu Lab dựa trên tác vụ học, trạng thái render và khả năng tiếp cận theo bảng dưới đây. Tra [roadmap](https://github.com/Nggvanchi/AlgoVision/blob/e3243bde578936925d6d8acd99bd1f31db9580fd/docs/roadmap.md#lab--hoàn-thiện-ui5) để biết gate theo mốc.

@@ -22,7 +22,7 @@ import { learningPresets } from '../src/learning/presets.js'
     }
     try { run({ $, click, set, submit, route, window, document, scheduler }) }
     finally { bridge.unmount() }
-  }, { url: 'https://example.test/' })
+  }, { url: 'https://example.test/#/' })
 
   const modal = 'dialog.le-tools'
   const shared = '[data-le-shared]'
@@ -178,7 +178,7 @@ import { learningPresets } from '../src/learning/presets.js'
     click('.r2-play')
     assert.equal(scheduler.pendingCount, 1)
     click('#r2-know-tab')
-    click('[data-le-open=practice]')
+    click('#r2-know-panel [data-le-open=practice]')
     assert.equal(scheduler.pendingCount, 0)
     assert.equal(read().stepIndex, 1)
     assert.match($('[data-le-answers] legend').textContent, /dòng mã giả/i)
@@ -202,8 +202,8 @@ import { learningPresets } from '../src/learning/presets.js'
     assert.match($('[data-le-practice-scene] svg').getAttribute('aria-label'), /mảng|ô/i)
     $('dialog.le-tools').dispatchEvent(new window.Event('cancel', { cancelable: true }))
     assert.equal($('dialog.le-tools').open, false)
-    assert(document.activeElement === $('[data-le-open=practice]'))
-    click('[data-le-open=comparison]')
+    assert(document.activeElement === $('#r2-know-panel [data-le-open=practice]'))
+    click('#r2-know-panel [data-le-open=comparison]')
     set('[name=leArray]', '5, 0, -1', 'input')
     click('[data-le-inputs] button[type=submit]')
     set('[data-le-view]', 'practice')
@@ -234,7 +234,7 @@ import { learningPresets } from '../src/learning/presets.js'
     assert.equal(read().step.result, 'full')
     assert(document.activeElement === $('#r2-main-content'))
     click('#r2-know-tab')
-    click('[data-le-open=presets]')
+    click('#r2-know-panel [data-le-open=presets]')
     click('[data-le-preset-restore]')
     assert.equal(read().lesson.study, undefined)
     assert.match($('.r2-example-number').textContent, /Ví dụ .*17/)
