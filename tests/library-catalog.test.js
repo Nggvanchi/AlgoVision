@@ -1,4 +1,4 @@
-import test from 'node:test'
+import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { Window } from 'happy-dom'
 import { readFile } from 'node:fs/promises'
@@ -7,13 +7,21 @@ import { initLibraryFilter } from '../src/library-filter.js'
 import { withFullApp } from './helpers/app-dom.js'
 import { parseStylesheet } from './helpers/css-tokens.js'
 
+const template = await readFile(new URL('../public/templates/app.html', import.meta.url), 'utf8')
+let staticWindow
+let staticDocument
+before(() => {
+  staticWindow = new Window()
+  staticDocument = staticWindow.document
+  staticDocument.body.innerHTML = template
+})
+after(() => staticWindow?.happyDOM.close())
+
 // Library algorithms.
 {
   // R5a commit 2: trang "Giải thuật" (thư viện gộp) = Sắp xếp + Tìm kiếm + Duyệt đồ thị (BFS, DFS; quyết định 22–23).
   // Thẻ BFS/DFS chỉ có nhãn thật (tên, mô tả, kiểu "Đồ thị"), KHÔNG độ khó và KHÔNG Thời gian/Bộ nhớ (D12).
   // Trang chưa có tab (commit sau): test tạo nút data-dashboard-target="algorithms" để vào.
-
-  const template = await readFile(new URL('../public/templates/app.html', import.meta.url), 'utf8')
 
   function withLibrary(run) {
     const window = new Window()
@@ -179,19 +187,6 @@ import { parseStylesheet } from './helpers/css-tokens.js'
   // Tuyến tính = Array, Stack, Queue, Linked List; Cây = BST; Đồ thị = Graph; Bảng băm = Hash Table.
   // Thuật toán: Sắp xếp, Tìm kiếm, Đồ thị (BFS, DFS).
 
-  const template = await readFile(new URL('../public/templates/app.html', import.meta.url), 'utf8')
-
-  function withTemplate(run) {
-    const window = new Window()
-
-    try {
-      window.document.body.innerHTML = template
-      run(window.document)
-    } finally {
-      window.happyDOM.close()
-    }
-  }
-
   const STRUCTURES = {
     array: 'linear',
     'static-array': 'linear',
@@ -217,9 +212,7 @@ import { parseStylesheet } from './helpers/css-tokens.js'
 
   for (const [target, category] of Object.entries(STRUCTURES)) {
     test(`thẻ cấu trúc "${target}" thuộc loại "${category}"`, () => {
-      withTemplate((document) => {
-        assert.equal(document.querySelector(`#structure-panel [data-structure-target="${target}"]`).dataset.category, category)
-      })
+      assert.equal(staticDocument.querySelector(`#structure-panel [data-structure-target="${target}"]`).dataset.category, category)
     })
   }
 
@@ -241,24 +234,20 @@ import { parseStylesheet } from './helpers/css-tokens.js'
 
   for (const [selector, category] of ALGORITHMS) {
     test(`thẻ thuật toán ${selector} thuộc loại "${category}"`, () => {
-      withTemplate((document) => {
-        assert.equal(document.querySelector(`#algorithm-panel ${selector}`).dataset.category, category)
-      })
+      assert.equal(staticDocument.querySelector(`#algorithm-panel ${selector}`).dataset.category, category)
     })
   }
 
-  test('data-category chỉ có trên đúng 24 thẻ thư viện (15 cấu trúc + 9 thuật toán), không ở nơi khác; số thẻ mỗi loại đúng', () => {
-    withTemplate((document) => {
-      const cards = [...document.querySelectorAll('[data-category]')]
+  test('data-category chỉ có trên đúng 42 thẻ thư viện (20 cấu trúc và 22 thuật toán), không ở nơi khác; số thẻ mỗi loại đúng', () => {
+    const cards = [...staticDocument.querySelectorAll('[data-category]')]
 
-      assert.equal(cards.length, 42)
-      assert.ok(cards.every((card) => card.closest('#structure-panel, #algorithm-panel') !== null && card.tagName === 'BUTTON'))
+    assert.equal(cards.length, 42)
+    assert.ok(cards.every((card) => card.closest('#structure-panel, #algorithm-panel') !== null && card.tagName === 'BUTTON'))
 
-      const count = (panel) => Object.entries(Object.groupBy([...document.querySelectorAll(`${panel} [data-category]`)], (card) => card.dataset.category)).map(([category, list]) => [category, list.length]).sort()
+    const count = (panel) => Object.entries(Object.groupBy([...staticDocument.querySelectorAll(`${panel} [data-category]`)], (card) => card.dataset.category)).map(([category, list]) => [category, list.length]).sort()
 
-      assert.deepEqual(count('#structure-panel'), [['graph', 1], ['hash', 2], ['linear', 12], ['tree', 5]])
-      assert.deepEqual(count('#algorithm-panel'), [['graph', 8], ['searching', 5], ['sorting', 9]])
-    })
+    assert.deepEqual(count('#structure-panel'), [['graph', 1], ['hash', 2], ['linear', 12], ['tree', 5]])
+    assert.deepEqual(count('#algorithm-panel'), [['graph', 8], ['searching', 5], ['sorting', 9]])
   })
 }
 
@@ -268,21 +257,8 @@ import { parseStylesheet } from './helpers/css-tokens.js'
   // Số đoạn đầy là bậc của O(...) thời gian xấu nhất trong thang so sánh các lớp thường gặp; bảng bậc dưới đây viết độc lập với template.
   // Thẻ không có dữ liệu thật (BFS/DFS theo D12, thẻ cấu trúc theo quyết định 3, thẻ Dashboard) KHÔNG có thanh.
 
-  const template = await readFile(new URL('../public/templates/app.html', import.meta.url), 'utf8')
-
   const LEVEL_OF = { 'O(1)': 1, 'O(log n)': 2, 'O(n)': 3, 'O(n log n)': 4, 'O(n²)': 5 }
   const squash = (text) => text.replace(/\s+/g, ' ').trim()
-
-  function withTemplate(run) {
-    const window = new Window()
-
-    try {
-      window.document.body.innerHTML = template
-      run(window.document)
-    } finally {
-      window.happyDOM.close()
-    }
-  }
 
   const EXPECTED = [
     ['.algorithm-card[data-algorithm="bubble"]', 'O(n²)', 5],
@@ -297,46 +273,40 @@ import { parseStylesheet } from './helpers/css-tokens.js'
 
   for (const [selector, notation, level] of EXPECTED) {
     test(`thẻ ${selector}: thanh aria-hidden 5 đoạn, ${level} đoạn đầy khớp bậc của ${notation} (thời gian xấu nhất)`, () => {
-      withTemplate((document) => {
-        const card = document.querySelector(`#algorithm-panel ${selector}`)
-        const bar = card.querySelector('.card-footer .complexity-bar')
-        const time = squash(card.querySelector('.card-footer .card-metric code').textContent)
+      const card = staticDocument.querySelector(`#algorithm-panel ${selector}`)
+      const bar = card.querySelector('.card-footer .complexity-bar')
+      const time = squash(card.querySelector('.card-footer .card-metric code').textContent)
 
-        assert.equal(time, notation, 'tiền đề: ký hiệu thời gian của thẻ')
-        assert.equal(LEVEL_OF[time], level, 'bảng bậc độc lập')
-        assert.ok(bar !== null, 'thiếu thanh 5 đoạn')
-        assert.equal(bar.getAttribute('aria-hidden'), 'true')
-        assert.equal(bar.children.length, 5)
-        assert.equal(bar.querySelectorAll(':scope > .on').length, level, 'số đoạn đầy')
-        assert.deepEqual([...bar.children].map((segment) => segment.classList.contains('on')), [1, 2, 3, 4, 5].map((index) => index <= level), 'đoạn đầy liền nhau từ trái')
-        assert.equal(bar.textContent.trim(), '', 'thanh là trang trí, không có chữ')
-      })
+      assert.equal(time, notation, 'tiền đề: ký hiệu thời gian của thẻ')
+      assert.equal(LEVEL_OF[time], level, 'bảng bậc độc lập')
+      assert.ok(bar !== null, 'thiếu thanh 5 đoạn')
+      assert.equal(bar.getAttribute('aria-hidden'), 'true')
+      assert.equal(bar.children.length, 5)
+      assert.equal(bar.querySelectorAll(':scope > .on').length, level, 'số đoạn đầy')
+      assert.deepEqual([...bar.children].map((segment) => segment.classList.contains('on')), [1, 2, 3, 4, 5].map((index) => index <= level), 'đoạn đầy liền nhau từ trái')
+      assert.equal(bar.textContent.trim(), '', 'thanh là trang trí, không có chữ')
     })
   }
 
-  test('chỉ có đúng 7 thanh trong cả template: không ở BFS/DFS, thẻ cấu trúc hay thẻ nổi bật của Dashboard', () => {
-    withTemplate((document) => {
-      assert.equal(document.querySelectorAll('.complexity-bar').length, 8)
-      assert.equal(document.querySelectorAll('#graph-algorithm-library .complexity-bar').length, 0)
-      assert.equal(document.querySelectorAll('#structure-panel .complexity-bar').length, 0)
-      assert.equal(document.querySelectorAll('#dashboard-section .complexity-bar').length, 0)
-    })
+  test('chỉ có đúng 8 thanh trong cả template: không ở BFS/DFS, thẻ cấu trúc hay thẻ nổi bật của Dashboard', () => {
+    assert.equal(staticDocument.querySelectorAll('.complexity-bar').length, 8)
+    assert.equal(staticDocument.querySelectorAll('#graph-algorithm-library .complexity-bar').length, 0)
+    assert.equal(staticDocument.querySelectorAll('#structure-panel .complexity-bar').length, 0)
+    assert.equal(staticDocument.querySelectorAll('#dashboard-section .complexity-bar').length, 0)
   })
 
   test('ghi chú giải thích thanh 5 đoạn: nằm trong thanh lọc, nhắc thang O(...) và luôn đọc cùng ký hiệu O', () => {
-    withTemplate((document) => {
-      const legend = document.querySelector('.library-filters .library-legend')
+    const legend = staticDocument.querySelector('.library-filters .library-legend')
 
-      assert.ok(legend !== null, 'thiếu .library-legend trong .library-filters')
-      assert.equal(legend.dataset.tab, 'algorithms')
+    assert.ok(legend !== null, 'thiếu .library-legend trong .library-filters')
+    assert.equal(legend.dataset.tab, 'algorithms')
 
-      const text = squash(legend.textContent)
+    const text = squash(legend.textContent)
 
-      for (const notation of Object.keys(LEVEL_OF)) assert.ok(text.includes(notation), `ghi chú phải nêu ${notation}`)
-      assert.ok(/đọc cùng ký hiệu O/.test(text))
-      assert.ok(/thẻ Sắp xếp và Tìm kiếm/.test(text), 'ghi chú nói đúng thẻ nào có thanh')
-      assert.ok(!/ở mỗi thẻ/.test(text), 'BFS/DFS không có thanh nên không được viết "ở mỗi thẻ"')
-    })
+    for (const notation of Object.keys(LEVEL_OF)) assert.ok(text.includes(notation), `ghi chú phải nêu ${notation}`)
+    assert.ok(/đọc cùng ký hiệu O/.test(text))
+    assert.ok(/thẻ Sắp xếp và Tìm kiếm/.test(text), 'ghi chú nói đúng thẻ nào có thanh')
+    assert.ok(!/ở mỗi thẻ/.test(text), 'BFS/DFS không có thanh nên không được viết "ở mỗi thẻ"')
   })
 
   test('ghi chú chỉ hiện ở tab Giải thuật (module lọc điều khiển theo trang), cùng cơ chế nhóm chip', () => {
@@ -368,7 +338,6 @@ import { parseStylesheet } from './helpers/css-tokens.js'
 {
   // Redesign Phase 4 (Thư viện): thư viện Sắp xếp có id ổn định #sorting-algorithm-library, giống #search-algorithm-library,
   // và navigation.js tìm nó bằng id chứ không bằng "phần tử đầu tiên có class .algorithm-section" (dễ vỡ khi thêm section cùng class).
-  const template = await readFile(new URL('../public/templates/app.html', import.meta.url), 'utf8')
 
   function withDom(run, mutate = (document) => document) {
     const window = new Window()
@@ -444,19 +413,6 @@ import { parseStylesheet } from './helpers/css-tokens.js'
   // ● cho CƠ BẢN (easy), ◐ cho TRUNG BÌNH (medium); ○ (Khó) CHƯA dùng vì dữ liệu của app không có mức Khó (không thêm dữ liệu giả).
   // Ký hiệu là trang trí (aria-hidden); trình đọc màn hình đọc "Độ khó: <chữ>" nhờ chữ ẩn thị giác. BFS/DFS và thẻ cấu trúc không có độ khó.
 
-  const template = await readFile(new URL('../public/templates/app.html', import.meta.url), 'utf8')
-
-  function withTemplate(run) {
-    const window = new Window()
-
-    try {
-      window.document.body.innerHTML = template
-      run(window.document)
-    } finally {
-      window.happyDOM.close()
-    }
-  }
-
   const SYMBOLS = { easy: '●', medium: '◐' }
   const LABELS = { easy: 'CƠ BẢN', medium: 'TRUNG BÌNH' }
   const squash = (text) => text.replace(/\s+/g, ' ').trim()
@@ -470,55 +426,47 @@ import { parseStylesheet } from './helpers/css-tokens.js'
     return squash(copy.textContent)
   }
 
-  test('có đúng 9 badge độ khó: 7 thẻ thư viện (5 Sắp xếp, 2 Tìm kiếm) và 2 thẻ nổi bật của Dashboard', () => {
-    withTemplate((document) => {
-      assert.equal(document.querySelectorAll('#algorithm-panel .difficulty').length, 8)
-      assert.equal(document.querySelectorAll('#dashboard-section .difficulty').length, 2)
-      assert.equal(document.querySelectorAll('.difficulty').length, 10)
-    })
+  test('có đúng 10 badge độ khó: 8 thẻ thư viện và 2 thẻ nổi bật của Dashboard', () => {
+    assert.equal(staticDocument.querySelectorAll('#algorithm-panel .difficulty').length, 8)
+    assert.equal(staticDocument.querySelectorAll('#dashboard-section .difficulty').length, 2)
+    assert.equal(staticDocument.querySelectorAll('.difficulty').length, 10)
   })
 
   test('mọi badge: chữ ẩn thị giác "Độ khó:" đứng đầu, ký hiệu aria-hidden đúng mức, chữ hiển thị giữ nguyên, tên truy cập "Độ khó: <chữ>"', () => {
-    withTemplate((document) => {
-      for (const badge of document.querySelectorAll('.difficulty')) {
-        const level = badge.classList.contains('easy') ? 'easy' : 'medium'
-        const hidden = badge.querySelector('.visually-hidden')
-        const symbol = badge.querySelector('.difficulty-symbol')
+    for (const badge of staticDocument.querySelectorAll('.difficulty')) {
+      const level = badge.classList.contains('easy') ? 'easy' : 'medium'
+      const hidden = badge.querySelector('.visually-hidden')
+      const symbol = badge.querySelector('.difficulty-symbol')
 
-        assert.ok(badge.classList.contains('easy') || badge.classList.contains('medium'), `mức không hợp lệ: ${badge.className}`)
-        assert.ok(hidden !== null && squash(hidden.textContent) === 'Độ khó:', `${level}: thiếu chữ ẩn "Độ khó:"`)
-        assert.ok(badge.firstElementChild === hidden, 'chữ ẩn đứng đầu badge')
-        assert.ok(symbol !== null && symbol.getAttribute('aria-hidden') === 'true', `${level}: ký hiệu phải aria-hidden`)
-        assert.equal(symbol.textContent.trim(), SYMBOLS[level])
-        assert.equal(accessibleText(badge), `Độ khó: ${LABELS[level]}`)
+      assert.ok(badge.classList.contains('easy') || badge.classList.contains('medium'), `mức không hợp lệ: ${badge.className}`)
+      assert.ok(hidden !== null && squash(hidden.textContent) === 'Độ khó:', `${level}: thiếu chữ ẩn "Độ khó:"`)
+      assert.ok(badge.firstElementChild === hidden, 'chữ ẩn đứng đầu badge')
+      assert.ok(symbol !== null && symbol.getAttribute('aria-hidden') === 'true', `${level}: ký hiệu phải aria-hidden`)
+      assert.equal(symbol.textContent.trim(), SYMBOLS[level])
+      assert.equal(accessibleText(badge), `Độ khó: ${LABELS[level]}`)
 
-        const visible = badge.cloneNode(true)
+      const visible = badge.cloneNode(true)
 
-        visible.querySelectorAll('.visually-hidden, .difficulty-symbol').forEach((node) => node.remove())
-        assert.equal(squash(visible.textContent), LABELS[level], 'chữ hiển thị của badge giữ nguyên')
-      }
-    })
+      visible.querySelectorAll('.visually-hidden, .difficulty-symbol').forEach((node) => node.remove())
+      assert.equal(squash(visible.textContent), LABELS[level], 'chữ hiển thị của badge giữ nguyên')
+    }
   })
 
   test('mức độ khó từng thẻ giữ đúng dữ liệu cũ: Bubble, Selection, Linear = CƠ BẢN; Insertion, Binary = TRUNG BÌNH', () => {
-    withTemplate((document) => {
-      const levelOf = (selector) => ['easy', 'medium'].find((level) => document.querySelector(`${selector} .difficulty`).classList.contains(level))
+    const levelOf = (selector) => ['easy', 'medium'].find((level) => staticDocument.querySelector(`${selector} .difficulty`).classList.contains(level))
 
-      assert.equal(levelOf('.algorithm-card[data-algorithm="bubble"]'), 'easy')
-      assert.equal(levelOf('.algorithm-card[data-algorithm="selection"]'), 'easy')
-      assert.equal(levelOf('.algorithm-card[data-algorithm="insertion"]'), 'medium')
-      assert.equal(levelOf('[data-search-algorithm="linear"]'), 'easy')
-      assert.equal(levelOf('[data-search-algorithm="binary"]'), 'medium')
-    })
+    assert.equal(levelOf('.algorithm-card[data-algorithm="bubble"]'), 'easy')
+    assert.equal(levelOf('.algorithm-card[data-algorithm="selection"]'), 'easy')
+    assert.equal(levelOf('.algorithm-card[data-algorithm="insertion"]'), 'medium')
+    assert.equal(levelOf('[data-search-algorithm="linear"]'), 'easy')
+    assert.equal(levelOf('[data-search-algorithm="binary"]'), 'medium')
   })
 
   test('không có ký hiệu "○ Khó" giả: dữ liệu không có mức Khó; BFS, DFS và thẻ cấu trúc không có badge độ khó', () => {
-    withTemplate((document) => {
-      assert.ok(!document.querySelector('.difficulty').parentElement.innerHTML.includes('○'), 'không dùng ○ khi chưa có dữ liệu Khó')
-      assert.equal([...document.querySelectorAll('.difficulty')].filter((badge) => badge.textContent.includes('○')).length, 0)
-      assert.equal(document.querySelectorAll('#graph-algorithm-library .difficulty').length, 0)
-      assert.equal(document.querySelectorAll('#structure-panel .difficulty').length, 0)
-    })
+    assert.ok(!staticDocument.querySelector('.difficulty').parentElement.innerHTML.includes('○'), 'không dùng ○ khi chưa có dữ liệu Khó')
+    assert.equal([...staticDocument.querySelectorAll('.difficulty')].filter((badge) => badge.textContent.includes('○')).length, 0)
+    assert.equal(staticDocument.querySelectorAll('#graph-algorithm-library .difficulty').length, 0)
+    assert.equal(staticDocument.querySelectorAll('#structure-panel .difficulty').length, 0)
   })
 }
 
@@ -535,7 +483,7 @@ import { parseStylesheet } from './helpers/css-tokens.js'
 
   const css = await readFile(new URL('../src/style.css', import.meta.url), 'utf8')
 
-  test('15 thẻ cấu trúc vẫn đúng thứ tự, vẫn là button.structure-card và giữ bốn class con cũ', async () => {
+  test('20 thẻ cấu trúc vẫn đúng thứ tự, vẫn là button.structure-card và giữ bốn class con cũ', async () => {
     await run(({ document }) => {
       const cards = [...document.querySelectorAll('#structure-library .structure-grid > button.structure-card')]
 

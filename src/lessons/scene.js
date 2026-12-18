@@ -37,7 +37,7 @@ export function fitStatusChips(container) {
   }
 }
 
-function renderCompactCells(container, step) {
+function renderCompactCells(container, step, advance) {
   const doc = container.ownerDocument
   const layout = doc.getElementById('lesson-cells').content.firstElementChild.cloneNode(true)
   const [cells, status, cellTemplate] = layout.children
@@ -47,6 +47,8 @@ function renderCompactCells(container, step) {
   const front = queue?.size ? queue.front : null
   const rear = queue ? queueBackIndex(queue) : null
   const values = queue ? step.working : step.values
+  const previous = advance && container.querySelectorAll('.r2-cell')
+  if (advance) layout.dataset.fxFrame = ''
   for (const [index, value] of values.entries()) {
     const active = queue ? step.indices.includes(index) : index === step.currentIndex
     const found = queue ? active && index === rear && !step.reads && !!step.writes : index === step.foundIndex
@@ -57,6 +59,9 @@ function renderCompactCells(container, step) {
     number.textContent = String(index)
     tile.textContent = empty ? '·' : String(value)
     tile.dataset.state = found ? 'found' : active ? 'active' : empty || excluded ? 'empty' : 'default'
+    if (previous && (found || active) && previous[index]?.dataset.state !== tile.dataset.state) {
+      tile.dataset.fxMark = ''
+    }
     marker.textContent = queue
       ? [index === front && 'F', index === rear && 'R'].filter(Boolean).join(' / ')
       : active ? 'mid' : ''
@@ -82,7 +87,7 @@ function renderCompactCells(container, step) {
 // Insert snapshot text using textContent rather than markup.
 export function renderR2Scene(container, step, positions, advance) {
   if (step.kind === 'binary-search' || step.queue?.kind === 'circular-queue') {
-    renderCompactCells(container, step)
+    renderCompactCells(container, step, advance)
     return
   }
   const doc = container.ownerDocument

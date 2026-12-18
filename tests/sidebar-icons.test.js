@@ -37,113 +37,101 @@ const NAV_ICON_OWNERS = [
 const hrefOf = (use) => use?.getAttribute('href') ?? null
 const symbolOf = (document, id) => document.querySelector(`symbol[id="${id}"]`)
 
-test('đúng một sprite .icon-sprite: <svg> aria-hidden, focusable="false", không focus được, nằm trong .app-layout', async () => {
-  await withFullApp(({ document }) => {
-    const sprites = document.querySelectorAll('.icon-sprite')
+test('Navigation SVG contracts', async (t) => {
+  await withFullApp(async ({ document }) => {
+    await t.test('đúng một sprite .icon-sprite: <svg> aria-hidden, focusable="false", không focus được, nằm trong .app-layout', () => {
+      const sprites = document.querySelectorAll('.icon-sprite')
 
-    assert.equal(sprites.length, 1)
-    assert.equal(sprites[0].tagName.toLowerCase(), 'svg')
-    assert.equal(sprites[0].getAttribute('aria-hidden'), 'true')
-    assert.equal(sprites[0].getAttribute('focusable'), 'false')
-    assert.ok(sprites[0].closest('.app-layout') !== null)
-    assert.equal(sprites[0].hasAttribute('hidden'), false, 'không dùng hidden: luật [hidden] toàn cục là display: none')
-  })
-})
-
-test('sprite chỉ chứa <symbol> và mọi id symbol là duy nhất, trong toàn tài liệu không id nào trùng', async () => {
-  await withFullApp(({ document }) => {
-    const symbols = [...document.querySelectorAll('.icon-sprite > symbol')]
-    const ids = symbols.map((symbol) => symbol.id)
-    assert.deepEqual([...ids].sort(), [...SYMBOLS].sort())
-
-    assert.equal(document.querySelectorAll('.icon-sprite > *:not(symbol)').length, 0)
-    assert.equal(new Set(ids).size, ids.length, `id symbol trùng: ${ids.join(', ')}`)
-
-    const everyId = [...document.querySelectorAll('[id]')].map((element) => element.id)
-    assert.equal(new Set(everyId).size, everyId.length, 'có id trùng trong template')
-  })
-})
-
-test('Every sprite symbol has valid geometry, safe paint and no embedded text', async () => {
-  await withFullApp(({ document }) => {
-    for (const id of SYMBOLS) {
-      const symbol = symbolOf(document, id)
-
-      assert.ok(symbol !== null, `thiếu <symbol id="${id}"> trong sprite`)
-      assert.equal(symbol.getAttribute('viewBox'), '0 0 24 24')
-      assert.deepEqual(symbol.getAttributeNames().sort(), ['id', 'viewBox'])
-      for (const path of symbol.children) {
-        assert.equal(path.localName, 'path')
-        assert.deepEqual(path.getAttributeNames(), ['d'])
-        assert.match(path.getAttribute('d'), /^[MmZzLlHhVvCcSsQqTtAaEe0-9.,+\-\s]+$/u)
-        assert.equal(path.childNodes.length, 0)
-      }
-      assert.ok(symbol.querySelectorAll('path, circle, rect, ellipse, line, polyline').length >= 1, 'symbol rỗng')
-      assert.equal(symbol.textContent.trim(), '', 'icon không mang chữ')
-      assert.ok(!/(stroke|fill)="(?!none|currentColor)/i.test(symbol.innerHTML), 'màu phải đến từ currentColor của CSS, không gõ chết trong symbol')
-    }
-  })
-})
-test('Mọi symbol có hình vẽ khác nhau từng đôi một', async () => {
-  await withFullApp(({ document }) => {
-    const shapes = new Map()
-
-    for (const id of SYMBOLS) {
-      // Sắp xếp các hình con: hai symbol vẽ cùng tập hình theo thứ tự khác nhau vẫn là CÙNG một hình.
-      const shape = [...(symbolOf(document, id)?.children ?? [])].map((child) => child.outerHTML.replace(/\s+/g, ' ').trim()).sort().join('')
-
-      assert.ok(shape !== '', `${id} rỗng hoặc thiếu`)
-      assert.ok(!shapes.has(shape), `${id} trùng hình với ${shapes.get(shape)}`)
-      shapes.set(shape, id)
-    }
-  })
-})
-
-for (const [selector, id] of NAV_ICON_OWNERS) {
-  test('Icon ' + selector + ' tham chiếu sprite và có tên độc lập', async () => {
-    await withFullApp(({ document }) => {
-      const owner = document.querySelector(selector)
-      const svg = owner.querySelector('svg')
-      assert.equal(hrefOf(svg.querySelector('use')), '#' + id)
-      assert.ok(svg.getAttribute('aria-hidden') === 'true' || svg.closest('[aria-hidden=true]'))
-      assert.ok(owner.getAttribute('aria-label') || owner.textContent.trim())
-      assert.equal(symbolOf(document, id).closest('.icon-sprite')?.localName, 'svg')
+      assert.equal(sprites.length, 1)
+      assert.equal(sprites[0].tagName.toLowerCase(), 'svg')
+      assert.equal(sprites[0].getAttribute('aria-hidden'), 'true')
+      assert.equal(sprites[0].getAttribute('focusable'), 'false')
+      assert.ok(sprites[0].closest('.app-layout') !== null)
+      assert.equal(sprites[0].hasAttribute('hidden'), false, 'không dùng hidden: luật [hidden] toàn cục là display: none')
     })
-  })
-}
 
-test('Rail dùng sáu hình khác nhau và flyout không dùng icon riêng cho từng bài', async () => {
-  await withFullApp(({ document }) => {
-    assert.equal(new Set([...document.querySelectorAll('.rail-item use')].map(hrefOf)).size, 6)
-    assert.equal(document.querySelectorAll('#sidebar .nav-subitem svg').length, 0)
-  })
-})
+    await t.test('sprite chỉ chứa <symbol> và mọi id symbol là duy nhất, trong toàn tài liệu không id nào trùng', () => {
+      const symbols = [...document.querySelectorAll('.icon-sprite > symbol')]
+      const ids = symbols.map((symbol) => symbol.id)
+      assert.deepEqual([...ids].sort(), [...SYMBOLS].sort())
 
-test('Mọi SVG use trỏ tới sprite hoặc tới hình AV Node trong favicon', async () => {
-  await withFullApp(({ document }) => {
-    const uses = [...document.querySelectorAll('use')]
-    const favicon = readFileSync(new URL('../public/favicon.svg', import.meta.url), 'utf8')
+      assert.equal(document.querySelectorAll('.icon-sprite > *:not(symbol)').length, 0)
+      assert.equal(new Set(ids).size, ids.length, `id symbol trùng: ${ids.join(', ')}`)
 
-    assert.ok(uses.length >= 19, `chỉ thấy ${uses.length} <use>`)
+      const everyId = [...document.querySelectorAll('[id]')].map((element) => element.id)
+      assert.equal(new Set(everyId).size, everyId.length, 'có id trùng trong template')
+    })
 
-    for (const use of uses) {
-      const href = hrefOf(use)
+    await t.test('Every sprite symbol has valid geometry, safe paint and no embedded text', () => {
+      for (const id of SYMBOLS) {
+        const symbol = symbolOf(document, id)
 
-      if (href === '/favicon.svg#av-node' || href === '/favicon.svg#av-node-mark') {
-        assert.match(favicon, new RegExp(`id="${href.split('#')[1]}"`))
-        continue
+        assert.ok(symbol !== null, `thiếu <symbol id="${id}"> trong sprite`)
+        assert.equal(symbol.getAttribute('viewBox'), '0 0 24 24')
+        assert.deepEqual(symbol.getAttributeNames().sort(), ['id', 'viewBox'])
+        for (const path of symbol.children) {
+          assert.equal(path.localName, 'path')
+          assert.deepEqual(path.getAttributeNames(), ['d'])
+          assert.match(path.getAttribute('d'), /^[MmZzLlHhVvCcSsQqTtAaEe0-9.,+\-\s]+$/u)
+          assert.equal(path.childNodes.length, 0)
+        }
+        assert.ok(symbol.querySelectorAll('path, circle, rect, ellipse, line, polyline').length >= 1, 'symbol rỗng')
+        assert.equal(symbol.textContent.trim(), '', 'icon không mang chữ')
+        assert.ok(!/(stroke|fill)="(?!none|currentColor)/i.test(symbol.innerHTML), 'màu phải đến từ currentColor của CSS, không gõ chết trong symbol')
       }
-      assert.ok(href !== null && href.startsWith('#'), `<use> thiếu href cục bộ`)
-      assert.ok(document.querySelector(`symbol[id="${href.slice(1)}"]`) !== null, `${href} không có symbol`)
-    }
-  })
-})
+    })
+    await t.test('Mọi symbol có hình vẽ khác nhau từng đôi một', () => {
+      const shapes = new Map()
 
-test('mọi [data-structure-target] đều có symbol (suy từ thẻ thật, không từ danh sách gõ tay)', async () => {
-  await withFullApp(({ document }) => {
-    for (const card of document.querySelectorAll('[data-structure-target]')) {
-      assert.ok(symbolOf(document, `icon-structure-${card.dataset.structureTarget}`) !== null, `thẻ ${card.dataset.structureTarget} chưa có symbol`)
+      for (const id of SYMBOLS) {
+        // Sắp xếp các hình con: hai symbol vẽ cùng tập hình theo thứ tự khác nhau vẫn là CÙNG một hình.
+        const shape = [...(symbolOf(document, id)?.children ?? [])].map((child) => child.outerHTML.replace(/\s+/g, ' ').trim()).sort().join('')
+
+        assert.ok(shape !== '', `${id} rỗng hoặc thiếu`)
+        assert.ok(!shapes.has(shape), `${id} trùng hình với ${shapes.get(shape)}`)
+        shapes.set(shape, id)
+      }
+    })
+
+    for (const [selector, id] of NAV_ICON_OWNERS) {
+      await t.test('Icon ' + selector + ' tham chiếu sprite và có tên độc lập', () => {
+        const owner = document.querySelector(selector)
+        const svg = owner.querySelector('svg')
+        assert.equal(hrefOf(svg.querySelector('use')), '#' + id)
+        assert.ok(svg.getAttribute('aria-hidden') === 'true' || svg.closest('[aria-hidden=true]'))
+        assert.ok(owner.getAttribute('aria-label') || owner.textContent.trim())
+        assert.equal(symbolOf(document, id).closest('.icon-sprite')?.localName, 'svg')
+      })
     }
+
+    await t.test('Rail dùng sáu hình khác nhau và flyout không dùng icon riêng cho từng bài', () => {
+      assert.equal(new Set([...document.querySelectorAll('.rail-item use')].map(hrefOf)).size, 6)
+      assert.equal(document.querySelectorAll('#sidebar .nav-subitem svg').length, 0)
+    })
+
+    await t.test('Mọi SVG use trỏ tới sprite hoặc tới hình AV Node trong favicon', () => {
+      const uses = [...document.querySelectorAll('use')]
+      const favicon = readFileSync(new URL('../public/favicon.svg', import.meta.url), 'utf8')
+
+      assert.ok(uses.length >= 19, `chỉ thấy ${uses.length} <use>`)
+
+      for (const use of uses) {
+        const href = hrefOf(use)
+
+        if (href === '/favicon.svg#av-node' || href === '/favicon.svg#av-node-mark') {
+          assert.match(favicon, new RegExp(`id="${href.split('#')[1]}"`))
+          continue
+        }
+        assert.ok(href !== null && href.startsWith('#'), `<use> thiếu href cục bộ`)
+        assert.ok(document.querySelector(`symbol[id="${href.slice(1)}"]`) !== null, `${href} không có symbol`)
+      }
+    })
+
+    await t.test('mọi [data-structure-target] đều có symbol (suy từ thẻ thật, không từ danh sách gõ tay)', () => {
+      for (const card of document.querySelectorAll('[data-structure-target]')) {
+        assert.ok(symbolOf(document, `icon-structure-${card.dataset.structureTarget}`) !== null, `thẻ ${card.dataset.structureTarget} chưa có symbol`)
+      }
+    })
   })
 })
 

@@ -3,7 +3,7 @@ export function createRouteMotion(document) {
   const root = document.documentElement
   const window = document.defaultView
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
-  const reduced = () => preference.matches || root.hasAttribute('data-motion')
+  const reduced = () => document.hidden || preference.matches || root.hasAttribute('data-motion')
   let animation
 
   function cancel() {
@@ -16,6 +16,7 @@ export function createRouteMotion(document) {
   const observer = new window.MutationObserver(syncPreference)
   observer.observe(root, { attributes: true, attributeFilter: ['data-motion'] })
   preference.addEventListener('change', syncPreference)
+  document.addEventListener('visibilitychange', syncPreference)
 
   return {
     cancel,
@@ -34,6 +35,7 @@ export function createRouteMotion(document) {
       cancel()
       observer.disconnect()
       preference.removeEventListener('change', syncPreference)
+      document.removeEventListener('visibilitychange', syncPreference)
     },
   }
 }
@@ -68,12 +70,12 @@ export function refreshFeedback(element) {
 }
 
 // Coordinates come from committed SVG marks, without measuring layout.
-function sceneItems(svg, ordered) {
+function sceneItems(svg, ordered, swap) {
   const items = new Map()
   for (const shape of svg.children) {
-    const { nodeId, entryId, orderedKey } = shape.dataset
-    const key = nodeId ?? entryId ?? (ordered(orderedKey) ? orderedKey : undefined)
-    if (key !== undefined) items.set(key, items.has(key) ? null : shape)
+    const { nodeId, entryId, orderedKey, index } = shape.dataset
+    const key = nodeId ?? entryId ?? (ordered(orderedKey) ? orderedKey : swap.indexOf(+index))
+    if (key !== undefined && key !== -1) items.set(key, items.has(key) ? null : shape)
   }
   return items
 }
@@ -87,10 +89,13 @@ export function animateScene(previous, next, step) {
   if (previous?.getAttribute('viewBox') !== next.getAttribute('viewBox')) return
   const ordered = key => step.avl || step.redBlack || step.trie ||
     step.advancedSort && /^(item|output|digit):/.test(key)
-  const before = sceneItems(previous, ordered)
-  for (const [id, shape] of sceneItems(next, ordered)) {
+  // A recorded two-position swap supplies identities even when values repeat.
+  const swap = step.swapped?.length === 2 ? step.swapped : []
+  const before = sceneItems(previous, ordered, swap)
+  for (const [id, shape] of sceneItems(next, ordered, swap.slice().reverse())) {
     const old = before.get(id)
-    if (!old || !shape) continue
+    if (!shape) continue
+    if (!old) { shape.dataset.fxEnter = ''; continue }
     const x = shape.localName === 'circle' ? 'cx' : 'x'
     const y = shape.localName === 'circle' ? 'cy' : 'y'
     const dx = old.getAttribute(x) - shape.getAttribute(x)

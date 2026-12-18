@@ -198,7 +198,18 @@
                 <g fill="none" stroke="#fff" stroke-width="2">
                     <path d="M145 197C118 109 310 54 418 62S693 131 652 265 477 377 383 361 151 290 145 197Z" opacity=".82"/>
                     <path d="M52 287C172 75 256 89 352 156M469 150Q527 72 591 79M472 266Q564 354 648 312M371 258Q260 350 213 311M265 159Q289 216 353 208M561 156Q531 211 474 209" opacity=".96"/>
-                    <path class="home-connection-trace" d="M145 197C118 109 310 54 418 62S693 131 652 265 477 377 383 361 151 290 145 197Z" stroke="#fef0ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="12 55" opacity=".7"/>
+                    <g class="home-links">
+                        <path d="M352 156Q303 111 253 123"/>
+                        <path d="M469 150Q526 88 558 119"/>
+                        <path d="M371 258Q271 347 213 311"/>
+                        <path d="M472 266Q564 354 648 312"/>
+                    </g>
+                    <g class="connection-pulses">
+                        <path class="connection-pulse" d="M352 156Q303 111 253 123" pathLength="1"/>
+                        <path class="connection-pulse" d="M469 150Q526 88 558 119" pathLength="1"/>
+                        <path class="connection-pulse" d="M371 258Q271 347 213 311" pathLength="1"/>
+                        <path class="connection-pulse" d="M472 266Q564 354 648 312" pathLength="1"/>
+                    </g>
                 </g>
                 <g class="home-tile-float">
                     <g transform="translate(116 36) rotate(-15 93 60) skewX(9)" filter="url(#home-tile-shadow)">
@@ -311,7 +322,18 @@
                     <g aria-hidden="true">
                         <circle class="network-orbit" cx="184" cy="102" r="70"/>
                         <circle class="network-orbit network-orbit-outer" cx="184" cy="102" r="89"/>
-                        <path class="network-links" d="M103 51C145 51 135 89 184 102S218 51 265 51M103 155C149 155 136 112 184 102S220 155 265 155"/>
+                        <g class="network-links">
+                            <path d="M184 102C135 89 145 51 103 51"/>
+                            <path d="M184 102C223 112 218 51 265 51"/>
+                            <path d="M184 102C136 112 149 155 103 155"/>
+                            <path d="M184 102C232 92 220 155 265 155"/>
+                        </g>
+                        <g class="connection-pulses">
+                            <path class="connection-pulse" d="M184 102C135 89 145 51 103 51" pathLength="1"/>
+                            <path class="connection-pulse" d="M184 102C223 112 218 51 265 51" pathLength="1"/>
+                            <path class="connection-pulse" d="M184 102C136 112 149 155 103 155" pathLength="1"/>
+                            <path class="connection-pulse" d="M184 102C232 92 220 155 265 155" pathLength="1"/>
+                        </g>
                         <g class="network-glints">
                             <circle cx="127" cy="59" r="3"/><circle cx="237" cy="59" r="3"/>
                             <circle cx="130" cy="146" r="3"/><circle cx="237" cy="146" r="3"/>
@@ -3014,6 +3036,7 @@
         <input id="global-search-query" class="library-search-input" inputmode="search" aria-labelledby="global-search-title" placeholder="Nhập tên chủ đề…" autocomplete="off">
         <p role="status"></p>
         <div id="global-search-results"></div>
+        <p class="global-search-keys"><kbd>?</kbd> <kbd>?</kbd> Ch?n <kbd>Enter</kbd> M? <kbd>Esc</kbd> ??ng</p>
     </dialog>
 
     <footer class="page-footer">

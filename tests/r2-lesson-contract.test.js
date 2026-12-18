@@ -122,7 +122,7 @@ import { mountR2Shell } from '../src/lessons/shell.js'
 
   test('The lesson uses the prototype geometry and the shared motion tokens', () => {
     const values = ['--ui-width:1280px', '--ui-gutter:32px', '--ui-control-height:38px',
-      '--ui-card-radius:14px', '--ui-gap:16px', '--ui-code-size:.84375rem', 'font:var(--ui-code-size)/1.6', 'font-size:11px',
+      '--ui-card-radius:14px', '--ui-gap:16px', '--ui-code-size:.90625rem', 'font:500 var(--ui-code-size)/1.6', 'font-size:11px',
       'padding:17px 19px', 'outline:3px solid var(--r2-focus)', 'var(--fx-control)']
     for (const value of values) assert.ok(css.includes(value), value)
   })

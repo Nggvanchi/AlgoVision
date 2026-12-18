@@ -7,20 +7,24 @@ const rules = parseStylesheet(readStyle()).rules
 const declarations = selector => Object.fromEntries(rules.filter(rule => rule.selectors.includes(selector)).flatMap(rule => rule.declarations.map(({ name, property, value }) => [property ?? name, value])))
 const shell = declarations('.page-shell')
 const sidebar = declarations('.sidebar')
+const root = declarations(':root')
+const navigation = declarations('.app-layout')
 
-test('Rail và nội dung dùng cùng token 72px, flyout fixed dùng token 256px', () => {
+test('Rail và nội dung dùng chung token, flyout fixed có bề rộng riêng', () => {
   assert.equal(sidebar.width, 'var(--sidebar-width-collapsed)')
   assert.equal(shell['margin-left'], sidebar.width)
   assert.equal(declarations('.nav-flyout')['inline-size'], 'var(--sidebar-width)')
   assert.equal(declarations('.nav-flyout').position, 'fixed')
   assert.equal(declarations('.nav-flyout')['overflow-y'], 'auto')
   assert.equal(declarations('.nav-flyout')['overscroll-behavior'], 'contain')
+  assert.match(root['--sidebar-width-collapsed'], /^(?:72|73|74|75|76)px$/)
+  assert.ok(Number.parseFloat(root['--sidebar-width']) >= 256 && Number.parseFloat(root['--sidebar-width']) <= 280)
 })
 
 for (const selector of ['.rail-item', '.nav-item', '.nav-subitem', '.sidebar-collapse']) {
-  test(selector + ' có mục tiêu 44px, vòng focus hiển thị và dùng token chung', () => {
-    assert.equal(declarations(selector)['min-block-size'], '44px')
-    assert.equal(declarations(selector)['border-radius'], 'var(--ui-control-radius)')
+  test(selector + ' có mục tiêu tối thiểu 44px, vòng focus hiển thị và dùng token chung', () => {
+    assert.equal(declarations(selector)['min-block-size'], selector === '.rail-item' ? 'var(--nav-target)' : '44px')
+    assert.equal(declarations(selector)['border-radius'], 'var(--nav-radius)')
     assert.match(declarations(selector + ':focus-visible').outline, /2px solid var\(--av-focus\)/)
     assert.equal(declarations(selector + ':focus-visible')['outline-offset'], '-2px')
   })
@@ -46,12 +50,19 @@ test('Flyout và tooltip dùng transform/opacity, tách khỏi hình học nội
   assert.equal(declarations('.sidebar-tooltip.is-visible').visibility, 'visible')
 })
 
-test('Nhóm hiện tại có vạch hình học, và mục hiện tại có chữ đậm hơn', () => {
-  const marker = declarations('.rail-item.active::before')
+test('Rail có mục tiêu vuông, icon căn giữa và trạng thái hiện tại dùng màu thay cho vạch', () => {
+  const rail = declarations('.rail-item')
+  const selected = rules.find(({ selectors }) => selectors.some(selector =>
+    selector.includes('.rail-item.active') && selector.includes('.nav-subitem.active')))?.selectors[0]
+  assert.equal(rail['inline-size'], rail['min-block-size'])
+  assert.equal(rail['justify-content'], 'center')
+  assert.equal(navigation['--nav-target'], '48px')
+  assert.equal(navigation['--nav-glyph'], '22px')
+  assert.equal(navigation['--nav-radius'], '12px')
+  assert.equal(declarations('.rail-item.active::before').content, undefined)
+  assert.equal(declarations(selected)['background-color'], 'var(--ui-action-selected)')
+  assert.equal(declarations(selected).color, 'var(--ui-action-ink)')
   const active = declarations('.nav-subitem.active')
-  assert.equal(marker['inline-size'], '3px')
-  assert.equal(marker.background, 'currentColor')
-  assert.equal(active.background, 'var(--av-nav-active-bg)')
   assert.ok(Number(active['font-weight']) > Number(declarations('.nav-subitem')['font-weight']))
 })
 

@@ -49,12 +49,11 @@
 .page-shell:has(.home:not([hidden])) .home-brand { display:inline-flex }
 .page-shell:has(.home:not([hidden])) .home-nav { display:flex; gap:9px; align-items:center }
 .home-nav a {
-  position:relative;
   min-height:40px;
   display:inline-flex;
   align-items:center;
   padding-inline:14px;
-  border-radius:var(--ui-control-radius);
+  border-radius:var(--nav-radius);
   text-decoration:none;
   color:var(--ui-heading-ink);
   font-size:14px;
@@ -63,14 +62,6 @@
   transition:background-color var(--fx-control),color var(--fx-control);
 }
 .home-nav a:is(:hover,[aria-current]) { background:var(--ui-lavender); color:var(--ui-soft-ink) }
-.home-nav a[aria-current]::after {
-  content:'';
-  position:absolute;
-  inset: auto 0 0;
-  height:2px;
-  border-radius:2px;
-  background:var(--ui-primary);
-}
 .page-shell:has(.home:not([hidden])) .topbar-actions { gap:9px; flex-wrap:nowrap }
 .page-shell:has(.home:not([hidden])) #global-search-open {
   width:clamp(142px,18.5vw,286px);
@@ -333,13 +324,11 @@
 .home[data-home-visible] .home-actions { animation-delay:105ms }
 .home[data-home-visible] .home-tile-float { animation:home-float 3.8s ease-in-out both }
 .home[data-home-visible] .home-float-alt { animation-direction:reverse }
-.home[data-home-visible] .home-connection-trace { animation:home-trace 3.8s ease-out both }
 .home[data-home-visible] .home-light-points { animation:home-glints 3.8s ease-in-out both }
 .home[data-home-visible] .home-atmosphere { animation:home-mist 3.8s ease-in-out both; transform-origin:center }
-:is(.home:not([data-home-motion]), [data-art-hidden] .home) :is(.home-intro > *, .home-tile-float, .home-connection-trace, .home-light-points, .home-atmosphere) { animation-play-state:paused }
+:is(.home:not([data-home-motion]), [data-art-hidden] .home) :is(.home-intro > *, .home-tile-float, .home-light-points, .home-atmosphere) { animation-play-state:paused }
 @keyframes home-appear { from { translate:0 8px } }
-@keyframes home-float { 50% { translate:0 -5px } }
-@keyframes home-trace { from { stroke-dashoffset:65 } }
+@keyframes home-float { 44% { translate:0 -7px } 76% { translate:0 1px } }
 @keyframes home-glints { 50% { opacity:.52; translate:0 -3px } }
 @keyframes home-mist { 50% { opacity:.8; scale:1.016 } }
 @media (prefers-reduced-motion:no-preference) {
@@ -391,11 +380,39 @@
   .home-intro h1 { overflow-wrap:anywhere }
 }
 
-/* Keep the workspace compact, with existing study entry points and illustration. */
-/* The workspace gives the study path its own panel beside the compact preview. */
+
+/* A short signal travels from the logo to each tile. */
+.connection-pulses { fill:none; stroke:var(--ui-primary); stroke-width:2.8; stroke-linecap:round; pointer-events:none }
+.home .connection-pulses { stroke:#fff4ff; stroke-width:4 }
+.home-links { opacity:.65 }
+.connection-pulse { opacity:0; stroke-dasharray:.13 1.2 }
+@keyframes connection-signal {
+  from { stroke-dashoffset:.13 }
+  16%, 73% { opacity:.92 }
+  to { stroke-dashoffset:-1 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-motion]) [data-home-visible] .connection-pulse { animation:connection-signal 1.55s linear paused }
+  :root:not([data-motion]) [data-home-visible] .connection-pulse:nth-child(2) { animation-delay:160ms }
+  :root:not([data-motion]) [data-home-visible] .connection-pulse:nth-child(3) { animation-delay:320ms }
+  :root:not([data-motion]) [data-home-visible] .connection-pulse:nth-child(4) { animation-delay:480ms }
+  :root:not([data-art-hidden]) [data-home-motion] .connection-pulse { animation-play-state:running }
+}
+.home-button svg,.home-card-arrow,.lab-category svg:last-child { transition:translate var(--fx-control) }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  :root:not([data-motion]) :is(.home-button:hover svg,.home-topic:hover .home-card-arrow,.lab-category:hover svg:last-child) { translate:3px 0 }
+  :root:not([data-motion]) .home-tile-float > g {
+    transform-box:fill-box;
+    transform-origin:center;
+    transition:scale var(--fx-surface) var(--fx-ease);
+  }
+  :root:not([data-motion]) .home-tile-float:hover > g { scale:1.028 }
+}
+
+/* The learning path and illustration share the first dashboard row. */
 .lab-start {
   display: grid;
-  grid-template-columns: minmax(0, 2.5fr) minmax(245px, 1fr);
+  grid-template-columns: minmax(0, 2.15fr) minmax(245px, 1fr);
   gap: 16px;
   align-items: stretch;
 }
@@ -406,7 +423,7 @@
   padding: clamp(16px,2.4vw,28px);
   align-items: center;
   min-height: 0;
-  background: var(--ui-lavender);
+  background: linear-gradient(135deg, var(--ui-lavender), var(--ui-surface));
   border-color: var(--ui-quiet-line);
 }
 
@@ -440,6 +457,10 @@
   :root:not([data-motion]) [data-home-visible] .network-tile { animation: home-float 3.8s var(--fx-ease) paused; }
   :root:not([data-motion]) [data-home-visible] .network-glints { animation: home-glints 3.8s var(--fx-ease) paused; }
   :root:not([data-art-hidden]) [data-home-motion] :is(.network-tile,.network-glints) { animation-play-state: running; }
+  :root:not([data-motion]) #dashboard-section[data-home-visible] .lab-category { animation: home-appear var(--fx-surface) var(--fx-ease) both; }
+  :root:not([data-motion]) #dashboard-section .lab-category:nth-child(2) { animation-delay:45ms; }
+  :root:not([data-motion]) #dashboard-section .lab-category:nth-child(3) { animation-delay:90ms; }
+  :root:not([data-motion]) #dashboard-section:is(:not([data-home-motion]), [data-art-hidden] *)[data-home-visible] .lab-category { animation-play-state:paused; }
 }
 
 #dashboard-section .dashboard-actions { display: flex; flex-wrap: wrap; margin-top: 16px; }
@@ -485,7 +506,7 @@
 
 .lab-categories { margin: 0; }
 .lab-categories h3 { margin: 0 0 11px; font-size: 20px; color: var(--ui-heading-ink); }
-.lab-category-grid { display: grid; gap: 12px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.lab-category-grid { display: grid; gap: 12px; grid-template-columns: minmax(0,1.12fr) minmax(0,1.12fr) minmax(0,1fr); }
 .lab-category {
   display: grid;
   align-items: center;
@@ -500,12 +521,13 @@
   background: var(--ui-lavender);
   border: 1px solid var(--ui-quiet-line);
   border-radius: var(--ui-card-radius);
-  transition: transform var(--fx-control), border-color var(--fx-control), background-color var(--fx-control);
 }
 .lab-category:nth-child(2) { background: var(--ui-cool); }
 .lab-category:nth-child(3) { background: var(--ui-warm); }
-.lab-category:hover { border-color: var(--ui-primary); transform: translateY(-2px); }
-.lab-category:active { transform: translateY(0); }
+.lab-category:hover { border-color: var(--ui-primary); }
+@media (hover: hover) and (pointer: fine) {
+  .lab-category:hover { translate: 0 var(--fx-lift); }
+}
 .lab-category:focus-visible { outline: 2px solid var(--av-focus); outline-offset: 2px; }
 .lab-category svg { width: 24px; height: 24px; stroke: var(--ui-primary); stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .lab-category svg:last-child { width: 17px; }

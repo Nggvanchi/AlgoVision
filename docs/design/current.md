@@ -10,7 +10,7 @@ Soft Violet dùng nền `#FAF8FC`, bề mặt trắng, tím chính `#6942C5` và
 
 Dashboard, thư viện và bài học dùng chung nền Soft Violet, bề mặt và bảng màu điều khiển. Nút và trường nhập trong bài học cao tối thiểu 38 px, CTA trang chủ 46 px, còn tab và bộ lọc thư viện giữ vùng tương tác 44 px. Sprite SVG dùng nét tròn và màu kế thừa. Phát và Tạm dừng giữ cùng kích thước, nhãn thay đổi theo trạng thái bộ phát.
 
-Rail desktop rộng 72 px với Trang chủ, Tổng quan, Thư viện, Cấu trúc dữ liệu, Giải thuật và Công cụ học tập. Flyout 256 px mở theo yêu cầu và lấy tên, đích từ catalog bài học. Drawer mobile dùng cùng nội dung và quản lý focus khi mở, đóng hoặc qua breakpoint. Nút nhóm hiện tại có vạch nhận diện và bài học hiện tại có `aria-current` trong flyout. Landing tiếp tục dùng menu ngang của ảnh tham chiếu.
+Rail desktop rộng 72 px với Trang chủ, Tổng quan, Thư viện, Cấu trúc dữ liệu, Giải thuật và Công cụ học tập. Nút rail 48 × 48 px, bo góc 12 px và dùng icon 22 px. Mục hiện tại dùng nền tím với icon trắng. Flyout 272 px lấy tên và đích từ catalog, dùng `aria-current` cho bài học hiện tại. Drawer mobile dùng cùng nội dung và quản lý focus khi mở, đóng hoặc qua breakpoint. Landing tiếp tục dùng menu ngang của ảnh tham chiếu.
 
 Dashboard đặt lộ trình đề xuất cạnh khối giới thiệu với một ảnh minh họa thuật toán. Ba nhóm kiến thức nằm trước bài tiêu biểu. Các lối tắt đầy đủ có thể mở theo nhu cầu. Thư viện gom trường tìm kiếm và bộ lọc thành một hàng khi có đủ chỗ. Không hiển thị tiến độ hoặc lịch sử học không có dữ liệu.
 

@@ -22,6 +22,7 @@ export function queueScene(step) {
     marks.push(text(x + 28, 67, i))
     marks.push(...cell(x, 78, pitch - 10, 48, display, state, {
       'data-index': i, 'data-queue-value': description, 'data-state': state,
+      ...(priority && entry && { 'data-entry-id': entry.order }),
     }))
     if (priority && entry) marks.push(text(x + 33, 151, `p=${entry.priority} #${entry.order + 1}`, 12))
     if (!priority && (i === front || i === rear)) {
