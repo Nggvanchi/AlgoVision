@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { withFullApp } from './helpers/app-dom.js'
 import { readStyle, parseStylesheet } from './helpers/css-tokens.js'
 
-// Icon nét Soft Violet dùng chung một sprite SVG nội tuyến.
+// Phosphor Regular dùng chung một sprite SVG nội tuyến.
 // <symbol> ở đầu template; mỗi nơi dùng là <svg aria-hidden focusable="false"><use href="#icon-..."/></svg>. Mục con do JS sinh
 // chỉ ghép id từ data-structure-target, nên danh sách icon không có bản thứ hai trong JS.
 const css = readStyle()
@@ -67,8 +67,10 @@ test('Navigation SVG contracts', async (t) => {
         const symbol = symbolOf(document, id)
 
         assert.ok(symbol !== null, `thiếu <symbol id="${id}"> trong sprite`)
-        assert.equal(symbol.getAttribute('viewBox'), '0 0 24 24')
-        assert.deepEqual(symbol.getAttributeNames().sort(), ['id', 'viewBox'])
+        assert.equal(symbol.getAttribute('viewBox'), '0 0 256 256')
+        assert.equal(symbol.getAttribute('fill'), 'currentColor')
+        assert.equal(symbol.getAttribute('stroke'), 'none')
+        assert.deepEqual(symbol.getAttributeNames().sort(), ['fill', 'id', 'stroke', 'viewBox'])
         for (const path of symbol.children) {
           assert.equal(path.localName, 'path')
           assert.deepEqual(path.getAttributeNames(), ['d'])
@@ -135,9 +137,7 @@ test('Navigation SVG contracts', async (t) => {
   })
 })
 
-test('SVG glyphs keep their inherited stroke and shared size', () => {
-  assert.equal(valueOf('.nav-icon svg', 'fill'), 'none')
-  assert.equal(valueOf('.nav-icon svg', 'stroke'), 'currentColor')
+test('SVG glyphs keep the shared size of navigation icons', () => {
   assert.equal(valueOf('.nav-icon svg', 'inline-size'), 'var(--ui-icon-size)')
   assert.equal(valueOf('.nav-icon svg', 'block-size'), 'var(--ui-icon-size)')
 })

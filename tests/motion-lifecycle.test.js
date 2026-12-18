@@ -258,7 +258,7 @@ import { sceneForStep, renderR2Scene } from '../src/lessons/scene.js'
         $('[data-dashboard-open="sorting:bubble"]').click()
         $('.r2-next').click()
         assert.equal(hasFrame(), true)
-        $('[data-theme-choice=dark]').click()
+        $('#theme-toggle').click()
         assert.equal(hasFrame(), false)
         $('.r2-next').click()
         $('#motion-toggle').click()

@@ -8,7 +8,7 @@ Trang chủ mở ở URL gốc hoặc `#/home`. Tổng quan học tập giữ `#
 
 Soft Violet dùng nền `#FAF8FC`, bề mặt trắng, tím chính `#6942C5` và chữ tiêu đề `#181633`. Nền lavender, lạnh và ấm giúp phân biệt các nhóm nội dung. Mã giả giữ nền `#1C1B31`. Palette bài học giữ màu trạng thái và nền theo prototype. Font tự host và các thiết lập Sáng, Tối, Hệ thống được dùng chung.
 
-Dashboard, thư viện và bài học dùng chung nền Soft Violet, bề mặt và bảng màu điều khiển. Nút và trường nhập trong bài học cao tối thiểu 38 px, CTA trang chủ 46 px, còn tab và bộ lọc thư viện giữ vùng tương tác 44 px. Sprite SVG dùng nét tròn và màu kế thừa. Phát và Tạm dừng giữ cùng kích thước, nhãn thay đổi theo trạng thái bộ phát.
+Dashboard, thư viện và bài học dùng chung nền Soft Violet, bề mặt và bảng màu điều khiển. LAB-2 yêu cầu vùng tương tác tối thiểu 44 CSS px cho playback, tab, bộ lọc, nút mở dropdown, điều khiển theme, nút icon, trường nhập và thao tác chính. CTA trang chủ cao 46 px. Sprite SVG dùng nét tròn và màu kế thừa. Phát và Tạm dừng giữ cùng kích thước, nhãn thay đổi theo trạng thái bộ phát.
 
 Rail desktop rộng 72 px với Trang chủ, Tổng quan, Thư viện, Cấu trúc dữ liệu, Giải thuật và Công cụ học tập. Nút rail 48 × 48 px, bo góc 12 px và dùng icon 22 px. Mục hiện tại dùng nền tím với icon trắng. Flyout 272 px lấy tên và đích từ catalog, dùng `aria-current` cho bài học hiện tại. Drawer mobile dùng cùng nội dung và quản lý focus khi mở, đóng hoặc qua breakpoint. Landing tiếp tục dùng menu ngang của ảnh tham chiếu.
 
@@ -24,7 +24,7 @@ Plus Jakarta Sans dùng cho giao diện và JetBrains Mono dùng cho mã giả. 
 
 HTML prototype đã duyệt cung cấp palette, typography và kích thước cho candidate cục bộ. PDF R2 cung cấp cấu trúc bài học và cách minh họa. Candidate dùng panel bo 14 px, khoảng cách 16 px, nút và trường nhập cao tối thiểu 38 px, mã giả 12,5 px và hai cột bài học chuyển thành một cột ở 850 px. Viền trường nhập đậm hơn prototype để giúp nhận biết điều khiển. Sidebar, tìm kiếm, tốc độ và công cụ học tập tiếp tục có mặt trong giao diện.
 
-Ba nút Sáng, Tối và Theo hệ thống dùng chung giữa thư viện và bài học. Chế độ Sáng hoặc Tối đi theo tham số `theme` của URL khi điều hướng nội bộ và tải lại. URL không có tham số này dùng tùy chọn hệ điều hành. Thiết kế dùng lại các font tự host và tôn trọng tùy chọn giảm chuyển động của hệ điều hành và của ứng dụng.
+Một nút 44 × 44 CSS px chuyển lần lượt Sáng → Tối → Theo hệ thống → Sáng trên toàn website. Biểu tượng, tooltip và tên truy cập phản ánh chế độ hiện tại. Chế độ Sáng hoặc Tối đi theo tham số `theme` của URL khi điều hướng nội bộ và tải lại. URL không có tham số này dùng tùy chọn hệ điều hành. Chuyển động biểu tượng tôn trọng tùy chọn giảm chuyển động của hệ điều hành và của ứng dụng.
 
 Binary Search dùng chung form nhập mảng và generator hiện có. Circular Queue giữ số bước và thứ tự cập nhật của trace hiện hành. Các cảnh lớn cuộn trong khung mô phỏng để giữ dữ liệu đọc được trên màn hẹp. Bộ đếm của sắp xếp và tìm kiếm nâng cao có trong mục Kiểm tra thực thi. Nghiệm thu hình ảnh và runtime của candidate cần bằng chứng riêng.
 

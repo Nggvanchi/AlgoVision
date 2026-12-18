@@ -4,7 +4,8 @@ export function initTheme(document) {
   const root = document.documentElement
   const browser = document.defaultView
   const { history, location } = browser
-  const theme = document.querySelectorAll('[data-theme-choice]')
+  const theme = document.getElementById('theme-toggle')
+  const themeStatus = document.getElementById('theme-status')
   const motion = document.getElementById('motion-toggle')
   const systemMotion = browser.matchMedia('(prefers-reduced-motion: reduce)')
   function saveTheme() {
@@ -16,8 +17,8 @@ export function initTheme(document) {
   }
 
   function syncTheme() {
-    const selected = root.dataset.theme ?? 'system'
-    for (const button of theme) button.setAttribute('aria-pressed', String(button.dataset.themeChoice === selected))
+    const mode = root.dataset.theme
+    theme.title = themeStatus.textContent = 'Giao diện ' + (mode === 'light' ? 'sáng' : mode === 'dark' ? 'tối' : 'theo hệ thống')
   }
 
   function syncMotion() {
@@ -27,16 +28,13 @@ export function initTheme(document) {
     motion.setAttribute('aria-label', `Giảm chuyển động${system ? ' theo hệ thống' : ''}`)
   }
 
-  for (const button of theme) {
-    button.onclick = () => {
-      const mode = button.dataset.themeChoice
-      if (button.getAttribute('aria-pressed') === 'true') return
-      clearFrameMotion(document)
-      if (mode === 'system') root.removeAttribute('data-theme')
-      else root.dataset.theme = mode
-      saveTheme()
-      syncTheme()
-    }
+  theme.onclick = () => {
+    const mode = root.dataset.theme
+    clearFrameMotion(document)
+    if (mode === 'dark') delete root.dataset.theme
+    else root.dataset.theme = mode === 'light' ? 'dark' : 'light'
+    saveTheme()
+    syncTheme()
   }
   motion.onclick = () => {
     if (systemMotion.matches) return

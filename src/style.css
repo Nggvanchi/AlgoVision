@@ -234,17 +234,7 @@
   --ui-icon-size: 20px;
 }
 
-.theme-picker {
-  display:flex;
-  align-items:center;
-  gap:2px;
-  padding:0;
-  border:1px solid var(--ui-quiet-line);
-  border-radius:var(--ui-card-radius);
-  background:var(--ui-surface);
-}
-
-.theme-picker button,
+#theme-toggle,
 #motion-toggle {
   display:inline-grid;
   place-items:center;
@@ -259,26 +249,31 @@
   transition:var(--fx-button-transition);
 }
 
-.theme-picker button:is(:hover,[aria-pressed=true]),
 #motion-toggle:is(:hover,[aria-pressed=true]) {
   background:var(--ui-lavender);
   color:var(--ui-soft-ink);
 }
 
-:where(svg:has(> use[href^="#icon-"])) {
-  fill:none;
-  stroke:currentColor;
-  stroke-width:var(--ui-icon-stroke);
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
-
-.theme-picker svg,
+#theme-toggle svg,
 #motion-toggle svg,
 #global-search-open svg {
   width:var(--ui-icon-size);
   height:var(--ui-icon-size);
   flex:none;
+}
+
+:where(#theme-toggle) svg {
+  grid-area:1 / 1;
+  opacity:0;
+  rotate:-20deg;
+  transition:opacity var(--fx-popover) ease, rotate var(--fx-popover) ease;
+}
+
+:root:not([data-theme]) [data-theme-icon=system],
+:root[data-theme=light] [data-theme-icon=light],
+:root[data-theme=dark] [data-theme-icon=dark] {
+  opacity:1;
+  rotate:0deg;
 }
 
 .r2-topbar #global-search-open {
@@ -453,11 +448,6 @@ button:disabled,
 #sidebar-open svg {
   inline-size: var(--ui-icon-size);
   block-size: var(--ui-icon-size);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--ui-icon-stroke);
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .nav-flyout {
@@ -4493,17 +4483,17 @@ button.dashboard-card:is(:disabled, [aria-disabled=true]) {
   :root:not([data-theme]) { --ui-action-idle: #302642; --ui-action-hover: #44355f; --ui-action-selected: #7652cd; --ui-action-pressed: #5635ad }
 }
 
-:is(.home-nav a,.library-tab,.library-chip,.r2-tabs button,.theme-picker button,#motion-toggle,.nav-index,.nav-collections button) {
+:is(.home-nav a,.library-tab,.library-chip,.r2-tabs button,#theme-toggle,#motion-toggle,.nav-index,.nav-collections button) {
   background-color: var(--ui-action-idle);
 }
-:is(.home-nav a,.rail-item,.nav-item,.nav-subitem,.library-tab,.library-chip,.r2-tabs button,.theme-picker button,#motion-toggle):hover:not(:disabled,[aria-disabled=true],[aria-selected=true],[aria-pressed=true],[aria-current=page],[aria-expanded=true],.active) {
+:is(.home-nav a,.rail-item,.nav-item,.nav-subitem,.library-tab,.library-chip,.r2-tabs button,#theme-toggle,#motion-toggle):hover:not(:disabled,[aria-disabled=true],[aria-selected=true],[aria-pressed=true],[aria-current=page],[aria-expanded=true],.active) {
   background-color: var(--ui-action-hover);
   color: var(--ui-heading-ink);
 }
 :is(.home-nav a[aria-current=page],.rail-item.active,.nav-item.active,.nav-subitem.active,
   .rail-item[aria-expanded=true],#sidebar-open[aria-expanded=true],
   .library-tab[aria-selected=true],.library-chip[aria-pressed=true],.r2-shell .r2-tabs button[aria-selected=true],
-  .theme-picker button[aria-pressed=true],#motion-toggle[aria-pressed=true],.r2-topic-menu button[aria-current=page],
+  #motion-toggle[aria-pressed=true],.r2-topic-menu button[aria-current=page],
   [data-le-call-tree] button[aria-pressed=true],.le-tools [data-le-answers] label:has(input:checked),
   .speed-option input:checked + span,
   :is(.playback-toggle,.r2-buttons .r2-play,.le-playback button)[data-playing=true]) {

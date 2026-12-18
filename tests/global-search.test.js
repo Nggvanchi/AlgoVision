@@ -246,7 +246,7 @@ test('Palette: Ctrl/Cmd+K chỉ chặn mặc định khi mở, trả focus về 
       node.dispatchEvent(event)
       return event.defaultPrevented
     }
-    const trigger = $('[data-theme-choice=system]')
+    const trigger = $('#theme-toggle')
     trigger.focus()
     assert.equal(key(trigger, { ctrlKey: true }), true)
     assert.ok(document.activeElement === input)

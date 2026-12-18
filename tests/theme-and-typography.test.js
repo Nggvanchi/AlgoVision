@@ -18,10 +18,12 @@ import { initLearningPanels } from '../src/learning-panel.js'
   const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
 
   function choose(document, value) {
-    const button = document.querySelector(`[data-theme-choice=${value}]`)
+    const button = document.getElementById('theme-toggle')
+    const status = document.getElementById(button.getAttribute('aria-labelledby'))
     button.click()
     assert.equal(document.documentElement.getAttribute('data-theme') ?? 'system', value)
-    assert.deepEqual([...document.querySelectorAll('[data-theme-choice][aria-pressed=true]')], [button])
+    assert.equal(status.textContent, { light: 'Giao diện sáng', dark: 'Giao diện tối', system: 'Giao diện theo hệ thống' }[value])
+    assert.equal(button.title, status.textContent)
   }
 
   test('Retry chỉ khởi tạo theme một lần và URL lưu lựa chọn qua reload', async () => {
@@ -53,9 +55,9 @@ import { initLearningPanels } from '../src/learning-panel.js'
       assert.equal(attempts, 3)
 
       const root = document.documentElement
-      const system = document.querySelector('[data-theme-choice=system]')
-      assert.equal(system.getAttribute('aria-label'), 'Theo hệ thống')
-      assert.equal(system.getAttribute('aria-pressed'), 'true')
+      const system = document.getElementById('theme-toggle')
+      assert.equal(system.title, 'Giao diện theo hệ thống')
+      assert.equal(document.getElementById('theme-status').getAttribute('role'), 'status')
       assert.equal(root.getAttribute('data-theme'), null)
 
       const writes = []
@@ -74,13 +76,14 @@ import { initLearningPanels } from '../src/learning-panel.js'
       assert.equal(root.getAttribute('data-theme'), null)
       assert.equal(window.location.search, '')
       assert.deepEqual(writes, ['light', 'dark'])
+      choose(document, 'light')
       choose(document, 'dark')
 
       assert.equal(window.location.hash, '#/algorithms/binary-search')
       const startTheme = readFileSync(new URL('../public/theme-preference.js', import.meta.url), 'utf8')
       runInNewContext(startTheme, { document: reload.document, location: window.location, URLSearchParams })
       await boot(reload.document, ok, () => initTheme(reload.document))
-      assert.equal(reload.document.querySelector('[data-theme-choice=dark]').getAttribute('aria-pressed'), 'true')
+      assert.equal(reload.document.getElementById('theme-toggle').title, 'Giao diện tối')
       assert.equal(reload.document.documentElement.getAttribute('data-theme'), 'dark')
     } finally {
       await window.happyDOM.close()
@@ -94,7 +97,7 @@ import { initLearningPanels } from '../src/learning-panel.js'
       SCREENS.find(({ name }) => name === 'sorting-detail').open(document)
 
       const find = (selector) => document.querySelector(selector)
-      const themes = [...document.querySelectorAll('[data-theme-choice]')]
+      const themeToggle = find('#theme-toggle')
       const motion = find('#motion-toggle')
       const size = find('#array-size')
       const speed = find('input[name="sort-speed"][value="2"]')
@@ -128,7 +131,7 @@ import { initLearningPanels } from '../src/learning-panel.js'
       })
 
       const elements = () => [
-        ...document.querySelectorAll('[data-theme-choice]'), motion, find('#array-size'), find('input[name="sort-speed"][value="2"]'),
+        find('#theme-toggle'), motion, find('#array-size'), find('input[name="sort-speed"][value="2"]'),
         find('#sort-step-slider'), find('#array-bars'), find('#sorting-section [data-learning-select]'),
         collapse, find('#sidebar .nav-subitem[aria-current="page"]'), ...bars.children,
       ]
@@ -149,7 +152,7 @@ import { initLearningPanels } from '../src/learning-panel.js'
         const expanded = collapse.getAttribute('aria-expanded')
         assert.ok(expanded === 'true' || expanded === 'false')
         const theme = document.documentElement.getAttribute('data-theme')
-        const choices = themes.map(button => button.getAttribute('aria-pressed'))
+        const themeTitle = themeToggle.title
         const before = snapshot()
         collapse.focus()
         collapse.click()
@@ -158,13 +161,14 @@ import { initLearningPanels } from '../src/learning-panel.js'
         assert.equal(collapse.getAttribute('aria-expanded'), expanded === 'true' ? 'false' : 'true')
         assert.equal(layout.classList.contains('is-sidebar-collapsed'), true)
         assert.equal(document.documentElement.getAttribute('data-theme'), theme)
-        assert.deepEqual(themes.map(button => button.getAttribute('aria-pressed')), choices)
+        assert.equal(themeToggle.title, themeTitle)
       }
 
       assert.deepEqual(snapshot().active, [['bubble', 'page']])
       find('#run-sort').click()
       assert.equal(scheduler.pendingCount, 1)
-      assertPreserved(themes[1], () => choose(document, 'dark'))
+      assertPreserved(themeToggle, () => choose(document, 'light'))
+      assertPreserved(themeToggle, () => choose(document, 'dark'))
       assertPreserved(motion, () => motion.click())
       assert.equal(motion.getAttribute('aria-pressed'), 'true')
       assertSidebarToggle()
@@ -174,12 +178,14 @@ import { initLearningPanels } from '../src/learning-panel.js'
       assert.notEqual(slider.value, step, 'timer tiếp tục từ bước đang chạy')
       find('#pause-sort').click()
       assert.equal(scheduler.pendingCount, 0)
-      assertPreserved(themes[0], () => choose(document, 'light'))
+      assertPreserved(themeToggle, () => choose(document, 'system'))
+      assertPreserved(themeToggle, () => choose(document, 'light'))
       assertPreserved(motion, () => motion.click())
       assert.equal(motion.getAttribute('aria-pressed'), 'false')
       assertSidebarToggle()
       assertSidebarToggle()
-      assertPreserved(themes[2], () => choose(document, 'system'))
+      assertPreserved(themeToggle, () => choose(document, 'dark'))
+      assertPreserved(themeToggle, () => choose(document, 'system'))
       find('#run-sort').click()
       assert.equal(scheduler.pendingCount, 1)
     })
@@ -255,20 +261,21 @@ import { initLearningPanels } from '../src/learning-panel.js'
     }
   })
 
-  test('Ba nút theme và nút motion sau breadcrumb, giữ kích thước và focus', () => {
+  test('Một nút theme và nút motion sau breadcrumb, giữ kích thước và focus', () => {
     const topbar = template.match(/<div class="page-shell">\s*<header class="topbar">([\s\S]*?)<\/header>/)?.[1]
     assert.ok(topbar)
-    assert.match(topbar, /<ol class="breadcrumb">[\s\S]*?<\/ol>[\s\S]*?<\/nav>\s*<div class="topbar-actions">[\s\S]*?id="global-search-open"[\s\S]*?<div class="theme-picker" role="group" aria-label="Giao diện">/)
+    assert.match(topbar, /<ol class="breadcrumb">[\s\S]*?<\/ol>[\s\S]*?<\/nav>\s*<div class="topbar-actions">[\s\S]*?id="global-search-open"[\s\S]*?<button type="button" id="theme-toggle" aria-labelledby="theme-status"/)
+    assert.equal([...template.matchAll(/id="theme-toggle"/g)].length, 1)
+    assert.match(topbar, /id="theme-status"[^>]*role="status"/)
     for (const [theme, icon] of [['light', 'sun'], ['dark', 'moon'], ['system', 'monitor']]) {
-      assert.equal([...template.matchAll(new RegExp(`data-theme-choice="${theme}"`, 'g'))].length, 1)
-      assert.match(topbar, new RegExp(`<button type="button" data-theme-choice="${theme}" aria-pressed="(true|false)" aria-label="[^"]+"[^>]*><svg[^>]+><use href="#icon-${icon}"`))
+      assert.match(topbar, new RegExp(`<svg data-theme-icon="${theme}" aria-hidden="true"[^>]*><use href="#icon-${icon}"`))
     }
     assert.equal([...template.matchAll(/id="motion-toggle"/g)].length, 1)
     assert.match(topbar, /<button type="button" id="motion-toggle" aria-label="[^"]+"/)
-    assert.deepEqual(declarationValues(css, '.theme-picker button', 'height'), ['var(--ui-icon-control)'])
-    assert.deepEqual(declarationValues(css, '.theme-picker button', 'width'), ['var(--ui-icon-control)'])
+    assert.deepEqual(declarationValues(css, '#theme-toggle', 'height'), ['var(--ui-icon-control)'])
+    assert.deepEqual(declarationValues(css, '#theme-toggle', 'width'), ['var(--ui-icon-control)'])
     const ui = readFileSync(new URL('../src/lessons/styles.css', import.meta.url), 'utf8')
-    assert.deepEqual(declarationValues(ui, ':root', '--ui-icon-control'), ['34px'])
+    assert.deepEqual(declarationValues(ui, ':root', '--ui-icon-control'), ['var(--ui-control-height)'])
     assert.deepEqual(declarationValues(css, ':focus-visible', 'outline'), ['2px solid var(--av-focus)'])
     assert.match(main, /function startApp\(\)\s*\{[^}]*\binitTheme\(document\)/)
     assert.match(main, /bootApp\([^\n]*\{ start: startApp \}\)/)

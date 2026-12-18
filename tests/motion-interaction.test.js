@@ -96,7 +96,7 @@ import { parseStylesheet, readStyle } from './helpers/css-tokens.js'
     assert.match(css, /\[data-fx-feedback=a\][\s\S]+fx-feedback-b/)
     assert.match(css, /--fx-theme: var\(--motion-slow\)/)
     assert.match(css, /--motion-slow: 220ms/)
-    assert.match(css, /\.theme-picker button,[\s\S]+?transition:var\(--fx-button-transition\)/)
+    assert.match(css, /#theme-toggle,[\s\S]+?transition:var\(--fx-button-transition\)/)
     assert.match(css, /:root\[data-motion\] dialog::backdrop \{ animation: none !important \}/)
     assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{[^}]+--fx-press: 1/)
   })
