@@ -43,16 +43,17 @@ test('LE-C knowledge links use real topics and only suggest compatible compariso
   assert.deepEqual(knowledgeLinks('missing'), [[], [], [], []])
 })
 
-test('LE-C five learning paths cover the catalog with every prerequisite before its dependent', () => {
+test('LE-C five learning paths list each topic exactly once with prerequisites in earlier steps', () => {
   assert.equal(learningPaths.length, 5)
   const seen = new Set()
   for (const [title, ids] of learningPaths) {
     assert(title.length > 4)
     assert.equal(new Set(ids).size, ids.length)
-    ids.forEach((id, index) => {
-      for (const prereq of knowledgeLinks(id)[0]) assert(ids.slice(0, index).includes(prereq), title + ' → ' + id + ' missing ' + prereq)
+    for (const id of ids) {
+      assert(!seen.has(id), title + ' → duplicate ' + id)
+      for (const prereq of knowledgeLinks(id)[0]) assert(seen.has(prereq), title + ' → ' + id + ' missing ' + prereq)
       seen.add(id)
-    })
+    }
   }
   assert.deepEqual([...seen].sort(), catalog.map(({ id }) => id).sort())
 })

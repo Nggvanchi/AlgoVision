@@ -55,6 +55,7 @@ test('Global Search: dialog và tên trợ năng nằm đúng vị trí trong te
   const dialog = main.match(/<dialog id="global-search"[\s\S]*?<\/dialog>/u)[0]
   assert.match(dialog, /id="global-search-title"><strong>Tìm chủ đề<\/strong>/u)
   assert.match(dialog, /<input[^>]+id="global-search-query"[^>]+aria-labelledby="global-search-title"/u)
+  assert.match(dialog, /<kbd>↑<\/kbd> <kbd>↓<\/kbd> Chọn <kbd>Enter<\/kbd> Mở <kbd>Esc<\/kbd> Đóng/u)
   assert.equal([...dialog.matchAll(/role="status"/gu)].length, 1)
 })
 
