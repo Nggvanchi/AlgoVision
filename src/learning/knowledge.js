@@ -2,11 +2,11 @@ import { refreshFeedback } from '../motion.js'
 import { comparisonGroups, learningTopic } from './traces.js'
 
 export const learningPaths = [
-  ['Nền tảng', 'array static-array dynamic-array matrix linear-search'],
-  ['Cấu trúc tuyến tính', 'array stack queue circular-queue deque linked-list doubly-linked-list circular-linked-list binary-heap priority-queue'],
-  ['Sắp xếp và tìm kiếm', 'array linear-search bubble-sort selection-sort insertion-sort binary-search jump-search interpolation-search exponential-search merge-sort quick-sort shell-sort binary-heap heap-sort counting-sort radix-sort'],
-  ['Cây và bảng băm', 'array linked-list bst avl-tree red-black-tree trie hash-table hash-table-expansion'],
-  ['Thuật toán đồ thị', 'array queue stack graph bfs dfs topological-sort binary-heap priority-queue dijkstra prim kruskal bellman-ford floyd-warshall'],
+  ['Nền tảng', 'array static-array dynamic-array matrix'],
+  ['Cấu trúc tuyến tính', 'stack queue circular-queue deque linked-list doubly-linked-list circular-linked-list'],
+  ['Cây, heap và bảng băm', 'bst avl-tree red-black-tree trie binary-heap priority-queue hash-table hash-table-expansion'],
+  ['Sắp xếp và tìm kiếm', 'linear-search bubble-sort selection-sort insertion-sort binary-search jump-search interpolation-search exponential-search merge-sort quick-sort shell-sort heap-sort counting-sort radix-sort'],
+  ['Thuật toán đồ thị', 'graph bfs dfs topological-sort dijkstra prim kruskal bellman-ford floyd-warshall'],
 ].map(([title, ids]) => [title, ids.split(' ')])
 
 const arrayFirst = ['array']
